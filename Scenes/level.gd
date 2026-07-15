@@ -1,8 +1,8 @@
 extends Node2D
 
 
-var meteor_scene: PackedScene = load ("res://Scenes/meteor.tscn")
-var laser_scene: PackedScene = load ("res://Scenes/laser.tscn")
+var meteor_scene: PackedScene = preload ("res://Scenes/meteor.tscn")
+var laser_scene: PackedScene = preload ("res://Scenes/laser.tscn")
 
 var health: int = 3
 

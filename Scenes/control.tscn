@@ -74,6 +74,7 @@ text = "Press space to start again"
 
 [node name="GameOver" type="AudioStreamPlayer2D" parent="."]
 stream = ExtResource("4_7ui66")
+volume_db = 9.369
 
 [node name="MarginContainer2" type="MarginContainer" parent="."]
 layout_mode = 1
