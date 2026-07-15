@@ -1,0 +1,28 @@
+[gd_scene load_steps=6 format=3 uid="uid://c2bdwrspir5m7"]
+
+[ext_resource type="Script" path="res://Scenes/meteor.gd" id="1_eloha"]
+[ext_resource type="Texture2D" uid="uid://dg2s32qa8dbqc" path="res://Graphics/PNG/Meteors/meteorBrown_big1.png" id="1_y2gmb"]
+[ext_resource type="Script" path="res://Scenes/CollisionShape2D.gd" id="2_7xeta"]
+[ext_resource type="AudioStream" uid="uid://h4dc8ll1rkkw" path="res://Audio/sfx_zap.ogg" id="4_m5i1q"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_p6xkb"]
+radius = 48.28
+
+[node name="Meteor" type="Area2D"]
+collision_layer = 2
+collision_mask = 9
+script = ExtResource("1_eloha")
+
+[node name="MeteorBrownBig1" type="Sprite2D" parent="."]
+position = Vector2(1, 2)
+texture = ExtResource("1_y2gmb")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("CircleShape2D_p6xkb")
+script = ExtResource("2_7xeta")
+
+[node name="ExplosionSound" type="AudioStreamPlayer2D" parent="."]
+stream = ExtResource("4_m5i1q")
+
+[connection signal="area_entered" from="." to="." method="_on_area_entered"]
+[connection signal="body_entered" from="." to="." method="_on_body_entered"]

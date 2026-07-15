@@ -1,0 +1,77 @@
+[gd_scene load_steps=9 format=3 uid="uid://didf66q1kvfgs"]
+
+[ext_resource type="PackedScene" uid="uid://h7k6dcolbkf1" path="res://Scenes/player.tscn" id="1_jaes0"]
+[ext_resource type="Script" path="res://Scenes/level.gd" id="1_lc84d"]
+[ext_resource type="Texture2D" uid="uid://l3uutq4lwb7o" path="res://Graphics/Backgrounds/darkPurple.png" id="1_nokut"]
+[ext_resource type="PackedScene" uid="uid://6k2t8yyhpvx8" path="res://Scenes/ui.tscn" id="4_116mo"]
+[ext_resource type="AudioStream" uid="uid://c5153yog7fuqa" path="res://Audio/chiphead64 - endgame.mp3" id="5_awuru"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_wiwxt"]
+size = Vector2(399, 731.5)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_e5d2o"]
+size = Vector2(291, 707.5)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_m3ihx"]
+size = Vector2(1280, 80)
+
+[node name="Level" type="Node2D"]
+script = ExtResource("1_lc84d")
+
+[node name="BG" type="Sprite2D" parent="."]
+position = Vector2(640, 361)
+scale = Vector2(5.00551, 2.82286)
+texture = ExtResource("1_nokut")
+
+[node name="Player" parent="." instance=ExtResource("1_jaes0")]
+position = Vector2(71, 393)
+
+[node name="Border" type="Node2D" parent="."]
+
+[node name="StaticBody2D" type="StaticBody2D" parent="Border"]
+collision_layer = 4
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Border/StaticBody2D"]
+position = Vector2(1480, 358.75)
+shape = SubResource("RectangleShape2D_wiwxt")
+
+[node name="StaticBody2D2" type="StaticBody2D" parent="Border"]
+collision_layer = 4
+
+[node name="CollisionShape2D2" type="CollisionShape2D" parent="Border/StaticBody2D2"]
+position = Vector2(-146.5, 355.25)
+shape = SubResource("RectangleShape2D_e5d2o")
+
+[node name="StaticBody2D3" type="StaticBody2D" parent="Border"]
+collision_layer = 4
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Border/StaticBody2D3"]
+position = Vector2(640, -41)
+shape = SubResource("RectangleShape2D_m3ihx")
+
+[node name="StaticBody2D4" type="StaticBody2D" parent="Border"]
+collision_layer = 4
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Border/StaticBody2D4"]
+position = Vector2(640, 761)
+shape = SubResource("RectangleShape2D_m3ihx")
+
+[node name="MeteorTimer" type="Timer" parent="."]
+wait_time = 0.25
+autostart = true
+
+[node name="Meteors" type="Node2D" parent="."]
+position = Vector2(1, 0)
+
+[node name="Lasers" type="Node2D" parent="."]
+
+[node name="UI" parent="." instance=ExtResource("4_116mo")]
+
+[node name="Music" type="AudioStreamPlayer2D" parent="."]
+stream = ExtResource("5_awuru")
+volume_db = -22.419
+pitch_scale = 4.08
+panning_strength = 0.92
+
+[connection signal="laser" from="Player" to="." method="_on_player_laser"]
+[connection signal="timeout" from="MeteorTimer" to="." method="_on_meteor_timer_timeout"]

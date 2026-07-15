@@ -1,0 +1,55 @@
+[gd_scene load_steps=8 format=3 uid="uid://h7k6dcolbkf1"]
+
+[ext_resource type="Texture2D" uid="uid://6n8kkprnvsgd" path="res://Graphics/PNG/playerShip1_red.png" id="1_5a4kb"]
+[ext_resource type="Script" path="res://Scenes/player.gd" id="1_btlam"]
+[ext_resource type="AudioStream" uid="uid://bumon1vdajkqu" path="res://Audio/sfx_laser2.ogg" id="3_ss6wh"]
+[ext_resource type="AudioStream" uid="uid://d2xbajprqd2hf" path="res://Audio/sfx_shieldDown.ogg" id="4_lalrp"]
+
+[sub_resource type="Gradient" id="Gradient_eddtu"]
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_f8cna"]
+gradient = SubResource("Gradient_eddtu")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_l3yfy"]
+emission_shape = 1
+emission_sphere_radius = 0.01
+particle_flag_disable_z = true
+gravity = Vector3(0, 100, 0)
+orbit_velocity_min = 0.0
+orbit_velocity_max = 0.0
+scale_min = 8.0
+scale_max = 15.0
+color = Color(0.937255, 0.733333, 0, 1)
+color_ramp = SubResource("GradientTexture1D_f8cna")
+
+[node name="Player" type="CharacterBody2D"]
+position = Vector2(2, -7)
+collision_mask = 14
+script = ExtResource("1_btlam")
+
+[node name="PlayerImage" type="Sprite2D" parent="."]
+position = Vector2(-2, -2)
+texture = ExtResource("1_5a4kb")
+
+[node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="."]
+polygon = PackedVector2Array(-11, -40, 6, -40, 10, -14, 34, -1, 39, -3, 43, -8, 46, -8, 47, -7, 48, -4, 45, 21, 43, 23, 41, 22, 40, 19, 34, 22, 12, 26, 6, 36, -10, 36, -16, 26, -38, 22, -43, 19, -45, 23, -48, 23, -49, 20, -51, 2, -51, 1, -51, -8, -49, -9, -46, -8, -43, -3, -38, -1, -14, -14)
+
+[node name="LaserStartPos" type="Node2D" parent="."]
+position = Vector2(-2, -51)
+
+[node name="LaserTimer" type="Timer" parent="."]
+wait_time = 0.25
+one_shot = true
+
+[node name="LaserSound" type="AudioStreamPlayer2D" parent="."]
+stream = ExtResource("3_ss6wh")
+
+[node name="DamagedSound" type="AudioStreamPlayer2D" parent="."]
+stream = ExtResource("4_lalrp")
+
+[node name="GPUParticles2D" type="GPUParticles2D" parent="."]
+position = Vector2(-2, 42)
+process_material = SubResource("ParticleProcessMaterial_l3yfy")
+lifetime = 0.4
+
+[connection signal="timeout" from="LaserTimer" to="." method="_on_laser_timer_timeout"]
