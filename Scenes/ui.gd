@@ -14,6 +14,7 @@ func _set_health(amount):
 		text_rect.texture = image
 		$MarginContainer/HBoxContainer.add_child(text_rect)
 		text_rect.stretch_mode = TextureRect.STRETCH_KEEP
+		text_rect.size += Vector2(120, 250)
 
 
 func _on_score_timer_timeout():
