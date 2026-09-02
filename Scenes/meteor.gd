@@ -41,3 +41,10 @@ func _on_area_entered(area):
 	can_collide = false
 	await get_tree().create_timer(0.5).timeout
 	queue_free() 
+
+func explode():
+	$ExplosionSound.play()
+	$MeteorBrownBig1.hide()
+	can_collide = false
+	await get_tree().create_timer(0.5).timeout
+	queue_free()

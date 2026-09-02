@@ -1,0 +1,40 @@
+[gd_scene load_steps=3 format=3 uid="uid://r5plhjofl3ih"]
+
+[ext_resource type="Script" path="res://Scenes/explosion.gd" id="1_ptmse"]
+
+[sub_resource type="Gradient" id="Gradient_dgdbg"]
+offsets = PackedFloat32Array(0, 0.476821, 1)
+colors = PackedColorArray(1, 0.458824, 0, 1, 0.2, 0.2, 0.2, 1, 0.133333, 0.133333, 0.133333, 0)
+
+[node name="CanvasLayer" type="CanvasLayer"]
+script = ExtResource("1_ptmse")
+
+[node name="ColorRect" type="ColorRect" parent="."]
+modulate = Color(1, 1, 1, 0)
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+scale = Vector2(1280, 720)
+color = Color(0.168627, 0.168627, 0.168627, 1)
+
+[node name="Explosion" type="CPUParticles2D" parent="."]
+emitting = false
+amount = 100
+lifetime = 1.5
+one_shot = true
+explosiveness = 1.0
+spread = 180.0
+gravity = Vector2(0, 0)
+initial_velocity_min = 50.0
+initial_velocity_max = 300.0
+scale_amount_min = 8.0
+scale_amount_max = 16.0
+color_ramp = SubResource("Gradient_dgdbg")
+
+[node name="Timer" type="Timer" parent="."]
+wait_time = 3.5
+autostart = true
+
+[connection signal="timeout" from="Timer" to="." method="_on_timer_timeout"]

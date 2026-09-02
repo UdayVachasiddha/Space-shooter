@@ -24,7 +24,7 @@ scale = Vector2(5.00551, 2.82286)
 texture = ExtResource("1_nokut")
 
 [node name="Player" parent="." instance=ExtResource("1_jaes0")]
-position = Vector2(71, 393)
+position = Vector2(761, 485)
 
 [node name="Border" type="Node2D" parent="."]
 
@@ -73,5 +73,12 @@ volume_db = -22.419
 pitch_scale = 4.08
 panning_strength = 0.92
 
+[node name="PowerupTimer" type="Timer" parent="."]
+wait_time = 2.0
+autostart = true
+
+[connection signal="bomb_used" from="Player" to="." method="_on_player_bomb_used"]
+[connection signal="health_collected" from="Player" to="." method="_on_player_health_collected"]
 [connection signal="laser" from="Player" to="." method="_on_player_laser"]
 [connection signal="timeout" from="MeteorTimer" to="." method="_on_meteor_timer_timeout"]
+[connection signal="timeout" from="PowerupTimer" to="." method="_on_powerup_timer_timeout"]

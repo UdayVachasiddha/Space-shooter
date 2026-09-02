@@ -1,9 +1,10 @@
-[gd_scene load_steps=8 format=3 uid="uid://h7k6dcolbkf1"]
+[gd_scene load_steps=9 format=3 uid="uid://h7k6dcolbkf1"]
 
 [ext_resource type="Texture2D" uid="uid://6n8kkprnvsgd" path="res://Graphics/PNG/playerShip1_red.png" id="1_5a4kb"]
 [ext_resource type="Script" path="res://Scenes/player.gd" id="1_btlam"]
 [ext_resource type="AudioStream" uid="uid://bumon1vdajkqu" path="res://Audio/sfx_laser2.ogg" id="3_ss6wh"]
 [ext_resource type="AudioStream" uid="uid://d2xbajprqd2hf" path="res://Audio/sfx_shieldDown.ogg" id="4_lalrp"]
+[ext_resource type="Texture2D" uid="uid://dcltcms7ijif0" path="res://Graphics/PNG/Effects/shield3.png" id="5_ue4d8"]
 
 [sub_resource type="Gradient" id="Gradient_eddtu"]
 
@@ -24,7 +25,7 @@ color_ramp = SubResource("GradientTexture1D_f8cna")
 
 [node name="Player" type="CharacterBody2D"]
 position = Vector2(2, -7)
-collision_mask = 14
+collision_mask = 62
 script = ExtResource("1_btlam")
 
 [node name="PlayerImage" type="Sprite2D" parent="."]
@@ -52,4 +53,23 @@ position = Vector2(-2, 42)
 process_material = SubResource("ParticleProcessMaterial_l3yfy")
 lifetime = 0.4
 
+[node name="ShieldSprite" type="Sprite2D" parent="."]
+visible = false
+scale = Vector2(1.2, 1.2)
+texture = ExtResource("5_ue4d8")
+
+[node name="RapidFireTimer" type="Timer" parent="."]
+wait_time = 5.0
+
+[node name="LaserStartPosLeft" type="Node2D" parent="."]
+position = Vector2(-22, -25)
+
+[node name="LaserStartPosRight" type="Node2D" parent="."]
+position = Vector2(18, -25)
+
+[node name="SpreadTimer" type="Timer" parent="."]
+wait_time = 5.0
+
 [connection signal="timeout" from="LaserTimer" to="." method="_on_laser_timer_timeout"]
+[connection signal="timeout" from="RapidFireTimer" to="." method="_on_rapid_fire_timer_timeout"]
+[connection signal="timeout" from="SpreadTimer" to="." method="_on_spread_timer_timeout"]

@@ -1,8 +1,17 @@
 extends CharacterBody2D
 @export var speed := 500
 var can_shoot: bool = true
+var has_shield: bool = false 
+var has_bomb: bool = false
+var default_fire_rate = 0.25
+var rapid_fire_rate = 0.1
+var has_rapid_fire = false
+var has_spread_fire = false
 
-signal laser(pos)
+signal laser(pos, color)
+signal health_collected
+signal bomb_collected
+signal bomb_used
 
 # Called when the node enters the scene tree for the first time.
 func _ready():
@@ -16,14 +25,74 @@ func _process(_delta):
 	move_and_slide()
 	
 	#shoot input 
-	if Input.is_action_just_pressed("shoot") and can_shoot: 
-		laser.emit($LaserStartPos.global_position)
-		can_shoot = false
-		$LaserTimer.start()
+	if Input.is_action_pressed("shoot") and $LaserTimer.is_stopped():
+		
+		# 1. Default laser color is your standard blue
+		var current_color = Color(0.2, 0.85, 1.0) 
+		
+		# 2. If Rapid Fire is active, change to neon red
+		if has_rapid_fire:
+			current_color = Color(1.0, 0.192, 0.192) 
+			
+		# 3. If Spread Fire is active, change to neon green 
+		# (Checking this last ensures Spread Fire dominates if both are active)
+		if has_spread_fire:
+			current_color = Color(0, 1, 0)
+			
+			# Fire the left and right wing lasers with the spread color
+			laser.emit($LaserStartPosLeft.global_position, current_color)
+			laser.emit($LaserStartPosRight.global_position, current_color)
+		
+		# Always fire the center laser with the determined color
+		laser.emit($LaserStartPos.global_position, current_color)
+		
 		$LaserSound.play()
+		$LaserTimer.start()
+	
+	if Input.is_action_just_pressed("bomb") and has_bomb:
+		has_bomb = false
+		bomb_used.emit()
 
 func play_collision_sound():
 	$DamagedSound.play()
 
 func _on_laser_timer_timeout():
 	can_shoot = true
+	
+# We will fill out the logic for each of these as we build them!
+func collect_powerup(powerup_type: int):
+	match powerup_type:
+		0: # SHIELD
+			has_shield = true
+			$ShieldSprite.show()
+		1: # HEALTH
+			health_collected.emit()
+		2: # BOMB
+			has_bomb = true # Add this!
+		3: # RAPID FIRE
+			$LaserTimer.wait_time = rapid_fire_rate
+			$RapidFireTimer.start()
+			has_rapid_fire = true # <-- Added missing flag activation here!
+		4: # MULTIFIRE / SPREAD
+			has_spread_fire = true
+			$SpreadTimer.start()
+			
+func activate_shield():
+	has_shield = true
+	$ShieldSprite.show()
+	
+func break_shield():
+	has_shield = false
+	$ShieldSprite.hide()
+	# Optional: Add a custom sound effect here for the shield breaking!
+	$DamagedSound.play() 
+
+
+
+func _on_rapid_fire_timer_timeout():
+	$LaserTimer.wait_time = default_fire_rate
+	has_rapid_fire = false
+
+
+func _on_spread_timer_timeout():
+	has_spread_fire = false
