@@ -20,6 +20,7 @@ var combo_timer: float = 0.0
 const COMBO_TIMEOUT: float = 1.6
 
 func _ready():
+	Engine.time_scale = 1.0
 	get_tree().call_group('ui', '_set_health', health)
 	$Music.play()
 
@@ -31,10 +32,10 @@ func _process(delta):
 
 func _on_meteor_timer_timeout():
 	# Gradually increase spawn rate as score climbs (from 0.45s down to 0.16s)
-	$MeteorTimer.wait_time = clampf(0.45 - (Global.score * 0.00007), 0.16, 0.45)
+	$MeteorTimer.wait_time = clampf(0.45 - (Global.score * 0.00025), 0.16, 0.45)
 	
 	var meteor = meteor_scene.instantiate()
-	meteor.speed = meteor.speed + mini(int(Global.score * 0.03), 160)
+	meteor.speed = meteor.speed + mini(int(Global.score * 0.1), 160)
 	$Meteors.add_child(meteor)
 
 	#connect the signal
@@ -43,7 +44,7 @@ func _on_meteor_timer_timeout():
 func _on_enemy_timer_timeout():
 	var enemy = enemy_scene.instantiate()
 	add_child(enemy)
-	$EnemyTimer.wait_time = clampf(8.0 - (Global.score * 0.00005), 4.5, 8.0)
+	$EnemyTimer.wait_time = clampf(8.0 - (Global.score * 0.002), 4.5, 8.0)
 
 func register_kill(pos: Vector2, base_points: int, _kill_type: String):
 	combo_timer = COMBO_TIMEOUT
@@ -87,12 +88,13 @@ func _on_meteor_collision():
 		health -= 1
 		get_tree().call_group('ui', '_set_health', health)
 		trigger_camera_shake(0.55)
-		hit_stop(0.06)
 		
 		if health <= 0:
+			Engine.time_scale = 1.0
 			get_tree().change_scene_to_file.call_deferred("res://Scenes/control.tscn")
 			return
 		
+		hit_stop(0.06)
 		$Player.play_collision_sound()
 
 func _on_player_laser(pos, custom_color = Color(1, 1, 1)):

@@ -1,7 +1,7 @@
 extends CharacterBody2D
 @export var speed := 500
 var can_shoot: bool = true
-var has_shield: bool = false 
+var has_shield: bool = false
 var has_bomb: bool = false
 var default_fire_rate = 0.25
 var rapid_fire_rate = 0.1

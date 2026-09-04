@@ -27,5 +27,5 @@ func _update_score(amount: int):
 
 func _on_score_timer_timeout():
 	time_elapsed += 1
-	Global.score += 10
+	Global.score += 2
 	_update_score(Global.score)

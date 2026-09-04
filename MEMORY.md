@@ -55,6 +55,11 @@
 - [x] **Floating Score Popups & Combo Multipliers**: Successive kills within 1.6s build up a combo multiplier (up to 5x), spawning floating combat text numbers (`Scenes/score_popup.tscn`) that scale, float, and fade with color-coded multiplier feedback.
 - [x] **High Score Display & Polished Game Over Screen**: Animated score count-up on `control.tscn` using ease-out circular tweening, accompanied by a pulsing golden "★ NEW BEST ★" banner when setting a record.
 
+### 6. Phase 3 Bug Fixes & Balancing
+- [x] **Engine TimeScale Leak Fix**: Guaranteed `Engine.time_scale = 1.0` on player death and scene entry, eliminating the stuck 0.05 slow-mo state that made score counting take 24s and made game restarts unplayably slow.
+- [x] **Fast Score Count-Up & Skip**: Capped score animation duration strictly under 1 second (`clampf(final_score * 0.001, 0.35, 0.9)`), with instant skip on spacebar press.
+- [x] **Score Rebalance**: Reduced meteor ("block") points from 100 to 20, kept spaceship points to 100, tuned passive score timer to 2 pts/sec, and recalibrated dynamic difficulty progression curves.
+
 ---
 
 ## 📂 Currently Active / Working Files

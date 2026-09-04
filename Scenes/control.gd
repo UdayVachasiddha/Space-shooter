@@ -6,8 +6,11 @@ var level_scene: PackedScene = load("res://Scenes/level.tscn")
 
 var is_new_record: bool = false
 var animated_score: int = 0
+var score_tween: Tween
 
 func _ready():
+	# Always restore engine time scale to normal
+	Engine.time_scale = 1.0
 	$GameOver.play()
 	
 	var final_score = Global.score
@@ -19,12 +22,16 @@ func _ready():
 	personal_best_label.text = "Personal Best: " + str(Global.best_score)
 	score_label.text = "Score: 0"
 	
-	# Smoothly count score up to final score over 1.2 seconds
-	var tween = create_tween()
-	tween.tween_method(update_displayed_score, 0, final_score, 1.2).set_trans(Tween.TRANS_CIRC).set_ease(Tween.EASE_OUT)
+	# Smoothly count score up to final score in under 1 second (always well under 2s)
+	var anim_duration = clampf(final_score * 0.001, 0.35, 0.9)
+	if final_score <= 0:
+		anim_duration = 0.1
+	
+	score_tween = create_tween()
+	score_tween.tween_method(update_displayed_score, 0, final_score, anim_duration).set_trans(Tween.TRANS_CIRC).set_ease(Tween.EASE_OUT)
 	
 	if is_new_record and final_score > 0:
-		tween.chain().tween_callback(flash_new_record)
+		score_tween.chain().tween_callback(flash_new_record)
 
 func update_displayed_score(val: int):
 	animated_score = val
@@ -39,5 +46,15 @@ func flash_new_record():
 
 func _process(_delta):
 	if Input.is_action_just_pressed("skip"):
+		# If the counter is still running, immediately snap to the final score
+		if score_tween and score_tween.is_running():
+			score_tween.kill()
+			update_displayed_score(Global.score)
+			if is_new_record and Global.score > 0:
+				flash_new_record()
+			return
+		
+		# Restart the game with clean state and verified time scale
+		Engine.time_scale = 1.0
 		Global.score = 0
 		get_tree().change_scene_to_packed(level_scene)

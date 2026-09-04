@@ -67,7 +67,7 @@ func explode():
 	# Report kill to Level for score and popup
 	var level = get_tree().current_scene
 	if level and level.has_method("register_kill"):
-		level.register_kill(global_position, 500, "ENEMY")
+		level.register_kill(global_position, 100, "ENEMY")
 	
 	$ExplosionSound.pitch_scale = randf_range(0.85, 1.15)
 	$ExplosionSound.play()

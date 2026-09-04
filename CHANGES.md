@@ -10,6 +10,30 @@
 
 ---
 
+## [2026-09-04] - Bug Fixes: Hit-Stop Engine TimeScale Leak, Score Count-up Pacing, & Score Balance
+
+### 1. Fix Engine TimeScale Leak on Player Death (Slow Speed / Unplayable Restart)
+- **Files**: `Scenes/level.gd`, `Scenes/control.gd`
+- **Bug Fixed**: When the player took lethal damage (`health <= 0`), `hit_stop(0.06)` was invoked, setting `Engine.time_scale = 0.05`. The scene then immediately changed to `control.tscn` via deferred call, destroying `level.gd` before its coroutine timer could restore `Engine.time_scale = 1.0`. Consequently, `control.tscn` ran at 5% speed (making a 1.2s count-up take 24 seconds!), and restarting the game with spacebar started the new game running in unplayable 20x slow motion.
+- **Solution**:
+  - In `level.gd`: When `health <= 0`, guaranteed `Engine.time_scale = 1.0` before scene transition and skipped calling `hit_stop()`. Also added `Engine.time_scale = 1.0` in `_ready()`.
+  - In `control.gd`: Guaranteed `Engine.time_scale = 1.0` in `_ready()` and in `_process()` when restarting.
+
+### 2. Score Count-Up Speed & Instant Skip (< 2 Seconds)
+- **File**: `Scenes/control.gd`
+- **Change**: Capped score count-up duration to `clampf(final_score * 0.001, 0.35, 0.9)` (always well under 2 seconds, typically < 1s).
+- **Interactivity**: Added skip check in `_process()`: pressing spacebar while the counter is rolling instantly completes the count-up. Pressing spacebar once finished instantly restarts the level.
+
+### 3. Score Rebalancing (20 pts Meteors, 100 pts Spaceships)
+- **Files**: `Scenes/meteor.gd`, `Scenes/enemy.gd`, `Scenes/ui.gd`, `Scenes/level.gd`, `Scenes/score_popup.tscn`
+- **Change**: Rebalanced target scores per user request:
+  - **Meteors ("Blocks")**: Reduced from 100 to 20 base points (`level.register_kill(..., 20, "METEOR")`).
+  - **Spaceships (Enemy Scouts)**: Set to 100 base points (`level.register_kill(..., 100, "ENEMY")`).
+  - **Passive Survival Points**: Adjusted to 2 points/second in `ui.gd` so active meteor/enemy destruction remains the primary reward.
+  - **Dynamic Scaling**: Recalibrated difficulty ramp factor in `level.gd` for 20-point meteors and 100-point ships.
+
+---
+
 ## [2026-09-04] - Phase 3: New Features (Dynamic Spawner, Enemy Ships, Combo Popups, Animated Game Over)
 
 ### 1. Dynamic Difficulty & Wave Scaling

@@ -59,7 +59,7 @@ func explode():
 	# Report kill to Level for score and popup
 	var level = get_tree().current_scene
 	if level and level.has_method("register_kill"):
-		level.register_kill(global_position, 100, "METEOR")
+		level.register_kill(global_position, 20, "METEOR")
 		
 	# Camera shake punch on each meteor explosion
 	get_tree().call_group("camera", "add_trauma", 0.18)
