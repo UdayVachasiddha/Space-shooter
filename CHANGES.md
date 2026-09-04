@@ -10,6 +10,45 @@
 
 ---
 
+## [2026-09-04] - Phase 3: New Features (Dynamic Spawner, Enemy Ships, Combo Popups, Animated Game Over)
+
+### 1. Dynamic Difficulty & Wave Scaling
+- **Files**: `Scenes/level.gd`, `Scenes/level.tscn`
+- **Change**: Replaced static meteor spawn rate with adaptive scaling based on `Global.score`.
+- **Details**:
+  - `MeteorTimer.wait_time` dynamically scales from `0.45s` down to `0.16s` (`clampf(0.45 - (Global.score * 0.00007), 0.16, 0.45)`).
+  - Meteor movement speed increases dynamically (`meteor.speed += mini(int(Global.score * 0.03), 160)`).
+  - `EnemyTimer.wait_time` scales from `8.0s` down to `4.5s` as score climbs.
+
+### 2. Enemy Scout Ships & Projectiles
+- **Files**: `Scenes/enemy.tscn`, `Scenes/enemy.gd`, `Scenes/enemy_laser.tscn`, `Scenes/enemy_laser.gd`, `Scenes/level.gd`, `Scenes/level.tscn`
+- **Change**: Added autonomous enemy scout ships that sweep horizontally and fire downward lasers.
+- **Details**:
+  - **Enemy Ship (`Scenes/enemy.tscn`)**: Moves using a sine-wave trajectory (`position.x = center_x + sin(time * frequency) * amplitude`) while descending at 110 px/s.
+  - **Shooting**: Periodically fires downward red laser bolts from `LaserPos` with pitch-modulated laser SFX.
+  - **Vulnerability**: Takes damage from player lasers (collision layer 8) or player body contact.
+  - **Destruction**: Plays custom zap explosion audio, emits red debris particle burst (`CPUParticles2D`), triggers camera shake (`trauma = 0.3`), awards 500 base points (scaled by combo multiplier), and cleans up safely.
+  - **Bomb Synergy**: Detonating a bomb destroys active enemies on screen as well as meteors.
+  - **Enemy Laser (`Scenes/enemy_laser.tscn`)**: Travels downward at 450 px/s, colliding with player ship (collision layer 1). Triggers shield break or damage and hit-stop on impact. Despawns past `y > 800`.
+
+### 3. Combo Multiplier & Floating Score Numbers
+- **Files**: `Scenes/score_popup.tscn`, `Scenes/score_popup.gd`, `Scenes/level.gd`, `Scenes/meteor.gd`, `Scenes/ui.gd`
+- **Change**: Added combo multiplier system with visual floating combat text popups.
+- **Details**:
+  - `level.gd` tracks `combo_count` (capped at 5x) and a 1.6s `combo_timer`. Quick successive kills increment the multiplier; idling resets it to 1x.
+  - `register_kill(pos, base_points, kill_type)` calculates `awarded_points = base_points * combo_count`.
+  - Instantiates `ScorePopup` at the kill location: smoothly floats upward by 55px, scales up (`1.3x`), and fades out over 0.75s via Godot 4 `Tween`.
+  - Dynamic styling: Normal kills show yellow (`+100`), combo streaks show orange (`+200 (x2!)`), and max combos show vibrant neon magenta (`+500 (x5!)`).
+
+### 4. Animated Game Over Screen
+- **Files**: `Scenes/control.gd`
+- **Change**: Enhanced `control.tscn` with a rolling score counter and new personal best indicator.
+- **Details**:
+  - Smooth 1.2-second count-up animation using `tween_method` with `Tween.TRANS_CIRC` and `Tween.EASE_OUT`.
+  - When the player achieves a new high score, `flash_new_record()` triggers, transforming the label into a golden `"★ NEW BEST: [score] ★"` banner with a 4-cycle pulsing glow animation.
+
+---
+
 ## [2026-09-04] - Phase 1: Game Feel & Polish ("Juice")
 
 ### 1. Procedural Trauma-Based Camera Shake

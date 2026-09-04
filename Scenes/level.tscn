@@ -79,7 +79,11 @@ pitch_scale = 4.08
 panning_strength = 0.92
 
 [node name="PowerupTimer" type="Timer" parent="."]
-wait_time = 2.0
+wait_time = 7.5
+autostart = true
+
+[node name="EnemyTimer" type="Timer" parent="."]
+wait_time = 6.5
 autostart = true
 
 [connection signal="bomb_used" from="Player" to="." method="_on_player_bomb_used"]
@@ -87,3 +91,4 @@ autostart = true
 [connection signal="laser" from="Player" to="." method="_on_player_laser"]
 [connection signal="timeout" from="MeteorTimer" to="." method="_on_meteor_timer_timeout"]
 [connection signal="timeout" from="PowerupTimer" to="." method="_on_powerup_timer_timeout"]
+[connection signal="timeout" from="EnemyTimer" to="." method="_on_enemy_timer_timeout"]

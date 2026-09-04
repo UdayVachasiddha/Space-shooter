@@ -49,34 +49,44 @@
 - [x] **Hit-Stop (Freeze Frame)**: Freezes `Engine.time_scale = 0.05` for 40-60ms upon meteor collisions and bomb detonation for punchy action impact.
 - [x] **Particles**: Added radial rock debris burst (`CPUParticles2D`) on meteor destruction, and dynamic engine thruster particle scaling on player movement.
 
+### 5. Phase 3: New Features
+- [x] **Dynamic Difficulty & Wave Scaling**: Adaptive meteor spawn interval (`0.45s -> 0.16s`), meteor travel speed scaling, and adaptive enemy scout spawn rate (`8.0s -> 4.5s`).
+- [x] **Enemy Ships & Projectiles**: Autonomous enemy scout craft (`Scenes/enemy.tscn`) descending with sine-wave horizontal sweep, firing targeted downward laser bolts (`Scenes/enemy_laser.tscn`), red debris particle explosion, screen shake, and vulnerability to player weapons and bombs.
+- [x] **Floating Score Popups & Combo Multipliers**: Successive kills within 1.6s build up a combo multiplier (up to 5x), spawning floating combat text numbers (`Scenes/score_popup.tscn`) that scale, float, and fade with color-coded multiplier feedback.
+- [x] **High Score Display & Polished Game Over Screen**: Animated score count-up on `control.tscn` using ease-out circular tweening, accompanied by a pulsing golden "★ NEW BEST ★" banner when setting a record.
+
 ---
 
 ## 📂 Currently Active / Working Files
 
 | File | Purpose |
 | :--- | :--- |
+| [Scenes/enemy.gd](file:///d:/Ansh/Git_Repos/SpaceShooter/Space-shooter/Scenes/enemy.gd) | Enemy scout movement (sine sweep), laser firing, debris particles, collision handling |
+| [Scenes/enemy.tscn](file:///d:/Ansh/Git_Repos/SpaceShooter/Space-shooter/Scenes/enemy.tscn) | Enemy scout scene with Sprite2D, CollisionShape2D, CPUParticles2D, SFX players |
+| [Scenes/enemy_laser.gd](file:///d:/Ansh/Git_Repos/SpaceShooter/Space-shooter/Scenes/enemy_laser.gd) | Enemy laser movement, collision resolution with player ship, despawning |
+| [Scenes/enemy_laser.tscn](file:///d:/Ansh/Git_Repos/SpaceShooter/Space-shooter/Scenes/enemy_laser.tscn) | Enemy laser projectile Area2D scene |
+| [Scenes/score_popup.gd](file:///d:/Ansh/Git_Repos/SpaceShooter/Space-shooter/Scenes/score_popup.gd) | Floating combat text score popup animation using Tween |
+| [Scenes/score_popup.tscn](file:///d:/Ansh/Git_Repos/SpaceShooter/Space-shooter/Scenes/score_popup.tscn) | Floating score label scene using Kenvector Future font |
 | [Scenes/player.gd](file:///d:/Ansh/Git_Repos/SpaceShooter/Space-shooter/Scenes/player.gd) | Player ship movement, thruster dynamics, weapon timers, powerup collection, clamping |
 | [Scenes/player.tscn](file:///d:/Ansh/Git_Repos/SpaceShooter/Space-shooter/Scenes/player.tscn) | Player entity scene, collision polygons, weapon spawn points, audio players |
 | [Scenes/camera.gd](file:///d:/Ansh/Git_Repos/SpaceShooter/Space-shooter/Scenes/camera.gd) | Procedural trauma-based camera shake controller |
-| [Scenes/level.gd](file:///d:/Ansh/Git_Repos/SpaceShooter/Space-shooter/Scenes/level.gd) | Level orchestration, hit-stop, camera shake triggers, spawners, game over |
-| [Scenes/level.tscn](file:///d:/Ansh/Git_Repos/SpaceShooter/Space-shooter/Scenes/level.tscn) | Level layout, Camera2D, timers, boundaries, music, UI attachment |
-| [Scenes/meteor.gd](file:///d:/Ansh/Git_Repos/SpaceShooter/Space-shooter/Scenes/meteor.gd) | Meteor movement, randomized attributes, collision, debris trigger, explosion audio |
+| [Scenes/level.gd](file:///d:/Ansh/Git_Repos/SpaceShooter/Space-shooter/Scenes/level.gd) | Level orchestration, hit-stop, camera shake, dynamic spawner, combo multiplier |
+| [Scenes/level.tscn](file:///d:/Ansh/Git_Repos/SpaceShooter/Space-shooter/Scenes/level.tscn) | Level layout, Camera2D, MeteorTimer, EnemyTimer, PowerupTimer, boundaries |
+| [Scenes/meteor.gd](file:///d:/Ansh/Git_Repos/SpaceShooter/Space-shooter/Scenes/meteor.gd) | Meteor movement, randomized attributes, collision, debris trigger, kill reporting |
 | [Scenes/meteor.tscn](file:///d:/Ansh/Git_Repos/SpaceShooter/Space-shooter/Scenes/meteor.tscn) | Meteor Area2D, collision shape, DebrisParticles, explosion sound |
 | [Scenes/laser.gd](file:///d:/Ansh/Git_Repos/SpaceShooter/Space-shooter/Scenes/laser.gd) | Laser projectile velocity, modulation, despawning |
-| [Scenes/control.gd](file:///d:/Ansh/Git_Repos/SpaceShooter/Space-shooter/Scenes/control.gd) | Game Over menu logic, score display, personal best save/load, restart handling |
+| [Scenes/control.gd](file:///d:/Ansh/Git_Repos/SpaceShooter/Space-shooter/Scenes/control.gd) | Game Over menu, score count-up tween, personal best save/load, high score pulse |
 | [Scenes/ui.gd](file:///d:/Ansh/Git_Repos/SpaceShooter/Space-shooter/Scenes/ui.gd) | In-game HUD displaying health icon hearts and elapsed score timer |
 | [Global/Global.gd](file:///d:/Ansh/Git_Repos/SpaceShooter/Space-shooter/Global/Global.gd) | Autoload singleton managing current session score and persistent high scores |
 | [CHANGES.md](file:///d:/Ansh/Git_Repos/SpaceShooter/Space-shooter/CHANGES.md) | Complete changelog of all project edits |
 
 ---
 
-## 🚀 Remaining Roadmap
-
-### Phase 3: New Features
-- [ ] **Dynamic Difficulty / Wave Spawner**: Instead of a fixed timer, gradually increase meteor spawn rate and speed as score increases.
-- [ ] **Enemy Ships**: Add enemies that move horizontally and fire projectiles at the player.
-- [ ] **Floating Score Numbers & Combo Multipliers**: Visual feedback popups when meteors are destroyed in quick succession.
-- [ ] **High Score Display & Polished Game Over Screen**: Animate the score counting up on `control.tscn`.
+## 🚀 Potential Future Enhancements (Phase 4 & Beyond)
+- [ ] **Boss Encounter**: A large mothership appearing at milestones (e.g. 5,000 / 10,000 score) with multi-phase attack patterns.
+- [ ] **Shield Visual Effect**: Animated pulsating energy ring or ripple shader around the player when shield is active.
+- [ ] **Sound Settings / Master Volume Slider**: Pause menu with audio buses and volume controls.
+- [ ] **Achievement System**: Unlockable skins or badges for reaching combo milestones or survival times.
 
 ---
 

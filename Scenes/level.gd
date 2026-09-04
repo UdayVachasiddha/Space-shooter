@@ -3,6 +3,8 @@ extends Node2D
 
 var meteor_scene: PackedScene = preload ("res://Scenes/meteor.tscn")
 var laser_scene: PackedScene = preload ("res://Scenes/laser.tscn")
+var enemy_scene: PackedScene = preload("res://Scenes/enemy.tscn")
+var popup_scene: PackedScene = preload("res://Scenes/score_popup.tscn")
 var powerup_scenes: Array[PackedScene] = [
 	preload("res://Scenes/powerup.tscn"),
 	preload("res://Scenes/health_powerup.tscn"), 
@@ -13,17 +15,57 @@ var powerup_scenes: Array[PackedScene] = [
 var explosion_scene: PackedScene = preload("res://Scenes/explosion.tscn")
 
 var health: int = 3
+var combo_count: int = 0
+var combo_timer: float = 0.0
+const COMBO_TIMEOUT: float = 1.6
 
 func _ready():
 	get_tree().call_group('ui', '_set_health', health)
 	$Music.play()
 
+func _process(delta):
+	if combo_timer > 0.0:
+		combo_timer -= delta
+		if combo_timer <= 0.0:
+			combo_count = 0
+
 func _on_meteor_timer_timeout():
+	# Gradually increase spawn rate as score climbs (from 0.45s down to 0.16s)
+	$MeteorTimer.wait_time = clampf(0.45 - (Global.score * 0.00007), 0.16, 0.45)
+	
 	var meteor = meteor_scene.instantiate()
+	meteor.speed = meteor.speed + mini(int(Global.score * 0.03), 160)
 	$Meteors.add_child(meteor)
 
 	#connect the signal
 	meteor.connect('collision', _on_meteor_collision)
+
+func _on_enemy_timer_timeout():
+	var enemy = enemy_scene.instantiate()
+	add_child(enemy)
+	$EnemyTimer.wait_time = clampf(8.0 - (Global.score * 0.00005), 4.5, 8.0)
+
+func register_kill(pos: Vector2, base_points: int, _kill_type: String):
+	combo_timer = COMBO_TIMEOUT
+	combo_count = mini(combo_count + 1, 5)
+	
+	var awarded_points = base_points * combo_count
+	Global.score += awarded_points
+	get_tree().call_group('ui', '_update_score', Global.score)
+	
+	var popup = popup_scene.instantiate()
+	popup.global_position = pos
+	add_child(popup)
+	
+	var popup_text = "+%d" % awarded_points
+	var popup_color = Color(1.0, 0.9, 0.2)
+	if combo_count > 1:
+		popup_text = "+%d (x%d!)" % [awarded_points, combo_count]
+		popup_color = Color(1.0, 0.5, 0.1)
+	if combo_count >= 4:
+		popup_color = Color(1.0, 0.2, 0.8)
+		
+	popup.setup(popup_text, popup_color)
 
 func trigger_camera_shake(trauma_amount: float):
 	get_tree().call_group("camera", "add_trauma", trauma_amount)
@@ -80,11 +122,8 @@ func _on_player_health_collected():
 		get_tree().call_group('ui', '_set_health', health)
 
 func _on_player_bomb_collected():
-	var active_meteors = $Meteors.get_children()
-	for meteor in active_meteors:
-		if meteor.has_method("explode"):
-			meteor.explode()
-
+	# Player stores bomb in inventory until used
+	pass
 
 func _on_player_bomb_used():
 	var explosion = explosion_scene.instantiate()
@@ -95,8 +134,13 @@ func _on_player_bomb_used():
 	trigger_camera_shake(0.85)
 	hit_stop(0.06)
 	
-	# 2. Destroy all active meteors
+	# 1. Destroy all active meteors
 	var active_meteors = $Meteors.get_children()
 	for meteor in active_meteors:
 		if meteor.has_method("explode"):
 			meteor.explode()
+			
+	# 2. Destroy all active enemy ships
+	for child in get_children():
+		if child != $Player and child != explosion and child.has_method("explode"):
+			child.explode()
