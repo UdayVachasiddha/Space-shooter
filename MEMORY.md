@@ -1,0 +1,88 @@
+# 🧠 Space Shooter Project Memory & Roadmap
+
+> [!IMPORTANT]
+> ## AI ASSISTANT INSTRUCTION (MANDATORY DIRECTIVE)
+> 1. Read this file at the start of any new session to understand current status, active files, and remaining tasks.
+> 2. Whenever you finish a task, check it off in the roadmap below and move completed items to the **Completed Milestones** section.
+> 3. Whenever you modify code, update `CHANGES.md` with full details.
+> 4. Keep all working changes contained in the current feature/migration branch unless instructed otherwise.
+
+---
+
+## 📌 Project Overview & Current Status
+
+- **Engine Version**: Godot Engine 4.7.2 Mono (Windows x64)
+- **Active Branch**: `SwitchToGodot4.7`
+- **Current State**: 
+  - Playable MVP fully migrated to Godot 4.7.
+  - Zero debugger warnings, zero compilation errors.
+  - Core movement, shooting, powerup, and meteor spawning systems operational.
+  - All critical memory leaks (off-screen entities) resolved.
+
+---
+
+## ✅ Completed Milestones
+
+### 1. Godot 4.7 Migration & Debugger Error Resolution
+- [x] **Physics Callback Scene Change Fix**: In `Scenes/level.gd`, converted `change_scene_to_file` to `call_deferred` to prevent removing collision objects during physics flush.
+- [x] **Audio Tree Playback Fix**: Added a `return` in `_on_meteor_collision()` to prevent playing sounds on the player node after scene unloading begins.
+- [x] **Invalid Resource UID Fix**: Removed outdated Godot 4.0 UID attribute in `Scenes/meteor.tscn`, letting Godot 4.7 cleanly map the texture path without warnings.
+- [x] **Unused Signal Fix**: In `Scenes/player.gd`, emitted `bomb_collected.emit()` on bomb pickup, resolving compiler warning.
+
+### 2. Repository Hygiene & Git Setup
+- [x] **Cache Untracking**: Removed 1,958 bloated cache files under `.godot/` from Git tracking (`git rm -r --cached .godot/`).
+- [x] **Official `.gitignore` Configuration**: Added standard Godot 4 rules, Mono/.NET build directories, and IDE user caches.
+- [x] **Asset Safety**: Explicitly documented and ensured `*.import` and `*.uid` files remain tracked to protect teammate clones and branches.
+
+### 3. Phase 2: Bug Fixes & Gameplay Balance
+- [x] **Player Viewport Clamping**: Clamped player position in `Scenes/player.gd` using `clampf()` and ship half-extents (48px X, 40px Y) so the ship cannot fly off-screen.
+- [x] **Meteor Speed Vector Normalization**: Normalized `Vector2(direction_x, 1.0)` in `Scenes/meteor.gd` so diagonal meteors move at the intended speed instead of ~41% faster.
+- [x] **Meteor Despawn Cleanup**: Meteors cleanly call `queue_free()` when 100px past the screen bottom or 200px past either horizontal edge (horizontal bounce dropped as requested).
+- [x] **Bomb Destruction Logic & Audio Pitch Variation**: Added re-entry guard `if not can_collide: return` in `meteor.gd` and randomized pitch scaling (`randf_range(0.85, 1.15)`).
+- [x] **Off-Screen Laser Despawn**: Fixed memory leak in `Scenes/laser.gd` by freeing lasers when `position.y < -100`.
+- [x] **Off-Screen Powerup Despawn**: Fixed memory leak across all 5 powerup scripts by freeing uncollected powerups when `position.y > 800`.
+- [x] **Score Label Formatting**: Cleaned up score display text in `Scenes/control.gd`.
+
+---
+
+## 📂 Currently Active / Working Files
+
+| File | Purpose |
+| :--- | :--- |
+| [Scenes/player.gd](file:///d:/Ansh/Git_Repos/SpaceShooter/Space-shooter/Scenes/player.gd) | Player ship movement, input, weapon timers, powerup collection, clamping |
+| [Scenes/player.tscn](file:///d:/Ansh/Git_Repos/SpaceShooter/Space-shooter/Scenes/player.tscn) | Player entity scene, collision polygons, weapon spawn points, audio players |
+| [Scenes/level.gd](file:///d:/Ansh/Git_Repos/SpaceShooter/Space-shooter/Scenes/level.gd) | Level orchestration, meteor/powerup spawning, damage handling, game over triggers |
+| [Scenes/level.tscn](file:///d:/Ansh/Git_Repos/SpaceShooter/Space-shooter/Scenes/level.tscn) | Level layout, timers, boundaries, music, UI attachment |
+| [Scenes/meteor.gd](file:///d:/Ansh/Git_Repos/SpaceShooter/Space-shooter/Scenes/meteor.gd) | Meteor movement, randomized attributes, collision handling, explosion & audio |
+| [Scenes/meteor.tscn](file:///d:/Ansh/Git_Repos/SpaceShooter/Space-shooter/Scenes/meteor.tscn) | Meteor Area2D, collision shape, explosion sound |
+| [Scenes/laser.gd](file:///d:/Ansh/Git_Repos/SpaceShooter/Space-shooter/Scenes/laser.gd) | Laser projectile velocity, modulation, despawning |
+| [Scenes/control.gd](file:///d:/Ansh/Git_Repos/SpaceShooter/Space-shooter/Scenes/control.gd) | Game Over menu logic, score display, personal best save/load, restart handling |
+| [Scenes/ui.gd](file:///d:/Ansh/Git_Repos/SpaceShooter/Space-shooter/Scenes/ui.gd) | In-game HUD displaying health icon hearts and elapsed score timer |
+| [Global/Global.gd](file:///d:/Ansh/Git_Repos/SpaceShooter/Space-shooter/Global/Global.gd) | Autoload singleton managing current session score and persistent high scores |
+| [CHANGES.md](file:///d:/Ansh/Git_Repos/SpaceShooter/Space-shooter/CHANGES.md) | Complete changelog of all project edits |
+
+---
+
+## 🚀 Remaining Roadmap
+
+### Phase 1: Game Feel & Polish ("Juice")
+*Small code additions that make a 2D shooter feel 10x more satisfying:*
+- [ ] **Camera Shake**: A procedural camera shake script on `Camera2D` triggered by explosions and player hits.
+- [ ] **Audio Variety**: Randomizing audio pitch (`pitch_scale = randf_range(0.9, 1.15)`) every time lasers or explosions play, eliminating monotonous audio fatigue.
+- [ ] **Hit-Stop (Freeze Frame)**: Freezing the engine (`Engine.time_scale = 0.05`) for 50 milliseconds when the player takes damage or detonates a bomb to add punch.
+- [ ] **Particles**: Adding `CPUParticles2D` for engine thrusters on `player.tscn` and rock debris on meteor explosion.
+
+### Phase 3: New Features
+- [ ] **Dynamic Difficulty / Wave Spawner**: Instead of a fixed timer, gradually increase meteor spawn rate and speed as score increases.
+- [ ] **Enemy Ships**: Add enemies that move horizontally and fire projectiles at the player.
+- [ ] **Floating Score Numbers & Combo Multipliers**: Visual feedback popups when meteors are destroyed in quick succession.
+- [ ] **High Score Display & Polished Game Over Screen**: Animate the score counting up on `control.tscn`.
+
+---
+
+## 🛠️ Verification Command Reference
+
+Validate codebase without opening the graphical editor:
+```powershell
+& "C:\Users\Ansh\Downloads\Godot_v4.7.2-stable_mono_win64\Godot_v4.7.2-stable_mono_win64\Godot_v4.7.2-stable_mono_win64_console.exe" --headless --quit
+```

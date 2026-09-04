@@ -1,0 +1,89 @@
+# Project Change Log & History
+
+> [!IMPORTANT]
+> ## AI ASSISTANT INSTRUCTION (MANDATORY DIRECTIVE)
+> Whenever ANY AI assistant makes changes to this codebase (scripts, scenes, settings, assets, or configs):
+> 1. You **MUST** immediately append a new dated section to this file documenting the changes.
+> 2. Specify the exact files modified/created/deleted, the reason for the change, and the technical implementation details.
+> 3. Also update `MEMORY.md` if the state of completed/pending tasks or active files has changed.
+> 4. **Never** omit updating this file after completing a code change.
+
+---
+
+## [2026-09-04] - Phase 2: Bug Fixes, Gameplay Balance & Memory Leak Prevention
+
+### 1. Player Viewport Clamping
+- **File**: `Scenes/player.gd`
+- **Change**: Added boundary clamping logic inside `_process()` after `move_and_slide()`.
+- **Details**: Uses `get_viewport_rect().size` and ship half-extents (48px X, 40px Y) with `clampf()` to prevent the player ship from flying beyond visible viewport bounds (1280x720).
+
+### 2. Meteor Speed Vector Normalization
+- **File**: `Scenes/meteor.gd`
+- **Change**: Fixed unnormalized movement velocity vector in `_process()`.
+- **Details**: Previously, `position += Vector2(direction_x, 1.0) * speed * delta` allowed diagonal meteors to travel at up to $\approx 1.414 \times speed$ (~41% faster than vertical ones). Replaced with:
+  ```gdscript
+  var move_dir = Vector2(direction_x, 1.0).normalized()
+  position += move_dir * speed * delta
+  ```
+
+### 3. Off-Screen Despawn Cleanup (Preventing Infinite Leaks)
+- **Files**:
+  - `Scenes/meteor.gd`
+  - `Scenes/laser.gd`
+  - `Scenes/powerup.gd`
+  - `Scenes/health_powerup.gd`
+  - `Scenes/rapid_powerup.gd`
+  - `bomb_powerup.gd`
+  - `spread_powerup.gd`
+- **Change**: Added `queue_free()` calls when entities leave the active play area.
+- **Details**:
+  - Meteors: Despawn when `position.y > view_size.y + 100` or `position.x < -200` or `position.x > view_size.x + 200`.
+  - Lasers: Despawn when `position.y < -100`.
+  - Powerups: Despawn when `position.y > 800`.
+  - *Result*: Eliminates persistent memory and CPU leaks where hundreds of off-screen nodes accumulated over time.
+
+### 4. Bomb Detonation Re-entry Guard & Audio Pitch Scaling
+- **File**: `Scenes/meteor.gd`
+- **Change**: Added re-entry guard in `explode()` and randomized pitch scale.
+- **Details**:
+  - Added `if not can_collide: return` to prevent double-destruction when multiple lasers or bombs trigger destruction in the same frame.
+  - Added `$ExplosionSound.pitch_scale = randf_range(0.85, 1.15)` to give audio texture and prevent unpleasant frequency peaking when dozens of meteors detonate at once.
+
+### 5. Game Over Screen Label Formatting
+- **File**: `Scenes/control.gd`
+- **Change**: Cleaned up label text initialization in `_ready()`.
+- **Details**: Replaced string concatenation over hardcoded space padding with clean formatted strings: `"Score: " + str(Global.score)` and `"Personal Best: " + str(Global.best_score)`.
+
+---
+
+## [2026-09-04] - Godot 4.7 Engine Migration, Error Resolution & Repository Hygiene
+
+### 1. Physics Callback Scene Change Fix
+- **File**: `Scenes/level.gd`
+- **Error Fixed**: `Removing a CollisionObject node during a physics callback is not allowed and will cause undesired behavior. Remove with call_deferred() instead.`
+- **Change**: In `_on_meteor_collision()`, switched scene change to `get_tree().change_scene_to_file.call_deferred("res://Scenes/control.tscn")` and added a `return` statement.
+- **Reason**: Godot 4 forbids removing physics collision objects during collision step resolution. Deferring the call executes the transition cleanly at the end of the frame.
+
+### 2. Audio Node Tree Exit Playback Fix
+- **File**: `Scenes/level.gd`
+- **Error Fixed**: `player.gd:57 @ play_collision_sound(): Playback can only happen when a node is inside the scene tree`
+- **Change**: Ensured `$Player.play_collision_sound()` is skipped when `health <= 0` because the player node unloads during scene transition.
+
+### 3. Outdated Resource UID Warning
+- **File**: `Scenes/meteor.tscn`
+- **Warning Fixed**: `res://Scenes/meteor.tscn:4 - ext_resource, invalid UID: uid://dg2s32qa8dbqc - using text path instead`
+- **Change**: Removed the legacy Godot 4.0 `uid="..."` attribute on the `ext_resource` line for `meteorBrown_big1.png`, allowing Godot 4.7 to resolve the texture path cleanly without mismatch warnings.
+
+### 4. Unused Signal Compiler Warning
+- **File**: `Scenes/player.gd`
+- **Warning Fixed**: `GDScript::reload: The signal 'bomb_collected' is declared but never explicitly used in the class.`
+- **Change**: Added `bomb_collected.emit()` inside `collect_powerup(2)` so the declared signal is utilized and ready for UI integration.
+- **Cleanup**: In `Scenes/level.gd`, updated `_on_player_bomb_collected()` to call `meteor.explode()` instead of dangerous `meteor._on_area_entered(self)`.
+
+### 5. Repository Cleanup & Official `.gitignore`
+- **Files**: `.gitignore`, Git index
+- **Change**:
+  - Untracked 1,958 cache/shader files under `.godot/` using `git rm -r --cached .godot/`.
+  - Added comprehensive Godot 4 rules to `.gitignore` (`.godot/`, `.nomedia`, `*.translation`, `export.cfg`, `export_credentials.cfg`, `*.tmp`, `.mono/`, `.vs/`, `bin/`, `obj/`).
+  - Tracked all Godot 4.4+ script UID files (`*.uid`).
+  - Added prominent warnings in `.gitignore` alerting team members **never** to ignore `*.import` or `*.uid` files.
