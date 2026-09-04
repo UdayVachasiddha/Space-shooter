@@ -36,7 +36,8 @@ func _on_meteor_collision():
 		get_tree().call_group('ui', '_set_health', health)
 		
 		if health <= 0:
-			get_tree().change_scene_to_file("res://Scenes/control.tscn")
+			get_tree().change_scene_to_file.call_deferred("res://Scenes/control.tscn")
+			return
 		
 		$Player.play_collision_sound()
 
@@ -67,12 +68,10 @@ func _on_player_health_collected():
 		get_tree().call_group('ui', '_set_health', health)
 
 func _on_player_bomb_collected():
-	# Grab every active meteor currently inside the Meteors node
 	var active_meteors = $Meteors.get_children()
-	
 	for meteor in active_meteors:
-		# Trigger the meteor's destruction logic so it plays its sound and animation
-		meteor._on_area_entered(self)
+		if meteor.has_method("explode"):
+			meteor.explode()
 
 
 func _on_player_bomb_used():

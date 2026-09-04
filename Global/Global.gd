@@ -19,4 +19,3 @@ func load_highscore() -> int:
 	if err == OK:
 		return config.get_value("ScoreData", "highscore", 0)
 	return 0
-

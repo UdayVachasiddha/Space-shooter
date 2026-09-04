@@ -26,25 +26,22 @@ func _ready():
 	rotation_speed = rng.randi_range(40,100)
 	
 func _process(delta):
-		position += Vector2(direction_x, 1.0) * 400 * delta
-		rotation_degrees += rotation_speed * delta
- 
+	position += Vector2(direction_x, 1.0) * speed * delta
+	rotation_degrees += rotation_speed * delta
+
 func _on_body_entered(_body):
 	if can_collide:
 		collision.emit()
-
+		explode()
 
 func _on_area_entered(area):
 	area.queue_free()
-	$ExplosionSound.play()
-	$MeteorBrownBig1.hide()
-	can_collide = false
-	await get_tree().create_timer(0.5).timeout
-	queue_free() 
+	explode()
 
 func explode():
+	can_collide = false
+	$CollisionShape2D.set_deferred("disabled", true)
 	$ExplosionSound.play()
 	$MeteorBrownBig1.hide()
-	can_collide = false
 	await get_tree().create_timer(0.5).timeout
 	queue_free()

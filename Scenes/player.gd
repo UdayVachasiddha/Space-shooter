@@ -68,7 +68,8 @@ func collect_powerup(powerup_type: int):
 		1: # HEALTH
 			health_collected.emit()
 		2: # BOMB
-			has_bomb = true # Add this!
+			has_bomb = true
+			bomb_collected.emit()
 		3: # RAPID FIRE
 			$LaserTimer.wait_time = rapid_fire_rate
 			$RapidFireTimer.start()
