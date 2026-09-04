@@ -60,29 +60,36 @@
 - [x] **Fast Score Count-Up & Skip**: Capped score animation duration strictly under 1 second (`clampf(final_score * 0.001, 0.35, 0.9)`), with instant skip on spacebar press.
 - [x] **Score Rebalance**: Reduced meteor ("block") points from 100 to 20, kept spaceship points to 100, tuned passive score timer to 2 pts/sec, and recalibrated dynamic difficulty progression curves.
 
+### 7. Main Menu System & Subway Surfers Powerup Timer Bars
+- [x] **Main Menu (`Scenes/main_menu.tscn`)**: Start Mission (Play), System Settings modal with Volume slider & Fullscreen toggle, High Score modal with Reset option, Mission Intel guide (controls, powerups, combos), and Quit button.
+- [x] **Subway Surfers-Style Powerup Bars (`Scenes/powerup_bar.tscn`)**: Real-time depleting progress bars with icons, color coding, <1.5s warning flash pulses, duplicate refresh handling, and active shield/bomb indicators.
+- [x] **Game Over Navigation**: Added `[M] MAIN MENU` alongside `[SPACE] PLAY AGAIN` in `control.tscn`.
+- [x] **Boot Configuration**: Configured `main_menu.tscn` as default `run/main_scene` in `project.godot`.
+
 ---
 
 ## 📂 Currently Active / Working Files
 
 | File | Purpose |
 | :--- | :--- |
-| [Scenes/enemy.gd](file:///d:/Ansh/Git_Repos/SpaceShooter/Space-shooter/Scenes/enemy.gd) | Enemy scout movement (sine sweep), laser firing, debris particles, collision handling |
-| [Scenes/enemy.tscn](file:///d:/Ansh/Git_Repos/SpaceShooter/Space-shooter/Scenes/enemy.tscn) | Enemy scout scene with Sprite2D, CollisionShape2D, CPUParticles2D, SFX players |
-| [Scenes/enemy_laser.gd](file:///d:/Ansh/Git_Repos/SpaceShooter/Space-shooter/Scenes/enemy_laser.gd) | Enemy laser movement, collision resolution with player ship, despawning |
-| [Scenes/enemy_laser.tscn](file:///d:/Ansh/Git_Repos/SpaceShooter/Space-shooter/Scenes/enemy_laser.tscn) | Enemy laser projectile Area2D scene |
-| [Scenes/score_popup.gd](file:///d:/Ansh/Git_Repos/SpaceShooter/Space-shooter/Scenes/score_popup.gd) | Floating combat text score popup animation using Tween |
-| [Scenes/score_popup.tscn](file:///d:/Ansh/Git_Repos/SpaceShooter/Space-shooter/Scenes/score_popup.tscn) | Floating score label scene using Kenvector Future font |
-| [Scenes/player.gd](file:///d:/Ansh/Git_Repos/SpaceShooter/Space-shooter/Scenes/player.gd) | Player ship movement, thruster dynamics, weapon timers, powerup collection, clamping |
+| [Scenes/main_menu.gd](file:///d:/Ansh/Git_Repos/SpaceShooter/Space-shooter/Scenes/main_menu.gd) | Main Menu logic, modal animations, audio/display settings, highscore reset |
+| [Scenes/main_menu.tscn](file:///d:/Ansh/Git_Repos/SpaceShooter/Space-shooter/Scenes/main_menu.tscn) | Main Menu scene, ambient stars particle background, buttons, settings/score/intel modals |
+| [Scenes/powerup_bar.gd](file:///d:/Ansh/Git_Repos/SpaceShooter/Space-shooter/Scenes/powerup_bar.gd) | Subway Surfers style depleting powerup timer bar with warning pulse |
+| [Scenes/powerup_bar.tscn](file:///d:/Ansh/Git_Repos/SpaceShooter/Space-shooter/Scenes/powerup_bar.tscn) | Powerup timer HUD card with icon, title, timer label, and progress bar |
+| [Scenes/ui.gd](file:///d:/Ansh/Git_Repos/SpaceShooter/Space-shooter/Scenes/ui.gd) | HUD managing score, health hearts, and active PowerupBar stack |
+| [Scenes/ui.tscn](file:///d:/Ansh/Git_Repos/SpaceShooter/Space-shooter/Scenes/ui.tscn) | HUD scene with score label, health container, and PowerupContainer |
+| [Scenes/player.gd](file:///d:/Ansh/Git_Repos/SpaceShooter/Space-shooter/Scenes/player.gd) | Player ship movement, weapons, powerup timers, and UI event notification |
 | [Scenes/player.tscn](file:///d:/Ansh/Git_Repos/SpaceShooter/Space-shooter/Scenes/player.tscn) | Player entity scene, collision polygons, weapon spawn points, audio players |
 | [Scenes/camera.gd](file:///d:/Ansh/Git_Repos/SpaceShooter/Space-shooter/Scenes/camera.gd) | Procedural trauma-based camera shake controller |
 | [Scenes/level.gd](file:///d:/Ansh/Git_Repos/SpaceShooter/Space-shooter/Scenes/level.gd) | Level orchestration, hit-stop, camera shake, dynamic spawner, combo multiplier |
 | [Scenes/level.tscn](file:///d:/Ansh/Git_Repos/SpaceShooter/Space-shooter/Scenes/level.tscn) | Level layout, Camera2D, MeteorTimer, EnemyTimer, PowerupTimer, boundaries |
 | [Scenes/meteor.gd](file:///d:/Ansh/Git_Repos/SpaceShooter/Space-shooter/Scenes/meteor.gd) | Meteor movement, randomized attributes, collision, debris trigger, kill reporting |
 | [Scenes/meteor.tscn](file:///d:/Ansh/Git_Repos/SpaceShooter/Space-shooter/Scenes/meteor.tscn) | Meteor Area2D, collision shape, DebrisParticles, explosion sound |
-| [Scenes/laser.gd](file:///d:/Ansh/Git_Repos/SpaceShooter/Space-shooter/Scenes/laser.gd) | Laser projectile velocity, modulation, despawning |
-| [Scenes/control.gd](file:///d:/Ansh/Git_Repos/SpaceShooter/Space-shooter/Scenes/control.gd) | Game Over menu, score count-up tween, personal best save/load, high score pulse |
-| [Scenes/ui.gd](file:///d:/Ansh/Git_Repos/SpaceShooter/Space-shooter/Scenes/ui.gd) | In-game HUD displaying health icon hearts and elapsed score timer |
-| [Global/Global.gd](file:///d:/Ansh/Git_Repos/SpaceShooter/Space-shooter/Global/Global.gd) | Autoload singleton managing current session score and persistent high scores |
+| [Scenes/enemy.gd](file:///d:/Ansh/Git_Repos/SpaceShooter/Space-shooter/Scenes/enemy.gd) | Enemy scout movement (sine sweep), laser firing, debris particles, collision handling |
+| [Scenes/enemy.tscn](file:///d:/Ansh/Git_Repos/SpaceShooter/Space-shooter/Scenes/enemy.tscn) | Enemy scout scene with Sprite2D, CollisionShape2D, CPUParticles2D, SFX players |
+| [Scenes/control.gd](file:///d:/Ansh/Git_Repos/SpaceShooter/Space-shooter/Scenes/control.gd) | Game Over menu, score count-up tween, personal best, Play Again and Main Menu options |
+| [Scenes/control.tscn](file:///d:/Ansh/Git_Repos/SpaceShooter/Space-shooter/Scenes/control.tscn) | Game Over UI scene |
+| [Global/Global.gd](file:///d:/Ansh/Git_Repos/SpaceShooter/Space-shooter/Global/Global.gd) | Autoload singleton: high scores, master volume, display settings persistence |
 | [CHANGES.md](file:///d:/Ansh/Git_Repos/SpaceShooter/Space-shooter/CHANGES.md) | Complete changelog of all project edits |
 
 ---
@@ -90,7 +97,6 @@
 ## 🚀 Potential Future Enhancements (Phase 4 & Beyond)
 - [ ] **Boss Encounter**: A large mothership appearing at milestones (e.g. 5,000 / 10,000 score) with multi-phase attack patterns.
 - [ ] **Shield Visual Effect**: Animated pulsating energy ring or ripple shader around the player when shield is active.
-- [ ] **Sound Settings / Master Volume Slider**: Pause menu with audio buses and volume controls.
 - [ ] **Achievement System**: Unlockable skins or badges for reaching combo milestones or survival times.
 
 ---

@@ -10,6 +10,32 @@
 
 ---
 
+## [2026-09-05] - Feature Addition: Complete Main Menu System & Subway Surfers-Style Powerup Timer Bars
+
+### 1. Main Menu System
+- **Files**: `Scenes/main_menu.tscn`, `Scenes/main_menu.gd`, `project.godot`, `Global/Global.gd`, `Scenes/control.tscn`, `Scenes/control.gd`
+- **Features Implemented**:
+  - **Main Title Screen**: Space purple starry backdrop with ambient drifting star particles (`CPUParticles2D`), floating player ship animation, and glowing title typography (`kenvector_future.ttf`).
+  - **Start Mission (Play)**: Smoothly launches into the main game (`level.tscn`).
+  - **System Settings Modal**: Interactive Master Volume slider (0% to 100%) dynamically connected to Godot's Master audio bus and persisted to `user://save_data.cfg`. Fullscreen / Windowed display mode toggle.
+  - **Hall of Fame (High Score) Modal**: Displays personal best score with a working "Reset Record" button.
+  - **Mission Intel (How to Play) Modal**: Full guide outlining flight controls (`WASD / Arrows`, `Left Click`, `Spacebar`), tactical power-up encyclopedia with icons and effects, and combo scoring rules.
+  - **Quit Game**: Clean desktop quit button (`get_tree().quit()`).
+  - **Game Boot Config**: Configured `run/main_scene="res://Scenes/main_menu.tscn"` in `project.godot`.
+  - **Game Over Navigation**: Added `[M] MAIN MENU` option on `control.tscn` to allow returning to the title screen.
+
+### 2. Subway Surfers-Style Powerup Duration Timer Bars
+- **Files**: `Scenes/powerup_bar.tscn`, `Scenes/powerup_bar.gd`, `Scenes/ui.tscn`, `Scenes/ui.gd`, `Scenes/player.gd`
+- **Features Implemented**:
+  - **Dynamic HUD Cards**: Collecting a powerup spawns a sleek pill-shaped status card at top-left with powerup icon, colored title, and a smoothly depleting progress bar.
+  - **Smooth Real-Time Depletion**: Shrinks continuously based on remaining duration (`RapidFireTimer.time_left` and `SpreadTimer.time_left`).
+  - **Critical Warning Pulse (< 1.5s)**: When less than 1.5s remains, the bar and card pulse red/white to warn the player before expiration, matching Subway Surfers arcade juice.
+  - **Duplicate Refresh**: Collecting the same powerup while active resets the duration back to 5.0s with an energetic scale bounce.
+  - **Stacking Support**: Rapid Fire and Spread Fire can be active simultaneously, stacking cleanly in `PowerupContainer`.
+  - **Shield & EMP Bomb Status Indicators**: Shows active shield indicator (cleared on impact) and EMP Bomb armed badge (cleared on detonation).
+
+---
+
 ## [2026-09-04] - Bug Fixes: Hit-Stop Engine TimeScale Leak, Score Count-up Pacing, & Score Balance
 
 ### 1. Fix Engine TimeScale Leak on Player Death (Slow Speed / Unplayable Restart)

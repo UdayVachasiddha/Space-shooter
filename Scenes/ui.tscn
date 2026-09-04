@@ -38,6 +38,13 @@ theme_override_constants/margin_bottom = 10
 layout_mode = 2
 theme_override_constants/separation = 10
 
+[node name="PowerupContainer" type="VBoxContainer" parent="."]
+offset_left = 24.0
+offset_top = 24.0
+offset_right = 230.0
+offset_bottom = 220.0
+theme_override_constants/separation = 8
+
 [node name="ScoreTimer" type="Timer" parent="."]
 autostart = true
 

@@ -1,6 +1,7 @@
 extends Control
 
 var level_scene: PackedScene = load("res://Scenes/level.tscn")
+var menu_scene: PackedScene = load("res://Scenes/main_menu.tscn")
 @onready var score_label = $CenterContainer/VBoxContainer/Label2
 @onready var personal_best_label = $MarginContainer2/PersonalBest
 
@@ -58,3 +59,8 @@ func _process(_delta):
 		Engine.time_scale = 1.0
 		Global.score = 0
 		get_tree().change_scene_to_packed(level_scene)
+		
+	if Input.is_key_pressed(KEY_M):
+		Engine.time_scale = 1.0
+		Global.score = 0
+		get_tree().change_scene_to_packed(menu_scene)

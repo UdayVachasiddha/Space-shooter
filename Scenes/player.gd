@@ -74,6 +74,7 @@ func _process(_delta):
 	
 	if Input.is_action_just_pressed("bomb") and has_bomb:
 		has_bomb = false
+		get_tree().call_group('ui', '_on_bomb_updated', false)
 		bomb_used.emit()
 
 func play_collision_sound():
@@ -99,26 +100,32 @@ func collect_powerup(powerup_type: int):
 		0: # SHIELD
 			has_shield = true
 			$ShieldSprite.show()
+			get_tree().call_group('ui', '_on_shield_updated', true)
 		1: # HEALTH
 			health_collected.emit()
 		2: # BOMB
 			has_bomb = true
+			get_tree().call_group('ui', '_on_bomb_updated', true)
 			bomb_collected.emit()
 		3: # RAPID FIRE
 			$LaserTimer.wait_time = rapid_fire_rate
 			$RapidFireTimer.start()
-			has_rapid_fire = true # <-- Added missing flag activation here!
+			has_rapid_fire = true
+			get_tree().call_group('ui', '_on_powerup_activated', 3, $RapidFireTimer.wait_time)
 		4: # MULTIFIRE / SPREAD
 			has_spread_fire = true
 			$SpreadTimer.start()
+			get_tree().call_group('ui', '_on_powerup_activated', 4, $SpreadTimer.wait_time)
 			
 func activate_shield():
 	has_shield = true
 	$ShieldSprite.show()
+	get_tree().call_group('ui', '_on_shield_updated', true)
 	
 func break_shield():
 	has_shield = false
 	$ShieldSprite.hide()
+	get_tree().call_group('ui', '_on_shield_updated', false)
 	# Optional: Add a custom sound effect here for the shield breaking!
 	$DamagedSound.play() 
 
