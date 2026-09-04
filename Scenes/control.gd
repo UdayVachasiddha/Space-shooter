@@ -5,14 +5,14 @@ var level_scene: PackedScene = load("res://Scenes/level.tscn")
 
 func _ready():
 	$GameOver.play()
-	$CenterContainer/VBoxContainer/Label2.text = $CenterContainer/VBoxContainer/Label2.text + str(Global.score)
+	$CenterContainer/VBoxContainer/Label2.text = "Score: " + str(Global.score)
 	
 	if Global.score > Global.best_score:
 		Global.best_score = Global.score
 		Global.save_highscore(Global.best_score)
 		
 	# 3. Update the Personal Best visual text
-	$MarginContainer2/PersonalBest.text = $MarginContainer2/PersonalBest.text + str(Global.best_score)
+	$MarginContainer2/PersonalBest.text = "Personal Best: " + str(Global.best_score)
 	
 func show_game_over():
 	show()

@@ -24,6 +24,13 @@ func _process(_delta):
 	velocity = speed * direction
 	move_and_slide()
 	
+	# Clamp ship inside viewport bounds
+	var view_size = get_viewport_rect().size
+	var half_w: float = 48.0
+	var half_h: float = 40.0
+	position.x = clampf(position.x, half_w, view_size.x - half_w)
+	position.y = clampf(position.y, half_h, view_size.y - half_h)
+	
 	#shoot input 
 	if Input.is_action_pressed("shoot") and $LaserTimer.is_stopped():
 		

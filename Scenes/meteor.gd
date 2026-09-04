@@ -26,8 +26,14 @@ func _ready():
 	rotation_speed = rng.randi_range(40,100)
 	
 func _process(delta):
-	position += Vector2(direction_x, 1.0) * speed * delta
+	var move_dir = Vector2(direction_x, 1.0).normalized()
+	position += move_dir * speed * delta
 	rotation_degrees += rotation_speed * delta
+	
+	# Despawn when far off-screen to avoid leaking memory
+	var view_size = get_viewport_rect().size
+	if position.y > view_size.y + 100 or position.x < -200 or position.x > view_size.x + 200:
+		queue_free()
 
 func _on_body_entered(_body):
 	if can_collide:
@@ -39,8 +45,11 @@ func _on_area_entered(area):
 	explode()
 
 func explode():
+	if not can_collide:
+		return
 	can_collide = false
 	$CollisionShape2D.set_deferred("disabled", true)
+	$ExplosionSound.pitch_scale = randf_range(0.85, 1.15)
 	$ExplosionSound.play()
 	$MeteorBrownBig1.hide()
 	await get_tree().create_timer(0.5).timeout
