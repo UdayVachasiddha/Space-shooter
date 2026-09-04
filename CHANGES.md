@@ -10,6 +10,37 @@
 
 ---
 
+## [2026-09-04] - Phase 1: Game Feel & Polish ("Juice")
+
+### 1. Procedural Trauma-Based Camera Shake
+- **Files**: `Scenes/camera.gd`, `Scenes/level.tscn`
+- **Change**: Added a `Camera2D` node with a custom polynomial trauma decay script centered at `(640, 360)`.
+- **Details**: Uses `shake = trauma^2` with exponential decay (`decay = 2.2`). Camera is placed in group `"camera"`.
+  - Subtle punch (`trauma = 0.18`) on every meteor explosion.
+  - Medium shake (`trauma = 0.35 - 0.55`) on shield break and hull damage.
+  - Heavy shake (`trauma = 0.85`) on screen-clearing bomb detonation.
+
+### 2. Hit-Stop (Impact Freeze Frame)
+- **File**: `Scenes/level.gd`
+- **Change**: Added `hit_stop(duration: float)` mechanism.
+- **Details**: Drops `Engine.time_scale = 0.05` for 40-60ms using an untimed scene timer (`ignore_time_scale = true`). Triggered on player damage, shield break, and bomb detonation to provide visceral impact crunch.
+
+### 3. Audio Variety & Powerup Sound Effects
+- **Files**: `Scenes/player.gd`, `Scenes/player.tscn`, `Scenes/meteor.gd`
+- **Change**:
+  - Player laser audio pitch randomized: `$LaserSound.pitch_scale = randf_range(0.92, 1.12)` per shot.
+  - Player damage audio pitch randomized: `$DamagedSound.pitch_scale = randf_range(0.88, 1.06)`.
+  - Added `PowerupSound` audio player to `Scenes/player.tscn`. Plays `sfx_shieldUp.ogg` when collecting shields, and `sfx_twoTone.ogg` when collecting other powerups with pitch modulation (`randf_range(0.94, 1.12)`).
+  - Meteor explosion pitch variation enhanced: `randf_range(0.85, 1.2)`.
+
+### 4. Particle Effects: Meteor Rock Debris & Dynamic Thrusters
+- **Files**: `Scenes/meteor.tscn`, `Scenes/meteor.gd`, `Scenes/player.gd`
+- **Change**:
+  - Added `DebrisParticles` (`CPUParticles2D`) to `meteor.tscn`: 18 brown rock fragments burst radially (`explosiveness = 1.0`, `one_shot = true`) when a meteor is destroyed.
+  - In `player.gd`, dynamically adjusted engine flame `amount_ratio` and `speed_scale` during acceleration / forward thrust.
+
+---
+
 ## [2026-09-04] - Phase 2: Bug Fixes, Gameplay Balance & Memory Leak Prevention
 
 ### 1. Player Viewport Clamping

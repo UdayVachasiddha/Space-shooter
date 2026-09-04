@@ -37,11 +37,17 @@
 ### 3. Phase 2: Bug Fixes & Gameplay Balance
 - [x] **Player Viewport Clamping**: Clamped player position in `Scenes/player.gd` using `clampf()` and ship half-extents (48px X, 40px Y) so the ship cannot fly off-screen.
 - [x] **Meteor Speed Vector Normalization**: Normalized `Vector2(direction_x, 1.0)` in `Scenes/meteor.gd` so diagonal meteors move at the intended speed instead of ~41% faster.
-- [x] **Meteor Despawn Cleanup**: Meteors cleanly call `queue_free()` when 100px past the screen bottom or 200px past either horizontal edge (horizontal bounce dropped as requested).
+- [x] **Meteor Despawn Cleanup**: Meteors cleanly call `queue_free()` when 100px past the screen bottom or 200px past either horizontal edge.
 - [x] **Bomb Destruction Logic & Audio Pitch Variation**: Added re-entry guard `if not can_collide: return` in `meteor.gd` and randomized pitch scaling (`randf_range(0.85, 1.15)`).
 - [x] **Off-Screen Laser Despawn**: Fixed memory leak in `Scenes/laser.gd` by freeing lasers when `position.y < -100`.
 - [x] **Off-Screen Powerup Despawn**: Fixed memory leak across all 5 powerup scripts by freeing uncollected powerups when `position.y > 800`.
 - [x] **Score Label Formatting**: Cleaned up score display text in `Scenes/control.gd`.
+
+### 4. Phase 1: Game Feel & Polish ("Juice")
+- [x] **Camera Shake**: Added `Camera2D` with procedural trauma-based camera shake (`Scenes/camera.gd`) triggered by meteor explosions, player damage, and screen-clearing bombs.
+- [x] **Audio Variety**: Randomized pitch on lasers (`0.92 - 1.12`), damage sound (`0.88 - 1.06`), explosions (`0.85 - 1.2`), and added dedicated powerup pickup sounds (`sfx_shieldUp.ogg` & `sfx_twoTone.ogg`).
+- [x] **Hit-Stop (Freeze Frame)**: Freezes `Engine.time_scale = 0.05` for 40-60ms upon meteor collisions and bomb detonation for punchy action impact.
+- [x] **Particles**: Added radial rock debris burst (`CPUParticles2D`) on meteor destruction, and dynamic engine thruster particle scaling on player movement.
 
 ---
 
@@ -49,12 +55,13 @@
 
 | File | Purpose |
 | :--- | :--- |
-| [Scenes/player.gd](file:///d:/Ansh/Git_Repos/SpaceShooter/Space-shooter/Scenes/player.gd) | Player ship movement, input, weapon timers, powerup collection, clamping |
+| [Scenes/player.gd](file:///d:/Ansh/Git_Repos/SpaceShooter/Space-shooter/Scenes/player.gd) | Player ship movement, thruster dynamics, weapon timers, powerup collection, clamping |
 | [Scenes/player.tscn](file:///d:/Ansh/Git_Repos/SpaceShooter/Space-shooter/Scenes/player.tscn) | Player entity scene, collision polygons, weapon spawn points, audio players |
-| [Scenes/level.gd](file:///d:/Ansh/Git_Repos/SpaceShooter/Space-shooter/Scenes/level.gd) | Level orchestration, meteor/powerup spawning, damage handling, game over triggers |
-| [Scenes/level.tscn](file:///d:/Ansh/Git_Repos/SpaceShooter/Space-shooter/Scenes/level.tscn) | Level layout, timers, boundaries, music, UI attachment |
-| [Scenes/meteor.gd](file:///d:/Ansh/Git_Repos/SpaceShooter/Space-shooter/Scenes/meteor.gd) | Meteor movement, randomized attributes, collision handling, explosion & audio |
-| [Scenes/meteor.tscn](file:///d:/Ansh/Git_Repos/SpaceShooter/Space-shooter/Scenes/meteor.tscn) | Meteor Area2D, collision shape, explosion sound |
+| [Scenes/camera.gd](file:///d:/Ansh/Git_Repos/SpaceShooter/Space-shooter/Scenes/camera.gd) | Procedural trauma-based camera shake controller |
+| [Scenes/level.gd](file:///d:/Ansh/Git_Repos/SpaceShooter/Space-shooter/Scenes/level.gd) | Level orchestration, hit-stop, camera shake triggers, spawners, game over |
+| [Scenes/level.tscn](file:///d:/Ansh/Git_Repos/SpaceShooter/Space-shooter/Scenes/level.tscn) | Level layout, Camera2D, timers, boundaries, music, UI attachment |
+| [Scenes/meteor.gd](file:///d:/Ansh/Git_Repos/SpaceShooter/Space-shooter/Scenes/meteor.gd) | Meteor movement, randomized attributes, collision, debris trigger, explosion audio |
+| [Scenes/meteor.tscn](file:///d:/Ansh/Git_Repos/SpaceShooter/Space-shooter/Scenes/meteor.tscn) | Meteor Area2D, collision shape, DebrisParticles, explosion sound |
 | [Scenes/laser.gd](file:///d:/Ansh/Git_Repos/SpaceShooter/Space-shooter/Scenes/laser.gd) | Laser projectile velocity, modulation, despawning |
 | [Scenes/control.gd](file:///d:/Ansh/Git_Repos/SpaceShooter/Space-shooter/Scenes/control.gd) | Game Over menu logic, score display, personal best save/load, restart handling |
 | [Scenes/ui.gd](file:///d:/Ansh/Git_Repos/SpaceShooter/Space-shooter/Scenes/ui.gd) | In-game HUD displaying health icon hearts and elapsed score timer |
@@ -64,13 +71,6 @@
 ---
 
 ## 🚀 Remaining Roadmap
-
-### Phase 1: Game Feel & Polish ("Juice")
-*Small code additions that make a 2D shooter feel 10x more satisfying:*
-- [ ] **Camera Shake**: A procedural camera shake script on `Camera2D` triggered by explosions and player hits.
-- [ ] **Audio Variety**: Randomizing audio pitch (`pitch_scale = randf_range(0.9, 1.15)`) every time lasers or explosions play, eliminating monotonous audio fatigue.
-- [ ] **Hit-Stop (Freeze Frame)**: Freezing the engine (`Engine.time_scale = 0.05`) for 50 milliseconds when the player takes damage or detonates a bomb to add punch.
-- [ ] **Particles**: Adding `CPUParticles2D` for engine thrusters on `player.tscn` and rock debris on meteor explosion.
 
 ### Phase 3: New Features
 - [ ] **Dynamic Difficulty / Wave Spawner**: Instead of a fixed timer, gradually increase meteor spawn rate and speed as score increases.

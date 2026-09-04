@@ -49,8 +49,15 @@ func explode():
 		return
 	can_collide = false
 	$CollisionShape2D.set_deferred("disabled", true)
-	$ExplosionSound.pitch_scale = randf_range(0.85, 1.15)
+	$ExplosionSound.pitch_scale = randf_range(0.85, 1.2)
 	$ExplosionSound.play()
 	$MeteorBrownBig1.hide()
+	
+	if has_node("DebrisParticles"):
+		$DebrisParticles.emitting = true
+		
+	# Camera shake punch on each meteor explosion
+	get_tree().call_group("camera", "add_trauma", 0.18)
+	
 	await get_tree().create_timer(0.5).timeout
 	queue_free()

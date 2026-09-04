@@ -8,6 +8,9 @@ var rapid_fire_rate = 0.1
 var has_rapid_fire = false
 var has_spread_fire = false
 
+var sfx_shield_up: AudioStream = preload("res://Audio/sfx_shieldUp.ogg")
+var sfx_powerup: AudioStream = preload("res://Audio/sfx_twoTone.ogg")
+
 signal laser(pos, color)
 signal health_collected
 signal bomb_collected
@@ -31,6 +34,18 @@ func _process(_delta):
 	position.x = clampf(position.x, half_w, view_size.x - half_w)
 	position.y = clampf(position.y, half_h, view_size.y - half_h)
 	
+	# Dynamic thruster particle response
+	if has_node("GPUParticles2D"):
+		if direction.y < 0.0:
+			$GPUParticles2D.amount_ratio = 1.0
+			$GPUParticles2D.speed_scale = 1.8
+		elif direction != Vector2.ZERO:
+			$GPUParticles2D.amount_ratio = 0.8
+			$GPUParticles2D.speed_scale = 1.3
+		else:
+			$GPUParticles2D.amount_ratio = 0.5
+			$GPUParticles2D.speed_scale = 0.9
+	
 	#shoot input 
 	if Input.is_action_pressed("shoot") and $LaserTimer.is_stopped():
 		
@@ -53,6 +68,7 @@ func _process(_delta):
 		# Always fire the center laser with the determined color
 		laser.emit($LaserStartPos.global_position, current_color)
 		
+		$LaserSound.pitch_scale = randf_range(0.92, 1.12)
 		$LaserSound.play()
 		$LaserTimer.start()
 	
@@ -61,6 +77,7 @@ func _process(_delta):
 		bomb_used.emit()
 
 func play_collision_sound():
+	$DamagedSound.pitch_scale = randf_range(0.88, 1.06)
 	$DamagedSound.play()
 
 func _on_laser_timer_timeout():
@@ -68,6 +85,16 @@ func _on_laser_timer_timeout():
 	
 # We will fill out the logic for each of these as we build them!
 func collect_powerup(powerup_type: int):
+	# Audio feedback on powerup collection
+	if has_node("PowerupSound"):
+		if powerup_type == 0:
+			$PowerupSound.stream = sfx_shield_up
+			$PowerupSound.pitch_scale = randf_range(0.96, 1.04)
+		else:
+			$PowerupSound.stream = sfx_powerup
+			$PowerupSound.pitch_scale = randf_range(0.94, 1.12)
+		$PowerupSound.play()
+		
 	match powerup_type:
 		0: # SHIELD
 			has_shield = true

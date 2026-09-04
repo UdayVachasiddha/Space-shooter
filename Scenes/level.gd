@@ -25,15 +25,27 @@ func _on_meteor_timer_timeout():
 	#connect the signal
 	meteor.connect('collision', _on_meteor_collision)
 
+func trigger_camera_shake(trauma_amount: float):
+	get_tree().call_group("camera", "add_trauma", trauma_amount)
+
+func hit_stop(duration: float = 0.05):
+	Engine.time_scale = 0.05
+	await get_tree().create_timer(duration, true, false, true).timeout
+	Engine.time_scale = 1.0
+
 func _on_meteor_collision():
 	# Check if the player has the shield active
 	if $Player.has_shield:
 		# Break the shield, but don't touch the health!
 		$Player.break_shield()
+		trigger_camera_shake(0.35)
+		hit_stop(0.04)
 	else:
 		# Normal damage logic
 		health -= 1
 		get_tree().call_group('ui', '_set_health', health)
+		trigger_camera_shake(0.55)
+		hit_stop(0.06)
 		
 		if health <= 0:
 			get_tree().change_scene_to_file.call_deferred("res://Scenes/control.tscn")
@@ -79,6 +91,9 @@ func _on_player_bomb_used():
 	explosion.explosion_position = $Player.get_global_transform_with_canvas().origin
 	
 	add_child(explosion)
+	
+	trigger_camera_shake(0.85)
+	hit_stop(0.06)
 	
 	# 2. Destroy all active meteors
 	var active_meteors = $Meteors.get_children()
