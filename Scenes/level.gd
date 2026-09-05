@@ -43,6 +43,8 @@ func _on_meteor_collision():
 func _on_player_laser(pos, custom_color = Color(1, 1, 1)):
 	var laser = laser_scene.instantiate()
 	
+	# 1. Set the color and position BEFORE adding it to the tree 
+	# (so _ready() picks up the correct color immediately)
 	laser.laser_modulate = custom_color
 	laser.position = pos
 	
@@ -55,6 +57,8 @@ func _on_powerup_timer_timeout():
 	var powerup = random_powerup_scene.instantiate()
 	add_child(powerup)
 	
+	# Keep the X position random so the player has to move for it, 
+	# but spawn it cleanly above the screen
 	var width = ProjectSettings.get_setting("display/window/size/viewport_width")
 	var rng = RandomNumberGenerator.new()
 	var random_x = rng.randi_range(50, width - 50) # Keeps it away from the extreme edges
