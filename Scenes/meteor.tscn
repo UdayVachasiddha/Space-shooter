@@ -1,7 +1,7 @@
 [gd_scene load_steps=6 format=3 uid="uid://c2bdwrspir5m7"]
 
 [ext_resource type="Script" path="res://Scenes/meteor.gd" id="1_eloha"]
-[ext_resource type="Texture2D" path="res://Graphics/PNG/Meteors/meteorBrown_big1.png" id="1_y2gmb"]
+[ext_resource type="Texture2D" uid="uid://dg2s32qa8dbqc" path="res://Graphics/PNG/Meteors/meteorBrown_big1.png" id="1_y2gmb"]
 [ext_resource type="Script" path="res://Scenes/CollisionShape2D.gd" id="2_7xeta"]
 [ext_resource type="AudioStream" uid="uid://h4dc8ll1rkkw" path="res://Audio/sfx_zap.ogg" id="4_m5i1q"]
 

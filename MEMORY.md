@@ -66,6 +66,10 @@
 - [x] **Game Over Navigation**: Added `[M] MAIN MENU` alongside `[SPACE] PLAY AGAIN` in `control.tscn`.
 - [x] **Boot Configuration**: Configured `main_menu.tscn` as default `run/main_scene` in `project.godot`.
 
+### 8. Source Asset Integrity & Import Fix
+- [x] **Restored Missing Source PNGs**: Restored `meteorBrown_big1.png` through `meteorBrown_big4.png` in `Graphics/PNG/Meteors/`, resolving orphaned `.import` files and preventing `ERR_CANT_OPEN` on `.ctex` when cloning on new machines.
+- [x] **Verified .godot Exclusion**: Preserved `.godot/` in `.gitignore` per official Godot engine architecture while ensuring 100% of source assets exist for automatic importing on any platform.
+
 ---
 
 ## 📂 Currently Active / Working Files

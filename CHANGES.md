@@ -10,6 +10,23 @@
 
 ---
 
+## [2026-09-06] - Fix Missing Source Assets: Restored meteorBrown_big1-4 PNGs & Cleared Import Errors
+
+### 1. Root Cause Resolution for .godot / meteorBrown_big1 Import Error
+- **Files**: `Graphics/PNG/Meteors/meteorBrown_big1.png` to `meteorBrown_big4.png`, `Graphics/PNG/Meteors/meteorBrown_big1-4.png.import`, `Scenes/meteor.tscn`
+- **Root Cause**:
+  - The team member who created the repository originally renamed `meteorBrown_big1-4.png` to `1.png`, `2.png`, `3.png`, `4.png` so they could do `randi_range(1, 4) + ".png"` in GDScript.
+  - However, they forgot to update `meteor.tscn` (which still required `meteorBrown_big1.png`), and left orphaned `meteorBrown_big1-4.png.import` files with no source PNGs.
+  - The project only "worked" originally because the pre-compiled `.ctex` cache files were committed to `.godot/imported/`.
+  - When `.godot/` was correctly untracked (per official Godot standards), any new clone or cache flush caused Godot to attempt re-importing `meteorBrown_big1.png`. Because the source PNG was missing on disk, Godot threw `ERR_CANT_OPEN` on the `.ctex` and failed to parse `meteor.tscn`.
+- **Solution Applied**:
+  - Restored `meteorBrown_big1.png`, `meteorBrown_big2.png`, `meteorBrown_big3.png`, `meteorBrown_big4.png` to `Graphics/PNG/Meteors/`.
+  - Re-imported assets cleanly through Godot 4.7, generating valid `.ctex` caches automatically from source files.
+  - Updated `Scenes/meteor.tscn` with the exact UID (`uid="uid://dg2s32qa8dbqc"`).
+  - Maintained `.godot/` in `.gitignore` as required by official Godot standards.
+
+---
+
 ## [2026-09-05] - Feature Addition: Complete Main Menu System & Subway Surfers-Style Powerup Timer Bars
 
 ### 1. Main Menu System
