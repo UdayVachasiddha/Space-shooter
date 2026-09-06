@@ -1,12 +1,15 @@
 extends CharacterBody2D
 @export var speed := 500
 var can_shoot: bool = true
-var has_shield: bool = false 
+var has_shield: bool = false
 var has_bomb: bool = false
 var default_fire_rate = 0.25
 var rapid_fire_rate = 0.1
 var has_rapid_fire = false
 var has_spread_fire = false
+
+var sfx_shield_up: AudioStream = preload("res://Audio/sfx_shieldUp.ogg")
+var sfx_powerup: AudioStream = preload("res://Audio/sfx_twoTone.ogg")
 
 signal laser(pos, color)
 signal health_collected
@@ -23,6 +26,25 @@ func _process(_delta):
 	var direction = Input.get_vector("Left", "Right", "Up", "Down")
 	velocity = speed * direction
 	move_and_slide()
+	
+	# Clamp ship inside viewport bounds
+	var view_size = get_viewport_rect().size
+	var half_w: float = 48.0
+	var half_h: float = 40.0
+	position.x = clampf(position.x, half_w, view_size.x - half_w)
+	position.y = clampf(position.y, half_h, view_size.y - half_h)
+	
+	# Dynamic thruster particle response
+	if has_node("GPUParticles2D"):
+		if direction.y < 0.0:
+			$GPUParticles2D.amount_ratio = 1.0
+			$GPUParticles2D.speed_scale = 1.8
+		elif direction != Vector2.ZERO:
+			$GPUParticles2D.amount_ratio = 0.8
+			$GPUParticles2D.speed_scale = 1.3
+		else:
+			$GPUParticles2D.amount_ratio = 0.5
+			$GPUParticles2D.speed_scale = 0.9
 	
 	#shoot input 
 	if Input.is_action_pressed("shoot") and $LaserTimer.is_stopped():
@@ -46,14 +68,17 @@ func _process(_delta):
 		# Always fire the center laser with the determined color
 		laser.emit($LaserStartPos.global_position, current_color)
 		
+		$LaserSound.pitch_scale = randf_range(0.92, 1.12)
 		$LaserSound.play()
 		$LaserTimer.start()
 	
 	if Input.is_action_just_pressed("bomb") and has_bomb:
 		has_bomb = false
+		get_tree().call_group('ui', '_on_bomb_updated', false)
 		bomb_used.emit()
 
 func play_collision_sound():
+	$DamagedSound.pitch_scale = randf_range(0.88, 1.06)
 	$DamagedSound.play()
 
 func _on_laser_timer_timeout():
@@ -61,29 +86,46 @@ func _on_laser_timer_timeout():
 	
 # We will fill out the logic for each of these as we build them!
 func collect_powerup(powerup_type: int):
+	# Audio feedback on powerup collection
+	if has_node("PowerupSound"):
+		if powerup_type == 0:
+			$PowerupSound.stream = sfx_shield_up
+			$PowerupSound.pitch_scale = randf_range(0.96, 1.04)
+		else:
+			$PowerupSound.stream = sfx_powerup
+			$PowerupSound.pitch_scale = randf_range(0.94, 1.12)
+		$PowerupSound.play()
+		
 	match powerup_type:
 		0: # SHIELD
 			has_shield = true
 			$ShieldSprite.show()
+			get_tree().call_group('ui', '_on_shield_updated', true)
 		1: # HEALTH
 			health_collected.emit()
 		2: # BOMB
-			has_bomb = true # Add this!
+			has_bomb = true
+			get_tree().call_group('ui', '_on_bomb_updated', true)
+			bomb_collected.emit()
 		3: # RAPID FIRE
 			$LaserTimer.wait_time = rapid_fire_rate
 			$RapidFireTimer.start()
-			has_rapid_fire = true # <-- Added missing flag activation here!
+			has_rapid_fire = true
+			get_tree().call_group('ui', '_on_powerup_activated', 3, $RapidFireTimer.wait_time)
 		4: # MULTIFIRE / SPREAD
 			has_spread_fire = true
 			$SpreadTimer.start()
+			get_tree().call_group('ui', '_on_powerup_activated', 4, $SpreadTimer.wait_time)
 			
 func activate_shield():
 	has_shield = true
 	$ShieldSprite.show()
+	get_tree().call_group('ui', '_on_shield_updated', true)
 	
 func break_shield():
 	has_shield = false
 	$ShieldSprite.hide()
+	get_tree().call_group('ui', '_on_shield_updated', false)
 	# Optional: Add a custom sound effect here for the shield breaking!
 	$DamagedSound.play() 
 
