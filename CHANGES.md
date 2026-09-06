@@ -10,6 +10,22 @@
 
 ---
 
+## [2026-09-06] - Merge Conflict Resolution: SwitchToGodot4.7 & Backup-main
+
+### 1. Merge Conflict Resolution & Repository Hygiene
+- **Branches Merged**: `Backup-main` merged into `SwitchToGodot4.7` (Commit `b5c8954`).
+- **Conflict Summary & Resolutions**:
+  - **`Global/Global.gd`**: Retained `SwitchToGodot4.7` implementation containing `save_settings()`, `load_settings()`, `apply_settings()`, and `reset_highscore()`.
+  - **`Scenes/control.gd`**: Retained `SwitchToGodot4.7` implementation with fast score count-up (<1s), animated personal best indicator, spacebar instant skip, and `[M]` main menu transition.
+  - **`Scenes/control.gd.uid` & `Scenes/level.gd.uid`**: Kept `SwitchToGodot4.7` UID values.
+  - **`Scenes/laser.gd`**: Retained `SwitchToGodot4.7` implementation with off-screen despawn logic (`position.y < -100: queue_free()`) to prevent entity memory leaks.
+  - **`project.godot`**: Retained `run/main_scene="res://Scenes/main_menu.tscn"` from `SwitchToGodot4.7`.
+  - **`Scenes/level.gd`**: Cleanly integrated non-conflicting inline comments from `Backup-main`.
+  - **`.godot/` directory**: Stripped all `.godot/` cache and editor files imported by `Backup-main` from Git tracking (`git rm -rf --cached .godot/`), maintaining repository hygiene per `.gitignore`.
+- **Validation**: Headless run with Godot 4.7.2 console completed with 0 errors and 0 warnings.
+
+---
+
 ## [2026-09-06] - Fix Missing Source Assets: Restored meteorBrown_big1-4 PNGs & Cleared Import Errors
 
 ### 1. Root Cause Resolution for .godot / meteorBrown_big1 Import Error
