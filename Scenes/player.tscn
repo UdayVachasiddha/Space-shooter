@@ -48,6 +48,8 @@ stream = ExtResource("3_ss6wh")
 [node name="DamagedSound" type="AudioStreamPlayer2D" parent="."]
 stream = ExtResource("4_lalrp")
 
+[node name="PowerupSound" type="AudioStreamPlayer2D" parent="."]
+
 [node name="GPUParticles2D" type="GPUParticles2D" parent="."]
 position = Vector2(-2, 42)
 process_material = SubResource("ParticleProcessMaterial_l3yfy")

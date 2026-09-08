@@ -26,25 +26,43 @@ func _ready():
 	rotation_speed = rng.randi_range(40,100)
 	
 func _process(delta):
-		position += Vector2(direction_x, 1.0) * 400 * delta
-		rotation_degrees += rotation_speed * delta
- 
+	var move_dir = Vector2(direction_x, 1.0).normalized()
+	position += move_dir * speed * delta
+	rotation_degrees += rotation_speed * delta
+	
+	# Despawn when far off-screen to avoid leaking memory
+	var view_size = get_viewport_rect().size
+	if position.y > view_size.y + 100 or position.x < -200 or position.x > view_size.x + 200:
+		queue_free()
+
 func _on_body_entered(_body):
 	if can_collide:
 		collision.emit()
-
+		explode()
 
 func _on_area_entered(area):
 	area.queue_free()
-	$ExplosionSound.play()
-	$MeteorBrownBig1.hide()
-	can_collide = false
-	await get_tree().create_timer(0.5).timeout
-	queue_free() 
+	explode()
 
 func explode():
+	if not can_collide:
+		return
+	can_collide = false
+	$CollisionShape2D.set_deferred("disabled", true)
+	$ExplosionSound.pitch_scale = randf_range(0.85, 1.2)
 	$ExplosionSound.play()
 	$MeteorBrownBig1.hide()
-	can_collide = false
+	
+	if has_node("DebrisParticles"):
+		$DebrisParticles.emitting = true
+		
+	# Report kill to Level for score and popup
+	var level = get_tree().current_scene
+	if level and level.has_method("register_kill"):
+		level.register_kill(global_position, 20, "METEOR")
+		
+	# Camera shake punch on each meteor explosion
+	get_tree().call_group("camera", "add_trauma", 0.18)
+	
 	await get_tree().create_timer(0.5).timeout
 	queue_free()

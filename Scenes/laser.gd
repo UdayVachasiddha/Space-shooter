@@ -12,3 +12,5 @@ func _ready():
 # Called when the node enters the scene tree for the first time.
 func _process(delta):
 	position.y -= speed * delta
+	if position.y < -100:
+		queue_free()
