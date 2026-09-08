@@ -11,7 +11,7 @@ var has_spread_fire = false
 var sfx_shield_up: AudioStream = preload("res://Audio/sfx_shieldUp.ogg")
 var sfx_powerup: AudioStream = preload("res://Audio/sfx_twoTone.ogg")
 
-signal laser(pos, color)
+signal laser(pos, color, dir)
 signal health_collected
 signal bomb_collected
 signal bomb_used
@@ -61,12 +61,13 @@ func _process(_delta):
 		if has_spread_fire:
 			current_color = Color(0, 1, 0)
 			
-			# Fire the left and right wing lasers with the spread color
-			laser.emit($LaserStartPosLeft.global_position, current_color)
-			laser.emit($LaserStartPosRight.global_position, current_color)
+			# Left wing laser shoots slightly left (-0.22 rad)
+			laser.emit($LaserStartPosLeft.global_position, current_color, Vector2.UP.rotated(-0.22))
+			# Right wing laser shoots slightly right (+0.22 rad)
+			laser.emit($LaserStartPosRight.global_position, current_color, Vector2.UP.rotated(0.22))
 		
-		# Always fire the center laser with the determined color
-		laser.emit($LaserStartPos.global_position, current_color)
+		# Always fire the center laser straight up
+		laser.emit($LaserStartPos.global_position, current_color, Vector2.UP)
 		
 		$LaserSound.pitch_scale = randf_range(0.92, 1.12)
 		$LaserSound.play()

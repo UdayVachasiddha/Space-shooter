@@ -10,6 +10,21 @@
 
 ---
 
+## [2026-09-09] - Feature Upgrade: Angled Triple Spread Shot
+- **Files**: `Scenes/player.gd`, `Scenes/laser.gd`, `Scenes/level.gd`, `Scenes/Story/story_level.gd`
+- **Features**:
+  - **Angled Triple Spread Trajectories**:
+    - Updated green Spread Fire powerup (`DIMENSIONAL SCATTER`) so the 3 fired lasers fan outward rather than flying in parallel:
+      - **Center Laser**: Fires straight up (`Vector2.UP`, 0° tilt).
+      - **Left Wing Laser**: Fires angled slightly to the left (`Vector2.UP.rotated(-0.22)`, ~12.6° left tilt).
+      - **Right Wing Laser**: Fires angled slightly to the right (`Vector2.UP.rotated(+0.22)`, ~12.6° right tilt).
+  - **Dynamic Laser Rotation & Multi-Axis Trajectory**:
+    - Upgraded `Scenes/laser.gd` to move dynamically along its `direction` vector (`position += direction * speed * delta`) and rotate its visual sprite and collision shape to match its trajectory (`rotation = direction.angle() + PI / 2.0`).
+    - Expanded despawn boundary checks in `laser.gd` so angled lasers cleanly free when leaving any screen boundary (`Y < -100`, `Y > 820`, `X < -100`, `X > 1380`).
+    - Updated `_on_player_laser` handlers in `level.gd` and `story_level.gd` to receive and apply `dir: Vector2`.
+
+---
+
 ## [2026-09-08] - Feature Overhaul: Space Mystery Thematic Gameplay UI
 - **Files**: `Scenes/Story/story_hud.tscn`, `Scenes/Story/story_hud.gd`, `Scenes/ui.tscn`, `Scenes/ui.gd`
 - **Features**:

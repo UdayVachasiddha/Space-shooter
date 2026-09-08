@@ -316,9 +316,10 @@ func _on_boss_phase_changed(_new_phase: int) -> void:
 	trigger_camera_shake(0.45)
 	glitch_overlay.flash_glitch(0.6, 0.3)
 
-func _on_player_laser(pos, custom_color = Color(1, 1, 1)):
+func _on_player_laser(pos, custom_color = Color(1, 1, 1), dir = Vector2.UP):
 	var laser = laser_scene.instantiate()
 	laser.laser_modulate = custom_color
+	laser.direction = dir
 	laser.position = pos
 	$Lasers.add_child(laser)
 

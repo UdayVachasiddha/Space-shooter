@@ -107,15 +107,11 @@ func _on_meteor_collision():
 		hit_stop(0.06)
 		$Player.play_collision_sound()
 
-func _on_player_laser(pos, custom_color = Color(1, 1, 1)):
+func _on_player_laser(pos, custom_color = Color(1, 1, 1), dir = Vector2.UP):
 	var laser = laser_scene.instantiate()
-	
-	# 1. Set the color and position BEFORE adding it to the tree 
-	# (so _ready() picks up the correct color immediately)
 	laser.laser_modulate = custom_color
+	laser.direction = dir
 	laser.position = pos
-	
-	# 2. Now add it to the scene tree
 	$Lasers.add_child(laser)
 
 func _on_powerup_timer_timeout():

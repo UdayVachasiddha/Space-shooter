@@ -110,6 +110,10 @@
 - [x] **Chrono-Convergence Matrix**: Added quantum milestone tick markers (`α 25%`, `β 50%`, `γ 75%`, `Ω 100%`) on an event-horizon cyan/emerald gradient bar.
 - [x] **Anomalous Subroutines**: Rebranded powerups to `VOID HARMONIC SHIELD`, `TEMPORAL ACCELERATOR`, `DIMENSIONAL SCATTER`, and `SINGULARITY CHARGE`.
 
+### 15. Angled Triple Spread Shot
+- [x] **Fanned Spread Trajectories**: Upgraded green Spread Fire powerup (`DIMENSIONAL SCATTER`) so that the center laser shoots straight (`Vector2.UP`), the left wing laser shoots slightly left (`Vector2.UP.rotated(-0.22)`, ~12.6°), and the right wing laser shoots slightly right (`Vector2.UP.rotated(+0.22)`, ~12.6°).
+- [x] **Laser Rotation & Despawn Bounds**: Updated `Scenes/laser.gd` to rotate visual sprite and collision shape to match its firing trajectory (`rotation = direction.angle() + PI / 2.0`) and handle multi-axis movement and screen despawn.
+
 ---
 
 ## 📂 Currently Active / Working Files
