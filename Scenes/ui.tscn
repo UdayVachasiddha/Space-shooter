@@ -1,48 +1,144 @@
-[gd_scene load_steps=3 format=3 uid="uid://6k2t8yyhpvx8"]
+[gd_scene load_steps=7 format=3 uid="uid://6k2t8yyhpvx8"]
 
 [ext_resource type="Script" path="res://Scenes/ui.gd" id="1_k6eth"]
-[ext_resource type="FontFile" uid="uid://f08gmc54tocy" path="res://Graphics/Bonus/kenvector_future.ttf" id="1_wrsmb"]
+[ext_resource type="FontFile" uid="uid://f08gmc54tocy" path="res://Graphics/Bonus/kenvector_future.ttf" id="2_font"]
+[ext_resource type="FontFile" uid="uid://un6s1cswag8b" path="res://Graphics/Bonus/Inter.ttf" id="3_font_inter"]
+[ext_resource type="Texture2D" uid="uid://bliwfy3cec50w" path="res://Graphics/PNG/UI/playerLife1_red.png" id="4_life"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_pod"]
+content_margin_left = 12.0
+content_margin_top = 8.0
+content_margin_right = 12.0
+content_margin_bottom = 8.0
+bg_color = Color(0.03, 0.05, 0.1, 0.88)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0, 0.75, 1, 0.5)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+shadow_color = Color(0, 0, 0, 0.5)
+shadow_size = 6
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_score"]
+content_margin_left = 16.0
+content_margin_top = 6.0
+content_margin_right = 16.0
+content_margin_bottom = 8.0
+bg_color = Color(0.02, 0.04, 0.09, 0.9)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0, 0.78, 1, 0.45)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+shadow_color = Color(0, 0, 0, 0.6)
+shadow_size = 8
 
 [node name="UI" type="CanvasLayer" groups=["ui"]]
+layer = 5
 script = ExtResource("1_k6eth")
 
-[node name="Label" type="Label" parent="."]
-anchors_preset = 5
-anchor_left = 0.5
-anchor_right = 0.5
-offset_left = -18.0
-offset_right = 18.0
-offset_bottom = 23.0
-grow_horizontal = 2
-size_flags_horizontal = 0
-size_flags_vertical = 0
-theme_override_colors/font_color = Color(0.752941, 0.8, 0.996078, 1)
-theme_override_fonts/font = ExtResource("1_wrsmb")
-theme_override_font_sizes/font_size = 50
-text = "0"
+[node name="PilotStatusPod" type="PanelContainer" parent="."]
+offset_left = 20.0
+offset_top = 16.0
+offset_right = 210.0
+offset_bottom = 74.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_pod")
 
-[node name="MarginContainer" type="MarginContainer" parent="."]
-anchors_preset = 2
-anchor_top = 1.0
-anchor_bottom = 1.0
-offset_left = 18.0
-offset_top = -82.0001
-offset_right = 718.0
-offset_bottom = 168.0
-grow_vertical = 0
-scale = Vector2(1.66363, 1.34415)
-theme_override_constants/margin_left = 10
-theme_override_constants/margin_bottom = 10
+[node name="VBoxContainer" type="VBoxContainer" parent="PilotStatusPod"]
+layout_mode = 2
+theme_override_constants/separation = 4
 
-[node name="HBoxContainer" type="HBoxContainer" parent="MarginContainer"]
+[node name="Header" type="HBoxContainer" parent="PilotStatusPod/VBoxContainer"]
+layout_mode = 2
+
+[node name="HullLabel" type="Label" parent="PilotStatusPod/VBoxContainer/Header"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.3, 0.85, 1, 0.95)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 10
+text = "HULL INTEGRITY"
+
+[node name="ShipTag" type="Label" parent="PilotStatusPod/VBoxContainer/Header"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.65, 0.75, 0.85, 0.7)
+theme_override_fonts/font = ExtResource("3_font_inter")
+theme_override_font_sizes/font_size = 9
+text = "STANDARD"
+
+[node name="HealthContainer" type="HBoxContainer" parent="PilotStatusPod/VBoxContainer"]
 layout_mode = 2
 theme_override_constants/separation = 10
 
+[node name="Life1" type="TextureRect" parent="PilotStatusPod/VBoxContainer/HealthContainer"]
+custom_minimum_size = Vector2(30, 24)
+layout_mode = 2
+texture = ExtResource("4_life")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Life2" type="TextureRect" parent="PilotStatusPod/VBoxContainer/HealthContainer"]
+custom_minimum_size = Vector2(30, 24)
+layout_mode = 2
+texture = ExtResource("4_life")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Life3" type="TextureRect" parent="PilotStatusPod/VBoxContainer/HealthContainer"]
+custom_minimum_size = Vector2(30, 24)
+layout_mode = 2
+texture = ExtResource("4_life")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="ScorePod" type="PanelContainer" parent="."]
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -140.0
+offset_top = 12.0
+offset_right = 140.0
+offset_bottom = 72.0
+grow_horizontal = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_score")
+
+[node name="VBoxContainer" type="VBoxContainer" parent="ScorePod"]
+layout_mode = 2
+theme_override_constants/separation = 2
+alignment = 1
+
+[node name="ScoreHeader" type="Label" parent="ScorePod/VBoxContainer"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.25, 0.85, 1, 0.9)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 10
+text = "SCORE // MISSION"
+horizontal_alignment = 1
+
+[node name="Label" type="Label" parent="ScorePod/VBoxContainer"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.98, 1, 1)
+theme_override_colors/font_shadow_color = Color(0, 0.8, 1, 0.4)
+theme_override_constants/shadow_offset_x = 0
+theme_override_constants/shadow_offset_y = 1
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 22
+text = "0"
+horizontal_alignment = 1
+
 [node name="PowerupContainer" type="VBoxContainer" parent="."]
-offset_left = 24.0
-offset_top = 24.0
-offset_right = 230.0
-offset_bottom = 220.0
+offset_left = 20.0
+offset_top = 84.0
+offset_right = 226.0
+offset_bottom = 280.0
 theme_override_constants/separation = 8
 
 [node name="ScoreTimer" type="Timer" parent="."]

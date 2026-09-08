@@ -10,6 +10,32 @@
 
 ---
 
+## [2026-09-08] - Feature Overhaul: Cockpit Telemetry HUD, Pilot Status Pod & UI Modernization
+- **Files**: `Scenes/Story/story_hud.tscn`, `Scenes/Story/story_hud.gd`, `Scenes/Story/dialogue_box.tscn`, `Scenes/Story/dialogue_box.gd`, `Scenes/ui.tscn`, `Scenes/ui.gd`
+- **Features**:
+  - **Dedicated Pilot Status Pod (`HULL INTEGRITY`)**:
+    - Relocated player lives from the bottom-left corner to a dedicated top-left cockpit panel (`X = 20, Y = 16`), completely eliminating the visual bug where the dialogue box covered the player lives.
+    - Replaced stretched texture scaling with 3 native-aspect armor cells (`playerLife1_red.png` at 30×24px).
+    - Added holographic lost-armor state: depleted health cells display a dimmed wireframe silhouette (`modulate = Color(0.2, 0.25, 0.35, 0.3)`) rather than disappearing abruptly.
+    - Stacked `PowerupContainer` cleanly below the status pod (`X = 20, Y = 84`).
+  - **Tactical Cockpit Telemetry HUD (Story Mode)**:
+    - Replaced floating text with a unified, dark glassmorphism cockpit telemetry panel (540×92px, centered at `X = 640, Y = 12`).
+    - Chapter Title (`CHAPTER 1: THE MAIDEN FLIGHT`) with cyan sci-fi glow.
+    - Epoch pill badge (`[ EPOCH 001 // TRAINING ]`) in amber gold.
+    - Dynamic biometrics row featuring an animated pulsing heartbeat indicator (`♥ 140 BPM [STRESSED]`), transitioning to flatline (`○ 000 BPM [SIMULATOR OFFLINE]`) in Chapter 3+.
+    - Tactical Convergence Bar (500×16px) with glowing emerald-cyan neon fill and centered monospace progress readout.
+  - **Sovereign Leviathan Dreadnought Boss Bar**:
+    - Styled with heavy warship threat frame (`⚠ OMEGA THREAT // SOVEREIGN LEVIATHAN`), deep crimson border, and prominent 660px armor health bar.
+  - **Holographic Dialogue Box Polish**:
+    - Added live transmission frequency banner: `● LIVE COMM // QUANTUM RELAY` with animated pulsing green telemetry dot.
+    - Added breathing glow animation to `[ SPACE / CLICK ] ADVANCE ▶` prompt when awaiting player input.
+    - Elevated panel margin to avoid any visual collision with player status or bottom screen edges.
+  - **Arcade Mode HUD Alignment**:
+    - Modernized `Scenes/ui.tscn` to use the exact same top-left Pilot Status Pod and powerup stack.
+    - Upgraded raw score label into a sleek top-center cockpit panel (`SCORE // MISSION` + formatted neon score readout).
+
+---
+
 ## [2026-09-08] - Feature Overhaul: Immersive Character Portraits, Emotionally Resonant Dialogue & Paced Gameplay
 - **Files**: `Graphics/PNG/Portraits/*` (`cole_portrait.jpg`, `reyes_portrait.jpg`, `aria_portrait.jpg`), `Scenes/Story/dialogue_box.tscn`, `Scenes/Story/dialogue_box.gd`, `Scenes/Story/radio_chatter.tscn`, `Scenes/Story/radio_chatter.gd`, `Scenes/Story/story_data.gd`, `Scenes/Story/story_level.gd`
 - **Features**:

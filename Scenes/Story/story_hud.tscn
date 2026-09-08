@@ -1,25 +1,72 @@
-[gd_scene load_steps=8 format=3 uid="uid://b1storyhud"]
+[gd_scene load_steps=9 format=3 uid="uid://b1storyhud"]
 
 [ext_resource type="Script" path="res://Scenes/Story/story_hud.gd" id="1_hud"]
 [ext_resource type="FontFile" uid="uid://f08gmc54tocy" path="res://Graphics/Bonus/kenvector_future.ttf" id="2_font"]
 [ext_resource type="FontFile" uid="uid://un6s1cswag8b" path="res://Graphics/Bonus/Inter.ttf" id="3_font_inter"]
+[ext_resource type="Texture2D" uid="uid://bliwfy3cec50w" path="res://Graphics/PNG/UI/playerLife1_red.png" id="4_life"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_pod"]
+content_margin_left = 12.0
+content_margin_top = 8.0
+content_margin_right = 12.0
+content_margin_bottom = 8.0
+bg_color = Color(0.03, 0.05, 0.1, 0.88)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0, 0.75, 1, 0.5)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+shadow_color = Color(0, 0, 0, 0.5)
+shadow_size = 6
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_cockpit"]
+content_margin_left = 16.0
+content_margin_top = 8.0
+content_margin_right = 16.0
+content_margin_bottom = 10.0
+bg_color = Color(0.02, 0.04, 0.09, 0.9)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0, 0.78, 1, 0.45)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+shadow_color = Color(0, 0, 0, 0.6)
+shadow_size = 8
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_conv_bg"]
-bg_color = Color(0.08, 0.1, 0.16, 0.8)
+bg_color = Color(0.06, 0.09, 0.15, 0.9)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.18, 0.3, 0.45, 0.5)
 corner_radius_top_left = 4
 corner_radius_top_right = 4
 corner_radius_bottom_right = 4
 corner_radius_bottom_left = 4
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_conv_fill"]
-bg_color = Color(0.1, 0.85, 0.6, 0.9)
-corner_radius_top_left = 4
-corner_radius_top_right = 4
-corner_radius_bottom_right = 4
-corner_radius_bottom_left = 4
+bg_color = Color(0.05, 0.88, 0.65, 0.95)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_boss_bg"]
-bg_color = Color(0.15, 0.05, 0.08, 0.85)
+bg_color = Color(0.15, 0.04, 0.07, 0.9)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.9, 0.2, 0.3, 0.6)
 corner_radius_top_left = 6
 corner_radius_top_right = 6
 corner_radius_bottom_right = 6
@@ -27,61 +74,136 @@ corner_radius_bottom_left = 6
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_boss_fill"]
 bg_color = Color(0.95, 0.15, 0.25, 0.95)
-corner_radius_top_left = 6
-corner_radius_top_right = 6
-corner_radius_bottom_right = 6
-corner_radius_bottom_left = 6
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
 
 [node name="StoryHUD" type="CanvasLayer" groups=["ui"]]
 layer = 5
 script = ExtResource("1_hud")
 
-[node name="TopContainer" type="MarginContainer" parent="."]
+[node name="PilotStatusPod" type="PanelContainer" parent="."]
+offset_left = 20.0
+offset_top = 16.0
+offset_right = 210.0
+offset_bottom = 74.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_pod")
+
+[node name="VBoxContainer" type="VBoxContainer" parent="PilotStatusPod"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Header" type="HBoxContainer" parent="PilotStatusPod/VBoxContainer"]
+layout_mode = 2
+
+[node name="HullLabel" type="Label" parent="PilotStatusPod/VBoxContainer/Header"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.3, 0.85, 1, 0.95)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 10
+text = "HULL INTEGRITY"
+
+[node name="ShipTag" type="Label" parent="PilotStatusPod/VBoxContainer/Header"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.65, 0.75, 0.85, 0.7)
+theme_override_fonts/font = ExtResource("3_font_inter")
+theme_override_font_sizes/font_size = 9
+text = "ECHO-ZERO"
+
+[node name="HealthContainer" type="HBoxContainer" parent="PilotStatusPod/VBoxContainer"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Life1" type="TextureRect" parent="PilotStatusPod/VBoxContainer/HealthContainer"]
+custom_minimum_size = Vector2(30, 24)
+layout_mode = 2
+texture = ExtResource("4_life")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Life2" type="TextureRect" parent="PilotStatusPod/VBoxContainer/HealthContainer"]
+custom_minimum_size = Vector2(30, 24)
+layout_mode = 2
+texture = ExtResource("4_life")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Life3" type="TextureRect" parent="PilotStatusPod/VBoxContainer/HealthContainer"]
+custom_minimum_size = Vector2(30, 24)
+layout_mode = 2
+texture = ExtResource("4_life")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="TopContainer" type="PanelContainer" parent="."]
 anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5
-offset_left = -300.0
-offset_top = 16.0
-offset_right = 300.0
-offset_bottom = 120.0
+offset_left = -270.0
+offset_top = 12.0
+offset_right = 270.0
+offset_bottom = 104.0
 grow_horizontal = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_cockpit")
 
 [node name="VBoxContainer" type="VBoxContainer" parent="TopContainer"]
 layout_mode = 2
 theme_override_constants/separation = 4
 alignment = 1
 
-[node name="ChapterTitle" type="Label" parent="TopContainer/VBoxContainer"]
+[node name="TitleRow" type="HBoxContainer" parent="TopContainer/VBoxContainer"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.25, 0.85, 1, 1)
-theme_override_fonts/font = ExtResource("2_font")
-theme_override_font_sizes/font_size = 18
-text = "CHAPTER 1: THE MAIDEN FLIGHT"
-horizontal_alignment = 1
-
-[node name="EpochLabel" type="Label" parent="TopContainer/VBoxContainer"]
-layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.85, 0.3, 0.9)
-theme_override_fonts/font = ExtResource("3_font_inter")
-theme_override_font_sizes/font_size = 13
-text = "[ EPOCH 001 // MATRIX TRAINING ]"
-horizontal_alignment = 1
-
-[node name="BpmLabel" type="Label" parent="TopContainer/VBoxContainer"]
-layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.4, 0.4, 1)
-theme_override_fonts/font = ExtResource("3_font_inter")
-theme_override_font_sizes/font_size = 13
-text = "BIOMETRICS: 140 BPM [STRESSED]"
-horizontal_alignment = 1
-
-[node name="ConvergenceContainer" type="HBoxContainer" parent="TopContainer/VBoxContainer"]
-layout_mode = 2
-theme_override_constants/separation = 12
+theme_override_constants/separation = 8
 alignment = 1
 
-[node name="ProgressBar" type="ProgressBar" parent="TopContainer/VBoxContainer/ConvergenceContainer"]
-custom_minimum_size = Vector2(280, 10)
+[node name="ChapterTitle" type="Label" parent="TopContainer/VBoxContainer/TitleRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.2, 0.9, 1, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 14
+text = "CHAPTER 1: THE MAIDEN FLIGHT"
+
+[node name="Dot" type="Label" parent="TopContainer/VBoxContainer/TitleRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.4, 0.55, 0.7, 0.6)
+theme_override_fonts/font = ExtResource("3_font_inter")
+theme_override_font_sizes/font_size = 11
+text = "•"
+
+[node name="EpochLabel" type="Label" parent="TopContainer/VBoxContainer/TitleRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.82, 0.32, 0.95)
+theme_override_fonts/font = ExtResource("3_font_inter")
+theme_override_font_sizes/font_size = 11
+text = "[ EPOCH 001 // TRAINING ]"
+
+[node name="BiometricsRow" type="HBoxContainer" parent="TopContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_constants/separation = 6
+alignment = 1
+
+[node name="BpmIcon" type="Label" parent="TopContainer/VBoxContainer/BiometricsRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.35, 0.4, 1)
+theme_override_fonts/font = ExtResource("3_font_inter")
+theme_override_font_sizes/font_size = 11
+text = "♥"
+
+[node name="BpmLabel" type="Label" parent="TopContainer/VBoxContainer/BiometricsRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.45, 0.45, 1)
+theme_override_fonts/font = ExtResource("3_font_inter")
+theme_override_font_sizes/font_size = 11
+text = "BIOMETRICS: 140 BPM [STRESSED]"
+
+[node name="ConvergenceWrapper" type="MarginContainer" parent="TopContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_constants/margin_top = 2
+
+[node name="ProgressBar" type="ProgressBar" parent="TopContainer/VBoxContainer/ConvergenceWrapper"]
+custom_minimum_size = Vector2(500, 16)
 layout_mode = 2
 size_flags_vertical = 4
 theme_override_styles/background = SubResource("StyleBoxFlat_conv_bg")
@@ -89,64 +211,64 @@ theme_override_styles/fill = SubResource("StyleBoxFlat_conv_fill")
 value = 45.0
 show_percentage = false
 
-[node name="ConvergenceVal" type="Label" parent="TopContainer/VBoxContainer/ConvergenceContainer"]
+[node name="ConvergenceVal" type="Label" parent="TopContainer/VBoxContainer/ConvergenceWrapper"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.2, 1, 0.7, 1)
+theme_override_colors/font_color = Color(1, 1, 1, 0.95)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.8)
+theme_override_constants/shadow_offset_x = 1
+theme_override_constants/shadow_offset_y = 1
 theme_override_fonts/font = ExtResource("2_font")
-theme_override_font_sizes/font_size = 11
+theme_override_font_sizes/font_size = 9
 text = "CONVERGENCE: 45.0%"
+horizontal_alignment = 1
+vertical_alignment = 1
 
-[node name="BossHealthContainer" type="MarginContainer" parent="."]
+[node name="BossHealthContainer" type="PanelContainer" parent="."]
 visible = false
 anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5
 offset_left = -340.0
-offset_top = 110.0
+offset_top = 112.0
 offset_right = 340.0
-offset_bottom = 155.0
+offset_bottom = 166.0
 grow_horizontal = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_boss_bg")
 
 [node name="VBoxContainer" type="VBoxContainer" parent="BossHealthContainer"]
 layout_mode = 2
 theme_override_constants/separation = 4
 
-[node name="BossName" type="Label" parent="BossHealthContainer/VBoxContainer"]
+[node name="Header" type="HBoxContainer" parent="BossHealthContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_constants/separation = 10
+alignment = 1
+
+[node name="ThreatLabel" type="Label" parent="BossHealthContainer/VBoxContainer/Header"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.4, 0.3, 1)
+theme_override_fonts/font = ExtResource("3_font_inter")
+theme_override_font_sizes/font_size = 11
+text = "⚠ OMEGA THREAT"
+
+[node name="BossName" type="Label" parent="BossHealthContainer/VBoxContainer/Header"]
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.3, 0.4, 1)
 theme_override_fonts/font = ExtResource("2_font")
-theme_override_font_sizes/font_size = 13
+theme_override_font_sizes/font_size = 12
 text = "SOVEREIGN LEVIATHAN // FLAGSHIP DREADNOUGHT"
-horizontal_alignment = 1
 
 [node name="BossProgressBar" type="ProgressBar" parent="BossHealthContainer/VBoxContainer"]
-custom_minimum_size = Vector2(680, 12)
+custom_minimum_size = Vector2(660, 14)
 layout_mode = 2
 theme_override_styles/background = SubResource("StyleBoxFlat_boss_bg")
 theme_override_styles/fill = SubResource("StyleBoxFlat_boss_fill")
 value = 100.0
 show_percentage = false
 
-[node name="MarginContainer" type="MarginContainer" parent="."]
-anchors_preset = 2
-anchor_top = 1.0
-anchor_bottom = 1.0
-offset_left = 18.0
-offset_top = -82.0
-offset_right = 718.0
-offset_bottom = 168.0
-grow_vertical = 0
-scale = Vector2(1.66, 1.34)
-theme_override_constants/margin_left = 10
-theme_override_constants/margin_bottom = 10
-
-[node name="HBoxContainer" type="HBoxContainer" parent="MarginContainer"]
-layout_mode = 2
-theme_override_constants/separation = 10
-
 [node name="PowerupContainer" type="VBoxContainer" parent="."]
-offset_left = 24.0
-offset_top = 24.0
-offset_right = 230.0
-offset_bottom = 220.0
+offset_left = 20.0
+offset_top = 84.0
+offset_right = 226.0
+offset_bottom = 280.0
 theme_override_constants/separation = 8

@@ -12,6 +12,8 @@ signal line_finished
 @onready var speaker_tag_label = $PanelContainer/MarginContainer/MainHBox/TextVBox/Header/SpeakerTag
 @onready var content_label: RichTextLabel = $PanelContainer/MarginContainer/MainHBox/TextVBox/ContentLabel
 @onready var prompt_label = $PanelContainer/MarginContainer/MainHBox/TextVBox/Footer/PromptLabel
+@onready var live_dot = $PanelContainer/MarginContainer/MainHBox/TextVBox/ChannelBar/LiveDot
+@onready var channel_label = $PanelContainer/MarginContainer/MainHBox/TextVBox/ChannelBar/ChannelLabel
 @onready var beep_sound = $AudioStreamPlayer
 
 const StoryData = preload("res://Scenes/Story/story_data.gd")
@@ -23,6 +25,7 @@ var is_typing: bool = false
 var full_raw_text: String = ""
 var total_visible_chars: int = 0
 var current_char_count: int = 0
+var pulse_time: float = 0.0
 var char_timer: float = 0.0
 var char_interval: float = 0.022
 var auto_dismiss_timer: float = 0.0
@@ -148,6 +151,17 @@ func display_current_line():
 func _process(delta):
 	if not is_active:
 		return
+		
+	pulse_time += delta
+	if live_dot:
+		var blink = (sin(pulse_time * 7.0) + 1.0) * 0.5
+		live_dot.modulate = Color(0.2, 1.0, 0.5, 0.4 + blink * 0.6)
+		
+	if not is_typing:
+		var breath = (sin(pulse_time * 4.5) + 1.0) * 0.5
+		prompt_label.modulate.a = 0.55 + breath * 0.45
+	else:
+		prompt_label.modulate.a = 0.85
 		
 	if is_typing:
 		char_timer += delta

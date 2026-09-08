@@ -93,6 +93,13 @@
 - [x] **Deep Emotional Resonance**: Script overhaul across all 5 chapters introducing Cole's lost daughter Maya, Reyes's burden, and A.R.I.A.'s awakening into compassion and self-sacrifice.
 - [x] **Extended Gameplay Pacing & Mid-Flight Banter**: Tuned convergence to ~1.5 - 2.5 minutes per level, adding non-blocking queued radio banter milestones at 25%, 50%, and 75% convergence, plus Chapter 5 Sovereign Leviathan phase callouts.
 
+### 12. Cockpit Telemetry HUD, Pilot Status Pod & UI Modernization
+- [x] **Top-Left Pilot Status Pod (`HULL INTEGRITY`)**: Relocated player life indicators to top-left (`X = 20, Y = 16`), resolving the overlap bug where the dialogue box covered the ship icons. Display 3 native-scale armor cells with dimmed holographic wireframes for lost armor.
+- [x] **Tactical Cockpit Telemetry HUD**: Upgraded top story HUD with a dark glassmorphism panel (540×92px) featuring cyan chapter title, amber epoch chip, animated heartbeat/biometrics pulse, and wide emerald-cyan convergence bar.
+- [x] **Dreadnought Boss Bar**: Overhauled Sovereign Leviathan HP bar with omega threat warning and heavy crimson dreadnought styling.
+- [x] **Dialogue Box Polish**: Added live transmission beacon (`● LIVE COMM // QUANTUM RELAY`) and breathing advance prompt glow (`[SPACE / CLICK] ADVANCE ▶`).
+- [x] **Arcade HUD Alignment**: Modernized `Scenes/ui.tscn` with identical pilot status pod and sleek top-center score panel (`SCORE // MISSION`).
+
 ---
 
 ## 📂 Currently Active / Working Files
