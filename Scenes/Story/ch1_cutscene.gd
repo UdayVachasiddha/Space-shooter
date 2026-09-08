@@ -58,7 +58,7 @@ func play_cutscene(target_player: CharacterBody2D, dialogue_box: Control, glitch
 	
 	# 3. Cole's panic dialogue line
 	var cole_lines = [
-		{"speaker": "COLE", "emotion": "PANICKED", "shake": true, "text": "Wait—a rogue comet! Thrusters aren't responding! SARAH, I CAN'T TURN—"}
+		{"speaker": "COLE", "emotion": "PANICKED", "shake": true, "text": "Wait—a rogue asteroid! Thrusters aren't responding! SARAH, I CAN'T TURN—"}
 	]
 	dialogue_box.start_dialogue(cole_lines)
 	
@@ -125,7 +125,7 @@ func play_cutscene(target_player: CharacterBody2D, dialogue_box: Control, glitch
 	await get_tree().create_timer(0.8).timeout
 	
 	var aria_lines = [
-		{"speaker": "ARIA", "emotion": "CALCULATING", "text": "Fatal impact detected. Model parity zeroed. Rewinding simulation to Epoch 042."}
+		{"speaker": "ARIA", "emotion": "CALCULATING", "text": "Fatal kinetic impact. Carrier signal dropped. Neural state stored. Rewinding epoch to 042."}
 	]
 	dialogue_box.start_dialogue(aria_lines)
 	

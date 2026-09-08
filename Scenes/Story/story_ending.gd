@@ -65,8 +65,8 @@ func _play_act_2_real_world():
 	fade_in.tween_property(real_life_panel, "modulate:a", 1.0, 0.5)
 	
 	comms_box.start_dialogue([
-		{"speaker": "REYES", "emotion": "TENDER", "text": "Neural upload confirmed. Sector 4 missile rail cleared. Cole... this is for real now. No restarts."},
-		{"speaker": "COLE", "emotion": "RESOLUTE", "text": "Every asteroid. Every turn. Every second. I know the way. Goodbye, Sarah. Tell Maya... her dad saved the stars."}
+		{"speaker": "REYES", "emotion": "TENDER", "text": "Neural upload confirmed. Sector 4 hypersonic missile armed on the rail. Cole... this is the real world now. One shot. No restarts."},
+		{"speaker": "COLE", "emotion": "RESOLUTE", "text": "Every meteor. Every turn. Every second. I know the way. Goodbye, Sarah. Tell Maya... her dad kept his promise."}
 	])
 	
 	comms_box.dialogue_finished.connect(func():

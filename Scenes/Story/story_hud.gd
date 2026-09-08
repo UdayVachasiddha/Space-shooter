@@ -76,8 +76,26 @@ func setup_chapter(chapter_num: int, title: String, epoch: String):
 	if epoch_label:
 		epoch_label.text = "[ %s // VOID RECON ]" % epoch
 	
-	if chapter_num >= 3:
-		is_flatline = true
+	if chapter_num >= 4:
+		set_flatline_state(true)
+	elif chapter_num == 3:
+		# Chapter 3 begins with severe physiological stress and telemetry desync before the revelation
+		is_flatline = false
+		if bpm_label:
+			bpm_label.text = "BIOMETRICS: 168 BPM [ARRHYTHMIA / SENSOR DESYNC]"
+			bpm_label.modulate = Color(1.0, 0.3, 0.3, 1.0)
+		if bpm_icon:
+			bpm_icon.text = "♥"
+			bpm_icon.modulate = Color(1.0, 0.2, 0.2, 1.0)
+	else:
+		set_flatline_state(false)
+		
+	set_convergence(0.0)
+
+func set_flatline_state(flatline: bool):
+	_ensure_nodes()
+	is_flatline = flatline
+	if is_flatline:
 		if bpm_label:
 			bpm_label.text = "NEURAL PARITY: 000 BPM [SIMULATION ECHO]"
 			bpm_label.modulate = Color(0.5, 0.7, 0.85, 0.8)
@@ -85,15 +103,12 @@ func setup_chapter(chapter_num: int, title: String, epoch: String):
 			bpm_icon.text = "○"
 			bpm_icon.modulate = Color(0.45, 0.65, 0.8, 0.7)
 	else:
-		is_flatline = false
 		if bpm_label:
 			bpm_label.text = "NEURAL COHERENCE: 140 BPM [STRESSED]"
 			bpm_label.modulate = Color(1.0, 0.45, 0.45, 1.0)
 		if bpm_icon:
 			bpm_icon.text = "♥"
 			bpm_icon.modulate = Color(1.0, 0.35, 0.4, 1.0)
-		
-	set_convergence(0.0)
 
 func _process(delta):
 	mystery_time += delta

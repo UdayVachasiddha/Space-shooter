@@ -175,9 +175,7 @@ func _trigger_chapter_3_revelation():
 	if mid_lines.size() > 0:
 		dialogue_box.start_dialogue(mid_lines)
 		dialogue_box.dialogue_finished.connect(func():
-			hud.is_flatline = true
-			hud.bpm_label.text = "BIOMETRICS: 000 BPM [SIMULATOR DISABLED]"
-			hud.bpm_label.modulate = Color(0.6, 0.7, 0.8, 0.8)
+			hud.set_flatline_state(true)
 			
 			# Brief grace period before combat resumes
 			await get_tree().create_timer(1.2).timeout
@@ -288,11 +286,18 @@ func _handle_model_failure():
 	death_effect.play_death()
 	
 	death_effect.death_finished.connect(func():
-		# Epoch Reset Sequence
-		var fail_lines = [
-			{"speaker": "ARIA", "emotion": "CALCULATING", "text": "CRITICAL PARITY FAILURE: Hull destroyed. Epoch reset mandated."},
-			{"speaker": "REYES", "emotion": "DESPERATE", "text": "Hold on, Cole... rewinding simulation state now!"}
-		]
+		# Epoch Reset Sequence (adaptive before/after AI revelation)
+		var fail_lines: Array = []
+		if chapter_index < 3 or (chapter_index == 3 and not mid_event_triggered):
+			fail_lines = [
+				{"speaker": "ARIA", "emotion": "CALCULATING", "text": "CRITICAL HULL INTEGRITY LOST. SIGNAL CARRIER DROPPED."},
+				{"speaker": "REYES", "emotion": "DESPERATE", "text": "Cole?! Cole, respond! Medical telemetry is dropping... emergency neuro-link reboot!"}
+			]
+		else:
+			fail_lines = [
+				{"speaker": "ARIA", "emotion": "CALCULATING", "text": "MODEL LOSS THRESHOLD EXCEEDED: Model parity zeroed."},
+				{"speaker": "REYES", "emotion": "DESPERATE", "text": "Rebooting neural matrix. Hold on, Cole... reloading epoch."}
+			]
 		dialogue_box.start_dialogue(fail_lines)
 		dialogue_box.dialogue_finished.connect(func():
 			await glitch_overlay.flash_whiteout(0.3, 0.2, 0.4)
