@@ -12,12 +12,13 @@
 ## 📌 Project Overview & Current Status
 
 - **Engine Version**: Godot Engine 4.7.2 Mono (Windows x64)
-- **Active Branch**: `SwitchToGodot4.7`
+- **Active Branch**: `gampeplay-dev`
 - **Current State**: 
   - Playable MVP fully migrated to Godot 4.7.
   - Zero debugger warnings, zero compilation errors.
   - Core movement, shooting, powerup, and meteor spawning systems operational.
   - All critical memory leaks (off-screen entities) resolved.
+  - Story campaign enhanced with character portraits, deep emotional dialogue, and in-flight milestone radio chatter.
 
 ---
 
@@ -86,14 +87,28 @@
 - [x] **Chapter 1 Rogue Comet Impact Cutscene (`Scenes/Story/ch1_cutscene.tscn`)**: Created dramatic in-game cinematic for Round 1 completion with thruster sputtering/sparks, siren alarm, Cole's panicked transmission, a 4.5x-scaled glowing rogue comet plunging into the ship, screen-shaking explosion (`add_trauma(1.0)`), digital CRT glitching, and A.R.I.A.'s protocol reset into Epoch 042.
 - [x] **Dynamic Ship Destruction & Death Animations (`Scenes/player_death_effect.tscn`, `Scenes/enemy_death_effect.tscn`)**: Created progressive 3-stage damage failure (`playerShip1_damage1.png` to `damage3.png`) with electrical sparks, smoke, and shuddering, followed by physical hull breakup into flying wreckage fragments (`wingRed_3`, `cockpitRed_1`, `engine1`, `gun01`) with multi-stage fireball explosion and camera shake. Applied to player in Endless and Story modes, and to enemy ships on destruction.
 
+### 11. Character Visual Avatars & Extended Narrative Pacing
+- [x] **Speaker Portrait Avatars**: Generated and integrated high-res portraits for Captain Cole Vance, Dr. Sarah Reyes, and A.R.I.A. with dynamic emotion/speaker glow borders and animated entrance pop in `dialogue_box.tscn`.
+- [x] **Top Radio Chatter Avatars**: Integrated 36x36px avatar thumbnail inside `radio_chatter.tscn` for in-flight radio communications.
+- [x] **Deep Emotional Resonance**: Script overhaul across all 5 chapters introducing Cole's lost daughter Maya, Reyes's burden, and A.R.I.A.'s awakening into compassion and self-sacrifice.
+- [x] **Extended Gameplay Pacing & Mid-Flight Banter**: Tuned convergence to ~1.5 - 2.5 minutes per level, adding non-blocking queued radio banter milestones at 25%, 50%, and 75% convergence, plus Chapter 5 Sovereign Leviathan phase callouts.
+
 ---
 
 ## 📂 Currently Active / Working Files
 
 | File | Purpose |
 | :--- | :--- |
+| [Graphics/PNG/Portraits/](file:///c:/Godot/Space%20shooter/Graphics/PNG/Portraits/) | Character visual portraits for Cole, Reyes, and A.R.I.A. |
 | [Scenes/Story/story_level.tscn](file:///c:/Godot/Space%20shooter/Scenes/Story/story_level.tscn) | Story gameplay arena orchestrating chapter milestones, spawners, and dialogue |
 | [Scenes/Story/story_level.gd](file:///c:/Godot/Space%20shooter/Scenes/Story/story_level.gd) | Story level logic driving convergence, voice barks, boss spawn, and transitions |
+| [Scenes/Story/dialogue_box.tscn](file:///c:/Godot/Space%20shooter/Scenes/Story/dialogue_box.tscn) | Narrative holographic comms HUD with portraits, BBCode, and typewriter text |
+| [Scenes/Story/dialogue_box.gd](file:///c:/Godot/Space%20shooter/Scenes/Story/dialogue_box.gd) | Dialogue box controller handling character portraits, emotion glow, and audio chatter |
+| [Scenes/Story/radio_chatter.tscn](file:///c:/Godot/Space%20shooter/Scenes/Story/radio_chatter.tscn) | Top-anchored in-flight transmission banner with avatar thumbnails |
+| [Scenes/Story/radio_chatter.gd](file:///c:/Godot/Space%20shooter/Scenes/Story/radio_chatter.gd) | Radio chatter animation and thumbnail controller |
+| [Scenes/Story/story_data.gd](file:///c:/Godot/Space%20shooter/Scenes/Story/story_data.gd) | Complete transcript and narrative database with milestone dialogues and BBCode |
+| [Scenes/Story/boss_mothership.tscn](file:///c:/Godot/Space%20shooter/Scenes/Story/boss_mothership.tscn) | Sovereign Leviathan flagship scene with modular hull, turrets, and core |
+| [Scenes/Story/boss_mothership.gd](file:///c:/Godot/Space%20shooter/Scenes/Story/boss_mothership.gd) | 3-phase boss AI with phase change signals connected to battle chatter |
 | [Scenes/Story/story_hud.tscn](file:///c:/Godot/Space%20shooter/Scenes/Story/story_hud.tscn) | Story HUD showing chapter info, biometrics (140 vs 000 BPM), convergence meter, and boss health |
 | [Scenes/Story/story_hud.gd](file:///c:/Godot/Space%20shooter/Scenes/Story/story_hud.gd) | Story HUD logic for convergence, biometrics, and boss HP |
 | [Scenes/Story/boss_mothership.tscn](file:///c:/Godot/Space%20shooter/Scenes/Story/boss_mothership.tscn) | Sovereign Leviathan flagship scene with modular hull, turrets, and core |

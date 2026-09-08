@@ -30,6 +30,10 @@ var mid_event_triggered: bool = false
 var boss_spawned: bool = false
 var active_boss: Node2D = null
 
+var triggered_milestones: Dictionary = {25: false, 50: false, 75: false}
+var radio_queue: Array[Dictionary] = []
+var is_broadcasting_queue: bool = false
+
 var combo_count: int = 0
 var combo_timer: float = 0.0
 const COMBO_TIMEOUT: float = 1.6
@@ -53,6 +57,10 @@ func _ready():
 	chapter_index = clampi(Global.current_story_chapter, 1, 5)
 	chapter_data = StoryData.CHAPTERS.get(chapter_index, StoryData.CHAPTERS[1])
 	target_score = chapter_data.get("target_score", 400)
+	
+	triggered_milestones = {25: false, 50: false, 75: false}
+	radio_queue.clear()
+	is_broadcasting_queue = false
 	
 	hud.setup_chapter(chapter_index, chapter_data.title, chapter_data.epoch)
 	hud._set_health(health)
@@ -92,8 +100,19 @@ func _on_progress_timer_timeout():
 	if not is_gameplay_active:
 		return
 	
-	# Passive convergence growth over time (approx 1.8% per second)
-	add_convergence(1.8)
+	# Paced passive convergence growth over time (~0.65% per second for ~1.5 - 2.5 min rounds)
+	add_convergence(0.65)
+	
+	# Milestone in-flight radio chatter
+	if convergence_pct >= 25.0 and not triggered_milestones[25]:
+		triggered_milestones[25] = true
+		_play_milestone_banter(25)
+	if convergence_pct >= 50.0 and not triggered_milestones[50]:
+		triggered_milestones[50] = true
+		_play_milestone_banter(50)
+	if convergence_pct >= 75.0 and not triggered_milestones[75]:
+		triggered_milestones[75] = true
+		_play_milestone_banter(75)
 	
 	# Chapter 3 Mid-Event check at 50%
 	if chapter_index == 3 and convergence_pct >= 50.0 and not mid_event_triggered:
@@ -119,6 +138,8 @@ func _check_chapter_completion():
 		return
 		
 	is_gameplay_active = false
+	radio_queue.clear()
+	is_broadcasting_queue = false
 	_pause_spawners()
 	_clear_all_hazards()
 	
@@ -187,14 +208,14 @@ func _spawn_chapter_5_boss():
 	# Broadcast war cry via top radio banner (non-blocking)
 	var boss_spawn_lines = chapter_data.get("boss_spawn", [])
 	if boss_spawn_lines.size() > 0:
-		var first = boss_spawn_lines[0]
-		radio_chatter.broadcast(first.get("speaker", "COLE"), first.get("text", ""), 3.5)
+		_queue_radio_lines(boss_spawn_lines)
 	
 	# Instantiate Sovereign Leviathan
 	active_boss = boss_scene.instantiate()
 	add_child(active_boss)
 	active_boss.health_changed.connect(hud.update_boss_health)
 	active_boss.boss_defeated.connect(_on_final_boss_defeated)
+	active_boss.phase_changed.connect(_on_boss_phase_changed)
 	hud.show_boss_bar("SOVEREIGN LEVIATHAN // FLAGSHIP DREADNOUGHT", active_boss.max_health)
 	
 	trigger_camera_shake(0.6)
@@ -229,8 +250,8 @@ func register_kill(pos: Vector2, base_points: int, kill_type: String):
 	var awarded_points = base_points * combo_count
 	current_chapter_score += awarded_points
 	
-	# Kills add to model convergence
-	var conv_bonus = 2.5 if kill_type == "ENEMY" else 1.2
+	# Kills add to model convergence (paced for longer, engaging rounds)
+	var conv_bonus = 1.8 if kill_type == "ENEMY" else 0.7
 	add_convergence(conv_bonus)
 	
 	var popup = popup_scene.instantiate()
@@ -273,6 +294,8 @@ func _on_meteor_collision():
 
 func _handle_model_failure():
 	is_gameplay_active = false
+	radio_queue.clear()
+	is_broadcasting_queue = false
 	_pause_spawners()
 	_clear_all_hazards()
 	Engine.time_scale = 1.0
@@ -298,12 +321,48 @@ func _handle_model_failure():
 		, CONNECT_ONE_SHOT)
 	, CONNECT_ONE_SHOT)
 
-func _check_voice_bark(trigger_type: String):
+func _check_voice_bark(trigger_type: String) -> void:
 	var in_game_lines = chapter_data.get("in_game", [])
 	for item in in_game_lines:
 		if item.get("trigger") == trigger_type:
-			radio_chatter.broadcast(item.speaker, item.text, 2.8)
+			_queue_radio_lines([item])
 			break
+
+func _queue_radio_lines(lines: Array) -> void:
+	for item in lines:
+		radio_queue.append(item)
+	if not is_broadcasting_queue:
+		_process_radio_queue()
+
+func _process_radio_queue() -> void:
+	if radio_queue.is_empty():
+		is_broadcasting_queue = false
+		return
+	if not is_gameplay_active and chapter_index != 5:
+		radio_queue.clear()
+		is_broadcasting_queue = false
+		return
+		
+	is_broadcasting_queue = true
+	var item = radio_queue.pop_front()
+	var duration: float = 3.4
+	radio_chatter.broadcast(item.get("speaker", "COLE"), item.get("text", ""), duration)
+	await get_tree().create_timer(duration + 0.4).timeout
+	_process_radio_queue()
+
+func _play_milestone_banter(pct: int) -> void:
+	var milestones = chapter_data.get("milestones", {})
+	if milestones.has(pct):
+		var lines = milestones[pct]
+		_queue_radio_lines(lines)
+
+func _on_boss_phase_changed(new_phase: int) -> void:
+	trigger_camera_shake(0.45)
+	glitch_overlay.flash_glitch(0.6, 0.3)
+	var boss_phases = chapter_data.get("boss_phases", {})
+	if boss_phases.has(new_phase):
+		var lines = boss_phases[new_phase]
+		_queue_radio_lines(lines)
 
 func _on_player_laser(pos, custom_color = Color(1, 1, 1)):
 	var laser = laser_scene.instantiate()

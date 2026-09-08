@@ -1,6 +1,7 @@
 extends Control
 
 @onready var panel = $Panel
+@onready var portrait_rect = $Panel/HBox/Portrait
 @onready var callsign_label = $Panel/HBox/Callsign
 @onready var radio_message_label = $Panel/HBox/RadioMessage
 @onready var audio_player = $AudioStreamPlayer
@@ -15,12 +16,24 @@ func _ready():
 	modulate.a = 0.0
 	hide()
 
-func broadcast(speaker_key: String, message: String, duration: float = 2.8):
+func broadcast(speaker_key: String, message: String, duration: float = 3.2):
 	var speaker_info = StoryData.SPEAKERS.get(speaker_key, StoryData.SPEAKERS["ARIA"])
 	
 	callsign_label.text = speaker_info.name + ":"
 	callsign_label.modulate = speaker_info.color
 	radio_message_label.text = message
+	
+	if speaker_info.has("portrait") and speaker_info.portrait:
+		portrait_rect.texture = speaker_info.portrait
+		portrait_rect.show()
+	else:
+		portrait_rect.hide()
+		
+	# Dynamic border tinting matching speaker
+	var p_style = panel.get_theme_stylebox("panel").duplicate() as StyleBoxFlat
+	if p_style:
+		p_style.border_color = speaker_info.color
+		panel.add_theme_stylebox_override("panel", p_style)
 	
 	if audio_player:
 		audio_player.pitch_scale = speaker_info.get("pitch", 1.0) * 1.2

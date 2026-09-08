@@ -1,15 +1,16 @@
-[gd_scene load_steps=5 format=3 uid="uid://b2dialoguebox"]
+[gd_scene load_steps=7 format=3 uid="uid://b2dialoguebox"]
 
 [ext_resource type="Script" path="res://Scenes/Story/dialogue_box.gd" id="1_diag"]
 [ext_resource type="FontFile" uid="uid://f08gmc54tocy" path="res://Graphics/Bonus/kenvector_future.ttf" id="2_font"]
 [ext_resource type="FontFile" uid="uid://un6s1cswag8b" path="res://Graphics/Bonus/Inter.ttf" id="3_font_inter"]
 [ext_resource type="AudioStream" uid="uid://b5hluvoregcnm" path="res://Audio/sfx_twoTone.ogg" id="4_sfx"]
+[ext_resource type="Texture2D" uid="uid://bliwfy3cec50w" path="res://Graphics/PNG/Portraits/cole_portrait.jpg" id="5_portrait_default"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_box"]
-content_margin_left = 22.0
-content_margin_top = 16.0
-content_margin_right = 22.0
-content_margin_bottom = 16.0
+content_margin_left = 18.0
+content_margin_top = 14.0
+content_margin_right = 20.0
+content_margin_bottom = 14.0
 bg_color = Color(0.03, 0.05, 0.1, 0.94)
 border_width_left = 2
 border_width_top = 2
@@ -23,6 +24,18 @@ corner_radius_bottom_left = 10
 shadow_color = Color(0, 0, 0, 0.6)
 shadow_size = 12
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_portrait"]
+bg_color = Color(0.05, 0.08, 0.14, 0.9)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.1, 0.85, 1, 0.75)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
 [node name="DialogueBox" type="Control"]
 layout_mode = 3
 anchors_preset = 15
@@ -34,16 +47,16 @@ mouse_filter = 2
 script = ExtResource("1_diag")
 
 [node name="PanelContainer" type="PanelContainer" parent="."]
-custom_minimum_size = Vector2(900, 175)
+custom_minimum_size = Vector2(980, 180)
 layout_mode = 1
 anchors_preset = 7
 anchor_left = 0.5
 anchor_top = 1.0
 anchor_right = 0.5
 anchor_bottom = 1.0
-offset_left = -450.0
+offset_left = -490.0
 offset_top = -215.0
-offset_right = 450.0
+offset_right = 490.0
 offset_bottom = -35.0
 grow_horizontal = 2
 grow_vertical = 0
@@ -52,63 +65,81 @@ theme_override_styles/panel = SubResource("StyleBoxFlat_box")
 [node name="MarginContainer" type="MarginContainer" parent="PanelContainer"]
 layout_mode = 2
 
-[node name="VBoxContainer" type="VBoxContainer" parent="PanelContainer/MarginContainer"]
+[node name="MainHBox" type="HBoxContainer" parent="PanelContainer/MarginContainer"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="PortraitPanel" type="PanelContainer" parent="PanelContainer/MarginContainer/MainHBox"]
+custom_minimum_size = Vector2(116, 116)
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_styles/panel = SubResource("StyleBoxFlat_portrait")
+
+[node name="PortraitRect" type="TextureRect" parent="PanelContainer/MarginContainer/MainHBox/PortraitPanel"]
+custom_minimum_size = Vector2(110, 110)
+layout_mode = 2
+texture = ExtResource("5_portrait_default")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="TextVBox" type="VBoxContainer" parent="PanelContainer/MarginContainer/MainHBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 6
+
+[node name="Header" type="HBoxContainer" parent="PanelContainer/MarginContainer/MainHBox/TextVBox"]
 layout_mode = 2
 theme_override_constants/separation = 10
 
-[node name="Header" type="HBoxContainer" parent="PanelContainer/MarginContainer/VBoxContainer"]
-layout_mode = 2
-theme_override_constants/separation = 10
-
-[node name="SpeakerName" type="Label" parent="PanelContainer/MarginContainer/VBoxContainer/Header"]
+[node name="SpeakerName" type="Label" parent="PanelContainer/MarginContainer/MainHBox/TextVBox/Header"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.0, 0.85, 1, 1)
 theme_override_fonts/font = ExtResource("2_font")
-theme_override_font_sizes/font_size = 18
+theme_override_font_sizes/font_size = 17
 text = "CAPT. COLE VANCE"
 
-[node name="EmotionBadge" type="Label" parent="PanelContainer/MarginContainer/VBoxContainer/Header"]
+[node name="EmotionBadge" type="Label" parent="PanelContainer/MarginContainer/MainHBox/TextVBox/Header"]
 layout_mode = 2
 theme_override_colors/font_color = Color(1.0, 0.45, 0.2, 1)
 theme_override_fonts/font = ExtResource("3_font_inter")
-theme_override_font_sizes/font_size = 14
+theme_override_font_sizes/font_size = 13
 text = "[PANICKED]"
 
-[node name="Separator" type="Label" parent="PanelContainer/MarginContainer/VBoxContainer/Header"]
+[node name="Separator" type="Label" parent="PanelContainer/MarginContainer/MainHBox/TextVBox/Header"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.4, 0.5, 0.6, 0.6)
 theme_override_fonts/font = ExtResource("3_font_inter")
 theme_override_font_sizes/font_size = 14
 text = "•"
 
-[node name="SpeakerTag" type="Label" parent="PanelContainer/MarginContainer/VBoxContainer/Header"]
+[node name="SpeakerTag" type="Label" parent="PanelContainer/MarginContainer/MainHBox/TextVBox/Header"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.7, 0.82, 0.95, 0.85)
 theme_override_fonts/font = ExtResource("3_font_inter")
-theme_override_font_sizes/font_size = 13
+theme_override_font_sizes/font_size = 12
 text = "PILOT // ECHO-ZERO"
 
-[node name="ContentLabel" type="RichTextLabel" parent="PanelContainer/MarginContainer/VBoxContainer"]
-custom_minimum_size = Vector2(850, 75)
+[node name="ContentLabel" type="RichTextLabel" parent="PanelContainer/MarginContainer/MainHBox/TextVBox"]
+custom_minimum_size = Vector2(790, 80)
 layout_mode = 2
 size_flags_vertical = 3
 theme_override_colors/default_color = Color(0.94, 0.96, 1, 1)
 theme_override_fonts/normal_font = ExtResource("3_font_inter")
-theme_override_font_sizes/normal_font_size = 18
+theme_override_font_sizes/normal_font_size = 17
 bbcode_enabled = true
 text = "Transmission content will appear here..."
 scroll_active = false
 
-[node name="Footer" type="HBoxContainer" parent="PanelContainer/MarginContainer/VBoxContainer"]
+[node name="Footer" type="HBoxContainer" parent="PanelContainer/MarginContainer/MainHBox/TextVBox"]
 layout_mode = 2
 alignment = 2
 
-[node name="PromptLabel" type="Label" parent="PanelContainer/MarginContainer/VBoxContainer/Footer"]
+[node name="PromptLabel" type="Label" parent="PanelContainer/MarginContainer/MainHBox/TextVBox/Footer"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.3, 0.75, 1, 0.8)
+theme_override_colors/font_color = Color(0.3, 0.75, 1, 0.85)
 theme_override_fonts/font = ExtResource("2_font")
 theme_override_font_sizes/font_size = 11
-text = "[SPACE / CLICK] ADVANCE"
+text = "[SPACE / CLICK] ADVANCE ▶"
 
 [node name="AudioStreamPlayer" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("4_sfx")

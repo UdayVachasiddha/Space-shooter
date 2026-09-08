@@ -5,11 +5,13 @@ signal dialogue_finished
 signal line_finished
 
 @onready var panel = $PanelContainer
-@onready var speaker_name_label = $PanelContainer/MarginContainer/VBoxContainer/Header/SpeakerName
-@onready var emotion_badge_label = $PanelContainer/MarginContainer/VBoxContainer/Header/EmotionBadge
-@onready var speaker_tag_label = $PanelContainer/MarginContainer/VBoxContainer/Header/SpeakerTag
-@onready var content_label: RichTextLabel = $PanelContainer/MarginContainer/VBoxContainer/ContentLabel
-@onready var prompt_label = $PanelContainer/MarginContainer/VBoxContainer/Footer/PromptLabel
+@onready var portrait_panel = $PanelContainer/MarginContainer/MainHBox/PortraitPanel
+@onready var portrait_rect = $PanelContainer/MarginContainer/MainHBox/PortraitPanel/PortraitRect
+@onready var speaker_name_label = $PanelContainer/MarginContainer/MainHBox/TextVBox/Header/SpeakerName
+@onready var emotion_badge_label = $PanelContainer/MarginContainer/MainHBox/TextVBox/Header/EmotionBadge
+@onready var speaker_tag_label = $PanelContainer/MarginContainer/MainHBox/TextVBox/Header/SpeakerTag
+@onready var content_label: RichTextLabel = $PanelContainer/MarginContainer/MainHBox/TextVBox/ContentLabel
+@onready var prompt_label = $PanelContainer/MarginContainer/MainHBox/TextVBox/Footer/PromptLabel
 @onready var beep_sound = $AudioStreamPlayer
 
 const StoryData = preload("res://Scenes/Story/story_data.gd")
@@ -71,6 +73,18 @@ func display_current_line():
 	speaker_name_label.modulate = speaker_info.color
 	speaker_tag_label.text = speaker_info.tag
 	
+	# Set portrait texture
+	if speaker_info.has("portrait") and speaker_info.portrait:
+		portrait_rect.texture = speaker_info.portrait
+		portrait_panel.show()
+	else:
+		portrait_panel.hide()
+		
+	# Subtle portrait entrance pop
+	portrait_rect.scale = Vector2(1.08, 1.08)
+	var p_tween = create_tween()
+	p_tween.tween_property(portrait_rect, "scale", Vector2.ONE, 0.18).set_trans(Tween.TRANS_SINE)
+	
 	# Apply emotion badge & theme
 	var emotion_color = EMOTION_COLORS.get(emotion, speaker_info.color)
 	if emotion != "":
@@ -80,10 +94,16 @@ func display_current_line():
 	else:
 		emotion_badge_label.hide()
 		
+	# Dynamic portrait border glow
+	var port_style = portrait_panel.get_theme_stylebox("panel").duplicate() as StyleBoxFlat
+	if port_style:
+		port_style.border_color = emotion_color
+		portrait_panel.add_theme_stylebox_override("panel", port_style)
+		
 	# Dynamic panel border tint based on emotional tone
 	var box_style = panel.get_theme_stylebox("panel").duplicate() as StyleBoxFlat
 	if box_style:
-		box_style.border_color = Color(emotion_color.r, emotion_color.g, emotion_color.b, 0.75)
+		box_style.border_color = Color(emotion_color.r, emotion_color.g, emotion_color.b, 0.8)
 		panel.add_theme_stylebox_override("panel", box_style)
 	
 	# Emotion-modulated audio chatter
@@ -94,7 +114,7 @@ func display_current_line():
 			char_interval = 0.016
 		"HEARTBROKEN", "GRIEF", "TENDER":
 			base_pitch *= 0.88
-			char_interval = 0.032
+			char_interval = 0.030
 		"SHOCKED":
 			base_pitch *= 1.15
 			char_interval = 0.02
@@ -123,7 +143,7 @@ func display_current_line():
 	if auto_dismiss:
 		prompt_label.text = "[INCOMING RADIO TRANSMISSION]"
 	else:
-		prompt_label.text = "[SPACE / CLICK] ADVANCE"
+		prompt_label.text = "[SPACE / CLICK] ADVANCE ▶"
 
 func _process(delta):
 	if not is_active:

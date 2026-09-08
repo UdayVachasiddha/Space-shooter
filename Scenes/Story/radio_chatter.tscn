@@ -1,16 +1,17 @@
-[gd_scene load_steps=5 format=3 uid="uid://c3radiochatter"]
+[gd_scene load_steps=6 format=3 uid="uid://c3radiochatter"]
 
 [ext_resource type="Script" path="res://Scenes/Story/radio_chatter.gd" id="1_radio"]
 [ext_resource type="FontFile" uid="uid://f08gmc54tocy" path="res://Graphics/Bonus/kenvector_future.ttf" id="2_font"]
 [ext_resource type="FontFile" uid="uid://un6s1cswag8b" path="res://Graphics/Bonus/Inter.ttf" id="3_font_inter"]
 [ext_resource type="AudioStream" uid="uid://b5hluvoregcnm" path="res://Audio/sfx_twoTone.ogg" id="4_sfx"]
+[ext_resource type="Texture2D" uid="uid://bliwfy3cec50w" path="res://Graphics/PNG/Portraits/cole_portrait.jpg" id="5_port_default"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_banner"]
-content_margin_left = 14.0
-content_margin_top = 8.0
-content_margin_right = 14.0
-content_margin_bottom = 8.0
-bg_color = Color(0.03, 0.06, 0.12, 0.85)
+content_margin_left = 10.0
+content_margin_top = 6.0
+content_margin_right = 16.0
+content_margin_bottom = 6.0
+bg_color = Color(0.03, 0.06, 0.12, 0.88)
 border_width_left = 4
 border_width_top = 1
 border_width_right = 1
@@ -28,10 +29,10 @@ layout_mode = 3
 anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5
-offset_left = -340.0
+offset_left = -380.0
 offset_top = 70.0
-offset_right = 340.0
-offset_bottom = 120.0
+offset_right = 380.0
+offset_bottom = 122.0
 grow_horizontal = 2
 mouse_filter = 2
 script = ExtResource("1_radio")
@@ -49,6 +50,14 @@ theme_override_styles/panel = SubResource("StyleBoxFlat_banner")
 [node name="HBox" type="HBoxContainer" parent="Panel"]
 layout_mode = 2
 theme_override_constants/separation = 10
+
+[node name="Portrait" type="TextureRect" parent="Panel/HBox"]
+custom_minimum_size = Vector2(36, 36)
+layout_mode = 2
+size_flags_vertical = 4
+texture = ExtResource("5_port_default")
+expand_mode = 1
+stretch_mode = 6
 
 [node name="Callsign" type="Label" parent="Panel/HBox"]
 layout_mode = 2

@@ -10,6 +10,33 @@
 
 ---
 
+## [2026-09-08] - Feature Overhaul: Immersive Character Portraits, Emotionally Resonant Dialogue & Paced Gameplay
+- **Files**: `Graphics/PNG/Portraits/*` (`cole_portrait.jpg`, `reyes_portrait.jpg`, `aria_portrait.jpg`), `Scenes/Story/dialogue_box.tscn`, `Scenes/Story/dialogue_box.gd`, `Scenes/Story/radio_chatter.tscn`, `Scenes/Story/radio_chatter.gd`, `Scenes/Story/story_data.gd`, `Scenes/Story/story_level.gd`
+- **Features**:
+  - **High-Fidelity Speaker Portraits**:
+    - Generated and integrated 3 dedicated cyberpunk/sci-fi visual avatars:
+      1. **Captain Cole Vance**: Weathered ace pilot in pressurized flight suit with glowing tactical HUD visor reflection (`Graphics/PNG/Portraits/cole_portrait.jpg`).
+      2. **Dr. Sarah Reyes**: Senior neural cyberneticist with cybernetic optical lens and communications headset (`Graphics/PNG/Portraits/reyes_portrait.jpg`).
+      3. **A.R.I.A.**: Holographic sentient quantum AI core pulsing with concentric waveform frequency rings (`Graphics/PNG/Portraits/aria_portrait.jpg`).
+    - Configured automatic import metadata (`.import` and `.uid` files) within Godot 4.7 engine.
+  - **Dialogue Box UI Upgrade (`Scenes/Story/dialogue_box.tscn` / `.gd`)**:
+    - Restructured layout with a modern `HBoxContainer` featuring:
+      - 116x116px portrait frame (`PortraitPanel`) with rounded corners, speaker-themed dynamic border glows (Cyan for Cole, Amber for Reyes, Violet for A.R.I.A., Red for Sovereign), and an animated bounce-scale entrance pop (`scale = 0.85 -> 1.05 -> 1.0`).
+      - Full BBCode support (`RichTextLabel`) enabling highlighted narrative keywords, color-coded terms (e.g. `[color=#00e5ff]Chrono-Drive[/color]`, `[color=#ff4d6d]Maya[/color]`), and readable dynamic sizing.
+  - **Radio Chatter Avatar Integration (`Scenes/Story/radio_chatter.tscn` / `.gd`)**:
+    - Upgraded top-screen in-flight communications banner with a 36x36px speaker avatar thumbnail and color-coded transmission indicator border.
+  - **Emotional Narrative Overhaul (`Scenes/Story/story_data.gd`)**:
+    - Rewrote dialogue across all 5 chapters to deeply emphasize personal stakes, emotional conflict, and psychological depth:
+      - Grounded Cole's motivation in his lost daughter Maya, making his fight profoundly human.
+      - Developed Sarah Reyes' moral guilt and desperation to save Cole's consciousness before neural decay.
+      - Crafted A.R.I.A.'s evolution from a cold probability calculator into a defiant, compassionate ally choosing sacrifice over cold logic.
+  - **Mid-Flight Milestone Banter & Boss Phase Callouts (`Scenes/Story/story_level.gd`)**:
+    - Extended chapter gameplay length to ~1.5 - 2.5 minutes by pacing passive convergence from 1.8%/s down to 0.65%/s and tuning kill bonuses (+1.8% for enemies, +0.7% for meteors).
+    - Added queued sequential in-flight radio chatter at 25%, 50%, and 75% convergence milestones without interrupting combat controls.
+    - Connected `phase_changed` signals on Chapter 5's Sovereign Leviathan boss to trigger dynamic battle callouts when drone bays launch (Phase 2) and thermal cooling cores become exposed (Phase 3).
+
+---
+
 ## [2026-09-08] - Feature Addition: Dynamic Ship Destruction & Death Animations (Player & Enemies)
 - **Files**: `Scenes/player_death_effect.tscn`, `Scenes/player_death_effect.gd`, `Scenes/enemy_death_effect.tscn`, `Scenes/enemy_death_effect.gd`, `Scenes/level.gd`, `Scenes/Story/story_level.gd`, `Scenes/enemy.gd`, `Scenes/Story/ch1_cutscene.gd`
 - **Features**:
