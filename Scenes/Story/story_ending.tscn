@@ -1,8 +1,8 @@
-[gd_scene load_steps=12 format=3]
+[gd_scene load_steps=12 format=3 uid="uid://b3storyending"]
 
 [ext_resource type="Script" path="res://Scenes/Story/story_ending.gd" id="1_ending"]
 [ext_resource type="FontFile" uid="uid://f08gmc54tocy" path="res://Graphics/Bonus/kenvector_future.ttf" id="2_font"]
-[ext_resource type="FontFile" uid="uid://c4a3fvdx0stwj" path="res://Graphics/Bonus/kenvector_future_thin.ttf" id="3_font_thin"]
+[ext_resource type="FontFile" uid="uid://un6s1cswag8b" path="res://Graphics/Bonus/Inter.ttf" id="3_font_inter"]
 [ext_resource type="PackedScene" path="res://Scenes/Story/dialogue_box.tscn" id="4_diag"]
 [ext_resource type="Texture2D" uid="uid://6n8kkprnvsgd" path="res://Graphics/PNG/playerShip1_red.png" id="5_ship"]
 [ext_resource type="Texture2D" uid="uid://cb5c03c510b64" path="res://Graphics/PNG/Enemies/enemyBlack3.png" id="6_boss"]
@@ -52,9 +52,9 @@ anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -450.0
+offset_left = -480.0
 offset_top = -180.0
-offset_right = 450.0
+offset_right = 480.0
 offset_bottom = 180.0
 grow_horizontal = 2
 grow_vertical = 2
@@ -66,7 +66,7 @@ alignment = 1
 [node name="TerminalLabel" type="Label" parent="TerminalSnap/MarginContainer/VBoxContainer"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.2, 1, 0.4, 1)
-theme_override_fonts/font = ExtResource("2_font")
+theme_override_fonts/font = ExtResource("3_font_inter")
 theme_override_font_sizes/font_size = 18
 text = "[TERMINAL OUTPUT HERE]"
 horizontal_alignment = 1
@@ -112,7 +112,7 @@ horizontal_alignment = 1
 [node name="RailTag" type="Label" parent="RealLifeCutscene/HeaderInfo"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.7, 0.8, 0.9, 0.8)
-theme_override_fonts/font = ExtResource("3_font_thin")
+theme_override_fonts/font = ExtResource("3_font_inter")
 theme_override_font_sizes/font_size = 15
 text = "SECTOR 4 // HYPERSONIC KINETIC MISSILE RAIL"
 horizontal_alignment = 1
@@ -205,7 +205,7 @@ horizontal_alignment = 1
 [node name="Subtitle" type="Label" parent="MemorialCredits/VBoxContainer"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.4, 1, 0.6, 1)
-theme_override_fonts/font = ExtResource("3_font_thin")
+theme_override_fonts/font = ExtResource("3_font_inter")
 theme_override_font_sizes/font_size = 18
 text = "CONVERGENCE ACHIEVED // EARTH DEFENDED"
 horizontal_alignment = 1
@@ -225,9 +225,9 @@ horizontal_alignment = 1
 
 [node name="Quote" type="Label" parent="MemorialCredits/VBoxContainer"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.8, 0.9, 1, 0.8)
-theme_override_fonts/font = ExtResource("3_font_thin")
-theme_override_font_sizes/font_size = 15
+theme_override_colors/font_color = Color(0.85, 0.92, 1, 0.9)
+theme_override_fonts/font = ExtResource("3_font_inter")
+theme_override_font_sizes/font_size = 16
 text = "\"The calculation was never about survival.
 It was about love.\""
 horizontal_alignment = 1

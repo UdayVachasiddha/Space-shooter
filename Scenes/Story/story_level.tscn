@@ -8,6 +8,7 @@
 [ext_resource type="PackedScene" path="res://Scenes/Story/story_hud.tscn" id="6_hud"]
 [ext_resource type="PackedScene" path="res://Scenes/Story/glitch_overlay.tscn" id="7_glitch"]
 [ext_resource type="PackedScene" path="res://Scenes/Story/dialogue_box.tscn" id="8_diag"]
+[ext_resource type="PackedScene" uid="uid://c3radiochatter" path="res://Scenes/Story/radio_chatter.tscn" id="9_radio"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_w1"]
 size = Vector2(399, 731.5)
@@ -90,6 +91,8 @@ volume_db = -18.0
 layer = 15
 
 [node name="DialogueBox" parent="DialogueLayer" instance=ExtResource("8_diag")]
+ 
+[node name="RadioChatter" parent="DialogueLayer" instance=ExtResource("9_radio")]
 
 [connection signal="bomb_used" from="Player" to="." method="_on_player_bomb_used"]
 [connection signal="health_collected" from="Player" to="." method="_on_player_health_collected"]

@@ -7,6 +7,7 @@
 [ext_resource type="Texture2D" uid="uid://6n8kkprnvsgd" path="res://Graphics/PNG/playerShip1_red.png" id="5_ship_tex"]
 [ext_resource type="AudioStream" uid="uid://b5hluvoregcnm" path="res://Audio/sfx_twoTone.ogg" id="6_hover_sfx"]
 [ext_resource type="AudioStream" uid="uid://7elgffcwvwmj" path="res://Audio/sfx_shieldUp.ogg" id="7_click_sfx"]
+[ext_resource type="FontFile" uid="uid://un6s1cswag8b" path="res://Graphics/Bonus/Inter.ttf" id="8_font_inter"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_play_normal"]
 content_margin_left = 24.0
@@ -366,16 +367,16 @@ text = "CHAPTER 1: THE MAIDEN FLIGHT"
 [node name="ChEpoch" type="Label" parent="StoryModal/Panel/VBoxContainer/BriefingPanel/MarginContainer/VBoxContainer"]
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.85, 0.3, 0.9)
-theme_override_fonts/font = ExtResource("4_font_thin")
+theme_override_fonts/font = ExtResource("8_font_inter")
 theme_override_font_sizes/font_size = 13
 text = "[ EPOCH 001 // The Simulated Void ]"
 
 [node name="ChObjective" type="Label" parent="StoryModal/Panel/VBoxContainer/BriefingPanel/MarginContainer/VBoxContainer"]
 custom_minimum_size = Vector2(0, 60)
 layout_mode = 2
-theme_override_colors/font_color = Color(0.85, 0.92, 1, 0.95)
-theme_override_fonts/font = ExtResource("4_font_thin")
-theme_override_font_sizes/font_size = 14
+theme_override_colors/font_color = Color(0.88, 0.94, 1, 0.95)
+theme_override_fonts/font = ExtResource("8_font_inter")
+theme_override_font_sizes/font_size = 15
 text = "MISSION OBJECTIVE:
 • Dodge kinetic hazards and calibrate flight vectors"
 autowrap_mode = 3
@@ -391,8 +392,8 @@ text = "STATUS: ACTIVE COMBAT VECTOR // READY FOR FLIGHT"
 custom_minimum_size = Vector2(0, 18)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.4, 0.9, 0.5, 1)
-theme_override_fonts/font = ExtResource("4_font_thin")
-theme_override_font_sizes/font_size = 12
+theme_override_fonts/font = ExtResource("8_font_inter")
+theme_override_font_sizes/font_size = 13
 horizontal_alignment = 1
 
 [node name="ActionRow" type="HBoxContainer" parent="StoryModal/Panel/VBoxContainer"]

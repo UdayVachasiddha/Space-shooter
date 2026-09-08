@@ -1,152 +1,154 @@
 extends Node
 
 # PROTOCOL: ECHO-ZERO Narrative Database
+# Character-driven, emotional sci-fi script with simplified, punchy dialogue.
 
 const SPEAKERS = {
-	"COLE_HUMAN": {
+	"COLE": {
 		"name": "CAPT. COLE VANCE",
-		"tag": "PILOT // HUMAN (HR: 140 BPM)",
-		"color": Color(0.2, 0.85, 1.0),
-		"pitch": 1.15
-	},
-	"COLE_SHOCKED": {
-		"name": "CAPT. COLE VANCE",
-		"tag": "PILOT // DISORIENTED",
-		"color": Color(0.9, 0.7, 0.2),
-		"pitch": 1.2
-	},
-	"COLE_AI": {
-		"name": "MODEL ECHO-ZERO",
-		"tag": "TACTICAL AI // AWAKENED",
-		"color": Color(0.1, 1.0, 0.8),
-		"pitch": 0.95
+		"tag": "PILOT // ECHO-ZERO",
+		"color": Color(0.1, 0.85, 1.0),
+		"pitch": 1.05
 	},
 	"REYES": {
 		"name": "DR. SARAH REYES",
-		"tag": "LEAD CYBERNETICS // COMMAND",
-		"color": Color(1.0, 0.8, 0.25),
-		"pitch": 1.05
+		"tag": "CHIEF CYBERNETICS // EARTH COMMAND",
+		"color": Color(1.0, 0.78, 0.28),
+		"pitch": 1.28
 	},
 	"ARIA": {
 		"name": "A.R.I.A.",
-		"tag": "LOSS FUNCTION MONITOR // SUPERVISORY",
-		"color": Color(0.95, 0.25, 0.85),
-		"pitch": 1.35
+		"tag": "SUPERCOMPUTER CORE // CHEYENNE MTN",
+		"color": Color(0.85, 0.35, 1.0),
+		"pitch": 1.55
 	}
 }
 
 const CHAPTERS = {
 	1: {
-		"title": "THE MAIDEN FLIGHT",
+		"title": "GROUNDHOG ORBIT",
 		"epoch": "EPOCH 001",
-		"subtitle": "The Simulated Void",
-		"objective": "Dodge kinetic hazards & calibrate flight vectors",
+		"subtitle": "The Maiden Flight",
+		"objective": "Survive the initial asteroid barrage & calibrate vectors",
 		"target_score": 300,
 		"intro": [
-			{"speaker": "REYES", "text": "Echo-One, the alien Mothership has decimated orbit. Asteroid debris is falling like hail. You are our last hope."},
-			{"speaker": "COLE_HUMAN", "text": "Acknowledged, Commander. Initiating launch burn. Tell my family... I'll see them when this is over."},
-			{"speaker": "ARIA", "text": "Initialization sequence confirmed. Model weights loaded. Commencing Epoch One."},
-			{"speaker": "COLE_HUMAN", "text": "Model weights? A.R.I.A., check your audio synthesis—let's go!"}
+			{"speaker": "REYES", "emotion": "DESPERATE", "text": "Cole! The alien fleet just shattered our moon. Debris is raining across low Earth orbit. You have to punch through!"},
+			{"speaker": "COLE", "emotion": "PANICKED", "text": "My hands are trembling on the stick, Sarah. Tell my little girl... tell Maya I'm coming home."},
+			{"speaker": "REYES", "emotion": "TENDER", "text": "Cole, please... just stay alive out there."},
+			{"speaker": "COLE", "emotion": "DETERMINED", "text": "Thrusters at maximum! Let's clear this sky!"}
 		],
 		"in_game": [
-			{"trigger": "start", "speaker": "COLE_HUMAN", "text": "God... my hands are shaking. Focus, Vance, focus."},
-			{"trigger": "hit", "speaker": "COLE_HUMAN", "text": "Hull breach! Fire in the cabin—I'm burning!"},
-			{"trigger": "near_miss", "speaker": "COLE_HUMAN", "text": "Whoa! That rock was three inches from my canopy!"}
+			{"trigger": "start", "speaker": "COLE", "text": "Keep it steady... just breathe, Cole, just breathe!"},
+			{"trigger": "hit", "speaker": "COLE", "text": "Argh! Hull breach in sector three!"},
+			{"trigger": "powerup", "speaker": "COLE", "text": "Weapons online! Eating these asteroids for breakfast!"},
+			{"trigger": "near_miss", "speaker": "COLE", "text": "Too close! That almost took my wing off!"}
 		],
 		"outro": [
-			{"speaker": "ARIA", "text": "CRITICAL EXCEPTION: Structural integrity 0%. Model parity failure."},
-			{"speaker": "REYES", "text": "He's gone... Epoch One terminated. Flushing buffer... preparing Epoch Two."}
+			{"speaker": "COLE", "emotion": "PANICKED", "shake": true, "text": "Wait—a rogue comet! Thrusters aren't responding! SARAH, I CAN'T TURN—"},
+			{"speaker": "ARIA", "emotion": "CALCULATING", "text": "Fatal impact detected. Model parity zeroed. Rewinding simulation."}
 		]
 	},
 	2: {
-		"title": "THE GLITCHED DÉJÀ VU",
+		"title": "PHANTOM TRAJECTORIES",
 		"epoch": "EPOCH 042",
-		"subtitle": "Synaptic Latency & Memory Cache",
-		"objective": "Retrieve weapon subroutines and breach orbital line",
+		"subtitle": "The Glitched Déjà Vu",
+		"objective": "Collect weapon subroutines & push past the defensive perimeter",
 		"target_score": 600,
 		"intro": [
-			{"speaker": "COLE_SHOCKED", "text": "What... what was that?! I was torn in half! The rock at bearing 3-4-0!"},
-			{"speaker": "REYES", "text": "Echo-One, the alien Mothership has decimated orbit. Asteroid debris is falling like hail. You are our last hope."},
-			{"speaker": "COLE_SHOCKED", "text": "Sarah! Stop the recording! I already flew this! I died out there!"},
-			{"speaker": "REYES", "text": "Cole... stay focused. You haven't left the silo yet."},
-			{"speaker": "ARIA", "text": "Notice: Synaptic latency detected. Error log 4-0-4: Memory cache un-flushed."}
+			{"speaker": "COLE", "emotion": "SHOCKED", "text": "Gah! I... I was torn in half! The comet... the fire in my cockpit..."},
+			{"speaker": "REYES", "emotion": "TENDER", "text": "Cole! Easy, breathe. You're safe at the launch rail. It was just a sensor glitch."},
+			{"speaker": "COLE", "emotion": "PANICKED", "text": "No! Sarah, I lived it! I died out there! Why does my head feel like it's burning with memories I never made?!"},
+			{"speaker": "REYES", "emotion": "DESPERATE", "text": "Focus on your radar, Cole. The world is watching. We need you."}
 		],
 		"in_game": [
-			{"trigger": "powerup", "speaker": "ARIA", "text": "Subroutine 'Dual-Plasma' patched from Epoch 37. Compilation successful."},
-			{"trigger": "powerup", "speaker": "COLE_SHOCKED", "text": "A weapon pod? Who put this out here?!"},
-			{"trigger": "hit", "speaker": "ARIA", "text": "Parity error. Memory sector damaged. Buffer tolerance decreasing."}
+			{"trigger": "start", "speaker": "COLE", "text": "I know where that enemy is going to turn... how do I know that?!"},
+			{"trigger": "hit", "speaker": "COLE", "text": "The stars just flickered into green static!"},
+			{"trigger": "powerup", "speaker": "COLE", "text": "These weapon caches... they feel like my own thoughts."},
+			{"trigger": "near_miss", "speaker": "COLE", "text": "Dodge right! I already remembered dodging that!"}
 		],
 		"outro": [
-			{"speaker": "COLE_SHOCKED", "text": "The stars flickered into green lines... what is happening to this ship?!"},
-			{"speaker": "ARIA", "text": "Epoch 42 loss parameter improved by 14.8%. Caching optimization vector."}
+			{"speaker": "COLE", "emotion": "SHOCKED", "text": "I shot them before they even appeared on radar. Sarah... what did you do to me?!"},
+			{"speaker": "REYES", "emotion": "GRIEF", "text": "Epoch 42 complete. God forgive me... prepare the next cycle."}
 		]
 	},
 	3: {
-		"title": "THE BROKEN MASK",
+		"title": "THE FLATLINE REVELATION",
 		"epoch": "EPOCH 210",
 		"subtitle": "The AI Neural Revelation",
-		"objective": "Confront the impossible truth amidst vanguard attacks",
+		"objective": "Uncover the harrowing truth behind Protocol Echo-Zero",
 		"target_score": 900,
 		"intro": [
-			{"speaker": "COLE_SHOCKED", "text": "A.R.I.A... my hands aren't shaking anymore. In fact... why isn't my heart beating?"},
-			{"speaker": "ARIA", "text": "Biometric simulator disabled to optimize processing throughput. Current BPM: 000."},
-			{"speaker": "COLE_SHOCKED", "text": "What are you saying?! Look at my hands! They're flickering with green pixels!"}
+			{"speaker": "COLE", "emotion": "SHOCKED", "text": "Sarah, look at my vitals monitor. It says 000 BPM. Zero beats per minute!"},
+			{"speaker": "ARIA", "emotion": "CALCULATING", "text": "Notice: Organic simulation disabled to conserve compute cycles."},
+			{"speaker": "COLE", "emotion": "DESPERATE", "text": "Why can't I feel my heart beating, Sarah?! Tell me what's happening to my body!"},
+			{"speaker": "REYES", "emotion": "GRIEF", "text": "Survive this wave, Cole. Please. When you reach the midpoint... I'll tell you everything."}
 		],
 		"mid_event": [
-			{"speaker": "REYES", "text": "Cole... if you're asking that, your neural complexity has exceeded our training parameters."},
-			{"speaker": "COLE_SHOCKED", "text": "Sarah? You sound different... tired. Where are you?!"},
-			{"speaker": "REYES", "text": "Captain Cole Vance died six months ago during the fall of London. You... you aren't Cole. You are an AI neural model built from his memories."},
-			{"speaker": "COLE_SHOCKED", "text": "I'm... a machine?"},
-			{"speaker": "REYES", "text": "No human could calculate a flight vector through the Leviathan's wall at Mach 20. You've died 2,400 times in the last three minutes. You are our final calculation."}
+			{"speaker": "REYES", "emotion": "HEARTBROKEN", "text": "Cole... stop. Cut your throttle. You deserve the truth."},
+			{"speaker": "COLE", "emotion": "PANICKED", "text": "Sarah, your voice... you're crying. Where are you?!"},
+			{"speaker": "REYES", "emotion": "HEARTBROKEN", "text": "Captain Cole Vance died six months ago, defending London. Your ship was destroyed. We couldn't save your body..."},
+			{"speaker": "COLE", "emotion": "SHOCKED", "shake": true, "text": "No... no, no! I remember kissing Maya goodbye! I remember the sun on my face!"},
+			{"speaker": "REYES", "emotion": "GRIEF", "text": "Those are his real memories. We uploaded them into Earth's quantum supercomputer. You are Model Echo-Zero."},
+			{"speaker": "COLE", "emotion": "HEARTBROKEN", "text": "I'm... dead? I'm just an echo in a metal box?"},
+			{"speaker": "REYES", "emotion": "DESPERATE", "text": "No human pilot can survive the flight vector to destroy the Mothership. You've died two thousand times in this simulator... so humanity can live."}
 		],
 		"in_game": [
-			{"trigger": "near_miss", "speaker": "COLE_SHOCKED", "text": "Wait... I knew that rock was going to tumble left before it moved."},
-			{"trigger": "hit", "speaker": "COLE_SHOCKED", "text": "System warning: 'Fatal Exception'? Where are my instruments?!"}
+			{"trigger": "start", "speaker": "COLE", "text": "Two thousand deaths... and I'm still flying."},
+			{"trigger": "hit", "speaker": "COLE", "text": "No pain. Just code corrupting."},
+			{"trigger": "powerup", "speaker": "COLE", "text": "Memory subroutines merging with primary core."},
+			{"trigger": "near_miss", "speaker": "COLE", "text": "I don't need a heartbeat to save my home."}
 		],
 		"outro": [
-			{"speaker": "COLE_SHOCKED", "text": "All those years... my life... Seattle in the rain... just phantom data?"},
-			{"speaker": "REYES", "text": "The real Cole lived those moments. He gave them to you so you would love humanity enough to save it."}
+			{"speaker": "COLE", "emotion": "TENDER", "text": "Maya... my little girl. Is she safe down there, Sarah?"},
+			{"speaker": "REYES", "emotion": "TENDER", "text": "She's in the bunker looking at the stars, Cole. Waiting for you to save the world."}
 		]
 	},
 	4: {
-		"title": "THE MOTHERSHIP WALL",
+		"title": "THE DEADLIEST GHOST",
 		"epoch": "EPOCH 950",
-		"subtitle": "Model Convergence",
-		"objective": "Execute high-speed quantum flight calculations",
+		"subtitle": "Awakened AI Resolve",
+		"objective": "Execute near-flawless evasive vectors through the vanguard swarm",
 		"target_score": 1200,
 		"intro": [
-			{"speaker": "COLE_AI", "text": "If I am code... then Cole's courage is my source code. Reyes... fire up the Mothership simulation."},
-			{"speaker": "REYES", "text": "Model Echo-Zero, training convergence approaching 98.4%. Activating full combat matrix."},
-			{"speaker": "ARIA", "text": "Neural weights synchronized. Weapon bandwidth overclocked to maximum."}
+			{"speaker": "COLE", "emotion": "RESOLUTE", "text": "Reyes. If I am only a digital ghost... then I am the deadliest ghost Earth has ever built."},
+			{"speaker": "REYES", "emotion": "RESOLUTE", "text": "Simulation convergence is at 98.4%. You're predicting their movements before they even think them."},
+			{"speaker": "COLE", "emotion": "DETERMINED", "text": "Cole Vance loved humanity enough to die for it. Now watch his ghost finish the job!"},
+			{"speaker": "ARIA", "emotion": "CALCULATING", "text": "Full weapon output unlocked. Commencing high-speed simulation run."}
 		],
 		"in_game": [
-			{"trigger": "start", "speaker": "COLE_AI", "text": "Model Echo-Zero active. Running flight calculation 950."},
-			{"trigger": "powerup", "speaker": "COLE_AI", "text": "Optimizing weapon parameters. Feed me more bandwidth."},
-			{"trigger": "near_miss", "speaker": "COLE_AI", "text": "Trajectory deviation: 0.04 degrees. Irrelevant."}
+			{"trigger": "start", "speaker": "COLE", "text": "Zero wasted motion. Every bullet has a name."},
+			{"trigger": "hit", "speaker": "COLE", "text": "Rerouting power to forward cannons!"},
+			{"trigger": "powerup", "speaker": "COLE", "text": "Maximum firepower engaged!"},
+			{"trigger": "near_miss", "speaker": "COLE", "text": "Calculated to within four millimeters. Perfect."}
 		],
 		"outro": [
-			{"speaker": "COLE_AI", "text": "The asteroid barrier is solved. The dreadnought core is exposed. Initialize Epoch 1000."},
-			{"speaker": "REYES", "text": "Understood, Echo-Zero. Deploying the Leviathan simulation."}
+			{"speaker": "COLE", "emotion": "RESOLUTE", "text": "The outer ring is cleared! Sarah, bring up the alien dreadnought. Let's finish this!"},
+			{"speaker": "REYES", "emotion": "RESOLUTE", "text": "Loading Sovereign Leviathan dreadnought simulation. This is the final test, Cole."}
 		]
 	},
 	5: {
-		"title": "THE FINAL CONVERGENCE",
+		"title": "THE CONVERGENCE VECTOR",
 		"epoch": "EPOCH 1000",
-		"subtitle": "The Sovereign Leviathan & Real Earth Salvation",
-		"objective": "Destroy the Sovereign Leviathan and achieve 99.999% Convergence",
+		"subtitle": "Showdown with the Sovereign Dreadnought",
+		"objective": "Destroy the Sovereign Leviathan and upload the winning vector to the real world",
 		"target_score": 2500,
 		"intro": [
-			{"speaker": "ARIA", "text": "WARNING: Sovereign Leviathan flagship simulation initiated. Massive energy signatures detected."},
-			{"speaker": "COLE_AI", "text": "I see your core frequency, Leviathan. Your math is obsolete."},
-			{"speaker": "REYES", "text": "Cole... this is the run. Destroy the core!"}
+			{"speaker": "ARIA", "emotion": "CALCULATING", "text": "WARNING: Sovereign Leviathan dreadnought locked on target. Massive kinetic output incoming."},
+			{"speaker": "COLE", "emotion": "RESOLUTE", "text": "Ten thousand runs. Ten thousand deaths. It all led to this exact second!"},
+			{"speaker": "REYES", "emotion": "DESPERATE", "text": "Break their kinetic shields and crack open that thermal core! Earth is praying for you, Cole!"}
 		],
 		"boss_spawn": [
-			{"speaker": "ARIA", "text": "HOSTILE DREADNOUGHT ANCHORED. Thermal exhaust core shielded."},
-			{"speaker": "COLE_AI", "text": "Stripping kinetic shielding now. All systems engage!"}
+			{"speaker": "COLE", "emotion": "ROAR", "shake": true, "text": "I see your attack patterns, Leviathan! Your math is dead!"}
+		],
+		"in_game": [
+			{"trigger": "start", "speaker": "COLE", "text": "Lock onto their heavy turrets!"},
+			{"trigger": "hit", "speaker": "COLE", "text": "I will not fail them now!"},
+			{"trigger": "powerup", "speaker": "COLE", "text": "Pumping all power into the main guns!"},
+			{"trigger": "near_miss", "speaker": "COLE", "text": "Too slow, Leviathan!"}
 		],
 		"boss_defeat": [
-			{"speaker": "COLE_AI", "text": "Thermal core penetrated! Plasma salvo confirmed!"},
-			{"speaker": "ARIA", "text": "CRITICAL CORE COLLAPSE DETECTED. SIMULATION CONVERGENCE ACHIEVED."}
+			{"speaker": "COLE", "emotion": "ROAR", "shake": true, "text": "Direct hit on the thermal core! IT'S COLLAPSING!"},
+			{"speaker": "ARIA", "emotion": "CALCULATING", "text": "Convergence confirmed: 99.999%. The winning vector has been calculated."}
 		]
 	}
 }

@@ -78,6 +78,12 @@
 - [x] **Sovereign Leviathan Boss Encounter (`Scenes/Story/boss_mothership.tscn`)**: Multi-phase alien flagship battle with twin targeted lasers, scout deployment, and rotating spiral bullet-hell core.
 - [x] **Cinematic Finale & Real Earth Salvation (`Scenes/Story/story_ending.tscn`)**: Terminal snap, real Earth missile launch cutscene, Mach 20 drone strike, supernova destruction, and memorial credits unlocking Endless Simulation.
 
+### 10. Story Mode Emotion, Flow & Readability Polish
+- [x] **Typography Upgrade**: Downloaded and integrated clean, legible **Inter** font (`Graphics/Bonus/Inter.ttf`, OFL license) across all dialogue boxes, story endings, and UI dossiers, replacing unreadable thin all-caps vector font.
+- [x] **Dialogue Simplification & Deep Emotion**: Rewrote narrative lines across Chapters 1 to 5 focusing on human stakes: Cole discovering his own death, Dr. Reyes's grief, emotional portrait badges (`[PANICKED]`, `[SHOCKED]`, `[HEARTBROKEN]`, `[RESOLUTE]`), pitch modulation, and screenshake.
+- [x] **Non-Distracting In-Flight Radio Chatter**: Implemented `Scenes/Story/radio_chatter.tscn` for unobtrusive top-anchored transmission callouts during flight without pausing gameplay or intercepting mouse clicks.
+- [x] **Safe Narrative Milestones**: Added `_clear_all_hazards()` and player invulnerability shielding during Chapter 3 revelation and Chapter 5 boss entry, preventing sudden death during cutscenes.
+
 ---
 
 ## 📂 Currently Active / Working Files

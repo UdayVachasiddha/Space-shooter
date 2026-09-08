@@ -10,6 +10,37 @@
 
 ---
 
+## [2026-09-08] - Story Mode Polish: Emotion, Non-Distracting Radio Chatter & Modern Typography
+
+### 1. Modern Typography & Readability (Inter Font Integration)
+- **Files**: `Graphics/Bonus/Inter.ttf`, `Scenes/Story/dialogue_box.tscn`, `Scenes/Story/story_ending.tscn`, `Scenes/Story/story_hud.tscn`, `Scenes/main_menu.tscn`
+- **Details**:
+  - Replaced unreadable, razor-thin all-caps vector font (`kenvector_future_thin.ttf`) with **Inter** (`Inter.ttf`, OFL license).
+  - Upgraded dialogue box content label to `RichTextLabel` with BBCode support, 18px size, crisp high-contrast off-white (`#F0F6FC`), and comfortable line spacing.
+  - Retained `kenvector_future.ttf` strictly for military callsigns, titles, and headers (`CAPT. COLE VANCE`, `PROTOCOL: ECHO-ZERO`) for sci-fi flavor without compromising legibility.
+  - Upgraded StoryModal briefing objective and epoch descriptions, story HUD biometrics, and ending subtitles to Inter for effortless reading.
+
+### 2. Dialogue Script Emotion & Human Stakes Overhaul
+- **Files**: `Scenes/Story/story_data.gd`, `Scenes/Story/dialogue_box.gd`, `Scenes/Story/story_ending.gd`
+- **Details**:
+  - Rewrote dialogue across all 5 chapters, replacing cold technobabble with high-stakes human emotion:
+    - **Chapter 1**: Cole sweating at the stick, whispering a prayer for his daughter Maya back in Seattle.
+    - **Chapter 2**: Panic and dread as Cole pre-fires at enemy formations from phantom memories of dying 40 times.
+    - **Chapter 3**: The emotional centerpiece: biometrics drop to 000 BPM, Dr. Reyes breaks down in tears confessing Cole died six months ago in London, and Cole's heartbreaking realization that his memories are code in a machine.
+    - **Chapter 4**: Cole transitions into fierce, heroic determination ("If I am only a digital ghost, then I am the deadliest ghost Earth has ever built").
+    - **Chapter 5 & Ending**: Triumphant boss victory leading to Cole's poignant parting words before uploading to the real-world Mach 20 kinetic missile: *"Tell Maya... her dad saved the stars."*
+  - Added emotion metadata (`PANICKED`, `DESPERATE`, `SHOCKED`, `HEARTBROKEN`, `RESOLUTE`, `ROAR`, `TENDER`) driving dynamic header badges, glowing panel borders, pitch-modulated speech chatter, and camera trauma shake.
+
+### 3. Non-Distracting In-Flight Radio Chatter & Safe Narrative Milestones
+- **Files**: `Scenes/Story/radio_chatter.tscn`, `Scenes/Story/radio_chatter.gd`, `Scenes/Story/story_level.gd`, `Scenes/Story/story_level.tscn`
+- **Details**:
+  - Built `RadioChatter`: A lightweight, non-blocking top-anchored HUD banner for combat callouts (powerups, near-misses, mission starts) that never halts gameplay or intercepts clicks.
+  - Fixed mid-combat cutscene interruptions:
+    - In Chapter 3's 50% revelation, all screen hazards (meteors, enemy lasers) are vaporized with `_clear_all_hazards()`, player receives an invulnerability shield, and dialogue unfolds safely. Once finished, player receives a 1.2s grace period before combat resumes.
+    - In Chapter 5 boss fight, hazards are cleared and the boss enters with an alert broadcast on the radio banner rather than a blocking modal dialogue box.
+
+---
+
 ## [2026-09-08] - Feature Addition: Complete Story Mode Campaign — Protocol: Echo-Zero
 
 ### 1. Dual-Mode Architecture & Main Menu "Story Mode" Tab

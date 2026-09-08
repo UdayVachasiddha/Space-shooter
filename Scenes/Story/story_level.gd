@@ -35,6 +35,7 @@ const COMBO_TIMEOUT: float = 1.6
 @onready var player = $Player
 @onready var hud = $StoryHUD
 @onready var dialogue_box = $DialogueLayer/DialogueBox
+@onready var radio_chatter = $DialogueLayer/RadioChatter
 @onready var glitch_overlay = $GlitchOverlay
 @onready var music = $Music
 @onready var camera = $Camera2D
@@ -57,10 +58,10 @@ func _ready():
 	if music:
 		music.play()
 		
-	# Pause spawners during pre-flight dialogue
+	# Pause spawners during pre-flight briefing
 	_pause_spawners()
 	
-	# Start Intro Dialogue
+	# Start Intro Briefing Dialogue
 	var intro_lines = chapter_data.get("intro", [])
 	if intro_lines.size() > 0:
 		dialogue_box.start_dialogue(intro_lines)
@@ -76,7 +77,7 @@ func _start_gameplay():
 	_resume_spawners()
 	progress_timer.start(1.0)
 	
-	# Trigger start voice bark if available
+	# In-flight radio bark for mission launch (non-blocking)
 	_check_voice_bark("start")
 
 func _process(delta):
@@ -89,7 +90,7 @@ func _on_progress_timer_timeout():
 	if not is_gameplay_active:
 		return
 	
-	# Passive convergence growth over time (approx 2% per second)
+	# Passive convergence growth over time (approx 1.8% per second)
 	add_convergence(1.8)
 	
 	# Chapter 3 Mid-Event check at 50%
@@ -117,6 +118,8 @@ func _check_chapter_completion():
 		
 	is_gameplay_active = false
 	_pause_spawners()
+	_clear_all_hazards()
+	player.activate_shield()
 	
 	# Play Outro Dialogue & Transition
 	var outro_lines = chapter_data.get("outro", [])
@@ -138,26 +141,39 @@ func _advance_next_chapter():
 func _trigger_chapter_3_revelation():
 	mid_event_triggered = true
 	_pause_spawners()
+	progress_timer.stop()
+	_clear_all_hazards()
+	
+	# Safeguard player during the emotional revelation
+	player.activate_shield()
 	glitch_overlay.flash_glitch(0.8, 0.4)
+	trigger_camera_shake(0.4)
 	
 	var mid_lines = chapter_data.get("mid_event", [])
 	if mid_lines.size() > 0:
 		dialogue_box.start_dialogue(mid_lines)
 		dialogue_box.dialogue_finished.connect(func():
-			_resume_spawners()
 			hud.is_flatline = true
 			hud.bpm_label.text = "BIOMETRICS: 000 BPM [SIMULATOR DISABLED]"
 			hud.bpm_label.modulate = Color(0.6, 0.7, 0.8, 0.8)
+			
+			# Brief grace period before combat resumes
+			await get_tree().create_timer(1.2).timeout
+			_resume_spawners()
+			progress_timer.start(1.0)
 		, CONNECT_ONE_SHOT)
 
 func _spawn_chapter_5_boss():
 	boss_spawned = true
 	_pause_spawners()
+	_clear_all_hazards()
+	player.activate_shield()
 	
-	# Spawn alert dialogue
+	# Broadcast war cry via top radio banner (non-blocking)
 	var boss_spawn_lines = chapter_data.get("boss_spawn", [])
 	if boss_spawn_lines.size() > 0:
-		dialogue_box.start_dialogue(boss_spawn_lines)
+		var first = boss_spawn_lines[0]
+		radio_chatter.broadcast(first.get("speaker", "COLE"), first.get("text", ""), 3.5)
 	
 	# Instantiate Sovereign Leviathan
 	active_boss = boss_scene.instantiate()
@@ -172,6 +188,7 @@ func _on_final_boss_defeated():
 	is_gameplay_active = false
 	_pause_spawners()
 	hud.hide_boss_bar()
+	_clear_all_hazards()
 	
 	# Climax freeze & transition to Story Ending
 	Engine.time_scale = 0.05
@@ -181,6 +198,14 @@ func _on_final_boss_defeated():
 	
 	Global.save_story_progress(5, true)
 	get_tree().change_scene_to_file("res://Scenes/Story/story_ending.tscn")
+
+func _clear_all_hazards():
+	for m in $Meteors.get_children():
+		m.queue_free()
+	for enemy in get_tree().get_nodes_in_group("enemies"):
+		enemy.queue_free()
+	for bullet in get_tree().get_nodes_in_group("enemy_lasers"):
+		bullet.queue_free()
 
 func register_kill(pos: Vector2, base_points: int, kill_type: String):
 	combo_timer = COMBO_TIMEOUT
@@ -234,12 +259,13 @@ func _on_meteor_collision():
 func _handle_model_failure():
 	is_gameplay_active = false
 	_pause_spawners()
+	_clear_all_hazards()
 	Engine.time_scale = 1.0
 	
 	# Epoch Reset Sequence
 	var fail_lines = [
-		{"speaker": "ARIA", "text": "CRITICAL PARITY FAILURE: Model buffer zeroed. Epoch reset mandated."},
-		{"speaker": "REYES", "text": "Hold on, Cole... rewinding simulation state now."}
+		{"speaker": "ARIA", "emotion": "CALCULATING", "text": "CRITICAL PARITY FAILURE: Hull destroyed. Epoch reset mandated."},
+		{"speaker": "REYES", "emotion": "DESPERATE", "text": "Hold on, Cole... rewinding simulation state now!"}
 	]
 	dialogue_box.start_dialogue(fail_lines)
 	dialogue_box.dialogue_finished.connect(func():
@@ -251,7 +277,7 @@ func _check_voice_bark(trigger_type: String):
 	var in_game_lines = chapter_data.get("in_game", [])
 	for item in in_game_lines:
 		if item.get("trigger") == trigger_type:
-			dialogue_box.start_dialogue([item], true) # auto-dismissing mini bark
+			radio_chatter.broadcast(item.speaker, item.text, 2.8)
 			break
 
 func _on_player_laser(pos, custom_color = Color(1, 1, 1)):
