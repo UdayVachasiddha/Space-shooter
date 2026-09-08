@@ -10,6 +10,19 @@
 
 ---
 
+## [2026-09-08] - Gameplay Polish: Elimination of In-Combat Dialogue Distractions
+- **Files**: `Scenes/Story/story_level.gd`, `Scenes/Story/story_data.gd`
+- **Features**:
+  - **Zero In-Combat Dialogue Interruptions**:
+    - Completely disabled mid-flight radio chatter banners during active gameplay (`_check_voice_bark("start")`, `_check_voice_bark("hit")`, `_check_voice_bark("powerup")`, `_play_milestone_banter(25/50/75)`).
+    - Resolved cognitive overload and spatial obstruction: players are no longer distracted by scrolling text banners at the top of the screen while maneuvering, shooting, and dodging incoming meteors and lasers.
+  - **Narrative Depth Preserved in Peaceful Briefings & Debriefings**:
+    - Relocated and consolidated all character dialogue, backstory (Cole's daughter Maya, Cheyenne Mountain bunker, neural echo revelation, London defense) into dedicated Pre-Flight Briefings (Intro) and Post-Mission Debriefings (Outro).
+    - Players can now read all story dialogue at their own leisure with full character portraits and `[SPACE / CLICK] ADVANCE` controls in a zero-hazard state where spawners are paused and the screen is clear.
+    - Preserved the cinematic Chapter 3 midpoint revelation and Chapter 1 rogue comet climax with active hazard wiping and invulnerability shielding.
+
+---
+
 ## [2026-09-08] - Feature Overhaul: Cockpit Telemetry HUD, Pilot Status Pod & UI Modernization
 - **Files**: `Scenes/Story/story_hud.tscn`, `Scenes/Story/story_hud.gd`, `Scenes/Story/dialogue_box.tscn`, `Scenes/Story/dialogue_box.gd`, `Scenes/ui.tscn`, `Scenes/ui.gd`
 - **Features**:

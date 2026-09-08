@@ -100,6 +100,10 @@
 - [x] **Dialogue Box Polish**: Added live transmission beacon (`● LIVE COMM // QUANTUM RELAY`) and breathing advance prompt glow (`[SPACE / CLICK] ADVANCE ▶`).
 - [x] **Arcade HUD Alignment**: Modernized `Scenes/ui.tscn` with identical pilot status pod and sleek top-center score panel (`SCORE // MISSION`).
 
+### 13. Elimination of In-Combat Dialogue Distractions
+- [x] **Distraction-Free Combat**: Disabled all mid-flight radio chatter banners during active flight and dodging (`_check_voice_bark("start")`, `_check_voice_bark("hit")`, `_check_voice_bark("powerup")`, `_play_milestone_banter(25/50/75)`), keeping player focus 100% on evasion and combat.
+- [x] **Peaceful Briefings & Debriefings**: Transferred and enriched all character moments (Maya's memory, bunker status, phantom trajectories, neural echo revelation) into dedicated Pre-Flight Briefings (Intro) and Post-Mission Debriefings (Outro) with character portraits and self-paced `[SPACE / CLICK]` controls.
+
 ---
 
 ## 📂 Currently Active / Working Files
