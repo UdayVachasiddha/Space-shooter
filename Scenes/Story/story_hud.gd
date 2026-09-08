@@ -2,11 +2,16 @@ extends CanvasLayer
 
 @onready var chapter_label = $TopContainer/VBoxContainer/TitleRow/ChapterTitle
 @onready var epoch_label = $TopContainer/VBoxContainer/TitleRow/EpochLabel
+@onready var wave_icon = $TopContainer/VBoxContainer/AnomalyRow/WaveIcon
+@onready var freq_label = $TopContainer/VBoxContainer/AnomalyRow/FreqLabel
+@onready var grav_flux_label = $TopContainer/VBoxContainer/AnomalyRow/GravFluxLabel
+
 @onready var bpm_label = $TopContainer/VBoxContainer/BiometricsRow/BpmLabel
 @onready var bpm_icon = $TopContainer/VBoxContainer/BiometricsRow/BpmIcon
 @onready var convergence_bar = $TopContainer/VBoxContainer/ConvergenceWrapper/ProgressBar
 @onready var convergence_label = $TopContainer/VBoxContainer/ConvergenceWrapper/ConvergenceVal
 
+@onready var canopy_reticles = $CanopyReticles
 @onready var health_container = $PilotStatusPod/VBoxContainer/HealthContainer
 @onready var life_icons: Array[TextureRect] = [
 	$PilotStatusPod/VBoxContainer/HealthContainer/Life1,
@@ -27,8 +32,12 @@ var tex_spread: Texture2D = preload("res://Graphics/PNG/Power-ups/powerupGreen_b
 var tex_shield: Texture2D = preload("res://Graphics/PNG/Power-ups/shield_gold.png")
 var tex_bomb: Texture2D = preload("res://Graphics/PNG/Power-ups/bold_silver.png")
 
+var mystery_time: float = 0.0
 var bpm_timer: float = 0.0
 var is_flatline: bool = false
+var wave_frames: Array[String] = ["∿∿∿", "≋≋≋", "∿≋∿", "≋∿≋"]
+var wave_index: int = 0
+var wave_timer: float = 0.0
 
 func _ready():
 	add_to_group("ui")
@@ -40,10 +49,14 @@ func _ensure_nodes():
 	if chapter_label == null:
 		chapter_label = get_node_or_null("TopContainer/VBoxContainer/TitleRow/ChapterTitle")
 		epoch_label = get_node_or_null("TopContainer/VBoxContainer/TitleRow/EpochLabel")
+		wave_icon = get_node_or_null("TopContainer/VBoxContainer/AnomalyRow/WaveIcon")
+		freq_label = get_node_or_null("TopContainer/VBoxContainer/AnomalyRow/FreqLabel")
+		grav_flux_label = get_node_or_null("TopContainer/VBoxContainer/AnomalyRow/GravFluxLabel")
 		bpm_label = get_node_or_null("TopContainer/VBoxContainer/BiometricsRow/BpmLabel")
 		bpm_icon = get_node_or_null("TopContainer/VBoxContainer/BiometricsRow/BpmIcon")
 		convergence_bar = get_node_or_null("TopContainer/VBoxContainer/ConvergenceWrapper/ProgressBar")
 		convergence_label = get_node_or_null("TopContainer/VBoxContainer/ConvergenceWrapper/ConvergenceVal")
+		canopy_reticles = get_node_or_null("CanopyReticles")
 		
 		life_icons = []
 		for p in ["Life1", "Life2", "Life3"]:
@@ -61,31 +74,55 @@ func setup_chapter(chapter_num: int, title: String, epoch: String):
 	if chapter_label:
 		chapter_label.text = "CHAPTER %d: %s" % [chapter_num, title]
 	if epoch_label:
-		epoch_label.text = "[ %s // MATRIX TRAINING ]" % epoch
+		epoch_label.text = "[ %s // VOID RECON ]" % epoch
 	
 	if chapter_num >= 3:
 		is_flatline = true
-		bpm_label.text = "BIOMETRICS: 000 BPM [SIMULATOR OFFLINE]"
-		bpm_label.modulate = Color(0.55, 0.7, 0.85, 0.8)
+		if bpm_label:
+			bpm_label.text = "NEURAL PARITY: 000 BPM [SIMULATION ECHO]"
+			bpm_label.modulate = Color(0.5, 0.7, 0.85, 0.8)
 		if bpm_icon:
 			bpm_icon.text = "○"
-			bpm_icon.modulate = Color(0.5, 0.65, 0.8, 0.7)
+			bpm_icon.modulate = Color(0.45, 0.65, 0.8, 0.7)
 	else:
 		is_flatline = false
-		bpm_label.text = "BIOMETRICS: 140 BPM [STRESSED]"
-		bpm_label.modulate = Color(1.0, 0.4, 0.45, 1.0)
+		if bpm_label:
+			bpm_label.text = "NEURAL COHERENCE: 140 BPM [STRESSED]"
+			bpm_label.modulate = Color(1.0, 0.45, 0.45, 1.0)
 		if bpm_icon:
 			bpm_icon.text = "♥"
-			bpm_icon.modulate = Color(1.0, 0.3, 0.35, 1.0)
+			bpm_icon.modulate = Color(1.0, 0.35, 0.4, 1.0)
 		
 	set_convergence(0.0)
 
 func _process(delta):
+	mystery_time += delta
+	
+	# Atmospheric canopy reticle breathing pulse
+	if canopy_reticles:
+		var reticle_alpha = 0.4 + (sin(mystery_time * 2.2) + 1.0) * 0.15
+		canopy_reticles.modulate.a = reticle_alpha
+		
+	# Fluctuating gravitational distortion readout
+	if grav_flux_label:
+		var flux = 1.042 + sin(mystery_time * 1.8) * 0.038 + cos(mystery_time * 3.4) * 0.015
+		grav_flux_label.text = "GRAV-FLUX: %.3f μG" % flux
+		
+	# Oscilloscope signal waveform animation
+	wave_timer += delta
+	if wave_timer >= 0.18:
+		wave_timer = 0.0
+		wave_index = (wave_index + 1) % wave_frames.size()
+		if wave_icon:
+			wave_icon.text = wave_frames[wave_index]
+			
+	# Neural heartbeat coherence animation
 	if not is_flatline:
 		bpm_timer += delta
-		var pulse = (sin(bpm_timer * 10.0) + 1.0) * 0.5
-		var col = Color(1.0, 0.3 + pulse * 0.4, 0.35 + pulse * 0.15, 1.0)
-		bpm_label.modulate = col
+		var pulse = (sin(bpm_timer * 9.5) + 1.0) * 0.5
+		var col = Color(1.0, 0.35 + pulse * 0.35, 0.4 + pulse * 0.2, 1.0)
+		if bpm_label:
+			bpm_label.modulate = col
 		if bpm_icon:
 			bpm_icon.modulate = col
 
@@ -94,7 +131,7 @@ func set_convergence(pct: float):
 	if convergence_bar:
 		convergence_bar.value = clampf(pct, 0.0, 100.0)
 		if convergence_label:
-			convergence_label.text = "CONVERGENCE: %.1f%%" % convergence_bar.value
+			convergence_label.text = "CHRONO-CONVERGENCE: %.1f%%" % convergence_bar.value
 
 func _set_health(amount: int):
 	_ensure_nodes()
@@ -102,30 +139,38 @@ func _set_health(amount: int):
 		if i < amount:
 			life_icons[i].modulate = Color(1.0, 1.0, 1.0, 1.0)
 		else:
-			# Dimmed holographic outline / lost armor feedback
-			life_icons[i].modulate = Color(0.2, 0.25, 0.35, 0.3)
+			# Lost armor cell - dimmed holographic outline
+			life_icons[i].modulate = Color(0.2, 0.28, 0.45, 0.35)
 
 # Boss Health HUD
 func show_boss_bar(boss_name: String, max_hp: int):
-	boss_name_label.text = boss_name
-	boss_health_bar.max_value = max_hp
-	boss_health_bar.value = max_hp
-	boss_container.show()
-	boss_container.modulate.a = 0.0
-	var tween = create_tween()
-	tween.tween_property(boss_container, "modulate:a", 1.0, 0.5)
+	_ensure_nodes()
+	if boss_name_label:
+		boss_name_label.text = boss_name
+	if boss_health_bar:
+		boss_health_bar.max_value = max_hp
+		boss_health_bar.value = max_hp
+	if boss_container:
+		boss_container.show()
+		boss_container.modulate.a = 0.0
+		var tween = create_tween()
+		tween.tween_property(boss_container, "modulate:a", 1.0, 0.5)
 
 func update_boss_health(current: int, max_val: int = -1):
-	if max_val > 0:
-		boss_health_bar.max_value = max_val
-	boss_health_bar.value = current
+	_ensure_nodes()
+	if boss_health_bar:
+		if max_val > 0:
+			boss_health_bar.max_value = max_val
+		boss_health_bar.value = current
 
 func hide_boss_bar():
-	var tween = create_tween()
-	tween.tween_property(boss_container, "modulate:a", 0.0, 0.5)
-	tween.tween_callback(boss_container.hide)
+	_ensure_nodes()
+	if boss_container:
+		var tween = create_tween()
+		tween.tween_property(boss_container, "modulate:a", 0.0, 0.5)
+		tween.tween_callback(boss_container.hide)
 
-# Subway Surfers Powerup Bars
+# Subway Surfers Style Powerup Bars
 func show_powerup_bar(id: String, title: String, tex: Texture2D, color: Color, duration: float, is_timed: bool = true):
 	if not powerup_container:
 		return
@@ -146,19 +191,19 @@ func remove_powerup_bar(id: String):
 
 func _on_powerup_activated(type: int, duration: float):
 	match type:
-		3:
-			show_powerup_bar("rapid", "RAPID FIRE", tex_rapid, Color(1.0, 0.85, 0.15), duration, true)
-		4:
-			show_powerup_bar("spread", "SPREAD FIRE", tex_spread, Color(0.2, 1.0, 0.4), duration, true)
+		3: # RAPID FIRE
+			show_powerup_bar("rapid", "TEMPORAL ACCELERATOR", tex_rapid, Color(1.0, 0.8, 0.2), duration, true)
+		4: # SPREAD FIRE
+			show_powerup_bar("spread", "DIMENSIONAL SCATTER", tex_spread, Color(0.15, 0.95, 0.6), duration, true)
 
 func _on_shield_updated(active: bool):
 	if active:
-		show_powerup_bar("shield", "SHIELD", tex_shield, Color(0.25, 0.85, 1.0), 0.0, false)
+		show_powerup_bar("shield", "VOID HARMONIC SHIELD", tex_shield, Color(0.25, 0.85, 1.0), 0.0, false)
 	else:
 		remove_powerup_bar("shield")
 
 func _on_bomb_updated(active: bool):
 	if active:
-		show_powerup_bar("bomb", "EMP BOMB", tex_bomb, Color(1.0, 0.35, 0.35), 0.0, false)
+		show_powerup_bar("bomb", "SINGULARITY CHARGE", tex_bomb, Color(1.0, 0.25, 0.4), 0.0, false)
 	else:
 		remove_powerup_bar("bomb")

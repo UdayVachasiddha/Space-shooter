@@ -10,46 +10,126 @@ content_margin_left = 12.0
 content_margin_top = 8.0
 content_margin_right = 12.0
 content_margin_bottom = 8.0
-bg_color = Color(0.03, 0.05, 0.1, 0.88)
+bg_color = Color(0.015, 0.03, 0.07, 0.92)
 border_width_left = 1
 border_width_top = 1
 border_width_right = 1
 border_width_bottom = 1
-border_color = Color(0, 0.75, 1, 0.5)
+border_color = Color(0, 0.85, 0.95, 0.5)
 corner_radius_top_left = 6
 corner_radius_top_right = 6
 corner_radius_bottom_right = 6
 corner_radius_bottom_left = 6
-shadow_color = Color(0, 0, 0, 0.5)
-shadow_size = 6
+shadow_color = Color(0, 0, 0, 0.6)
+shadow_size = 8
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_score"]
 content_margin_left = 16.0
 content_margin_top = 6.0
 content_margin_right = 16.0
 content_margin_bottom = 8.0
-bg_color = Color(0.02, 0.04, 0.09, 0.9)
+bg_color = Color(0.015, 0.025, 0.06, 0.94)
 border_width_left = 1
 border_width_top = 1
 border_width_right = 1
 border_width_bottom = 1
-border_color = Color(0, 0.78, 1, 0.45)
+border_color = Color(0.15, 0.75, 1, 0.5)
 corner_radius_top_left = 8
 corner_radius_top_right = 8
 corner_radius_bottom_right = 8
 corner_radius_bottom_left = 8
-shadow_color = Color(0, 0, 0, 0.6)
-shadow_size = 8
+shadow_color = Color(0, 0, 0, 0.7)
+shadow_size = 10
 
 [node name="UI" type="CanvasLayer" groups=["ui"]]
 layer = 5
 script = ExtResource("1_k6eth")
 
+[node name="CanopyReticles" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="TopRight" type="VBoxContainer" parent="CanopyReticles"]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -280.0
+offset_top = 16.0
+offset_right = -20.0
+offset_bottom = 60.0
+grow_horizontal = 0
+mouse_filter = 2
+theme_override_constants/separation = 1
+
+[node name="Coords" type="Label" parent="CanopyReticles/TopRight"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.3, 0.8, 1, 0.5)
+theme_override_fonts/font = ExtResource("3_font_inter")
+theme_override_font_sizes/font_size = 10
+text = "RA 18h 36m • DEC +38° 47' ⌝"
+horizontal_alignment = 2
+
+[node name="SurveySector" type="Label" parent="CanopyReticles/TopRight"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.65, 0.45, 0.95, 0.55)
+theme_override_fonts/font = ExtResource("3_font_inter")
+theme_override_font_sizes/font_size = 9
+text = "RECON SURVEY // SECTOR 0x7F"
+horizontal_alignment = 2
+
+[node name="BottomLeft" type="HBoxContainer" parent="CanopyReticles"]
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 20.0
+offset_top = -32.0
+offset_right = 280.0
+offset_bottom = -14.0
+grow_vertical = 0
+mouse_filter = 2
+
+[node name="SubEther" type="Label" parent="CanopyReticles/BottomLeft"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.2, 0.85, 0.7, 0.45)
+theme_override_fonts/font = ExtResource("3_font_inter")
+theme_override_font_sizes/font_size = 10
+text = "⌞ SUB-ETHER FREQ: LOCKED // SURVEY MODE"
+
+[node name="BottomRight" type="HBoxContainer" parent="CanopyReticles"]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -280.0
+offset_top = -32.0
+offset_right = -20.0
+offset_bottom = -14.0
+grow_horizontal = 0
+grow_vertical = 0
+mouse_filter = 2
+alignment = 2
+
+[node name="FluxStatus" type="Label" parent="CanopyReticles/BottomRight"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.7, 0.6, 0.9, 0.45)
+theme_override_fonts/font = ExtResource("3_font_inter")
+theme_override_font_sizes/font_size = 10
+text = "COSMIC FLUX: UNSTABLE ⌟"
+
 [node name="PilotStatusPod" type="PanelContainer" parent="."]
 offset_left = 20.0
 offset_top = 16.0
-offset_right = 210.0
-offset_bottom = 74.0
+offset_right = 220.0
+offset_bottom = 76.0
 theme_override_styles/panel = SubResource("StyleBoxFlat_pod")
 
 [node name="VBoxContainer" type="VBoxContainer" parent="PilotStatusPod"]
@@ -62,17 +142,17 @@ layout_mode = 2
 [node name="HullLabel" type="Label" parent="PilotStatusPod/VBoxContainer/Header"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_colors/font_color = Color(0.3, 0.85, 1, 0.95)
+theme_override_colors/font_color = Color(0.3, 0.9, 1, 0.95)
 theme_override_fonts/font = ExtResource("2_font")
-theme_override_font_sizes/font_size = 10
-text = "HULL INTEGRITY"
+theme_override_font_sizes/font_size = 9
+text = "SYNAPTIC HULL"
 
 [node name="ShipTag" type="Label" parent="PilotStatusPod/VBoxContainer/Header"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.65, 0.75, 0.85, 0.7)
+theme_override_colors/font_color = Color(0.7, 0.55, 0.95, 0.75)
 theme_override_fonts/font = ExtResource("3_font_inter")
 theme_override_font_sizes/font_size = 9
-text = "STANDARD"
+text = "SURVEY SHIP"
 
 [node name="HealthContainer" type="HBoxContainer" parent="PilotStatusPod/VBoxContainer"]
 layout_mode = 2
@@ -103,10 +183,10 @@ stretch_mode = 5
 anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5
-offset_left = -140.0
-offset_top = 12.0
-offset_right = 140.0
-offset_bottom = 72.0
+offset_left = -160.0
+offset_top = 10.0
+offset_right = 160.0
+offset_bottom = 74.0
 grow_horizontal = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_score")
 
@@ -117,16 +197,16 @@ alignment = 1
 
 [node name="ScoreHeader" type="Label" parent="ScorePod/VBoxContainer"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.25, 0.85, 1, 0.9)
+theme_override_colors/font_color = Color(0.3, 0.85, 1, 0.9)
 theme_override_fonts/font = ExtResource("2_font")
-theme_override_font_sizes/font_size = 10
-text = "SCORE // MISSION"
+theme_override_font_sizes/font_size = 9
+text = "SURVEY RECON // ANOMALY SCORE"
 horizontal_alignment = 1
 
 [node name="Label" type="Label" parent="ScorePod/VBoxContainer"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.95, 0.98, 1, 1)
-theme_override_colors/font_shadow_color = Color(0, 0.8, 1, 0.4)
+theme_override_colors/font_shadow_color = Color(0, 0.8, 1, 0.45)
 theme_override_constants/shadow_offset_x = 0
 theme_override_constants/shadow_offset_y = 1
 theme_override_fonts/font = ExtResource("2_font")

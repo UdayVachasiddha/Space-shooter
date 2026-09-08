@@ -104,6 +104,12 @@
 - [x] **Distraction-Free Combat**: Disabled all mid-flight radio chatter banners during active flight and dodging (`_check_voice_bark("start")`, `_check_voice_bark("hit")`, `_check_voice_bark("powerup")`, `_play_milestone_banter(25/50/75)`), keeping player focus 100% on evasion and combat.
 - [x] **Peaceful Briefings & Debriefings**: Transferred and enriched all character moments (Maya's memory, bunker status, phantom trajectories, neural echo revelation) into dedicated Pre-Flight Briefings (Intro) and Post-Mission Debriefings (Outro) with character portraits and self-paced `[SPACE / CLICK]` controls.
 
+### 14. Space Mystery Thematic Gameplay UI
+- [x] **Canopy Corner Reticles (`CanopyReticles`)**: Integrated deep-space celestial coordinates (`RA 18h 36m • DEC +38° 47'`, `SECTOR 07-Ω // ANOMALY DETECTED`) and breathing holographic corner brackets (`⌜ ⌝ ⌞ ⌟`).
+- [x] **Deep Space Anomaly Telemetry Cluster**: Upgraded Story HUD with void obsidian styling, animated signal waveform scanner (`FREQ: 1420.405 MHz [ANOMALY DETECTED]`), fluctuating gravitational distortion index (`GRAV-FLUX: 1.042 μG`), and neural coherence monitor.
+- [x] **Chrono-Convergence Matrix**: Added quantum milestone tick markers (`α 25%`, `β 50%`, `γ 75%`, `Ω 100%`) on an event-horizon cyan/emerald gradient bar.
+- [x] **Anomalous Subroutines**: Rebranded powerups to `VOID HARMONIC SHIELD`, `TEMPORAL ACCELERATOR`, `DIMENSIONAL SCATTER`, and `SINGULARITY CHARGE`.
+
 ---
 
 ## 📂 Currently Active / Working Files

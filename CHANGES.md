@@ -10,6 +10,31 @@
 
 ---
 
+## [2026-09-08] - Feature Overhaul: Space Mystery Thematic Gameplay UI
+- **Files**: `Scenes/Story/story_hud.tscn`, `Scenes/Story/story_hud.gd`, `Scenes/ui.tscn`, `Scenes/ui.gd`
+- **Features**:
+  - **Holographic Canopy Corner Reticles (`CanopyReticles`)**:
+    - Added atmospheric corner cockpit brackets (`⌜ ⌝ ⌞ ⌟`) across the viewport corners with live deep-space celestial coordinates (`RA 18h 36m • DEC +38° 47'`, `SECTOR 07-Ω // ANOMALY DETECTED`, `SUB-ETHER FREQ: LOCKED`, `TEMPORAL FLUX: ±0.003s`).
+    - Animated breathing opacity pulse (`alpha: 0.40 ➔ 0.55`) in `_process(delta)` giving the sensation of gazing through the pressurized canopy of an exploratory science vessel into the cosmic abyss.
+  - **Deep Space Anomaly Telemetry Cluster (Story HUD)**:
+    - Restructured into a 580×108px void-obsidian cockpit console (`Color(0.015, 0.025, 0.06, 0.94)`).
+    - Added live **Signal Frequency Scanner**: animated pulsing waveform indicator (`∿∿∿` ➔ `≋≋≋` ➔ `∿≋∿`) with `FREQ: 1420.405 MHz [ANOMALY DETECTED]`.
+    - Added dynamic **Gravitational Distortion Flux**: real-time fluctuating micro-gravity index (`GRAV-FLUX: 1.042 μG`).
+    - Added **Neural Synapse Coherence**: EKG heartbeat monitor (`NEURAL COHERENCE: 140 BPM [STRESSED]`), transitioning to flatline simulation echo (`NEURAL PARITY: 000 BPM [SIMULATION ECHO]`) in Chapter 3+.
+    - Added **Chrono-Convergence Matrix**: Glowing emerald-cyan progress bar with quantum milestone markers: `α 25%`, `β 50%`, `γ 75%`, `Ω 100%`.
+  - **Synaptic Hull Sync Status**:
+    - Rebranded to `SYNAPTIC HULL // ECHO-ZERO` with bioluminescent armor cells and static holographic wireframe outlines on armor breach.
+  - **Anomalous Subroutine Enhancements**:
+    - Reskinned powerup subroutines to mysterious deep-space field augmentations:
+      - Rapid Fire ➔ `TEMPORAL ACCELERATOR`
+      - Spread Fire ➔ `DIMENSIONAL SCATTER`
+      - Shield ➔ `VOID HARMONIC SHIELD`
+      - EMP Bomb ➔ `SINGULARITY CHARGE`
+  - **Arcade Mode Survey Recon Alignment**:
+    - `Scenes/ui.tscn` upgraded with identical canopy reticles, Synaptic Hull Sync, and deep space anomaly survey score pod (`SURVEY RECON // ANOMALY SCORE`).
+
+---
+
 ## [2026-09-08] - Gameplay Polish: Elimination of In-Combat Dialogue Distractions
 - **Files**: `Scenes/Story/story_level.gd`, `Scenes/Story/story_data.gd`
 - **Features**:

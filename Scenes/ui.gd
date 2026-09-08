@@ -1,6 +1,7 @@
 extends CanvasLayer
 
 @onready var score_label = $ScorePod/VBoxContainer/Label
+@onready var canopy_reticles = $CanopyReticles
 @onready var life_icons: Array[TextureRect] = [
 	$PilotStatusPod/VBoxContainer/HealthContainer/Life1,
 	$PilotStatusPod/VBoxContainer/HealthContainer/Life2,
@@ -9,10 +10,12 @@ extends CanvasLayer
 @onready var powerup_container = $PowerupContainer
 
 var time_elapsed: int = 0
+var mystery_time: float = 0.0
 
 func _ensure_nodes():
 	if score_label == null:
 		score_label = get_node_or_null("ScorePod/VBoxContainer/Label")
+		canopy_reticles = get_node_or_null("CanopyReticles")
 		life_icons = []
 		for p in ["Life1", "Life2", "Life3"]:
 			var node = get_node_or_null("PilotStatusPod/VBoxContainer/HealthContainer/" + p)
@@ -26,6 +29,12 @@ func _ready():
 	Global.score = 0
 	_update_score(Global.score)
 
+func _process(delta):
+	mystery_time += delta
+	if canopy_reticles:
+		var reticle_alpha = 0.4 + (sin(mystery_time * 2.2) + 1.0) * 0.15
+		canopy_reticles.modulate.a = reticle_alpha
+
 func _set_health(amount: int):
 	_ensure_nodes()
 	for i in range(life_icons.size()):
@@ -33,7 +42,7 @@ func _set_health(amount: int):
 			life_icons[i].modulate = Color(1.0, 1.0, 1.0, 1.0)
 		else:
 			# Lost armor cell - dimmed holographic outline
-			life_icons[i].modulate = Color(0.2, 0.25, 0.35, 0.3)
+			life_icons[i].modulate = Color(0.2, 0.28, 0.45, 0.35)
 
 func _update_score(amount: int):
 	_ensure_nodes()
@@ -77,18 +86,18 @@ func remove_powerup_bar(id: String):
 func _on_powerup_activated(type: int, duration: float):
 	match type:
 		3: # RAPID FIRE
-			show_powerup_bar("rapid", "RAPID FIRE", tex_rapid, Color(1.0, 0.85, 0.15), duration, true)
+			show_powerup_bar("rapid", "TEMPORAL ACCELERATOR", tex_rapid, Color(1.0, 0.8, 0.2), duration, true)
 		4: # SPREAD FIRE
-			show_powerup_bar("spread", "SPREAD FIRE", tex_spread, Color(0.2, 1.0, 0.4), duration, true)
+			show_powerup_bar("spread", "DIMENSIONAL SCATTER", tex_spread, Color(0.15, 0.95, 0.6), duration, true)
 
 func _on_shield_updated(active: bool):
 	if active:
-		show_powerup_bar("shield", "SHIELD", tex_shield, Color(0.25, 0.85, 1.0), 0.0, false)
+		show_powerup_bar("shield", "VOID HARMONIC SHIELD", tex_shield, Color(0.25, 0.85, 1.0), 0.0, false)
 	else:
 		remove_powerup_bar("shield")
 
 func _on_bomb_updated(active: bool):
 	if active:
-		show_powerup_bar("bomb", "EMP BOMB", tex_bomb, Color(1.0, 0.35, 0.35), 0.0, false)
+		show_powerup_bar("bomb", "SINGULARITY CHARGE", tex_bomb, Color(1.0, 0.25, 0.4), 0.0, false)
 	else:
 		remove_powerup_bar("bomb")
