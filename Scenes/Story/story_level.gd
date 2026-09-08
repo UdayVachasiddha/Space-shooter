@@ -1,0 +1,324 @@
+extends Node2D
+
+const StoryData = preload("res://Scenes/Story/story_data.gd")
+
+var meteor_scene: PackedScene = preload("res://Scenes/meteor.tscn")
+var laser_scene: PackedScene = preload("res://Scenes/laser.tscn")
+var enemy_scene: PackedScene = preload("res://Scenes/enemy.tscn")
+var popup_scene: PackedScene = preload("res://Scenes/score_popup.tscn")
+var explosion_scene: PackedScene = preload("res://Scenes/explosion.tscn")
+var boss_scene: PackedScene = preload("res://Scenes/Story/boss_mothership.tscn")
+
+var powerup_scenes: Array[PackedScene] = [
+	preload("res://Scenes/powerup.tscn"),
+	preload("res://Scenes/health_powerup.tscn"),
+	preload("res://Scenes/bomb_powerup.tscn"),
+	preload("res://Scenes/rapid_powerup.tscn"),
+	preload("res://Scenes/spread_powerup.tscn")
+]
+
+var chapter_index: int = 1
+var chapter_data: Dictionary = {}
+var health: int = 3
+var convergence_pct: float = 0.0
+var target_score: int = 300
+var current_chapter_score: int = 0
+var is_gameplay_active: bool = false
+var mid_event_triggered: bool = false
+var boss_spawned: bool = false
+var active_boss: Node2D = null
+
+var combo_count: int = 0
+var combo_timer: float = 0.0
+const COMBO_TIMEOUT: float = 1.6
+
+@onready var player = $Player
+@onready var hud = $StoryHUD
+@onready var dialogue_box = $DialogueLayer/DialogueBox
+@onready var glitch_overlay = $GlitchOverlay
+@onready var music = $Music
+@onready var camera = $Camera2D
+
+@onready var meteor_timer = $MeteorTimer
+@onready var enemy_timer = $EnemyTimer
+@onready var powerup_timer = $PowerupTimer
+@onready var progress_timer = $ProgressTimer
+
+func _ready():
+	Engine.time_scale = 1.0
+	Global.is_story_mode = true
+	chapter_index = clampi(Global.current_story_chapter, 1, 5)
+	chapter_data = StoryData.CHAPTERS.get(chapter_index, StoryData.CHAPTERS[1])
+	target_score = chapter_data.get("target_score", 400)
+	
+	hud.setup_chapter(chapter_index, chapter_data.title, chapter_data.epoch)
+	hud._set_health(health)
+	
+	if music:
+		music.play()
+		
+	# Pause spawners during pre-flight dialogue
+	_pause_spawners()
+	
+	# Start Intro Dialogue
+	var intro_lines = chapter_data.get("intro", [])
+	if intro_lines.size() > 0:
+		dialogue_box.start_dialogue(intro_lines)
+		dialogue_box.dialogue_finished.connect(_on_intro_finished, CONNECT_ONE_SHOT)
+	else:
+		_start_gameplay()
+
+func _on_intro_finished():
+	_start_gameplay()
+
+func _start_gameplay():
+	is_gameplay_active = true
+	_resume_spawners()
+	progress_timer.start(1.0)
+	
+	# Trigger start voice bark if available
+	_check_voice_bark("start")
+
+func _process(delta):
+	if combo_timer > 0.0:
+		combo_timer -= delta
+		if combo_timer <= 0.0:
+			combo_count = 0
+
+func _on_progress_timer_timeout():
+	if not is_gameplay_active:
+		return
+	
+	# Passive convergence growth over time (approx 2% per second)
+	add_convergence(1.8)
+	
+	# Chapter 3 Mid-Event check at 50%
+	if chapter_index == 3 and convergence_pct >= 50.0 and not mid_event_triggered:
+		_trigger_chapter_3_revelation()
+		
+	# Chapter 5 Boss Spawn check at 30%
+	if chapter_index == 5 and convergence_pct >= 30.0 and not boss_spawned:
+		_spawn_chapter_5_boss()
+
+func add_convergence(amount: float):
+	convergence_pct = clampf(convergence_pct + amount, 0.0, 100.0)
+	hud.set_convergence(convergence_pct)
+	
+	if convergence_pct >= 100.0:
+		_check_chapter_completion()
+
+func _check_chapter_completion():
+	if not is_gameplay_active:
+		return
+	
+	if chapter_index == 5:
+		# In Chapter 5, completion is triggered when Sovereign Leviathan is destroyed
+		return
+		
+	is_gameplay_active = false
+	_pause_spawners()
+	
+	# Play Outro Dialogue & Transition
+	var outro_lines = chapter_data.get("outro", [])
+	if outro_lines.size() > 0:
+		dialogue_box.start_dialogue(outro_lines)
+		dialogue_box.dialogue_finished.connect(_advance_next_chapter, CONNECT_ONE_SHOT)
+	else:
+		_advance_next_chapter()
+
+func _advance_next_chapter():
+	var next_ch = chapter_index + 1
+	Global.save_story_progress(next_ch, false)
+	Global.current_story_chapter = next_ch
+	
+	# Epoch Whiteout Transition
+	await glitch_overlay.flash_whiteout(0.4, 0.2, 0.5)
+	get_tree().reload_current_scene()
+
+func _trigger_chapter_3_revelation():
+	mid_event_triggered = true
+	_pause_spawners()
+	glitch_overlay.flash_glitch(0.8, 0.4)
+	
+	var mid_lines = chapter_data.get("mid_event", [])
+	if mid_lines.size() > 0:
+		dialogue_box.start_dialogue(mid_lines)
+		dialogue_box.dialogue_finished.connect(func():
+			_resume_spawners()
+			hud.is_flatline = true
+			hud.bpm_label.text = "BIOMETRICS: 000 BPM [SIMULATOR DISABLED]"
+			hud.bpm_label.modulate = Color(0.6, 0.7, 0.8, 0.8)
+		, CONNECT_ONE_SHOT)
+
+func _spawn_chapter_5_boss():
+	boss_spawned = true
+	_pause_spawners()
+	
+	# Spawn alert dialogue
+	var boss_spawn_lines = chapter_data.get("boss_spawn", [])
+	if boss_spawn_lines.size() > 0:
+		dialogue_box.start_dialogue(boss_spawn_lines)
+	
+	# Instantiate Sovereign Leviathan
+	active_boss = boss_scene.instantiate()
+	add_child(active_boss)
+	active_boss.health_changed.connect(hud.update_boss_health)
+	active_boss.boss_defeated.connect(_on_final_boss_defeated)
+	hud.show_boss_bar("SOVEREIGN LEVIATHAN // FLAGSHIP DREADNOUGHT", active_boss.max_health)
+	
+	trigger_camera_shake(0.6)
+
+func _on_final_boss_defeated():
+	is_gameplay_active = false
+	_pause_spawners()
+	hud.hide_boss_bar()
+	
+	# Climax freeze & transition to Story Ending
+	Engine.time_scale = 0.05
+	glitch_overlay.set_matrix_mode(true)
+	await get_tree().create_timer(0.08, true, false, true).timeout
+	Engine.time_scale = 1.0
+	
+	Global.save_story_progress(5, true)
+	get_tree().change_scene_to_file("res://Scenes/Story/story_ending.tscn")
+
+func register_kill(pos: Vector2, base_points: int, kill_type: String):
+	combo_timer = COMBO_TIMEOUT
+	combo_count = mini(combo_count + 1, 5)
+	
+	var awarded_points = base_points * combo_count
+	current_chapter_score += awarded_points
+	
+	# Kills add to model convergence
+	var conv_bonus = 2.5 if kill_type == "ENEMY" else 1.2
+	add_convergence(conv_bonus)
+	
+	var popup = popup_scene.instantiate()
+	popup.global_position = pos
+	add_child(popup)
+	popup.setup("+%d" % awarded_points, Color(0.2, 1.0, 0.7))
+
+func trigger_camera_shake(trauma_amount: float):
+	get_tree().call_group("camera", "add_trauma", trauma_amount)
+
+func hit_stop(duration: float = 0.05):
+	Engine.time_scale = 0.05
+	await get_tree().create_timer(duration, true, false, true).timeout
+	Engine.time_scale = 1.0
+
+func _on_meteor_collision():
+	if player.has_shield:
+		player.break_shield()
+		trigger_camera_shake(0.35)
+		hit_stop(0.04)
+		if chapter_index >= 2:
+			glitch_overlay.flash_glitch(0.5, 0.2)
+	else:
+		health -= 1
+		hud._set_health(health)
+		trigger_camera_shake(0.55)
+		
+		# Glitch progression on impact
+		if chapter_index >= 2:
+			glitch_overlay.flash_glitch(0.8, 0.3)
+			
+		_check_voice_bark("hit")
+		
+		if health <= 0:
+			_handle_model_failure()
+			return
+			
+		hit_stop(0.06)
+		player.play_collision_sound()
+
+func _handle_model_failure():
+	is_gameplay_active = false
+	_pause_spawners()
+	Engine.time_scale = 1.0
+	
+	# Epoch Reset Sequence
+	var fail_lines = [
+		{"speaker": "ARIA", "text": "CRITICAL PARITY FAILURE: Model buffer zeroed. Epoch reset mandated."},
+		{"speaker": "REYES", "text": "Hold on, Cole... rewinding simulation state now."}
+	]
+	dialogue_box.start_dialogue(fail_lines)
+	dialogue_box.dialogue_finished.connect(func():
+		await glitch_overlay.flash_whiteout(0.3, 0.2, 0.4)
+		get_tree().reload_current_scene()
+	, CONNECT_ONE_SHOT)
+
+func _check_voice_bark(trigger_type: String):
+	var in_game_lines = chapter_data.get("in_game", [])
+	for item in in_game_lines:
+		if item.get("trigger") == trigger_type:
+			dialogue_box.start_dialogue([item], true) # auto-dismissing mini bark
+			break
+
+func _on_player_laser(pos, custom_color = Color(1, 1, 1)):
+	var laser = laser_scene.instantiate()
+	laser.laser_modulate = custom_color
+	laser.position = pos
+	$Lasers.add_child(laser)
+
+func _on_meteor_timer_timeout():
+	var meteor = meteor_scene.instantiate()
+	meteor.speed = meteor.speed + (chapter_index * 25)
+	$Meteors.add_child(meteor)
+	meteor.connect("collision", _on_meteor_collision)
+
+func _on_enemy_timer_timeout():
+	var enemy = enemy_scene.instantiate()
+	add_child(enemy)
+
+func _on_powerup_timer_timeout():
+	var random_powerup_scene = powerup_scenes.pick_random()
+	var powerup = random_powerup_scene.instantiate()
+	add_child(powerup)
+	
+	var width = ProjectSettings.get_setting("display/window/size/viewport_width")
+	var rng = RandomNumberGenerator.new()
+	powerup.position = Vector2(rng.randi_range(50, width - 50), -25)
+	
+	if randf() < 0.5:
+		_check_voice_bark("powerup")
+
+func _on_player_health_collected():
+	if health < 3:
+		health += 1
+		hud._set_health(health)
+
+func _on_player_bomb_collected():
+	pass
+
+func _on_player_bomb_used():
+	var explosion = explosion_scene.instantiate()
+	explosion.explosion_position = player.get_global_transform_with_canvas().origin
+	add_child(explosion)
+	
+	trigger_camera_shake(0.85)
+	hit_stop(0.06)
+	
+	# Destroy active meteors and enemies
+	for m in $Meteors.get_children():
+		if m.has_method("explode"):
+			m.explode()
+			
+	for child in get_children():
+		if child != player and child != explosion and child.has_method("explode"):
+			child.explode()
+
+func _pause_spawners():
+	meteor_timer.stop()
+	enemy_timer.stop()
+	powerup_timer.stop()
+
+func _resume_spawners():
+	meteor_timer.wait_time = clampf(0.5 - (chapter_index * 0.05), 0.2, 0.5)
+	meteor_timer.start()
+	
+	if chapter_index >= 2:
+		enemy_timer.wait_time = clampf(7.0 - (chapter_index * 0.6), 3.5, 7.0)
+		enemy_timer.start()
+		
+	powerup_timer.wait_time = 8.0
+	powerup_timer.start()

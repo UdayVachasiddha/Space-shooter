@@ -1,0 +1,83 @@
+[gd_scene load_steps=9 format=3]
+
+[ext_resource type="Script" path="res://Scenes/Story/boss_mothership.gd" id="1_boss"]
+[ext_resource type="Texture2D" uid="uid://cnx8fy0fcw7xx" path="res://Graphics/PNG/Enemies/enemyBlack3.png" id="2_hull"]
+[ext_resource type="Texture2D" uid="uid://bgipnrqafnkcc" path="res://Graphics/PNG/Parts/wingRed_3.png" id="3_wing"]
+[ext_resource type="Texture2D" uid="uid://dcltcms7ijif0" path="res://Graphics/PNG/Effects/shield3.png" id="4_core"]
+[ext_resource type="AudioStream" uid="uid://h4dc8ll1rkkw" path="res://Audio/sfx_zap.ogg" id="5_zap"]
+[ext_resource type="AudioStream" uid="uid://c4axgf2hi0ali" path="res://Audio/sfx_laser1.ogg" id="6_laser"]
+[ext_resource type="AudioStream" uid="uid://d2xbajprqd2hf" path="res://Audio/sfx_shieldDown.ogg" id="7_hit"]
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_boss"]
+radius = 65.0
+height = 360.0
+
+[node name="BossMothership" type="Area2D"]
+collision_layer = 2
+collision_mask = 8
+script = ExtResource("1_boss")
+
+[node name="LeftWing" type="Sprite2D" parent="."]
+position = Vector2(-150, -10)
+scale = Vector2(1.8, 1.8)
+texture = ExtResource("3_wing")
+
+[node name="RightWing" type="Sprite2D" parent="."]
+position = Vector2(150, -10)
+scale = Vector2(-1.8, 1.8)
+texture = ExtResource("3_wing")
+
+[node name="Hull" type="Sprite2D" parent="."]
+position = Vector2(0, 10)
+scale = Vector2(3.2, 2.6)
+texture = ExtResource("2_hull")
+
+[node name="ThermalCore" type="Sprite2D" parent="."]
+position = Vector2(0, 32)
+scale = Vector2(0.9, 0.9)
+texture = ExtResource("4_core")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+rotation = 1.5708
+shape = SubResource("CapsuleShape2D_boss")
+
+[node name="LeftTurretPos" type="Node2D" parent="."]
+position = Vector2(-120, 50)
+
+[node name="RightTurretPos" type="Node2D" parent="."]
+position = Vector2(120, 50)
+
+[node name="CenterTurretPos" type="Node2D" parent="."]
+position = Vector2(0, 65)
+
+[node name="AttackTimer" type="Timer" parent="."]
+one_shot = true
+
+[node name="ExplosionSound" type="AudioStreamPlayer2D" parent="."]
+stream = ExtResource("5_zap")
+volume_db = 4.0
+
+[node name="ShootSound" type="AudioStreamPlayer2D" parent="."]
+stream = ExtResource("6_laser")
+volume_db = 1.0
+
+[node name="HitSound" type="AudioStreamPlayer2D" parent="."]
+stream = ExtResource("7_hit")
+volume_db = -3.0
+
+[node name="DebrisParticles" type="CPUParticles2D" parent="."]
+emitting = false
+amount = 40
+lifetime = 0.6
+one_shot = true
+explosiveness = 0.95
+spread = 180.0
+gravity = Vector2(0, 0)
+initial_velocity_min = 120.0
+initial_velocity_max = 350.0
+scale_amount_min = 4.0
+scale_amount_max = 9.0
+color = Color(1, 0.45, 0.1, 1)
+
+[connection signal="area_entered" from="." to="." method="_on_area_entered"]
+[connection signal="timeout" from="AttackTimer" to="." method="_on_attack_timer_timeout"]

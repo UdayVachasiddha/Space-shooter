@@ -70,36 +70,42 @@
 - [x] **Restored Missing Source PNGs**: Restored `meteorBrown_big1.png` through `meteorBrown_big4.png` in `Graphics/PNG/Meteors/`, resolving orphaned `.import` files and preventing `ERR_CANT_OPEN` on `.ctex` when cloning on new machines.
 - [x] **Verified .godot Exclusion**: Preserved `.godot/` in `.gitignore` per official Godot engine architecture while ensuring 100% of source assets exist for automatic importing on any platform.
 
+### 9. Story Mode Campaign: Protocol Echo-Zero
+- [x] **Main Menu "Story Mode" Tab & Modal Hub (`Scenes/main_menu.tscn`)**: Added primary `[STORY MODE]` launcher with chapter selector (Chapters 1 to 5), briefing status, epoch progression, and progress reset option.
+- [x] **Holographic Radio Comms System (`Scenes/Story/dialogue_box.tscn`)**: Full transcription of narrative script with typewriter text, character color tagging, and audio pitch modulation.
+- [x] **Matrix Glitch & Whiteout Shaders (`Scenes/Story/glitch_overlay.tscn`)**: Progressive scanlines, chromatic aberration slices, and Chapter 5 matrix code cascade.
+- [x] **5-Chapter Story Progression (`Scenes/Story/story_level.tscn`)**: Sequential progression across Epoch 001, Epoch 042, Epoch 210 (revelation), Epoch 950, and Epoch 1000.
+- [x] **Sovereign Leviathan Boss Encounter (`Scenes/Story/boss_mothership.tscn`)**: Multi-phase alien flagship battle with twin targeted lasers, scout deployment, and rotating spiral bullet-hell core.
+- [x] **Cinematic Finale & Real Earth Salvation (`Scenes/Story/story_ending.tscn`)**: Terminal snap, real Earth missile launch cutscene, Mach 20 drone strike, supernova destruction, and memorial credits unlocking Endless Simulation.
+
 ---
 
 ## 📂 Currently Active / Working Files
 
 | File | Purpose |
 | :--- | :--- |
-| [Scenes/main_menu.gd](file:///d:/Ansh/Git_Repos/SpaceShooter/Space-shooter/Scenes/main_menu.gd) | Main Menu logic, modal animations, audio/display settings, highscore reset |
-| [Scenes/main_menu.tscn](file:///d:/Ansh/Git_Repos/SpaceShooter/Space-shooter/Scenes/main_menu.tscn) | Main Menu scene, ambient stars particle background, buttons, settings/score/intel modals |
-| [Scenes/powerup_bar.gd](file:///d:/Ansh/Git_Repos/SpaceShooter/Space-shooter/Scenes/powerup_bar.gd) | Subway Surfers style depleting powerup timer bar with warning pulse |
-| [Scenes/powerup_bar.tscn](file:///d:/Ansh/Git_Repos/SpaceShooter/Space-shooter/Scenes/powerup_bar.tscn) | Powerup timer HUD card with icon, title, timer label, and progress bar |
-| [Scenes/ui.gd](file:///d:/Ansh/Git_Repos/SpaceShooter/Space-shooter/Scenes/ui.gd) | HUD managing score, health hearts, and active PowerupBar stack |
-| [Scenes/ui.tscn](file:///d:/Ansh/Git_Repos/SpaceShooter/Space-shooter/Scenes/ui.tscn) | HUD scene with score label, health container, and PowerupContainer |
-| [Scenes/player.gd](file:///d:/Ansh/Git_Repos/SpaceShooter/Space-shooter/Scenes/player.gd) | Player ship movement, weapons, powerup timers, and UI event notification |
-| [Scenes/player.tscn](file:///d:/Ansh/Git_Repos/SpaceShooter/Space-shooter/Scenes/player.tscn) | Player entity scene, collision polygons, weapon spawn points, audio players |
-| [Scenes/camera.gd](file:///d:/Ansh/Git_Repos/SpaceShooter/Space-shooter/Scenes/camera.gd) | Procedural trauma-based camera shake controller |
-| [Scenes/level.gd](file:///d:/Ansh/Git_Repos/SpaceShooter/Space-shooter/Scenes/level.gd) | Level orchestration, hit-stop, camera shake, dynamic spawner, combo multiplier |
-| [Scenes/level.tscn](file:///d:/Ansh/Git_Repos/SpaceShooter/Space-shooter/Scenes/level.tscn) | Level layout, Camera2D, MeteorTimer, EnemyTimer, PowerupTimer, boundaries |
-| [Scenes/meteor.gd](file:///d:/Ansh/Git_Repos/SpaceShooter/Space-shooter/Scenes/meteor.gd) | Meteor movement, randomized attributes, collision, debris trigger, kill reporting |
-| [Scenes/meteor.tscn](file:///d:/Ansh/Git_Repos/SpaceShooter/Space-shooter/Scenes/meteor.tscn) | Meteor Area2D, collision shape, DebrisParticles, explosion sound |
-| [Scenes/enemy.gd](file:///d:/Ansh/Git_Repos/SpaceShooter/Space-shooter/Scenes/enemy.gd) | Enemy scout movement (sine sweep), laser firing, debris particles, collision handling |
-| [Scenes/enemy.tscn](file:///d:/Ansh/Git_Repos/SpaceShooter/Space-shooter/Scenes/enemy.tscn) | Enemy scout scene with Sprite2D, CollisionShape2D, CPUParticles2D, SFX players |
-| [Scenes/control.gd](file:///d:/Ansh/Git_Repos/SpaceShooter/Space-shooter/Scenes/control.gd) | Game Over menu, score count-up tween, personal best, Play Again and Main Menu options |
-| [Scenes/control.tscn](file:///d:/Ansh/Git_Repos/SpaceShooter/Space-shooter/Scenes/control.tscn) | Game Over UI scene |
-| [Global/Global.gd](file:///d:/Ansh/Git_Repos/SpaceShooter/Space-shooter/Global/Global.gd) | Autoload singleton: high scores, master volume, display settings persistence |
-| [CHANGES.md](file:///d:/Ansh/Git_Repos/SpaceShooter/Space-shooter/CHANGES.md) | Complete changelog of all project edits |
+| [Scenes/Story/story_level.tscn](file:///c:/Godot/Space%20shooter/Scenes/Story/story_level.tscn) | Story gameplay arena orchestrating chapter milestones, spawners, and dialogue |
+| [Scenes/Story/story_level.gd](file:///c:/Godot/Space%20shooter/Scenes/Story/story_level.gd) | Story level logic driving convergence, voice barks, boss spawn, and transitions |
+| [Scenes/Story/story_hud.tscn](file:///c:/Godot/Space%20shooter/Scenes/Story/story_hud.tscn) | Story HUD showing chapter info, biometrics (140 vs 000 BPM), convergence meter, and boss health |
+| [Scenes/Story/story_hud.gd](file:///c:/Godot/Space%20shooter/Scenes/Story/story_hud.gd) | Story HUD logic for convergence, biometrics, and boss HP |
+| [Scenes/Story/boss_mothership.tscn](file:///c:/Godot/Space%20shooter/Scenes/Story/boss_mothership.tscn) | Sovereign Leviathan flagship scene with modular hull, turrets, and core |
+| [Scenes/Story/boss_mothership.gd](file:///c:/Godot/Space%20shooter/Scenes/Story/boss_mothership.gd) | 3-phase boss AI with targeted twin lasers, scout summons, and radial spirals |
+| [Scenes/Story/dialogue_box.tscn](file:///c:/Godot/Space%20shooter/Scenes/Story/dialogue_box.tscn) | Narrative holographic comms HUD with typewriter text and skip support |
+| [Scenes/Story/dialogue_box.gd](file:///c:/Godot/Space%20shooter/Scenes/Story/dialogue_box.gd) | Dialogue box controller handling character styles and audio chatter |
+| [Scenes/Story/story_data.gd](file:///c:/Godot/Space%20shooter/Scenes/Story/story_data.gd) | Complete transcript and narrative database for all 5 story chapters |
+| [Scenes/Story/glitch_overlay.tscn](file:///c:/Godot/Space%20shooter/Scenes/Story/glitch_overlay.tscn) | Screen-space CRT, chromatic aberration, and matrix code shader overlay |
+| [Scenes/Story/story_ending.tscn](file:///c:/Godot/Space%20shooter/Scenes/Story/story_ending.tscn) | Cinematic finale with terminal snap, real Earth launch, and memorial credits |
+| [Scenes/Story/story_ending.gd](file:///c:/Godot/Space%20shooter/Scenes/Story/story_ending.gd) | Controller for real-world kinetic missile strike cutscene and endless unlock |
+| [Scenes/main_menu.gd](file:///c:/Godot/Space%20shooter/Scenes/main_menu.gd) | Main Menu logic, Story Mode hub modal, chapter selection, settings, high score |
+| [Scenes/main_menu.tscn](file:///c:/Godot/Space%20shooter/Scenes/main_menu.tscn) | Main Menu scene with Story Mode button and dedicated mission modal |
+| [Global/Global.gd](file:///c:/Godot/Space%20shooter/Global/Global.gd) | Autoload singleton tracking story chapter unlocks and persistence |
+| [CHANGES.md](file:///c:/Godot/Space%20shooter/CHANGES.md) | Complete changelog of all project edits |
+| [MEMORY.md](file:///c:/Godot/Space%20shooter/MEMORY.md) | Active development roadmap and task status |
 
 ---
 
 ## 🚀 Potential Future Enhancements (Phase 4 & Beyond)
-- [ ] **Boss Encounter**: A large mothership appearing at milestones (e.g. 5,000 / 10,000 score) with multi-phase attack patterns.
+- [x] **Boss Encounter**: Completed as the Sovereign Leviathan in Chapter 5!
 - [ ] **Shield Visual Effect**: Animated pulsating energy ring or ripple shader around the player when shield is active.
 - [ ] **Achievement System**: Unlockable skins or badges for reaching combo milestones or survival times.
 

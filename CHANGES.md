@@ -10,6 +10,63 @@
 
 ---
 
+## [2026-09-08] - Feature Addition: Complete Story Mode Campaign — Protocol: Echo-Zero
+
+### 1. Dual-Mode Architecture & Main Menu "Story Mode" Tab
+- **Files**: `Scenes/main_menu.tscn`, `Scenes/main_menu.gd`, `Global/Global.gd`
+- **Features**:
+  - Added primary **`[⚡ STORY MODE]`** button to the Main Menu with cybernetic styling, while relabeling arcade mode to **`[▶ ENDLESS SIMULATION]`**.
+  - Built interactive **`StoryModal`** mission hub:
+    - Displays chapter selector across all 5 epochs (Chapters 1 to 5).
+    - Unlocked/restricted states synced directly with `Global.max_unlocked_chapter`.
+    - Live briefing panel presenting Chapter Title, Epoch, and Mission Objective.
+    - Launch button dynamically adapting to replay vs active mission, plus story progress reset option.
+  - Persisted story progress (`max_unlocked_chapter`, `story_completed`) to `user://save_data.cfg`.
+
+### 2. Holographic Radio Comms & Narrative Transmission System
+- **Files**: `Scenes/Story/story_data.gd`, `Scenes/Story/dialogue_box.tscn`, `Scenes/Story/dialogue_box.gd`
+- **Features**:
+  - Full transcription of master story script across Cole Vance, Dr. Sarah Reyes, and A.R.I.A.
+  - Holographic comms dialogue box with speaker identification badges, faction coloring, and typewriter text rendering.
+  - Audio chatter synthesizer with pitch modulation per character.
+  - Advance/skip support with Spacebar or Left Click; supports auto-dismissing in-game voice barks.
+
+### 3. Progressive Matrix Glitch & Whiteout Shaders
+- **Files**: `Scenes/Story/glitch.gdshader`, `Scenes/Story/glitch_overlay.tscn`, `Scenes/Story/glitch_overlay.gd`
+- **Features**:
+  - Screen-space CRT scanlines and chromatic aberration (RGB split).
+  - Dynamic horizontal tear slices triggered on player impacts (escalating in Chapters 2–3).
+  - Green matrix phosphor code cascade mode for Chapter 5 Terminal Snap.
+  - Screen whiteout flash for Epoch resets.
+
+### 4. 5-Chapter Story Progression & Chapter Controller
+- **Files**: `Scenes/Story/story_level.tscn`, `Scenes/Story/story_level.gd`, `Scenes/Story/story_hud.tscn`, `Scenes/Story/story_hud.gd`
+- **Features**:
+  - **Chapter 1: The Maiden Flight (Epoch 001)**: Simulated void run with human pilot biometrics (140 BPM).
+  - **Chapter 2: The Glitched Déjà Vu (Epoch 042)**: Time loop disorientation, weapon subroutine pickups, and impact glitches.
+  - **Chapter 3: The Broken Mask (Epoch 210)**: Flatline biometrics (000 BPM), mid-mission simulation pause where Dr. Reyes reveals the truth about Model Echo-Zero and Cole Vance's death.
+  - **Chapter 4: The Mothership Wall (Epoch 950)**: High-speed quantum calculation gauntlet with awakened AI voice lines.
+  - **Chapter 5: The Final Convergence (Epoch 1000)**: Showdown with the Sovereign Leviathan leading into the real-world finale.
+
+### 5. Final Boss: The Sovereign Leviathan Flagship
+- **Files**: `Scenes/Story/boss_mothership.tscn`, `Scenes/Story/boss_mothership.gd`, `Scenes/Story/boss_bullet.tscn`, `Scenes/Story/boss_bullet.gd`
+- **Features**:
+  - Colossal alien dreadnought with 3 distinct combat phases:
+    - Phase 1: Twin targeted turret cannons + 3-way spread.
+    - Phase 2: 5-way spread fan + deployment of UFO scout drones.
+    - Phase 3: Exposed pulsating Thermal Core firing 8-way rotating spiral bullet-hell bursts.
+  - Boss health bar on Story HUD, phase-shift shockwaves, and multi-stage cataclysmic destruction sequence.
+
+### 6. Cinematic Finale: Terminal Snap & Real Earth Missile Strike
+- **Files**: `Scenes/Story/story_ending.tscn`, `Scenes/Story/story_ending.gd`
+- **Features**:
+  - **Terminal Snap**: Simulation freezes, green code cascades down, displaying 99.999% convergence and neural weight export.
+  - **Real Earth Launch Base**: Sector 4 launch rail, Reyes' final comms, and Cole's parting transmission.
+  - **Mach 20 Drone Strike**: Choreographed cinematic missile flight weaving past asteroids and detonating the real Mothership in a supernova explosion.
+  - **Memorial & Endless Unlock**: "In Memory of Captain Cole Vance and Neural Model Echo-Zero", unlocking Endless Simulation Mode.
+
+---
+
 ## [2026-09-06] - Merge Conflict Resolution: SwitchToGodot4.7 & Backup-main
 
 ### 1. Merge Conflict Resolution & Repository Hygiene

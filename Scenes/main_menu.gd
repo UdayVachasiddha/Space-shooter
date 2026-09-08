@@ -1,8 +1,12 @@
 extends Control
 
+const StoryData = preload("res://Scenes/Story/story_data.gd")
+
 var level_scene: PackedScene = preload("res://Scenes/level.tscn")
+var story_level_scene: PackedScene = preload("res://Scenes/Story/story_level.tscn")
 
 @onready var main_buttons = $MainButtons
+@onready var story_modal = $StoryModal
 @onready var settings_modal = $SettingsModal
 @onready var highscore_modal = $HighScoreModal
 @onready var howto_modal = $HowToPlayModal
@@ -13,17 +17,34 @@ var level_scene: PackedScene = preload("res://Scenes/level.tscn")
 @onready var highscore_display = $HighScoreModal/Panel/VBoxContainer/ScoreDisplay
 @onready var reset_confirm_label = $HighScoreModal/Panel/VBoxContainer/ResetConfirmLabel
 
+# Story Modal nodes
+@onready var story_ch_title = $StoryModal/Panel/VBoxContainer/BriefingPanel/MarginContainer/VBoxContainer/ChTitle
+@onready var story_ch_epoch = $StoryModal/Panel/VBoxContainer/BriefingPanel/MarginContainer/VBoxContainer/ChEpoch
+@onready var story_ch_obj = $StoryModal/Panel/VBoxContainer/BriefingPanel/MarginContainer/VBoxContainer/ChObjective
+@onready var story_ch_status = $StoryModal/Panel/VBoxContainer/BriefingPanel/MarginContainer/VBoxContainer/ChStatus
+@onready var story_launch_btn = $StoryModal/Panel/VBoxContainer/ActionRow/LaunchBtn
+@onready var story_reset_label = $StoryModal/Panel/VBoxContainer/ResetLabel
+@onready var ch_buttons = [
+	$StoryModal/Panel/VBoxContainer/ChapterList/Ch1Btn,
+	$StoryModal/Panel/VBoxContainer/ChapterList/Ch2Btn,
+	$StoryModal/Panel/VBoxContainer/ChapterList/Ch3Btn,
+	$StoryModal/Panel/VBoxContainer/ChapterList/Ch4Btn,
+	$StoryModal/Panel/VBoxContainer/ChapterList/Ch5Btn
+]
+
 @onready var hover_sound = $HoverSound
 @onready var click_sound = $ClickSound
 
+var selected_chapter: int = 1
+
 func _ready():
 	Engine.time_scale = 1.0
+	Global.load_story_progress()
 	
 	# Load current settings into UI
 	volume_slider.value = Global.master_volume * 100.0
 	volume_label.text = str(int(volume_slider.value)) + "%"
 	_update_fullscreen_button_text()
-	
 	_update_highscore_display()
 	
 	# Gentle floating animation for the title ship
@@ -43,8 +64,16 @@ func play_click():
 		click_sound.play()
 
 # --- Main Buttons ---
+func _on_story_btn_pressed():
+	play_click()
+	story_reset_label.text = ""
+	selected_chapter = clampi(Global.max_unlocked_chapter, 1, 5)
+	_update_story_ui()
+	_open_modal(story_modal)
+
 func _on_play_btn_pressed():
 	play_click()
+	Global.is_story_mode = false
 	get_tree().change_scene_to_packed(level_scene)
 
 func _on_settings_btn_pressed():
@@ -64,6 +93,71 @@ func _on_howtoplay_btn_pressed():
 func _on_quit_btn_pressed():
 	play_click()
 	get_tree().quit()
+
+# --- Story Modal Functionality ---
+func _select_chapter(idx: int):
+	play_click()
+	selected_chapter = idx
+	_update_story_ui()
+
+func _update_story_ui():
+	var data = StoryData.CHAPTERS.get(selected_chapter, StoryData.CHAPTERS[1])
+	story_ch_title.text = "CHAPTER %d: %s" % [selected_chapter, data.title]
+	story_ch_epoch.text = "[ %s // %s ]" % [data.epoch, data.subtitle]
+	story_ch_obj.text = "MISSION OBJECTIVE:\n• %s" % data.objective
+	
+	var is_unlocked = selected_chapter <= Global.max_unlocked_chapter
+	if is_unlocked:
+		story_launch_btn.disabled = false
+		story_launch_btn.text = "⚡  LAUNCH %s" % data.epoch
+		if selected_chapter < Global.max_unlocked_chapter or Global.story_completed:
+			story_ch_status.text = "STATUS: REPLAY AVAILABLE (PREVIOUSLY CONVERGED)"
+			story_ch_status.modulate = Color(0.3, 1.0, 0.5)
+		else:
+			story_ch_status.text = "STATUS: ACTIVE COMBAT VECTOR // READY FOR FLIGHT"
+			story_ch_status.modulate = Color(0.2, 0.85, 1.0)
+	else:
+		story_launch_btn.disabled = true
+		story_launch_btn.text = "🔒  EPOCH RESTRICTED"
+		story_ch_status.text = "STATUS: LOCKED // ACHIEVE CONVERGENCE IN PREVIOUS EPOCH"
+		story_ch_status.modulate = Color(1.0, 0.4, 0.4)
+		
+	# Update chapter button visuals
+	for i in range(ch_buttons.size()):
+		var btn = ch_buttons[i]
+		var ch_num = i + 1
+		var btn_unlocked = ch_num <= Global.max_unlocked_chapter
+		if ch_num == selected_chapter:
+			btn.text = "▶ CH %d" % ch_num
+			btn.modulate = Color(0.3, 1.0, 1.0)
+		elif btn_unlocked:
+			btn.text = "CH %d" % ch_num
+			btn.modulate = Color(1.0, 1.0, 1.0)
+		else:
+			btn.text = "🔒 %d" % ch_num
+			btn.modulate = Color(0.5, 0.5, 0.6, 0.6)
+
+func _on_launch_epoch_pressed():
+	play_click()
+	Global.is_story_mode = true
+	Global.current_story_chapter = selected_chapter
+	get_tree().change_scene_to_packed(story_level_scene)
+
+func _on_reset_story_pressed():
+	play_click()
+	Global.reset_story_progress()
+	selected_chapter = 1
+	_update_story_ui()
+	story_reset_label.text = "Story progress reset to Epoch 001."
+
+func _on_story_back_pressed():
+	_close_modal(story_modal)
+
+func _on_ch1_pressed(): _select_chapter(1)
+func _on_ch2_pressed(): _select_chapter(2)
+func _on_ch3_pressed(): _select_chapter(3)
+func _on_ch4_pressed(): _select_chapter(4)
+func _on_ch5_pressed(): _select_chapter(5)
 
 # --- Modal Management ---
 func _open_modal(modal: Control):

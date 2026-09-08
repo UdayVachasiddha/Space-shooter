@@ -8,9 +8,16 @@ var best_score: int = 0
 var master_volume: float = 0.8
 var is_fullscreen: bool = false
 
+# Story Mode: Protocol Echo-Zero state
+var current_story_chapter: int = 1
+var max_unlocked_chapter: int = 1
+var story_completed: bool = false
+var is_story_mode: bool = false
+
 func _ready():
 	best_score = load_highscore()
 	load_settings()
+	load_story_progress()
 	apply_settings()
 
 func save_highscore(new_score: int):
@@ -55,3 +62,29 @@ func apply_settings():
 		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
 	else:
 		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
+
+func save_story_progress(chapter_unlocked: int, completed: bool):
+	max_unlocked_chapter = maxi(max_unlocked_chapter, chapter_unlocked)
+	if completed:
+		story_completed = true
+	config.set_value("StoryData", "max_unlocked_chapter", max_unlocked_chapter)
+	config.set_value("StoryData", "story_completed", story_completed)
+	config.save(SAVE_PATH)
+
+func load_story_progress():
+	var err = config.load(SAVE_PATH)
+	if err == OK:
+		max_unlocked_chapter = config.get_value("StoryData", "max_unlocked_chapter", 1)
+		story_completed = config.get_value("StoryData", "story_completed", false)
+	else:
+		max_unlocked_chapter = 1
+		story_completed = false
+
+func reset_story_progress():
+	max_unlocked_chapter = 1
+	story_completed = false
+	current_story_chapter = 1
+	config.set_value("StoryData", "max_unlocked_chapter", 1)
+	config.set_value("StoryData", "story_completed", false)
+	config.save(SAVE_PATH)
+

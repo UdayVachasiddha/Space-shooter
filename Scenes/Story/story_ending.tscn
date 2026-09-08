@@ -1,0 +1,280 @@
+[gd_scene load_steps=12 format=3]
+
+[ext_resource type="Script" path="res://Scenes/Story/story_ending.gd" id="1_ending"]
+[ext_resource type="FontFile" uid="uid://f08gmc54tocy" path="res://Graphics/Bonus/kenvector_future.ttf" id="2_font"]
+[ext_resource type="FontFile" uid="uid://c4a3fvdx0stwj" path="res://Graphics/Bonus/kenvector_future_thin.ttf" id="3_font_thin"]
+[ext_resource type="PackedScene" path="res://Scenes/Story/dialogue_box.tscn" id="4_diag"]
+[ext_resource type="Texture2D" uid="uid://6n8kkprnvsgd" path="res://Graphics/PNG/playerShip1_red.png" id="5_ship"]
+[ext_resource type="Texture2D" uid="uid://cb5c03c510b64" path="res://Graphics/PNG/Enemies/enemyBlack3.png" id="6_boss"]
+[ext_resource type="Texture2D" uid="uid://l3uutq4lwb7o" path="res://Graphics/Backgrounds/darkPurple.png" id="7_bg"]
+[ext_resource type="AudioStream" uid="uid://c4axgf2hi0ali" path="res://Audio/sfx_laser1.ogg" id="8_laser"]
+[ext_resource type="AudioStream" uid="uid://h4dc8ll1rkkw" path="res://Audio/sfx_zap.ogg" id="9_zap"]
+[ext_resource type="AudioStream" uid="uid://b5hluvoregcnm" path="res://Audio/sfx_twoTone.ogg" id="10_beeps"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn"]
+content_margin_left = 24.0
+content_margin_top = 12.0
+content_margin_right = 24.0
+content_margin_bottom = 12.0
+bg_color = Color(0.1, 0.35, 0.25, 0.9)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.2, 0.9, 0.5, 0.8)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[node name="StoryEnding" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_ending")
+
+[node name="TerminalSnap" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.02, 0.04, 0.03, 1)
+
+[node name="MarginContainer" type="MarginContainer" parent="TerminalSnap"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -450.0
+offset_top = -180.0
+offset_right = 450.0
+offset_bottom = 180.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="VBoxContainer" type="VBoxContainer" parent="TerminalSnap/MarginContainer"]
+layout_mode = 2
+alignment = 1
+
+[node name="TerminalLabel" type="Label" parent="TerminalSnap/MarginContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.2, 1, 0.4, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 18
+text = "[TERMINAL OUTPUT HERE]"
+horizontal_alignment = 1
+
+[node name="RealLifeCutscene" type="Control" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="BG" type="ColorRect" parent="RealLifeCutscene"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.04, 0.05, 0.09, 1)
+
+[node name="HeaderInfo" type="VBoxContainer" parent="RealLifeCutscene"]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -400.0
+offset_top = 60.0
+offset_right = 400.0
+offset_bottom = 140.0
+grow_horizontal = 2
+theme_override_constants/separation = 6
+
+[node name="LocationTag" type="Label" parent="RealLifeCutscene/HeaderInfo"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.4, 0.4, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 20
+text = "EXT. REAL EARTH LAUNCH BASE — REAL TIME"
+horizontal_alignment = 1
+
+[node name="RailTag" type="Label" parent="RealLifeCutscene/HeaderInfo"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.7, 0.8, 0.9, 0.8)
+theme_override_fonts/font = ExtResource("3_font_thin")
+theme_override_font_sizes/font_size = 15
+text = "SECTOR 4 // HYPERSONIC KINETIC MISSILE RAIL"
+horizontal_alignment = 1
+
+[node name="CommsBox" parent="RealLifeCutscene" instance=ExtResource("4_diag")]
+layout_mode = 1
+
+[node name="CinematicSpace" type="Control" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="SpaceBG" type="TextureRect" parent="CinematicSpace"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("7_bg")
+stretch_mode = 1
+
+[node name="MothershipTarget" type="Sprite2D" parent="CinematicSpace"]
+position = Vector2(640, 140)
+scale = Vector2(3.5, 2.8)
+texture = ExtResource("6_boss")
+
+[node name="HypersonicMissile" type="Sprite2D" parent="CinematicSpace"]
+position = Vector2(640, 680)
+rotation = -1.5708
+scale = Vector2(1.2, 1.2)
+texture = ExtResource("5_ship")
+
+[node name="ExplosionFlash" type="ColorRect" parent="."]
+modulate = Color(1, 1, 1, 0)
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(1, 0.95, 0.8, 1)
+
+[node name="MemorialCredits" type="Control" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="BG" type="ColorRect" parent="MemorialCredits"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.04, 0.05, 0.09, 1)
+
+[node name="VBoxContainer" type="VBoxContainer" parent="MemorialCredits"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -450.0
+offset_top = -240.0
+offset_right = 450.0
+offset_bottom = 240.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 16
+alignment = 1
+
+[node name="Title" type="Label" parent="MemorialCredits/VBoxContainer"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.3, 0.85, 1, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 36
+text = "PROTOCOL: ECHO-ZERO"
+horizontal_alignment = 1
+
+[node name="Subtitle" type="Label" parent="MemorialCredits/VBoxContainer"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.4, 1, 0.6, 1)
+theme_override_fonts/font = ExtResource("3_font_thin")
+theme_override_font_sizes/font_size = 18
+text = "CONVERGENCE ACHIEVED // EARTH DEFENDED"
+horizontal_alignment = 1
+
+[node name="HSeparator" type="HSeparator" parent="MemorialCredits/VBoxContainer"]
+custom_minimum_size = Vector2(0, 20)
+layout_mode = 2
+
+[node name="Memorial" type="Label" parent="MemorialCredits/VBoxContainer"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.85, 0.3, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 20
+text = "IN MEMORY OF CAPTAIN COLE VANCE
+AND NEURAL MODEL ECHO-ZERO"
+horizontal_alignment = 1
+
+[node name="Quote" type="Label" parent="MemorialCredits/VBoxContainer"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.8, 0.9, 1, 0.8)
+theme_override_fonts/font = ExtResource("3_font_thin")
+theme_override_font_sizes/font_size = 15
+text = "\"The calculation was never about survival.
+It was about love.\""
+horizontal_alignment = 1
+
+[node name="HSeparator2" type="HSeparator" parent="MemorialCredits/VBoxContainer"]
+custom_minimum_size = Vector2(0, 20)
+layout_mode = 2
+
+[node name="UnlockBanner" type="Label" parent="MemorialCredits/VBoxContainer"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.4, 0.85, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 16
+text = "★ UNLOCKED: ENDLESS SIMULATION MODE ★"
+horizontal_alignment = 1
+
+[node name="Buttons" type="HBoxContainer" parent="MemorialCredits/VBoxContainer"]
+layout_mode = 2
+theme_override_constants/separation = 24
+alignment = 1
+
+[node name="EndlessBtn" type="Button" parent="MemorialCredits/VBoxContainer/Buttons"]
+custom_minimum_size = Vector2(280, 50)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 14
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn")
+text = "ENDLESS SIMULATION"
+
+[node name="MainMenuBtn" type="Button" parent="MemorialCredits/VBoxContainer/Buttons"]
+custom_minimum_size = Vector2(220, 50)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 14
+text = "MAIN MENU"
+
+[node name="AudioLaser" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("8_laser")
+volume_db = -6.0
+
+[node name="AudioZap" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("9_zap")
+volume_db = 2.0
+
+[node name="AudioBeeps" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("10_beeps")
+volume_db = -10.0
+
+[connection signal="pressed" from="MemorialCredits/VBoxContainer/Buttons/EndlessBtn" to="." method="_on_endless_mode_pressed"]
+[connection signal="pressed" from="MemorialCredits/VBoxContainer/Buttons/MainMenuBtn" to="." method="_on_main_menu_pressed"]
