@@ -36,10 +36,10 @@ func _ready():
 	collision_layer = 2
 	collision_mask = 8 # Collides with player laser
 	
-	# Initial entry from above screen
+	# Initial entry from above screen (stops at Y=175 for full clearance below boss health bar)
 	position = Vector2(640, -220)
 	var enter_tween = create_tween()
-	enter_tween.tween_property(self, "position:y", 130.0, 3.0).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	enter_tween.tween_property(self, "position:y", 175.0, 3.0).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	enter_tween.tween_callback(func():
 		is_active = true
 		attack_timer.start(1.5)

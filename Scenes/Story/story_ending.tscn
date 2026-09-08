@@ -160,6 +160,66 @@ grow_horizontal = 2
 grow_vertical = 2
 color = Color(1, 0.95, 0.8, 1)
 
+[node name="EpilogueCutscene" type="Control" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="DawnBG" type="ColorRect" parent="EpilogueCutscene"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.06, 0.08, 0.16, 1)
+
+[node name="DawnGlow" type="ColorRect" parent="EpilogueCutscene"]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -260.0
+grow_horizontal = 2
+grow_vertical = 0
+color = Color(0.25, 0.18, 0.28, 0.7)
+
+[node name="HeaderInfo" type="VBoxContainer" parent="EpilogueCutscene"]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -400.0
+offset_top = 60.0
+offset_right = 400.0
+offset_bottom = 140.0
+grow_horizontal = 2
+theme_override_constants/separation = 6
+
+[node name="LocationTag" type="Label" parent="EpilogueCutscene/HeaderInfo"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.4, 0.9, 1, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 20
+text = "EXT. CHEYENNE MOUNTAIN SURFACE — DAWN"
+horizontal_alignment = 1
+
+[node name="StatusTag" type="Label" parent="EpilogueCutscene/HeaderInfo"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.3, 1, 0.6, 0.9)
+theme_override_fonts/font = ExtResource("3_font_inter")
+theme_override_font_sizes/font_size = 15
+text = "ORBITAL STATUS: METEOR STORM DISSIPATED // SKY CLEAR"
+horizontal_alignment = 1
+
+[node name="EpilogueCommsBox" parent="EpilogueCutscene" instance=ExtResource("4_diag")]
+layout_mode = 1
+
 [node name="MemorialCredits" type="Control" parent="."]
 visible = false
 layout_mode = 1

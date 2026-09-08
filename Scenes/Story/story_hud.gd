@@ -20,9 +20,11 @@ extends CanvasLayer
 ]
 @onready var powerup_container = $PowerupContainer
 
+@onready var top_container = $TopContainer
 @onready var boss_container = $BossHealthContainer
 @onready var boss_health_bar = $BossHealthContainer/VBoxContainer/BossProgressBar
 @onready var boss_name_label = $BossHealthContainer/VBoxContainer/Header/BossName
+@onready var boss_pct_label = $BossHealthContainer/VBoxContainer/Header/BossHpPct
 
 var life_icon_tex: Texture2D = preload("res://Graphics/PNG/UI/playerLife1_red.png")
 var powerup_bar_scene: PackedScene = preload("res://Scenes/powerup_bar.tscn")
@@ -65,9 +67,11 @@ func _ensure_nodes():
 				life_icons.append(node)
 				
 		powerup_container = get_node_or_null("PowerupContainer")
+		top_container = get_node_or_null("TopContainer")
 		boss_container = get_node_or_null("BossHealthContainer")
 		boss_health_bar = get_node_or_null("BossHealthContainer/VBoxContainer/BossProgressBar")
 		boss_name_label = get_node_or_null("BossHealthContainer/VBoxContainer/Header/BossName")
+		boss_pct_label = get_node_or_null("BossHealthContainer/VBoxContainer/Header/BossHpPct")
 
 func setup_chapter(chapter_num: int, title: String, epoch: String):
 	_ensure_nodes()
@@ -165,6 +169,15 @@ func show_boss_bar(boss_name: String, max_hp: int):
 	if boss_health_bar:
 		boss_health_bar.max_value = max_hp
 		boss_health_bar.value = max_hp
+	if boss_pct_label:
+		boss_pct_label.text = "100%"
+		
+	# Smoothly fade out TopContainer during boss battle so it never obscures the Sovereign Leviathan
+	if top_container:
+		var top_tween = create_tween()
+		top_tween.tween_property(top_container, "modulate:a", 0.0, 0.35)
+		top_tween.tween_callback(top_container.hide)
+		
 	if boss_container:
 		boss_container.show()
 		boss_container.modulate.a = 0.0
@@ -177,13 +190,21 @@ func update_boss_health(current: int, max_val: int = -1):
 		if max_val > 0:
 			boss_health_bar.max_value = max_val
 		boss_health_bar.value = current
+	if boss_pct_label and boss_health_bar and boss_health_bar.max_value > 0:
+		var pct = int((float(current) / float(boss_health_bar.max_value)) * 100.0)
+		boss_pct_label.text = "%d%%" % clampi(pct, 0, 100)
 
 func hide_boss_bar():
 	_ensure_nodes()
 	if boss_container:
 		var tween = create_tween()
-		tween.tween_property(boss_container, "modulate:a", 0.0, 0.5)
+		tween.tween_property(boss_container, "modulate:a", 0.0, 0.4)
 		tween.tween_callback(boss_container.hide)
+	# Restore TopContainer when boss is cleared
+	if top_container:
+		top_container.show()
+		var top_tween = create_tween()
+		top_tween.tween_property(top_container, "modulate:a", 1.0, 0.5)
 
 # Subway Surfers Style Powerup Bars
 func show_powerup_bar(id: String, title: String, tex: Texture2D, color: Color, duration: float, is_timed: bool = true):

@@ -374,19 +374,19 @@ anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5
 offset_left = -340.0
-offset_top = 124.0
+offset_top = 16.0
 offset_right = 340.0
-offset_bottom = 178.0
+offset_bottom = 74.0
 grow_horizontal = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_boss_bg")
 
 [node name="VBoxContainer" type="VBoxContainer" parent="BossHealthContainer"]
 layout_mode = 2
-theme_override_constants/separation = 3
+theme_override_constants/separation = 4
 
 [node name="Header" type="HBoxContainer" parent="BossHealthContainer/VBoxContainer"]
 layout_mode = 2
-theme_override_constants/separation = 10
+theme_override_constants/separation = 8
 alignment = 1
 
 [node name="ThreatLabel" type="Label" parent="BossHealthContainer/VBoxContainer/Header"]
@@ -394,14 +394,22 @@ layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.25, 0.4, 1)
 theme_override_fonts/font = ExtResource("3_font_inter")
 theme_override_font_sizes/font_size = 10
-text = "⚠ COSMIC ANOMALY OMEGA"
+text = "▲ PRIORITY THREAT:"
 
 [node name="BossName" type="Label" parent="BossHealthContainer/VBoxContainer/Header"]
 layout_mode = 2
+size_flags_horizontal = 3
 theme_override_colors/font_color = Color(1, 0.35, 0.45, 1)
 theme_override_fonts/font = ExtResource("2_font")
 theme_override_font_sizes/font_size = 11
 text = "SOVEREIGN LEVIATHAN // FLAGSHIP DREADNOUGHT"
+
+[node name="BossHpPct" type="Label" parent="BossHealthContainer/VBoxContainer/Header"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.85, 0.3, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 11
+text = "100%"
 
 [node name="BossProgressBar" type="ProgressBar" parent="BossHealthContainer/VBoxContainer"]
 custom_minimum_size = Vector2(660, 14)

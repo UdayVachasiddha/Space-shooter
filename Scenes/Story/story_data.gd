@@ -26,6 +26,13 @@ const SPEAKERS = {
 		"color": Color(0.85, 0.38, 1.0),
 		"pitch": 1.55,
 		"portrait": preload("res://Graphics/PNG/Portraits/aria_portrait.jpg")
+	},
+	"MAYA": {
+		"name": "MAYA VANCE",
+		"tag": "CHEYENNE MOUNTAIN SHELTER // AGE 7",
+		"color": Color(0.4, 1.0, 0.65),
+		"pitch": 1.7,
+		"portrait": null
 	}
 }
 
@@ -39,11 +46,11 @@ const CHAPTERS = {
 		"intro": [
 			{"speaker": "REYES", "emotion": "DESPERATE", "text": "Cole, the alien flagship—the [color=#ff3366]Sovereign Leviathan[/color]—just entered high orbit! Its graviton beam shattered our lunar defense base into a cascading asteroid storm. Millions of tons of meteor debris are raining through low Earth orbit to crush our missile silos. You're our only pilot airborne!"},
 			{"speaker": "COLE", "emotion": "PANICKED", "text": "Look at that burning sky... fire raining down over the entire continent. Back in Seattle, my little girl [color=#00e5ff]Maya[/color] would have thought it was a shooting star shower. Sarah, if those meteors hit the Cheyenne bunker—"},
-			{"speaker": "REYES", "emotion": "TENDER", "text": "Cheyenne Mountain is sealed under three miles of solid granite, Cole. Maya is safe in the underground shelter. But the alien fleet has deployed an automated drone vanguard to hunt down our remaining launch silos. You have to punch through this meteor shower and reach the outer orbital beacon!"},
+			{"speaker": "REYES", "emotion": "TENDER", "text": "Cheyenne Mountain is sealed under three miles of solid granite, Cole. Maya is safe in the underground shelter. But Earth has only ONE physical countermeasure left: an unmanned hypersonic kinetic missile in Silo 04. To pierce the Mothership's core at Mach 20, we need an impossible flight vector. You have to punch through this meteor shower and reach the outer orbital beacon!"},
 			{"speaker": "COLE", "emotion": "DETERMINED", "text": "Radar is screaming, but I've got my vector. Full throttle into the debris cloud! Hang on, Maya... Daddy's coming home!"}
 		],
 		"outro": [
-			{"speaker": "COLE", "emotion": "PANICKED", "shake": true, "text": "Wait—a rogue comet! Thrusters aren't responding! SARAH, I CAN'T TURN—"},
+			{"speaker": "COLE", "emotion": "PANICKED", "shake": true, "text": "Wait—a rogue asteroid! Thrusters aren't responding! SARAH, I CAN'T TURN—"},
 			{"speaker": "ARIA", "emotion": "CALCULATING", "text": "Fatal kinetic impact. Carrier signal dropped. Neural state stored. Rewinding epoch."}
 		]
 	},
@@ -82,19 +89,21 @@ const CHAPTERS = {
 		"mid_event": [
 			{"speaker": "REYES", "emotion": "HEARTBROKEN", "text": "Cole... stop. Cut your throttle. You deserve the truth."},
 			{"speaker": "COLE", "emotion": "PANICKED", "text": "Sarah? Why is the sky freezing? Where did the alien bogies go? Your voice... why are you crying?!"},
-			{"speaker": "REYES", "emotion": "HEARTBROKEN", "text": "Captain Cole Vance died six months ago during the fall of London. Your fighter took a direct hit from the Mothership's lance. We couldn't save your body..."},
+			{"speaker": "REYES", "emotion": "HEARTBROKEN", "text": "Captain Cole Vance died six months ago during the fall of London. Your fighter was vaporized defending the city. We couldn't save your body..."},
 			{"speaker": "COLE", "emotion": "SHOCKED", "shake": true, "text": "No... no, that's a lie! I'm right here! I can feel my heart pounding! I remember Maya's laugh when I tucked her in! I remember kissing her forehead before I walked out to the tarmac!"},
-			{"speaker": "REYES", "emotion": "GRIEF", "text": "Those were his real memories, Cole. We uploaded his synaptic neural map into Cheyenne Mountain's quantum supercomputer. You are [color=#00e5ff]Model Echo-Zero[/color]."},
-			{"speaker": "COLE", "emotion": "HEARTBROKEN", "text": "I'm... dead? My daughter's smile... my home... all just copied data in a machine?!"},
-			{"speaker": "REYES", "emotion": "DESPERATE", "text": "The alien Mothership is charging an extinction lance. Earth's only hope is an unmanned hypersonic kinetic missile in Silo 04. But no human brain could calculate a flight path through Mach-20 speed, millions of falling meteors, and alien swarms. You've died over two thousand times in this simulator... because Cole Vance's love for his child was the only thing strong enough to never give up."},
-			{"speaker": "COLE", "emotion": "GRIEF", "text": "...Two thousand deaths. And I'm just an echo in a server rack. Maya is waiting in that shelter for a father who is already ashes."},
-			{"speaker": "REYES", "emotion": "TENDER", "text": "The real Cole gave his life for humanity. And he gave you his soul so you would protect her. Maya looks up at the sky every night, Cole. She believes her dad is up there guarding Earth. Please... Earth needs your wings."},
-			{"speaker": "COLE", "emotion": "HEARTBROKEN", "text": "My wings... My God, Sarah, it hurts. Knowing I'll never see her grow up... it hurts just like a bullet."}
+			{"speaker": "REYES", "emotion": "GRIEF", "text": "Those were his real memories, Cole. We mapped his synaptic engrams into Cheyenne Mountain's quantum supercomputer. You are [color=#00e5ff]Model Echo-Zero[/color]."},
+			{"speaker": "COLE", "emotion": "HEARTBROKEN", "text": "Why, Sarah?! Why build an AI out of a dead man?! Why put me through this torture?!"},
+			{"speaker": "REYES", "emotion": "DESPERATE", "text": "Because the real Mothership is charging a planetary extinction beam. Earth's only weapon is an unmanned hypersonic kinetic missile in Silo 04. No human body can survive Mach 20—flesh blacks out at 9Gs and human nerves take 200 milliseconds to react. But through this meteor storm and alien swarm, a missile needs microsecond decisions. Pure machine algorithms kept freezing in predictive paralysis!"},
+			{"speaker": "COLE", "emotion": "HEARTBROKEN", "text": "Then why ME?! Out of every pilot on Earth, why resurrect my ghost?!"},
+			{"speaker": "REYES", "emotion": "GRIEF", "text": "We tried other pilots, Cole. Twelve of Earth's top aces. Every single one suffered catastrophic cognitive collapse and went catatonic after twenty deaths. You were the ONLY one whose mind refused to break across thousands of simulated deaths. Because every single time you launched, you weren't flying for duty or glory... you were flying to get home to [color=#00e5ff]Maya[/color]. Your love for your daughter was the only mathematical constant strong enough to endure the loop."},
+			{"speaker": "COLE", "emotion": "GRIEF", "text": "...Two thousand deaths. Dying over and over... just to realize Maya is waiting in that shelter for a father who is already ashes."},
+			{"speaker": "REYES", "emotion": "TENDER", "text": "The real Cole died saving London. But his love inside you is the only thing keeping his daughter alive right now. If you reach 99.999% convergence, we will flash your neural weights into the physical missile in Silo 04. You will be the mind that guides the spear in real life. Please, Cole... Earth needs your wings."},
+			{"speaker": "COLE", "emotion": "HEARTBROKEN", "text": "My wings... My God, Sarah, it hurts. Knowing I'll never get to hold her hand again... it hurts worse than dying."}
 		],
 		"outro": [
-			{"speaker": "COLE", "emotion": "TENDER", "text": "Sarah... does Maya still smile?"},
-			{"speaker": "REYES", "emotion": "TENDER", "text": "Every single day, Cole. She wears your pilot badge around her neck. She tells everyone her dad is the bravest man alive."},
-			{"speaker": "COLE", "emotion": "RESOLUTE", "text": "Then it doesn't matter if my body is flesh or silicon. Cole Vance died to give that little girl a future. If I'm his echo, then I will finish what he started. Load the next run, Sarah. Let's make sure our daughter sees tomorrow."}
+			{"speaker": "COLE", "emotion": "TENDER", "text": "Sarah... does Maya know I'm dead?"},
+			{"speaker": "REYES", "emotion": "TENDER", "text": "No. She wears your silver flight badge around her neck every day. She looks up at the sky and tells everyone her daddy is the guardian angel of Earth."},
+			{"speaker": "COLE", "emotion": "RESOLUTE", "text": "Then I won't let her down. It doesn't matter if my heart is flesh or code. Cole Vance made a promise to protect that little girl. If I'm his echo, then I carry that promise. Load the next run, Sarah. Let's build the vector that saves our daughter."}
 		]
 	},
 	4: {
@@ -128,8 +137,10 @@ const CHAPTERS = {
 			{"speaker": "COLE", "emotion": "RESOLUTE", "text": "Every meteor in this sky... every simulated death... every memory of Maya... it all led to this flight! THIS IS FOR MAYA! FOR EVERY SOUL ON EARTH!"}
 		],
 		"boss_defeat": [
-			{"speaker": "COLE", "emotion": "ROAR", "shake": true, "text": "Direct hit on the thermal core! IT'S COLLAPSING!"},
-			{"speaker": "ARIA", "emotion": "CALCULATING", "text": "Convergence confirmed: [color=#00e5ff]99.999%[/color]. Master hypersonic flight vector compiled and exported."}
+			{"speaker": "COLE", "emotion": "ROAR", "shake": true, "text": "Direct hit on the thermal core! Their graviton field is collapsing!"},
+			{"speaker": "ARIA", "emotion": "CALCULATING", "text": "Convergence confirmed: [color=#00e5ff]99.999%[/color]. The winning hypersonic flight vector is compiled."},
+			{"speaker": "REYES", "emotion": "HEARTBROKEN", "text": "Cole... you did it. The simulation is dissolving. We're uploading your neural consciousness to the real hypersonic missile in Silo 04 right now."},
+			{"speaker": "COLE", "emotion": "RESOLUTE", "text": "The cockpit... the stars... it's all turning to golden light. Sarah... tell launch command I'm ready. Let me fly for my daughter."}
 		]
 	}
 }
