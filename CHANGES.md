@@ -10,6 +10,20 @@
 
 ---
 
+## [2026-09-08] - Feature Addition: Chapter 1 Climax Rogue Comet Impact Cutscene
+- **Files**: `Scenes/Story/ch1_cutscene.tscn`, `Scenes/Story/ch1_cutscene.gd`, `Scenes/Story/story_level.gd`
+- **Features**:
+  - Created dedicated cinematic cutscene bridging the completion of Chapter 1 (The Maiden Flight / Epoch 001) with Chapter 2's opening dialogue:
+    1. **Thruster Failure & Alarm**: When convergence hits 100%, ambient hazards vanish, player steering locks, thrusters sputter with electrical sparks (`ThrusterSparks` particle emitter), and warning sirens sound (`sfx_shieldDown.ogg` + `sfx_twoTone.ogg`).
+    2. **Pulsing Hazard HUD**: Red warning header displays `⚠ CRITICAL WARNING: ROGUE COMET INTERCEPT ⚠`.
+    3. **Cole's Panicked Transmission**: Dialogue box presents Cole's line: *"Wait—a rogue comet! Thrusters aren't responding! SARAH, I CAN'T TURN—"*.
+    4. **Hyper-Mass Kinetic Plunge**: A massive glowing rogue comet (scale 4.5x, diameter ~400px) with fiery particle tail barrels down from the top right in an accelerating trajectory straight at Cole's ship, accompanied by escalating camera rumble (`add_trauma`).
+    5. **Catastrophic Impact**: Upon collision, triggers maximum screen shake (`add_trauma(1.0)`), dual explosion crash audio (`sfx_zap.ogg` + `sfx_lose.ogg`), massive 140-particle shrapnel/fireball explosion, ship vaporization, and digital CRT glitch tears (`glitch_overlay.flash_glitch(1.0, 0.8)`).
+    6. **A.R.I.A. Protocol Reset**: Over the burning wreckage, A.R.I.A. initiates protocol reset: *"Fatal impact detected. Model parity zeroed. Rewinding simulation to Epoch 042."*
+    7. **Whiteout Transition**: Flashes blinding simulation whiteout and smoothly advances into Chapter 2 (where Cole awakens disoriented, screaming about the comet and the fire in his cockpit).
+
+---
+
 ## [2026-09-08] - Story Mode Polish: Emotion, Non-Distracting Radio Chatter & Modern Typography
 
 ### 1. Modern Typography & Readability (Inter Font Integration)

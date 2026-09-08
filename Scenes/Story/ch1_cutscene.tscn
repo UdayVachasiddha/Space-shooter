@@ -1,0 +1,100 @@
+[gd_scene load_steps=8 format=3 uid="uid://ch1cutscenescn"]
+
+[ext_resource type="Script" path="res://Scenes/Story/ch1_cutscene.gd" id="1_cutscene"]
+[ext_resource type="Texture2D" uid="uid://dg2s32qa8dbqc" path="res://Graphics/PNG/Meteors/meteorBrown_big1.png" id="2_comet_tex"]
+[ext_resource type="FontFile" uid="uid://f08gmc54tocy" path="res://Graphics/Bonus/kenvector_future.ttf" id="3_font"]
+[ext_resource type="AudioStream" uid="uid://b5hluvoregcnm" path="res://Audio/sfx_twoTone.ogg" id="4_alarm"]
+[ext_resource type="AudioStream" uid="uid://h4dc8ll1rkkw" path="res://Audio/sfx_zap.ogg" id="5_zap"]
+[ext_resource type="AudioStream" uid="uid://c2lbsuerfuj7" path="res://Audio/sfx_lose.ogg" id="6_crash"]
+[ext_resource type="AudioStream" uid="uid://d2xbajprqd2hf" path="res://Audio/sfx_shieldDown.ogg" id="7_fail"]
+
+[node name="Ch1Cutscene" type="Node2D"]
+script = ExtResource("1_cutscene")
+
+[node name="RogueComet" type="Sprite2D" parent="."]
+modulate = Color(1.6, 0.85, 0.4, 1)
+position = Vector2(850, -220)
+scale = Vector2(4.5, 4.5)
+texture = ExtResource("2_comet_tex")
+
+[node name="FireTrail" type="CPUParticles2D" parent="RogueComet"]
+position = Vector2(0, -15)
+amount = 45
+lifetime = 0.5
+speed_scale = 1.6
+emission_shape = 1
+emission_sphere_radius = 12.0
+direction = Vector2(0, -1)
+spread = 25.0
+gravity = Vector2(0, -120)
+initial_velocity_min = 60.0
+initial_velocity_max = 160.0
+scale_amount_min = 4.0
+scale_amount_max = 10.0
+color = Color(1, 0.45, 0.1, 0.9)
+
+[node name="ThrusterSparks" type="CPUParticles2D" parent="."]
+emitting = false
+amount = 35
+lifetime = 0.4
+explosiveness = 0.3
+direction = Vector2(0, 1)
+spread = 60.0
+gravity = Vector2(0, 100)
+initial_velocity_min = 40.0
+initial_velocity_max = 120.0
+scale_amount_min = 2.0
+scale_amount_max = 5.0
+color = Color(0.3, 0.8, 1, 1)
+
+[node name="ImpactExplosion" type="CPUParticles2D" parent="."]
+emitting = false
+amount = 140
+lifetime = 1.4
+one_shot = true
+explosiveness = 1.0
+direction = Vector2(0, 0)
+spread = 180.0
+gravity = Vector2(0, 40)
+initial_velocity_min = 120.0
+initial_velocity_max = 420.0
+scale_amount_min = 6.0
+scale_amount_max = 18.0
+color = Color(1, 0.55, 0.15, 1)
+
+[node name="WarningCanvas" type="CanvasLayer" parent="."]
+layer = 12
+
+[node name="WarningLabel" type="Label" parent="WarningCanvas"]
+modulate = Color(1, 0.2, 0.2, 0)
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -380.0
+offset_top = 40.0
+offset_right = 380.0
+offset_bottom = 80.0
+grow_horizontal = 2
+theme_override_colors/font_color = Color(1, 0.25, 0.25, 1)
+theme_override_fonts/font = ExtResource("3_font")
+theme_override_font_sizes/font_size = 17
+text = "⚠ CRITICAL WARNING: ROGUE COMET INTERCEPT ⚠"
+horizontal_alignment = 1
+
+[node name="AudioAlarm" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("4_alarm")
+volume_db = -10.0
+pitch_scale = 1.5
+
+[node name="AudioZap" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("5_zap")
+volume_db = 4.0
+pitch_scale = 0.8
+
+[node name="AudioCrash" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("6_crash")
+volume_db = 0.0
+
+[node name="AudioFail" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("7_fail")
+volume_db = -4.0

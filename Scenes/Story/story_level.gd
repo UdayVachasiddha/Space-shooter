@@ -8,6 +8,7 @@ var enemy_scene: PackedScene = preload("res://Scenes/enemy.tscn")
 var popup_scene: PackedScene = preload("res://Scenes/score_popup.tscn")
 var explosion_scene: PackedScene = preload("res://Scenes/explosion.tscn")
 var boss_scene: PackedScene = preload("res://Scenes/Story/boss_mothership.tscn")
+var ch1_cutscene_scene: PackedScene = preload("res://Scenes/Story/ch1_cutscene.tscn")
 
 var powerup_scenes: Array[PackedScene] = [
 	preload("res://Scenes/powerup.tscn"),
@@ -119,6 +120,11 @@ func _check_chapter_completion():
 	is_gameplay_active = false
 	_pause_spawners()
 	_clear_all_hazards()
+	
+	if chapter_index == 1:
+		_play_chapter_1_comet_cutscene()
+		return
+		
 	player.activate_shield()
 	
 	# Play Outro Dialogue & Transition
@@ -128,6 +134,14 @@ func _check_chapter_completion():
 		dialogue_box.dialogue_finished.connect(_advance_next_chapter, CONNECT_ONE_SHOT)
 	else:
 		_advance_next_chapter()
+
+func _play_chapter_1_comet_cutscene():
+	var cutscene = ch1_cutscene_scene.instantiate()
+	add_child(cutscene)
+	cutscene.cutscene_finished.connect(func():
+		_advance_next_chapter()
+	, CONNECT_ONE_SHOT)
+	cutscene.play_cutscene(player, dialogue_box, glitch_overlay)
 
 func _advance_next_chapter():
 	var next_ch = chapter_index + 1

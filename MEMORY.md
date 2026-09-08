@@ -83,6 +83,7 @@
 - [x] **Dialogue Simplification & Deep Emotion**: Rewrote narrative lines across Chapters 1 to 5 focusing on human stakes: Cole discovering his own death, Dr. Reyes's grief, emotional portrait badges (`[PANICKED]`, `[SHOCKED]`, `[HEARTBROKEN]`, `[RESOLUTE]`), pitch modulation, and screenshake.
 - [x] **Non-Distracting In-Flight Radio Chatter**: Implemented `Scenes/Story/radio_chatter.tscn` for unobtrusive top-anchored transmission callouts during flight without pausing gameplay or intercepting mouse clicks.
 - [x] **Safe Narrative Milestones**: Added `_clear_all_hazards()` and player invulnerability shielding during Chapter 3 revelation and Chapter 5 boss entry, preventing sudden death during cutscenes.
+- [x] **Chapter 1 Rogue Comet Impact Cutscene (`Scenes/Story/ch1_cutscene.tscn`)**: Created dramatic in-game cinematic for Round 1 completion with thruster sputtering/sparks, siren alarm, Cole's panicked transmission, a 4.5x-scaled glowing rogue comet plunging into the ship, screen-shaking explosion (`add_trauma(1.0)`), digital CRT glitching, and A.R.I.A.'s protocol reset into Epoch 042.
 
 ---
 
