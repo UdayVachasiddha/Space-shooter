@@ -15,6 +15,7 @@ signal cutscene_finished
 var player: CharacterBody2D = null
 var is_moving_comet: bool = false
 var comet_tween: Tween = null
+var player_death_scene: PackedScene = preload("res://Scenes/player_death_effect.tscn")
 
 func _ready():
 	comet.hide()
@@ -94,6 +95,10 @@ func play_cutscene(target_player: CharacterBody2D, dialogue_box: Control, glitch
 	
 	if player:
 		player.hide()
+		var death_fx = player_death_scene.instantiate()
+		death_fx.global_position = target_pos
+		add_child(death_fx)
+		death_fx.play_death()
 		
 	# Violent camera trauma, screen shake & audio
 	get_tree().call_group("camera", "add_trauma", 1.0)

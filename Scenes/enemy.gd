@@ -9,6 +9,7 @@ var time_passed: float = 0.0
 var can_collide: bool = true
 
 var laser_scene: PackedScene = preload("res://Scenes/enemy_laser.tscn")
+var death_effect_scene: PackedScene = preload("res://Scenes/enemy_death_effect.tscn")
 
 func _ready():
 	var rng = RandomNumberGenerator.new()
@@ -69,14 +70,9 @@ func explode():
 	if level and level.has_method("register_kill"):
 		level.register_kill(global_position, 100, "ENEMY")
 	
-	$ExplosionSound.pitch_scale = randf_range(0.85, 1.15)
-	$ExplosionSound.play()
-	$Sprite2D.hide()
+	# Spawn dynamic destroyed ship debris animation
+	var effect = death_effect_scene.instantiate()
+	effect.global_position = global_position
+	get_parent().add_child(effect)
 	
-	if has_node("DebrisParticles"):
-		$DebrisParticles.emitting = true
-		
-	get_tree().call_group("camera", "add_trauma", 0.3)
-	
-	await get_tree().create_timer(0.5).timeout
 	queue_free()

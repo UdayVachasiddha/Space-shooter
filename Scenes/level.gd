@@ -13,6 +13,7 @@ var powerup_scenes: Array[PackedScene] = [
 	preload("res://Scenes/spread_powerup.tscn")
 	]
 var explosion_scene: PackedScene = preload("res://Scenes/explosion.tscn")
+var player_death_scene: PackedScene = preload("res://Scenes/player_death_effect.tscn")
 
 var health: int = 3
 var combo_count: int = 0
@@ -91,7 +92,16 @@ func _on_meteor_collision():
 		
 		if health <= 0:
 			Engine.time_scale = 1.0
-			get_tree().change_scene_to_file.call_deferred("res://Scenes/control.tscn")
+			$Player.set_physics_process(false)
+			$Player.hide()
+			
+			var death_effect = player_death_scene.instantiate()
+			death_effect.global_position = $Player.global_position
+			add_child(death_effect)
+			death_effect.play_death()
+			death_effect.death_finished.connect(func():
+				get_tree().change_scene_to_file.call_deferred("res://Scenes/control.tscn")
+			, CONNECT_ONE_SHOT)
 			return
 		
 		hit_stop(0.06)

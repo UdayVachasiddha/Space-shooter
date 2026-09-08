@@ -10,6 +10,31 @@
 
 ---
 
+## [2026-09-08] - Feature Addition: Dynamic Ship Destruction & Death Animations (Player & Enemies)
+- **Files**: `Scenes/player_death_effect.tscn`, `Scenes/player_death_effect.gd`, `Scenes/enemy_death_effect.tscn`, `Scenes/enemy_death_effect.gd`, `Scenes/level.gd`, `Scenes/Story/story_level.gd`, `Scenes/enemy.gd`, `Scenes/Story/ch1_cutscene.gd`
+- **Features**:
+  - **Player Death Sequence (`Scenes/player_death_effect.tscn`)**:
+    - Progressive multi-stage structural failure using Kenney damage overlay sprites:
+      1. Stage 1: Minor cracks (`playerShip1_damage1.png`) with electrical short-circuit sparks and crackle audio (`sfx_shieldDown.ogg`).
+      2. Stage 2: Heavy structural tears (`playerShip1_damage2.png`) with black smoke clouds and zap audio (`sfx_zap.ogg`).
+      3. Stage 3: Catastrophic breach (`playerShip1_damage3.png`) with fiery overheat modulation and shuddering.
+    - Catastrophic breakup into physically scattered debris chunks using actual ship part sprites:
+      - Left Wing (`wingRed_3.png`): flies down-left spinning at -7.5 rad/s with fading opacity.
+      - Right Wing (`wingRed_3.png` flipped): flies down-right spinning at +7.5 rad/s.
+      - Cockpit canopy (`cockpitRed_1.png`): hurtles up-left spinning at -4.2 rad/s.
+      - Engine (`engine1.png`): drops straight down spinning at +3.8 rad/s.
+      - Dual gun pods (`gun01.png`): scatter outward.
+    - Massive 120-particle radial fireball explosion with smoke and deep boom audio (`sfx_lose.ogg` + `sfx_zap.ogg`), triggering heavy camera shake (`add_trauma(0.85)`).
+    - Integrated across Arcade/Endless mode (`level.gd`), Story Mode (`story_level.gd`), and Chapter 1 comet impact cutscene (`ch1_cutscene.gd`).
+  - **Enemy Death Animation (`Scenes/enemy_death_effect.tscn`)**:
+    - Enemy ships (`enemy.gd`) explode into scattered debris chunks when destroyed:
+      - Left & right wings (`wingRed_0.png`) spin outward at high velocity.
+      - Turret base (`turretBase_small.png`) and engine core (`engine2.png`) eject with random rotation.
+      - 65-particle fiery burst with smoke and randomized pitch zap audio.
+      - Camera trauma shake (`add_trauma(0.35)`).
+
+---
+
 ## [2026-09-08] - Feature Addition: Chapter 1 Climax Rogue Comet Impact Cutscene
 - **Files**: `Scenes/Story/ch1_cutscene.tscn`, `Scenes/Story/ch1_cutscene.gd`, `Scenes/Story/story_level.gd`
 - **Features**:

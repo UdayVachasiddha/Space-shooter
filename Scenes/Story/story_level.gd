@@ -9,6 +9,7 @@ var popup_scene: PackedScene = preload("res://Scenes/score_popup.tscn")
 var explosion_scene: PackedScene = preload("res://Scenes/explosion.tscn")
 var boss_scene: PackedScene = preload("res://Scenes/Story/boss_mothership.tscn")
 var ch1_cutscene_scene: PackedScene = preload("res://Scenes/Story/ch1_cutscene.tscn")
+var player_death_scene: PackedScene = preload("res://Scenes/player_death_effect.tscn")
 
 var powerup_scenes: Array[PackedScene] = [
 	preload("res://Scenes/powerup.tscn"),
@@ -276,15 +277,25 @@ func _handle_model_failure():
 	_clear_all_hazards()
 	Engine.time_scale = 1.0
 	
-	# Epoch Reset Sequence
-	var fail_lines = [
-		{"speaker": "ARIA", "emotion": "CALCULATING", "text": "CRITICAL PARITY FAILURE: Hull destroyed. Epoch reset mandated."},
-		{"speaker": "REYES", "emotion": "DESPERATE", "text": "Hold on, Cole... rewinding simulation state now!"}
-	]
-	dialogue_box.start_dialogue(fail_lines)
-	dialogue_box.dialogue_finished.connect(func():
-		await glitch_overlay.flash_whiteout(0.3, 0.2, 0.4)
-		get_tree().reload_current_scene()
+	player.set_physics_process(false)
+	player.hide()
+	
+	var death_effect = player_death_scene.instantiate()
+	death_effect.global_position = player.global_position
+	add_child(death_effect)
+	death_effect.play_death()
+	
+	death_effect.death_finished.connect(func():
+		# Epoch Reset Sequence
+		var fail_lines = [
+			{"speaker": "ARIA", "emotion": "CALCULATING", "text": "CRITICAL PARITY FAILURE: Hull destroyed. Epoch reset mandated."},
+			{"speaker": "REYES", "emotion": "DESPERATE", "text": "Hold on, Cole... rewinding simulation state now!"}
+		]
+		dialogue_box.start_dialogue(fail_lines)
+		dialogue_box.dialogue_finished.connect(func():
+			await glitch_overlay.flash_whiteout(0.3, 0.2, 0.4)
+			get_tree().reload_current_scene()
+		, CONNECT_ONE_SHOT)
 	, CONNECT_ONE_SHOT)
 
 func _check_voice_bark(trigger_type: String):
