@@ -73,7 +73,9 @@ func show_boss_bar(boss_name: String, max_hp: int):
 	var tween = create_tween()
 	tween.tween_property(boss_container, "modulate:a", 1.0, 0.5)
 
-func update_boss_health(current: int):
+func update_boss_health(current: int, max_val: int = -1):
+	if max_val > 0:
+		boss_health_bar.max_value = max_val
 	boss_health_bar.value = current
 
 func hide_boss_bar():
