@@ -120,12 +120,21 @@
 - [x] **Emotional Story Ending & Proper Closure**: Overhauled `Scenes/Story/story_ending.tscn` and `Scenes/Story/story_ending.gd` with radio comms connecting Cole inside the missile guidance core to his daughter Maya in the Cheyenne shelter, exchanging a loving farewell before scramjet ignition. Added a tranquil golden dawn epilogue showing Maya and Dr. Reyes watching a clear sky free of meteors before the memorial credits.
 - [x] **Boss Fight UI Occlusion Fix**: Moved `BossHealthContainer` in `Scenes/Story/story_hud.tscn` to the very top (Y=16 to Y=74) with live HP percentage readout. Smoothly fades out `TopContainer` when the Sovereign Leviathan appears. Lowered the boss's hovering altitude in `Scenes/Story/boss_mothership.gd` to `Y=175` (was `130`), providing over 100px of open clearance so the flagship dreadnought is 100% visible without any UI overlap.
 
+### 17. High-Impact Bomb Powerup Explosion & Shockwave VFX
+- [x] **Dual Expanding Shockwave Rings**: Hardware-accelerated vector drawing using `draw_arc()` in `Scenes/explosion.gd` creating an electric-cyan primary ring (1000px reach) and an amber secondary compression ring (720px reach).
+- [x] **Radiant Screen Flash**: Replaced dull dark screen fade with an intense white-to-cyan burst via `FlashRect` with smooth dissolve.
+- [x] **3-Tier Particle Burst**: Core plasma fireball (`Explosion`), high-velocity EMP shrapnel sparks (`EmpSparks`), and dissipating cosmic smoke (`CosmicSmoke`).
+- [x] **Layered Sonic Boom Audio**: Down-pitched bass drop (`AudioBoom`) paired with an electric EMP blast (`AudioZap`).
+- [x] **Intense Screen Trauma Shake**: Added 0.95 camera shake punch on bomb detonation.
+
 ---
 
 ## 📂 Currently Active / Working Files
 
 | File | Purpose |
 | :--- | :--- |
+| [Scenes/explosion.tscn](file:///c:/Godot/Space%20shooter/Scenes/explosion.tscn) | Visual & audio container for bomb powerup detonation (flash, shockwaves, particles, audio) |
+| [Scenes/explosion.gd](file:///c:/Godot/Space%20shooter/Scenes/explosion.gd) | Animation logic for expanding vector shockwaves, camera shake, and flash tweening |
 | [Graphics/PNG/Portraits/](file:///c:/Godot/Space%20shooter/Graphics/PNG/Portraits/) | Character visual portraits for Cole, Reyes, A.R.I.A., and Maya |
 | [Scenes/Story/story_level.tscn](file:///c:/Godot/Space%20shooter/Scenes/Story/story_level.tscn) | Story gameplay arena orchestrating chapter milestones, spawners, and dialogue |
 | [Scenes/Story/story_level.gd](file:///c:/Godot/Space%20shooter/Scenes/Story/story_level.gd) | Story level logic driving convergence, voice barks, boss spawn, and transitions |

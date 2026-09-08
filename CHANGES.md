@@ -10,6 +10,29 @@
 
 ---
 
+## [2026-09-09] - Feature Overhaul: High-Impact Bomb Powerup Explosion & Shockwave VFX
+- **Files**: `Scenes/explosion.tscn`, `Scenes/explosion.gd`
+- **Features**:
+  - **Dynamic Dual-Stage Expanding Shockwave Rings**:
+    - Implemented hardware-accelerated dynamic vector arc rendering via `ShockwaveNode` and CanvasItem `draw_arc()` in `_on_shockwave_draw()`.
+    - **Primary Shockwave**: Sweeps outward from the player ship's coordinates up to 1000px radius in 0.65s (`TRANS_QUART`, `EASE_OUT`), rendering a brilliant electric-cyan core (`#A6F2FF`) with a thick outer aura glow (`#2699FF`).
+    - **Secondary Shockwave**: Fires a delayed hot golden/amber compression ring up to 720px in 0.55s (`TRANS_CUBIC`), providing multi-spectral kinetic depth.
+  - **Radiant Screen Flash**:
+    - Replaced the dark, muddy gray screen fade with an intense white flash (`FlashRect`, modulated alpha 0.85) that crossfades within 80ms into an electric cyan ambient hue and smoothly dissolves out.
+  - **3-Layer Specialized Particle Architecture**:
+    - Replaced the generic particle emitter with 3 distinct emitter systems inside `ExplosionContainer` positioned dynamically at `explosion_position`:
+      1. `Explosion` (Plasma Core): 65 particles radiating outward at 120–380 px/s with a white-to-golden-to-crimson gradient ramp.
+      2. `EmpSparks` (Electric EMP Shrapnel): 85 high-velocity particles tearing outward at 280–750 px/s with electric blue, cyan, and violet spark trails.
+      3. `CosmicSmoke` (Dissipating Void Clouds): 45 deep-violet cosmic smoke clouds billowing outward at 40–180 px/s with a 1.6s lingering lifetime.
+  - **Deep Sonic Boom Audio Layering**:
+    - Replaced the single sound effect with dual synchronized audio streams:
+      - `AudioBoom` (`sfx_lose.ogg` tuned down to pitch 0.68–0.76 with +4.0 dB boost) for an earthquake-grade bass rumble.
+      - `AudioZap` (`sfx_zap.ogg` tuned down to pitch 0.72–0.85 with +2.0 dB boost) for an electric EMP crackle punch.
+  - **Maximum Camera Trauma Shake**:
+    - Calls `get_tree().call_group("camera", "add_trauma", 0.95)`, delivering a heavy, satisfying screen rumble upon detonation.
+
+---
+
 ## [2026-09-09] - Narrative Lore Overhaul, Emotional Climax & Boss UI Fix
 - **Files**: `Graphics/PNG/Portraits/maya_portrait.jpg`, `Scenes/Story/story_data.gd`, `Scenes/Story/story_ending.tscn`, `Scenes/Story/story_ending.gd`, `Scenes/Story/story_hud.tscn`, `Scenes/Story/story_hud.gd`, `Scenes/Story/boss_mothership.gd`, `Scenes/Story/story_level.gd`, `Scenes/Story/ch1_cutscene.gd`
 - **Features**:
