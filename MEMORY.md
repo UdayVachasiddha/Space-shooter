@@ -116,6 +116,7 @@
 
 ### 16. Narrative Lore Depth, Emotional Climax & Boss UI Overhaul
 - [x] **Lore Justification (The AI & Physical Missile Connection)**: Clarified in `Scenes/Story/story_data.gd` that biological human pilots black out at 9Gs and need 200ms to react, whereas Mach-20 hypersonic navigation through falling meteors and alien defenses requires microsecond calculations. Explained that EDF tested 12 other elite pilots whose minds collapsed into catatonia, while Cole Vance was the only pilot whose love for his daughter Maya was strong enough to endure thousands of simulated deaths without model collapse. Reaching 99.999% convergence compiles the single winning flight path, which is flashed into the real physical missile in Silo 04.
+- [x] **Maya Vance Character Portrait**: Generated and imported high-resolution portrait `Graphics/PNG/Portraits/maya_portrait.jpg` matching the graphic novel sci-fi comic aesthetic of Cole, Reyes, and Aria. Maya features Cole's blue eyes, aviator jacket, and wears her father's silver wings pendant on a chain. Integrated into `story_data.gd` so Maya's portrait appears in dialogue boxes when she speaks.
 - [x] **Emotional Story Ending & Proper Closure**: Overhauled `Scenes/Story/story_ending.tscn` and `Scenes/Story/story_ending.gd` with radio comms connecting Cole inside the missile guidance core to his daughter Maya in the Cheyenne shelter, exchanging a loving farewell before scramjet ignition. Added a tranquil golden dawn epilogue showing Maya and Dr. Reyes watching a clear sky free of meteors before the memorial credits.
 - [x] **Boss Fight UI Occlusion Fix**: Moved `BossHealthContainer` in `Scenes/Story/story_hud.tscn` to the very top (Y=16 to Y=74) with live HP percentage readout. Smoothly fades out `TopContainer` when the Sovereign Leviathan appears. Lowered the boss's hovering altitude in `Scenes/Story/boss_mothership.gd` to `Y=175` (was `130`), providing over 100px of open clearance so the flagship dreadnought is 100% visible without any UI overlap.
 
@@ -125,7 +126,7 @@
 
 | File | Purpose |
 | :--- | :--- |
-| [Graphics/PNG/Portraits/](file:///c:/Godot/Space%20shooter/Graphics/PNG/Portraits/) | Character visual portraits for Cole, Reyes, and A.R.I.A. |
+| [Graphics/PNG/Portraits/](file:///c:/Godot/Space%20shooter/Graphics/PNG/Portraits/) | Character visual portraits for Cole, Reyes, A.R.I.A., and Maya |
 | [Scenes/Story/story_level.tscn](file:///c:/Godot/Space%20shooter/Scenes/Story/story_level.tscn) | Story gameplay arena orchestrating chapter milestones, spawners, and dialogue |
 | [Scenes/Story/story_level.gd](file:///c:/Godot/Space%20shooter/Scenes/Story/story_level.gd) | Story level logic driving convergence, voice barks, boss spawn, and transitions |
 | [Scenes/Story/dialogue_box.tscn](file:///c:/Godot/Space%20shooter/Scenes/Story/dialogue_box.tscn) | Narrative holographic comms HUD with portraits, BBCode, and typewriter text |

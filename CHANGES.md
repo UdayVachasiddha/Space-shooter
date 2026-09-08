@@ -11,14 +11,15 @@
 ---
 
 ## [2026-09-09] - Narrative Lore Overhaul, Emotional Climax & Boss UI Fix
-- **Files**: `Scenes/Story/story_data.gd`, `Scenes/Story/story_ending.tscn`, `Scenes/Story/story_ending.gd`, `Scenes/Story/story_hud.tscn`, `Scenes/Story/story_hud.gd`, `Scenes/Story/boss_mothership.gd`, `Scenes/Story/story_level.gd`, `Scenes/Story/ch1_cutscene.gd`
+- **Files**: `Graphics/PNG/Portraits/maya_portrait.jpg`, `Scenes/Story/story_data.gd`, `Scenes/Story/story_ending.tscn`, `Scenes/Story/story_ending.gd`, `Scenes/Story/story_hud.tscn`, `Scenes/Story/story_hud.gd`, `Scenes/Story/boss_mothership.gd`, `Scenes/Story/story_level.gd`, `Scenes/Story/ch1_cutscene.gd`
 - **Features**:
   - **Comprehensive Lore Justification**:
     - Detailed the mechanical and mathematical necessity of the AI simulation: biological human pilots black out at 9Gs and require 200ms to react, whereas Mach-20 hypersonic flight through falling meteor fields and alien swarms requires microsecond precision. Standard machine algorithms froze in predictive paralysis.
     - Explained why only Captain Cole Vance was chosen: EDF Command tested 12 other elite ace pilots whose minds collapsed into catatonic psychosis after fewer than 30 simulated deaths; Cole was the only one whose mind refused to break across thousands of deaths because his fierce, stubborn love for his daughter Maya was an unbreakable emotional anchor.
     - Explained the real-world connection: Reaching 99.999% model convergence compiles the master hypersonic flight vector, exporting the neural model directly into the guidance core of the physical missile in Silo 04 to strike the Mothership's thermal exhaust.
   - **Emotional Story Ending & Narrative Closure**:
-    - Added speaker profile `MAYA` with civilian shelter tag and youthful voice pitch.
+    - Generated and integrated a character portrait for **Maya Vance** (`Graphics/PNG/Portraits/maya_portrait.jpg`) matching the sci-fi graphic novel art style of Cole, Reyes, and Aria. Maya features Cole's blue eyes, aviator jacket, and wears her father's silver wings pendant on a chain.
+    - Added speaker profile `MAYA` in `story_data.gd` with civilian shelter tag and youthful voice pitch.
     - Expanded Act 2 (Launch Comms): Cole connects from the missile guidance computer to his daughter Maya waiting in the Cheyenne shelter, exchanging a tearful, loving farewell before scramjet ignition.
     - Added Act 4 (Dawn Epilogue): A tranquil golden sunrise over Cheyenne Mountain showing Maya and Dr. Reyes watching a clear sky free of meteors, providing definitive narrative closure before the memorial credits.
   - **Boss Fight UI Overlap Fix**:

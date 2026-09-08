@@ -32,7 +32,7 @@ const SPEAKERS = {
 		"tag": "CHEYENNE MOUNTAIN SHELTER // AGE 7",
 		"color": Color(0.4, 1.0, 0.65),
 		"pitch": 1.7,
-		"portrait": null
+		"portrait": preload("res://Graphics/PNG/Portraits/maya_portrait.jpg")
 	}
 }
 
