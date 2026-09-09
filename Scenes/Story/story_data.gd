@@ -44,14 +44,14 @@ const CHAPTERS = {
 		"objective": "Survive the meteor barrage & calibrate thruster vectors",
 		"target_score": 600,
 		"intro": [
-			{"speaker": "REYES", "emotion": "DESPERATE", "text": "Cole, the alien mothership—the [color=#ff3366]Sovereign Leviathan[/color]—just blasted our Moon base! A massive storm of falling meteors and burning rock is crashing down through Earth's orbit. It's aiming to wipe out our missile silos, and you're the only pilot up there!"},
+			{"speaker": "REYES", "emotion": "DESPERATE", "text": "Cole, the alien mothership—the [color=#ff3366]Sovereign Leviathan[/color]—just blasted our Moon base! A massive storm of falling meteors and burning rock is crashing down through Earth's orbit. You are our last pilot in the sky!"},
 			{"speaker": "COLE", "emotion": "PANICKED", "text": "Look at that sky... it's pure fire. Back home in Seattle, my seven-year-old girl [color=#00e5ff]Maya[/color] would think it's just shooting stars. Sarah, if these meteors hit the underground shelter—"},
-			{"speaker": "REYES", "emotion": "TENDER", "text": "Maya is safe deep inside the mountain shelter, Cole. But Earth only has ONE weapon left: a super-fast [color=#ffd700]Mach-20 hypersonic missile[/color] in Silo 04. To dodge this meteor storm and hit the Mothership's core, we need a perfect flight path. You have to fly through this rock storm and reach the orbital beacon!"},
+			{"speaker": "REYES", "emotion": "TENDER", "text": "Maya is safe deep inside the mountain shelter, Cole. But the alien fleet has knocked out our orbital defense grid. We need you to punch through this falling meteor shower, reach the orbital beacon, and clear a path for Earth's counter-attack!"},
 			{"speaker": "COLE", "emotion": "DETERMINED", "text": "Targeting radar is going crazy, but I see the way through. Full throttle straight into the storm! Hang on, Maya... Daddy's coming home!"}
 		],
 		"outro": [
 			{"speaker": "COLE", "emotion": "PANICKED", "shake": true, "text": "Wait—a giant asteroid! Thrusters aren't responding! SARAH, I CAN'T TURN—"},
-			{"speaker": "ARIA", "emotion": "CALCULATING", "text": "Direct hit from giant asteroid. Ship destroyed. Saving pilot memories... Resetting simulation."}
+			{"speaker": "ARIA", "emotion": "CALCULATING", "text": "Critical kinetic impact. Cockpit breached. Signal lost... Re-calibrating neural matrix."}
 		]
 	},
 	2: {
@@ -62,17 +62,17 @@ const CHAPTERS = {
 		"target_score": 1000,
 		"intro": [
 			{"speaker": "COLE", "emotion": "SHOCKED", "text": "Gah! I... I couldn't breathe! The fire... that giant asteroid smashing right into my cockpit! Sarah, I just died! I felt my ship rip apart!"},
-			{"speaker": "REYES", "emotion": "TENDER", "text": "Cole, breathe! Take a deep breath! You're still on the launch pad in Silo 04. You just blacked out for a second from the high-G engine test. Relax."},
-			{"speaker": "COLE", "emotion": "PANICKED", "text": "It wasn't a blackout! I felt the metal crush my ribs! I swear I remember dying forty times already in this exact spot! My head is burning with memories I never lived... Is this high-tech helmet messing with my brain?! Am I going crazy?!"},
-			{"speaker": "REYES", "emotion": "DESPERATE", "text": "Cole, listen to me! Alien scout fighters are dropping in behind the meteors. To help you fight back, our computer A.R.I.A. dropped [color=#00e5ff]5 combat power-ups[/color] into your flight path. Grab those glowing floating cores in space!"},
-			{"speaker": "ARIA", "emotion": "CALCULATING", "text": "Power-up modules active: [color=#ffd700]Rapid Fire[/color] (super-fast shooting), [color=#26ff99]Spread Shot[/color] (3-way laser fan), [color=#00e5ff]Energy Shield[/color] (blocks one hit), [color=#ff3366]Singularity Bomb[/color] (screen-clearing EMP blast), and [color=#55ff88]Nano Repair[/color] (fixes damaged ship armor)."},
-			{"speaker": "COLE", "emotion": "DETERMINED", "text": "Combat power-ups... got it. My hands are twitching with reflexes I didn't know I had. Let's see if these weapons can keep me alive!"}
+			{"speaker": "REYES", "emotion": "TENDER", "text": "Cole, breathe! Take a deep breath! You're in your cockpit. You experienced high-G sensory blackout during engine ignition. You're okay."},
+			{"speaker": "COLE", "emotion": "PANICKED", "text": "It wasn't a blackout! I felt the metal crush my ribs! I swear I remember dying forty times in this exact sector! My head is burning with memories I never lived... Is this new neuro-helmet messing with my brain?! Am I losing my mind?!"},
+			{"speaker": "REYES", "emotion": "DESPERATE", "text": "Cole, listen to me! Alien scout fighters are dropping in behind the meteors. To help your ship survive, Command deployed [color=#00e5ff]5 experimental combat power-ups[/color] into your sector. Look for glowing tactical capsules falling through the debris!"},
+			{"speaker": "ARIA", "emotion": "CALCULATING", "text": "Tactical weapon modules online: [color=#ffd700]Rapid Fire[/color] (double shooting speed), [color=#26ff99]Spread Shot[/color] (3-way laser fan), [color=#00e5ff]Energy Shield[/color] (blocks one hit), [color=#ff3366]Singularity Bomb[/color] (screen-clearing EMP blast), and [color=#55ff88]Nano Repair[/color] (patches hull armor)."},
+			{"speaker": "COLE", "emotion": "DETERMINED", "text": "Experimental weapon pods... got it. My hands are twitching with reflexes I didn't know I had. Let's see what these upgrades can do!"}
 		],
 		"outro": [
-			{"speaker": "COLE", "emotion": "SHOCKED", "text": "Those power-ups were incredible... That [color=#ff3366]Singularity Bomb[/color] cleared the whole sky with one massive blast! And the [color=#ffd700]Rapid Fire[/color] shot faster than my fingers could even pull the trigger. My hands moved by themselves... Sarah, what is this tech doing to me?!"},
-			{"speaker": "REYES", "emotion": "TENDER", "text": "Every power-up you master in flight teaches the real missile waiting in Silo 04. When our [color=#ffd700]Mach-20 missile[/color] launches in real life, your battle skills and weapon upgrades will fire automatically to blast through the alien defenses."},
-			{"speaker": "ARIA", "emotion": "CALCULATING", "text": "Pilot reaction speed improved to 8 milliseconds. Mission readiness at [color=#00e5ff]42.8%[/color]. All five weapon upgrades saved."},
-			{"speaker": "REYES", "emotion": "GRIEF", "text": "Round 42 complete. God forgive me... start the next run."}
+			{"speaker": "COLE", "emotion": "SHOCKED", "text": "Those power-up modules saved my life... That [color=#ff3366]Singularity Bomb[/color] blew away the entire swarm with one shot! But Sarah... my hands fired before my eyes even saw the radar pings. It felt like involuntary muscle spasms. What is this flight suit doing to my nerves?!"},
+			{"speaker": "REYES", "emotion": "TENDER", "text": "The neuro-link helmet is designed to boost your nervous system reflexes, Cole. It reacts faster than normal human thought. You're doing incredible out there. Catch your breath... we have to push deeper into the sector."},
+			{"speaker": "ARIA", "emotion": "CALCULATING", "text": "Pilot reaction speed: 8 milliseconds. Neural model sync rate: [color=#00e5ff]42.8%[/color]. Combat modules successfully assimilated."},
+			{"speaker": "REYES", "emotion": "GRIEF", "text": "Round 42 complete. God forgive me... loading next run."}
 		]
 	},
 	3: {
