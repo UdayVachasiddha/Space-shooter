@@ -175,7 +175,6 @@ color_ramp = SubResource("Gradient_matrix")
 [node name="HoloShip" type="Sprite2D" parent="TerminalSnap"]
 modulate = Color(0.2, 0.95, 0.6, 0.25)
 position = Vector2(640, 240)
-rotation = -1.5708
 scale = Vector2(1.8, 1.8)
 texture = ExtResource("5_ship")
 
@@ -317,14 +316,13 @@ color = Color(0.14, 0.16, 0.22, 1)
 position = Vector2(640, 420)
 
 [node name="MissileSprite" type="Sprite2D" parent="RealLifeCutscene/SiloMissile"]
-rotation = -1.5708
 scale = Vector2(1.4, 1.4)
 texture = ExtResource("5_ship")
 
 [node name="NeuralCoreGlow" type="Sprite2D" parent="RealLifeCutscene/SiloMissile"]
-modulate = Color(0.2, 0.9, 1, 0.75)
-position = Vector2(0, -10)
-scale = Vector2(0.4, 0.4)
+modulate = Color(0.2, 0.9, 1, 0.65)
+position = Vector2(0, -6)
+scale = Vector2(0.22, 0.22)
 texture = ExtResource("17_shield_icon")
 
 [node name="ClampLeft" type="ColorRect" parent="RealLifeCutscene"]
@@ -543,7 +541,6 @@ scale_amount_max = 28.0
 color_ramp = SubResource("Gradient_flame")
 
 [node name="MissileSprite" type="Sprite2D" parent="CinematicSpace/HypersonicMissile"]
-rotation = -1.5708
 scale = Vector2(1.35, 1.35)
 texture = ExtResource("5_ship")
 

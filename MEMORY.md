@@ -142,9 +142,13 @@
 - [x] **Act 2 (Cheyenne Silo 04 Launch Rail)**: Full physical subterranean launch bay with steel gantry scaffolding towers, hazard stripes, central launch rail, physical hypersonic kinetic missile with pulsing cyan avionics core, sliding overhead blast doors, cryogenic LOX vent steam, swinging red alert beacons, retractable clamps, and scramjet solid rocket ignition blast.
 - [x] **Act 3 (Mach-20 Orbital Dogfight & Supernova Cataclysm)**: Low Earth Orbit backdrop with Earth curve and blue atmospheric glow, multi-part Sovereign Leviathan dreadnought with charging super-laser, high-G meteor evasion, Void Harmonic Shield deflecting the alien beam into space, Singularity EMP shattering the alien shield, bullet-time slow motion dive (`time_scale = 0.18`), tender 0.35s Maya memory flash vignette, and cataclysmic supernova dreadnought breakup with dual vector shockwaves and golden stardust.
 - [x] **Act 4 (The Golden Dawn)**: Golden sunrise over Cheyenne Mountain silhouettes with peaceful golden shooting stars drifting across the morning sky and heartfelt closure dialogue with Maya and Dr. Reyes.
-- [x] **Act 5 (Memorial & Dynamic Audio Scoring)**: Memorial tribute with Endless Mode unlock and dynamic cinematic music using `chiphead64 - endgame.mp3`.
+### 21. Spaceship Vertical Alignment, Parallax Space Background & Wind Slipstreams
+- [x] **Spaceship Vertical Alignment**: Fixed `-1.5708` rotation on `HoloShip`, `SiloMissile/MissileSprite`, and `HypersonicMissile/MissileSprite` in `Scenes/Story/story_ending.tscn` so the ship points vertically upward on the launch rail and during the orbital kinetic strike. Scaled and positioned `NeuralCoreGlow` to `scale = 0.22` and `position = (0, -6)` to cleanly highlight the cockpit node without covering the hull.
+- [x] **Aerodynamic Wingtip Slipstreams (`speed.png`)**: Added dual `CPUParticles2D` emitters (`WindLeft`, `WindRight`) on the player ship wingtips in `Scenes/player.tscn` using `res://Graphics/PNG/Effects/speed.png`. Updated `Scenes/player.gd` to dynamically accelerate slipstream speed when moving forward (`speed_scale = 2.2`), decelerate when moving down, and deflect wind streams laterally with smooth banking tilt (`PlayerImage.rotation = lerpf(...)`).
+- [x] **Immersive 5-Layer Parallax Space Background (`Scenes/space_background.tscn`, `Scenes/space_background.gd`)**: Replaced flat static background in `Scenes/level.tscn` and `Scenes/Story/story_level.tscn` with seamless vertical scrolling, distant twinkling stars, midground bright diamond stars (`star1.png`), high-velocity warp wind streaks (`speed.png`), and breathing cosmic nebula gas clouds that dynamically react to player speed and lateral banking.
 
 ---
+
 
 ## 📂 Currently Active / Working Files
 

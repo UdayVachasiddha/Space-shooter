@@ -5,6 +5,11 @@
 [ext_resource type="AudioStream" uid="uid://bumon1vdajkqu" path="res://Audio/sfx_laser2.ogg" id="3_ss6wh"]
 [ext_resource type="AudioStream" uid="uid://d2xbajprqd2hf" path="res://Audio/sfx_shieldDown.ogg" id="4_lalrp"]
 [ext_resource type="Texture2D" uid="uid://dcltcms7ijif0" path="res://Graphics/PNG/Effects/shield3.png" id="5_ue4d8"]
+[ext_resource type="Texture2D" uid="uid://dtwyu7mg7pf0y" path="res://Graphics/PNG/Effects/speed.png" id="6_speed"]
+
+[sub_resource type="Gradient" id="Gradient_wind"]
+offsets = PackedFloat32Array(0, 0.2, 0.7, 1)
+colors = PackedColorArray(0.85, 0.95, 1, 0.65, 0.5, 0.85, 1, 0.45, 0.2, 0.6, 1, 0.2, 0.1, 0.2, 0.8, 0)
 
 [sub_resource type="Gradient" id="Gradient_eddtu"]
 
@@ -59,6 +64,34 @@ lifetime = 0.4
 visible = false
 scale = Vector2(1.2, 1.2)
 texture = ExtResource("5_ue4d8")
+
+[node name="WindLeft" type="CPUParticles2D" parent="."]
+position = Vector2(-38, 14)
+amount = 10
+lifetime = 0.24
+texture = ExtResource("6_speed")
+direction = Vector2(0, 1)
+spread = 2.0
+gravity = Vector2(0, 0)
+initial_velocity_min = 280.0
+initial_velocity_max = 540.0
+scale_amount_min = 0.35
+scale_amount_max = 0.6
+color_ramp = SubResource("Gradient_wind")
+
+[node name="WindRight" type="CPUParticles2D" parent="."]
+position = Vector2(34, 14)
+amount = 10
+lifetime = 0.24
+texture = ExtResource("6_speed")
+direction = Vector2(0, 1)
+spread = 2.0
+gravity = Vector2(0, 0)
+initial_velocity_min = 280.0
+initial_velocity_max = 540.0
+scale_amount_min = 0.35
+scale_amount_max = 0.6
+color_ramp = SubResource("Gradient_wind")
 
 [node name="RapidFireTimer" type="Timer" parent="."]
 wait_time = 5.0

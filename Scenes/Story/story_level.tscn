@@ -9,6 +9,7 @@
 [ext_resource type="PackedScene" path="res://Scenes/Story/glitch_overlay.tscn" id="7_glitch"]
 [ext_resource type="PackedScene" path="res://Scenes/Story/dialogue_box.tscn" id="8_diag"]
 [ext_resource type="PackedScene" uid="uid://c3radiochatter" path="res://Scenes/Story/radio_chatter.tscn" id="9_radio"]
+[ext_resource type="PackedScene" path="res://Scenes/space_background.tscn" id="10_spacebg"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_w1"]
 size = Vector2(399, 731.5)
@@ -26,10 +27,7 @@ script = ExtResource("1_story_lvl")
 position = Vector2(640, 360)
 script = ExtResource("4_cam")
 
-[node name="BG" type="Sprite2D" parent="."]
-position = Vector2(640, 361)
-scale = Vector2(5.005, 2.823)
-texture = ExtResource("3_bg")
+[node name="SpaceBackground" parent="." instance=ExtResource("10_spacebg")]
 
 [node name="Player" parent="." instance=ExtResource("2_player")]
 position = Vector2(640, 560)

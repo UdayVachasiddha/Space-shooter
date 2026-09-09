@@ -10,7 +10,31 @@
 
 ---
 
+## [2026-09-09] - Spaceship Rotation Fix, Immersive Dynamic Parallax Background & Aerodynamic Wind Slipstreams
+- **Files**: `Scenes/Story/story_ending.tscn`, `Scenes/space_background.tscn`, `Scenes/space_background.gd`, `Scenes/player.tscn`, `Scenes/player.gd`, `Scenes/level.tscn`, `Scenes/Story/story_level.tscn`
+- **Features**:
+  - **Spaceship Vertical Alignment Fix (`Scenes/Story/story_ending.tscn`)**:
+    - Removed the horizontal `-1.5708` (-90°) rotation offset from `HoloShip`, `SiloMissile/MissileSprite`, and `HypersonicMissile/MissileSprite` so the ship points vertically upward along the launch rail and trajectory.
+    - Scaled and centered `NeuralCoreGlow` on the missile cockpit area (`scale = Vector2(0.22, 0.22)`, `position = Vector2(0, -6)`), cleanly highlighting the avionics node without engulfing the hull.
+  - **Aerodynamic Wind Slipstreams Using `speed.png` (`Scenes/player.tscn`, `Scenes/player.gd`)**:
+    - Attached dual wingtip slipstream particle systems (`WindLeft` and `WindRight`) using the wind streak texture `res://Graphics/PNG/Effects/speed.png` with a cyan-white to translucent blue gradient ramp.
+    - Implemented dynamic movement feedback in `player.gd`:
+      - **Forward Thrust (`Up`)**: Wind trails accelerate (`speed_scale = 2.2`), conveying high-velocity flight.
+      - **Braking / Downward Movement (`Down`)**: Wind trails shorten and decelerate (`speed_scale = 0.6`).
+      - **Lateral Banking (`Left` / `Right`)**: The ship banks smoothly up to ±0.2 rad (`PlayerImage.rotation`), and wind slipstreams dynamically deflect opposite to the movement vector.
+  - **Immersive Parallax Space Background (`Scenes/space_background.tscn`, `Scenes/space_background.gd`)**:
+    - Replaced the flat, static single-image background in `level.tscn` and `story_level.tscn` with a rich 5-tier living space environment:
+      1. Seamless infinite vertically scrolling deep space backdrop (`darkPurple.png`).
+      2. Distant micro-starfield with subtle twinkle.
+      3. Midground bright starfield with diamond stars (`star1.png`).
+      4. High-velocity cosmic wind streaks streaming down through deep space using `speed.png`.
+      5. Soft, breathing cosmic nebula gas glow (`NebulaGlow`).
+    - Dynamically accelerates scrolling and streak density when the player flies forward, and applies horizontal parallax drift when the player banks left or right.
+
+---
+
 ## [2026-09-09] - Blockbuster Cinematic Overhaul: End Cutscene ("Protocol: Echo-Zero")
+
 - **Files**: `Scenes/Story/story_ending.tscn`, `Scenes/Story/story_ending.gd`, `Scenes/Story/story_level.gd`, `Scenes/Story/glitch_overlay.gd`
 - **Features**:
   - **Seamless Simulation Breakdown Handshake (`Scenes/Story/story_level.gd`)**:

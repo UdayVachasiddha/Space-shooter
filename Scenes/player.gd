@@ -34,6 +34,10 @@ func _process(_delta):
 	position.x = clampf(position.x, half_w, view_size.x - half_w)
 	position.y = clampf(position.y, half_h, view_size.y - half_h)
 	
+	# Dynamic banking tilt when moving laterally
+	if has_node("PlayerImage"):
+		$PlayerImage.rotation = lerpf($PlayerImage.rotation, direction.x * 0.2, _delta * 12.0)
+	
 	# Dynamic thruster particle response
 	if has_node("GPUParticles2D"):
 		if direction.y < 0.0:
@@ -45,6 +49,33 @@ func _process(_delta):
 		else:
 			$GPUParticles2D.amount_ratio = 0.5
 			$GPUParticles2D.speed_scale = 0.9
+	
+	# Dynamic aerodynamic wind stream response (speed.png)
+	if has_node("WindLeft") and has_node("WindRight"):
+		var wind_l = $WindLeft
+		var wind_r = $WindRight
+		
+		# Deflect wind stream slightly opposite to lateral motion
+		var wind_dir = Vector2(-direction.x * 0.35, 1.0).normalized()
+		wind_l.direction = wind_dir
+		wind_r.direction = wind_dir
+		
+		if direction.y < 0.0:
+			# Accelerating forward: high-velocity slipstream streaks
+			wind_l.speed_scale = 2.2
+			wind_r.speed_scale = 2.2
+		elif direction.y > 0.0:
+			# Decelerating / moving down
+			wind_l.speed_scale = 0.6
+			wind_r.speed_scale = 0.6
+		elif direction.x != 0.0:
+			# Strafing / banking
+			wind_l.speed_scale = 1.4
+			wind_r.speed_scale = 1.4
+		else:
+			# Cruising forward in space
+			wind_l.speed_scale = 1.0
+			wind_r.speed_scale = 1.0
 	
 	#shoot input 
 	if Input.is_action_pressed("shoot") and $LaserTimer.is_stopped():
