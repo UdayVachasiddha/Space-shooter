@@ -10,7 +10,57 @@
 
 ---
 
-## [2026-09-09] - Feature Overhaul: High-Impact Bomb Powerup Explosion & Shockwave VFX
+## [2026-09-09] - Blockbuster Cinematic Overhaul: End Cutscene ("Protocol: Echo-Zero")
+- **Files**: `Scenes/Story/story_ending.tscn`, `Scenes/Story/story_ending.gd`, `Scenes/Story/story_level.gd`, `Scenes/Story/glitch_overlay.gd`
+- **Features**:
+  - **Seamless Simulation Breakdown Handshake (`Scenes/Story/story_level.gd`)**:
+    - Replaced the abrupt cut on final boss defeat with an intense 0.5s digital dissolution sequence: music volume/pitch drops, screen shakes with camera trauma, and matrix scanline glitches dissolve the player ship before scene transition.
+    - Updated `Scenes/Story/glitch_overlay.gd` with a safe `trigger_heavy_glitch()` alias.
+  - **Act 1: Neural Convergence & Digital Ascension**:
+    - Added a high-tech terminal console with an automated upload progress bar, ascending green/cyan matrix data particles (`CPUParticles2D`), and a holographic wireframe player ship that pulses and dissolves as consciousness migrates.
+  - **Act 2: Cheyenne Mountain Silo 04 Launch Rail**:
+    - Created a complete physical launch silo environment: subterranean concrete blast walls, structural steel gantry towers with yellow/black hazard stripes, central launch rail, and the physical hypersonic kinetic missile on the rail.
+    - Animated overhead silo blast doors sliding open to reveal the dark stormy night sky.
+    - Added cryogenic LOX vent steam pipes billowing dense white vapor (`CPUParticles2D`), swinging red alert beacons, and pulsing cyan avionics node on the missile cockpit.
+    - Retractable hydraulic clamps swing backward with mechanical clank sound on launch command.
+    - Blinding solid rocket ignition blast with high-velocity launch flame plume, screen trauma shake, and missile roaring upward through the open blast doors.
+  - **Act 3: Mach-20 Orbital Dogfight & Supernova Dreadnought Cataclysm**:
+    - Rendered Earth's curved blue horizon with atmospheric haze at the bottom of the screen.
+    - Multi-part Sovereign Leviathan dreadnought looming in low Earth orbit with pulsing red armor, dark-matter thrusters, charging central super-laser array, and hexagonal barrier dome.
+    - High-G evasive maneuvers: Cole rolls and banks at Mach 20 to dodge burning orbital meteors.
+    - Void Harmonic Shield: Cyan hexagonal barrier deflects the dreadnought's heavy laser beam into deep space with fractured spark arcs.
+    - Singularity EMP burst: Overloads and shatters the dreadnought's protective energy dome into crystalline shards.
+    - Bullet-time slow motion dive (`Engine.time_scale = 0.18`) with camera zoom into the exposed thermal core.
+    - Tender 0.35s Maya memory flash vignette before final impact.
+    - Supernova chain reaction: Staggered dreadnought wing shears, 140+ burning debris particles, dual expanding vector shockwaves (cyan ion ring + golden plasma compression ring), and sparkling golden stardust raining over Earth.
+  - **Act 4: The Golden Dawn (Earth Surface)**:
+    - Warm sunrise over Cheyenne Mountain silhouettes with peaceful golden shooting stars (the remnants of the alien fleet burning up harmlessly) falling across the morning sky.
+    - Emotional dialogue closure between Dr. Sarah Reyes and Maya.
+  - **Act 5: Memorial Credits & Dynamic Audio Scoring**:
+    - Moving memorial tribute to Captain Cole Vance and Neural Model Echo-Zero, with buttons to launch Endless Simulation Mode or Main Menu.
+    - Integrated background musical score using `chiphead64 - endgame.mp3` with dynamic volume ducking and cinematic swells.
+
+---
+
+## [2026-09-09] - Story Dialogue Simplification & Anti-Spoiler Lore Fix
+- **Files**: `Scenes/Story/story_data.gd`
+- **Features**:
+  - **Accessible Layman Language**:
+    - Simplified all narrative dialogues across Chapters 1 through 5 into punchy, natural, and emotionally gripping language while preserving core space terms (Mach 20, scramjet, kinetic strike, telemetry).
+  - **Strict Anti-Spoiler Revelation Pacing**:
+    - Completely removed any premature mentions of Silo 04, the real-world kinetic missile, and simulation training from Chapters 1 and 2.
+    - In Chapters 1 and 2, Cole Vance genuinely believes he is a living human pilot flying a real prototype fighter, with Reyes brushing off his glitching reflexes as "neuro-link suit assist".
+    - The true nature of the simulation and Cole's physical death is preserved as a shocking emotional twist in Chapter 3 ("THE FLATLINE REVELATION").
+
+---
+
+## [2026-09-09] - High-Resolution Powerup Icons & In-Game Visual Overhaul
+- **Files**: `Graphics/PNG/Powerups/shield_icon.png`, `Graphics/PNG/Powerups/repair_icon.png`, `Graphics/PNG/Powerups/bomb_icon.png`, `Graphics/PNG/Powerups/rapid_icon.png`, `Graphics/PNG/Powerups/spread_icon.png`, `Scenes/powerup.*`, `Scenes/health_powerup.*`, `Scenes/bomb_powerup.*`, `Scenes/rapid_powerup.*`, `Scenes/spread_powerup.*`, `Scenes/ui.gd`, `Scenes/Story/story_hud.gd`, `Scenes/powerup_bar.tscn`, `Scenes/main_menu.tscn`
+- **Features**:
+  - Replaced all pixelated, blurry powerup textures with 256x256 transparent PNG icons.
+  - Standardized all 5 collectible drops with gentle floating breathing pulses.
+  - Updated HUD powerup cards and main menu intel with high-res assets and official names.
+
 - **Files**: `Scenes/explosion.tscn`, `Scenes/explosion.gd`
 - **Features**:
   - **Dynamic Dual-Stage Expanding Shockwave Rings**:

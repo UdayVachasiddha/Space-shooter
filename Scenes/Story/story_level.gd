@@ -205,10 +205,22 @@ func _on_final_boss_defeated():
 	hud.hide_boss_bar()
 	_clear_all_hazards()
 	
-	# Climax freeze & transition to Story Ending
-	Engine.time_scale = 0.05
+	# Dramatic simulation matrix dissolution
+	trigger_camera_shake(1.0)
+	if player:
+		player.set_physics_process(false)
+	
+	if music:
+		var music_fade = create_tween()
+		music_fade.tween_property(music, "volume_db", -40.0, 0.4)
+		music_fade.parallel().tween_property(music, "pitch_scale", 0.6, 0.4)
+	
+	glitch_overlay.flash_glitch(1.0, 0.4)
 	glitch_overlay.set_matrix_mode(true)
-	await get_tree().create_timer(0.08, true, false, true).timeout
+	
+	# Brief dramatic slow-motion time freeze
+	Engine.time_scale = 0.2
+	await get_tree().create_timer(0.12, true, false, true).timeout
 	Engine.time_scale = 1.0
 	
 	Global.save_story_progress(5, true)

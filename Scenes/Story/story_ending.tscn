@@ -1,31 +1,99 @@
-[gd_scene load_steps=12 format=3 uid="uid://b3storyending"]
+[gd_scene format=3 uid="uid://b3storyending"]
 
 [ext_resource type="Script" path="res://Scenes/Story/story_ending.gd" id="1_ending"]
 [ext_resource type="FontFile" uid="uid://f08gmc54tocy" path="res://Graphics/Bonus/kenvector_future.ttf" id="2_font"]
 [ext_resource type="FontFile" uid="uid://un6s1cswag8b" path="res://Graphics/Bonus/Inter.ttf" id="3_font_inter"]
 [ext_resource type="PackedScene" path="res://Scenes/Story/dialogue_box.tscn" id="4_diag"]
 [ext_resource type="Texture2D" uid="uid://6n8kkprnvsgd" path="res://Graphics/PNG/playerShip1_red.png" id="5_ship"]
-[ext_resource type="Texture2D" uid="uid://cb5c03c510b64" path="res://Graphics/PNG/Enemies/enemyBlack3.png" id="6_boss"]
+[ext_resource type="Texture2D" path="res://Graphics/PNG/Enemies/enemyBlack3.png" id="6_boss"]
 [ext_resource type="Texture2D" uid="uid://l3uutq4lwb7o" path="res://Graphics/Backgrounds/darkPurple.png" id="7_bg"]
 [ext_resource type="AudioStream" uid="uid://c4axgf2hi0ali" path="res://Audio/sfx_laser1.ogg" id="8_laser"]
 [ext_resource type="AudioStream" uid="uid://h4dc8ll1rkkw" path="res://Audio/sfx_zap.ogg" id="9_zap"]
 [ext_resource type="AudioStream" uid="uid://b5hluvoregcnm" path="res://Audio/sfx_twoTone.ogg" id="10_beeps"]
+[ext_resource type="AudioStream" uid="uid://c2lbsuerfuj7" path="res://Audio/sfx_lose.ogg" id="11_boom"]
+[ext_resource type="AudioStream" uid="uid://7elgffcwvwmj" path="res://Audio/sfx_shieldUp.ogg" id="12_shield_up"]
+[ext_resource type="AudioStream" uid="uid://d2xbajprqd2hf" path="res://Audio/sfx_shieldDown.ogg" id="13_shield_down"]
+[ext_resource type="Texture2D" uid="uid://bgipnrqafnkcc" path="res://Graphics/PNG/Parts/wingRed_3.png" id="14_wing"]
+[ext_resource type="Texture2D" uid="uid://dcltcms7ijif0" path="res://Graphics/PNG/Effects/shield3.png" id="15_core"]
+[ext_resource type="Texture2D" path="res://Graphics/PNG/Meteors/meteorBrown_big1.png" id="16_meteor"]
+[ext_resource type="Texture2D" path="res://Graphics/PNG/Powerups/shield_icon.png" id="17_shield_icon"]
+[ext_resource type="AudioStream" uid="uid://c5153yog7fuqa" path="res://Audio/chiphead64 - endgame.mp3" id="18_music"]
+[ext_resource type="Texture2D" path="res://Graphics/PNG/Portraits/maya_portrait.jpg" id="19_maya"]
+[ext_resource type="AudioStream" path="res://Audio/sfx_laser2.ogg" id="20_laser_alien"]
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn"]
-content_margin_left = 24.0
-content_margin_top = 12.0
-content_margin_right = 24.0
-content_margin_bottom = 12.0
-bg_color = Color(0.1, 0.35, 0.25, 0.9)
+[sub_resource type="Gradient" id="Gradient_matrix"]
+offsets = PackedFloat32Array(0, 0.4, 0.8, 1)
+colors = PackedColorArray(0.1, 1, 0.5, 0.9, 0.2, 0.9, 1, 0.7, 0.1, 0.4, 0.8, 0.4, 0, 0, 0, 0)
+
+[sub_resource type="Gradient" id="Gradient_steam"]
+offsets = PackedFloat32Array(0, 0.3, 0.7, 1)
+colors = PackedColorArray(0.9, 0.95, 1, 0.4, 0.8, 0.9, 1, 0.3, 0.7, 0.8, 0.95, 0.15, 0.6, 0.7, 0.9, 0)
+
+[sub_resource type="Gradient" id="Gradient_launch"]
+offsets = PackedFloat32Array(0, 0.15, 0.4, 0.7, 1)
+colors = PackedColorArray(1, 1, 0.9, 1, 1, 0.8, 0.2, 0.95, 1, 0.3, 0.05, 0.85, 0.4, 0.1, 0.05, 0.5, 0.15, 0.15, 0.2, 0)
+
+[sub_resource type="Gradient" id="Gradient_flame"]
+offsets = PackedFloat32Array(0, 0.18, 0.55, 0.85, 1)
+colors = PackedColorArray(1, 1, 1, 1, 1, 0.85, 0.2, 0.95, 0.2, 0.8, 1, 0.8, 0.1, 0.2, 0.9, 0.4, 0, 0, 0.5, 0)
+
+[sub_resource type="Gradient" id="Gradient_debris"]
+offsets = PackedFloat32Array(0, 0.2, 0.6, 0.85, 1)
+colors = PackedColorArray(1, 1, 0.9, 1, 1, 0.85, 0.25, 0.95, 1, 0.35, 0.1, 0.85, 0.6, 0.1, 0.1, 0.5, 0.2, 0.05, 0.05, 0)
+
+[sub_resource type="Gradient" id="Gradient_stars"]
+offsets = PackedFloat32Array(0, 0.3, 0.7, 1)
+colors = PackedColorArray(1, 0.95, 0.7, 0.9, 1, 0.8, 0.3, 0.75, 1, 0.5, 0.15, 0.4, 1, 0.3, 0.1, 0)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_terminal"]
+bg_color = Color(0.02, 0.05, 0.04, 0.85)
 border_width_left = 2
 border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
-border_color = Color(0.2, 0.9, 0.5, 0.8)
+border_color = Color(0.2, 0.9, 0.5, 0.7)
 corner_radius_top_left = 8
 corner_radius_top_right = 8
 corner_radius_bottom_right = 8
 corner_radius_bottom_left = 8
+shadow_color = Color(0, 0.9, 0.4, 0.15)
+shadow_size = 12
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn"]
+content_margin_left = 28.0
+content_margin_top = 14.0
+content_margin_right = 28.0
+content_margin_bottom = 14.0
+bg_color = Color(0.08, 0.28, 0.22, 0.9)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.2, 0.9, 0.55, 0.9)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+shadow_color = Color(0.1, 0.8, 0.4, 0.2)
+shadow_size = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_hover"]
+content_margin_left = 28.0
+content_margin_top = 14.0
+content_margin_right = 28.0
+content_margin_bottom = 14.0
+bg_color = Color(0.14, 0.45, 0.32, 0.95)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.4, 1, 0.7, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+shadow_color = Color(0.2, 1, 0.6, 0.35)
+shadow_size = 12
 
 [node name="StoryEnding" type="Control"]
 layout_mode = 3
@@ -36,16 +104,82 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_ending")
 
-[node name="TerminalSnap" type="ColorRect" parent="."]
+[node name="Camera2D" type="Camera2D" parent="."]
+position = Vector2(640, 360)
+
+[node name="AudioMusic" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("18_music")
+volume_db = -12.0
+
+[node name="AudioLaser" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("8_laser")
+volume_db = -4.0
+
+[node name="AudioLaserAlien" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("20_laser_alien")
+volume_db = -2.0
+
+[node name="AudioZap" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("9_zap")
+volume_db = 2.0
+
+[node name="AudioBeeps" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("10_beeps")
+volume_db = -6.0
+
+[node name="AudioBoom" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("11_boom")
+volume_db = 6.0
+
+[node name="AudioShield" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("12_shield_up")
+volume_db = 2.0
+
+[node name="AudioBreach" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("13_shield_down")
+volume_db = 4.0
+
+[node name="TerminalSnap" type="Control" parent="."]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0.02, 0.04, 0.03, 1)
 
-[node name="MarginContainer" type="MarginContainer" parent="TerminalSnap"]
+[node name="BG" type="ColorRect" parent="TerminalSnap"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.012, 0.022, 0.02, 1)
+
+[node name="MatrixParticles" type="CPUParticles2D" parent="TerminalSnap"]
+position = Vector2(640, 740)
+amount = 45
+lifetime = 2.0
+speed_scale = 1.2
+emission_shape = 3
+emission_rect_extents = Vector2(640, 10)
+direction = Vector2(0, -1)
+spread = 0.0
+gravity = Vector2(0, -60)
+initial_velocity_min = 120.0
+initial_velocity_max = 240.0
+scale_amount_min = 2.5
+scale_amount_max = 5.0
+color_ramp = SubResource("Gradient_matrix")
+
+[node name="HoloShip" type="Sprite2D" parent="TerminalSnap"]
+modulate = Color(0.2, 0.95, 0.6, 0.25)
+position = Vector2(640, 240)
+rotation = -1.5708
+scale = Vector2(1.8, 1.8)
+texture = ExtResource("5_ship")
+
+[node name="ConsolePanel" type="PanelContainer" parent="TerminalSnap"]
 layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5
@@ -55,21 +189,47 @@ anchor_bottom = 0.5
 offset_left = -480.0
 offset_top = -180.0
 offset_right = 480.0
-offset_bottom = 180.0
+offset_bottom = 220.0
 grow_horizontal = 2
 grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_terminal")
 
-[node name="VBoxContainer" type="VBoxContainer" parent="TerminalSnap/MarginContainer"]
+[node name="MarginContainer" type="MarginContainer" parent="TerminalSnap/ConsolePanel"]
 layout_mode = 2
+theme_override_constants/margin_left = 32
+theme_override_constants/margin_top = 24
+theme_override_constants/margin_right = 32
+theme_override_constants/margin_bottom = 24
+
+[node name="VBoxContainer" type="VBoxContainer" parent="TerminalSnap/ConsolePanel/MarginContainer"]
+layout_mode = 2
+theme_override_constants/separation = 14
 alignment = 1
 
-[node name="TerminalLabel" type="Label" parent="TerminalSnap/MarginContainer/VBoxContainer"]
+[node name="TerminalHeader" type="Label" parent="TerminalSnap/ConsolePanel/MarginContainer/VBoxContainer"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.2, 1, 0.4, 1)
-theme_override_fonts/font = ExtResource("3_font_inter")
-theme_override_font_sizes/font_size = 18
-text = "[TERMINAL OUTPUT HERE]"
+theme_override_colors/font_color = Color(0.2, 1, 0.6, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 16
+text = "NEURAL CONVERGENCE PROTOCOL // ECHO-ZERO"
 horizontal_alignment = 1
+
+[node name="HSeparator" type="HSeparator" parent="TerminalSnap/ConsolePanel/MarginContainer/VBoxContainer"]
+layout_mode = 2
+
+[node name="TerminalLabel" type="Label" parent="TerminalSnap/ConsolePanel/MarginContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.35, 1, 0.55, 1)
+theme_override_fonts/font = ExtResource("3_font_inter")
+theme_override_font_sizes/font_size = 16
+text = "[CALCULATING OPTIMAL KINETIC VECTOR...]"
+horizontal_alignment = 1
+
+[node name="UploadProgress" type="ProgressBar" parent="TerminalSnap/ConsolePanel/MarginContainer/VBoxContainer"]
+custom_minimum_size = Vector2(0, 16)
+layout_mode = 2
+value = 100.0
+show_percentage = false
 
 [node name="RealLifeCutscene" type="Control" parent="."]
 visible = false
@@ -80,41 +240,189 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="BG" type="ColorRect" parent="RealLifeCutscene"]
+[node name="SiloBG" type="ColorRect" parent="RealLifeCutscene"]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0.04, 0.05, 0.09, 1)
+color = Color(0.03, 0.04, 0.07, 1)
+
+[node name="BlastDoorsSky" type="ColorRect" parent="RealLifeCutscene"]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -220.0
+offset_right = 220.0
+offset_bottom = 140.0
+grow_horizontal = 2
+color = Color(0.01, 0.02, 0.05, 1)
+
+[node name="DoorLeft" type="ColorRect" parent="RealLifeCutscene"]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -220.0
+offset_right = 0.0
+offset_bottom = 140.0
+grow_horizontal = 2
+color = Color(0.09, 0.1, 0.14, 1)
+
+[node name="DoorRight" type="ColorRect" parent="RealLifeCutscene"]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = 0.0
+offset_right = 220.0
+offset_bottom = 140.0
+grow_horizontal = 2
+color = Color(0.09, 0.1, 0.14, 1)
+
+[node name="GantryLeft" type="Polygon2D" parent="RealLifeCutscene"]
+color = Color(0.08, 0.09, 0.13, 1)
+polygon = PackedVector2Array(180, 0, 360, 0, 340, 720, 180, 720)
+
+[node name="GantryRight" type="Polygon2D" parent="RealLifeCutscene"]
+color = Color(0.08, 0.09, 0.13, 1)
+polygon = PackedVector2Array(920, 0, 1100, 0, 1100, 720, 940, 720)
+
+[node name="HazardStripesLeft" type="Polygon2D" parent="RealLifeCutscene"]
+color = Color(0.85, 0.7, 0.1, 0.7)
+polygon = PackedVector2Array(340, 200, 355, 200, 355, 520, 340, 520)
+
+[node name="HazardStripesRight" type="Polygon2D" parent="RealLifeCutscene"]
+color = Color(0.85, 0.7, 0.1, 0.7)
+polygon = PackedVector2Array(925, 200, 940, 200, 940, 520, 925, 520)
+
+[node name="LaunchRail" type="ColorRect" parent="RealLifeCutscene"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -16.0
+offset_top = -240.0
+offset_right = 16.0
+offset_bottom = 360.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.14, 0.16, 0.22, 1)
+
+[node name="SiloMissile" type="Node2D" parent="RealLifeCutscene"]
+position = Vector2(640, 420)
+
+[node name="MissileSprite" type="Sprite2D" parent="RealLifeCutscene/SiloMissile"]
+rotation = -1.5708
+scale = Vector2(1.4, 1.4)
+texture = ExtResource("5_ship")
+
+[node name="NeuralCoreGlow" type="Sprite2D" parent="RealLifeCutscene/SiloMissile"]
+modulate = Color(0.2, 0.9, 1, 0.75)
+position = Vector2(0, -10)
+scale = Vector2(0.4, 0.4)
+texture = ExtResource("17_shield_icon")
+
+[node name="ClampLeft" type="ColorRect" parent="RealLifeCutscene"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -110.0
+offset_top = 30.0
+offset_right = -45.0
+offset_bottom = 54.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.3, 0.35, 0.42, 1)
+
+[node name="ClampRight" type="ColorRect" parent="RealLifeCutscene"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = 45.0
+offset_top = 30.0
+offset_right = 110.0
+offset_bottom = 54.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.3, 0.35, 0.42, 1)
+
+[node name="SteamParticles" type="CPUParticles2D" parent="RealLifeCutscene"]
+position = Vector2(640, 520)
+emitting = false
+amount = 45
+lifetime = 1.8
+speed_scale = 1.2
+emission_shape = 3
+emission_rect_extents = Vector2(160, 10)
+direction = Vector2(0, -1)
+spread = 25.0
+gravity = Vector2(0, -35)
+initial_velocity_min = 70.0
+initial_velocity_max = 160.0
+scale_amount_min = 20.0
+scale_amount_max = 44.0
+color_ramp = SubResource("Gradient_steam")
+
+[node name="LaunchPlume" type="CPUParticles2D" parent="RealLifeCutscene"]
+position = Vector2(640, 500)
+emitting = false
+amount = 90
+lifetime = 0.5
+direction = Vector2(0, 1)
+spread = 24.0
+gravity = Vector2(0, 0)
+initial_velocity_min = 450.0
+initial_velocity_max = 850.0
+scale_amount_min = 18.0
+scale_amount_max = 38.0
+color_ramp = SubResource("Gradient_launch")
+
+[node name="SiloAlert" type="ColorRect" parent="RealLifeCutscene"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(1, 0.1, 0.1, 0.08)
 
 [node name="HeaderInfo" type="VBoxContainer" parent="RealLifeCutscene"]
 layout_mode = 1
 anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5
-offset_left = -400.0
-offset_top = 60.0
-offset_right = 400.0
-offset_bottom = 140.0
+offset_left = -450.0
+offset_top = 28.0
+offset_right = 450.0
+offset_bottom = 108.0
 grow_horizontal = 2
-theme_override_constants/separation = 6
+theme_override_constants/separation = 4
 
 [node name="LocationTag" type="Label" parent="RealLifeCutscene/HeaderInfo"]
 layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.4, 0.4, 1)
+theme_override_colors/font_color = Color(1, 0.35, 0.35, 1)
 theme_override_fonts/font = ExtResource("2_font")
-theme_override_font_sizes/font_size = 20
-text = "EXT. REAL EARTH LAUNCH BASE — REAL TIME"
+theme_override_font_sizes/font_size = 18
+text = "REAL EARTH — CHEYENNE MOUNTAIN FACILITY"
 horizontal_alignment = 1
 
 [node name="RailTag" type="Label" parent="RealLifeCutscene/HeaderInfo"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.7, 0.8, 0.9, 0.8)
+theme_override_colors/font_color = Color(0.7, 0.85, 1, 0.85)
 theme_override_fonts/font = ExtResource("3_font_inter")
-theme_override_font_sizes/font_size = 15
-text = "SECTOR 4 // HYPERSONIC KINETIC MISSILE RAIL"
+theme_override_font_sizes/font_size = 13
+text = "SILO 04 // HYPERSONIC KINETIC PROTOTYPE \"ECHO-ZERO\""
 horizontal_alignment = 1
 
 [node name="CommsBox" parent="RealLifeCutscene" instance=ExtResource("4_diag")]
@@ -139,16 +447,247 @@ grow_vertical = 2
 texture = ExtResource("7_bg")
 stretch_mode = 1
 
-[node name="MothershipTarget" type="Sprite2D" parent="CinematicSpace"]
-position = Vector2(640, 140)
-scale = Vector2(3.5, 2.8)
+[node name="EarthCurve" type="Polygon2D" parent="CinematicSpace"]
+color = Color(0.08, 0.28, 0.55, 0.9)
+polygon = PackedVector2Array(0, 720, 0, 670, 240, 650, 640, 638, 1040, 650, 1280, 670, 1280, 720)
+
+[node name="EarthAtmosphere" type="Polygon2D" parent="CinematicSpace"]
+color = Color(0.2, 0.65, 1, 0.35)
+polygon = PackedVector2Array(0, 670, 240, 650, 640, 638, 1040, 650, 1280, 670, 1280, 655, 1040, 635, 640, 622, 240, 635, 0, 655)
+
+[node name="SpeedLines" type="CPUParticles2D" parent="CinematicSpace"]
+position = Vector2(640, -20)
+emitting = false
+amount = 75
+lifetime = 0.5
+emission_shape = 3
+emission_rect_extents = Vector2(640, 5)
+direction = Vector2(0, 1)
+spread = 0.0
+gravity = Vector2(0, 0)
+initial_velocity_min = 1800.0
+initial_velocity_max = 3200.0
+scale_amount_min = 2.5
+scale_amount_max = 5.0
+color = Color(0.7, 0.92, 1, 0.8)
+
+[node name="DebrisLayer" type="Node2D" parent="CinematicSpace"]
+
+[node name="Meteor1" type="Sprite2D" parent="CinematicSpace/DebrisLayer"]
+position = Vector2(380, -200)
+scale = Vector2(1.2, 1.2)
+texture = ExtResource("16_meteor")
+
+[node name="Meteor2" type="Sprite2D" parent="CinematicSpace/DebrisLayer"]
+position = Vector2(880, -350)
+scale = Vector2(1.5, 1.5)
+texture = ExtResource("16_meteor")
+
+[node name="AlienBeam" type="Line2D" parent="CinematicSpace"]
+visible = false
+points = PackedVector2Array(640, 140, 640, 520)
+width = 24.0
+default_color = Color(1, 0.2, 0.2, 0.85)
+
+[node name="Mothership" type="Node2D" parent="CinematicSpace"]
+position = Vector2(640, 130)
+
+[node name="LeftWing" type="Sprite2D" parent="CinematicSpace/Mothership"]
+position = Vector2(-230, -18)
+scale = Vector2(3.0, 3.0)
+texture = ExtResource("14_wing")
+
+[node name="RightWing" type="Sprite2D" parent="CinematicSpace/Mothership"]
+position = Vector2(230, -18)
+scale = Vector2(-3.0, 3.0)
+texture = ExtResource("14_wing")
+
+[node name="Hull" type="Sprite2D" parent="CinematicSpace/Mothership"]
+scale = Vector2(4.8, 3.6)
 texture = ExtResource("6_boss")
 
-[node name="HypersonicMissile" type="Sprite2D" parent="CinematicSpace"]
-position = Vector2(640, 680)
+[node name="SuperLaserGlow" type="Sprite2D" parent="CinematicSpace/Mothership"]
+modulate = Color(1, 0.2, 0.3, 0.8)
+position = Vector2(0, 25)
+scale = Vector2(1.1, 1.1)
+texture = ExtResource("15_core")
+
+[node name="ThermalCore" type="Sprite2D" parent="CinematicSpace/Mothership"]
+modulate = Color(1, 0.5, 0.15, 0.95)
+position = Vector2(0, 52)
+scale = Vector2(1.35, 1.35)
+texture = ExtResource("15_core")
+
+[node name="ShieldDome" type="Sprite2D" parent="CinematicSpace/Mothership"]
+modulate = Color(0.2, 0.85, 1, 0.6)
+position = Vector2(0, 22)
+scale = Vector2(2.5, 1.6)
+texture = ExtResource("15_core")
+
+[node name="ShockwaveCanvas" type="Node2D" parent="CinematicSpace"]
+
+[node name="HypersonicMissile" type="Node2D" parent="CinematicSpace"]
+position = Vector2(640, 750)
+
+[node name="EngineFlame" type="CPUParticles2D" parent="CinematicSpace/HypersonicMissile"]
+position = Vector2(0, 48)
+amount = 55
+lifetime = 0.32
+direction = Vector2(0, 1)
+spread = 10.0
+gravity = Vector2(0, 0)
+initial_velocity_min = 400.0
+initial_velocity_max = 850.0
+scale_amount_min = 14.0
+scale_amount_max = 28.0
+color_ramp = SubResource("Gradient_flame")
+
+[node name="MissileSprite" type="Sprite2D" parent="CinematicSpace/HypersonicMissile"]
 rotation = -1.5708
-scale = Vector2(1.2, 1.2)
+scale = Vector2(1.35, 1.35)
 texture = ExtResource("5_ship")
+
+[node name="ShieldBubble" type="Sprite2D" parent="CinematicSpace/HypersonicMissile"]
+visible = false
+modulate = Color(0.2, 0.9, 1, 0.85)
+scale = Vector2(0.55, 0.55)
+texture = ExtResource("17_shield_icon")
+
+[node name="DebrisParticles" type="CPUParticles2D" parent="CinematicSpace"]
+position = Vector2(640, 130)
+emitting = false
+amount = 140
+lifetime = 1.6
+one_shot = true
+explosiveness = 1.0
+direction = Vector2(0, 0)
+spread = 180.0
+gravity = Vector2(0, 0)
+initial_velocity_min = 200.0
+initial_velocity_max = 750.0
+scale_amount_min = 12.0
+scale_amount_max = 32.0
+color_ramp = SubResource("Gradient_debris")
+
+[node name="GoldenStardust" type="CPUParticles2D" parent="CinematicSpace"]
+position = Vector2(640, 140)
+emitting = false
+amount = 80
+lifetime = 2.5
+emission_shape = 3
+emission_rect_extents = Vector2(500, 40)
+direction = Vector2(0, 1)
+spread = 15.0
+gravity = Vector2(0, 20)
+initial_velocity_min = 40.0
+initial_velocity_max = 120.0
+scale_amount_min = 4.0
+scale_amount_max = 10.0
+color_ramp = SubResource("Gradient_stars")
+
+[node name="CinematicHUD" type="VBoxContainer" parent="CinematicSpace"]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -350.0
+offset_top = 20.0
+offset_right = 350.0
+offset_bottom = 76.0
+grow_horizontal = 2
+theme_override_constants/separation = 4
+
+[node name="HudStatus" type="Label" parent="CinematicSpace/CinematicHUD"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.2, 0.9, 1, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 14
+text = "ORBITAL INTERCEPT // MACH 20.4"
+horizontal_alignment = 1
+
+[node name="HudTarget" type="Label" parent="CinematicSpace/CinematicHUD"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.85, 0.25, 1)
+theme_override_fonts/font = ExtResource("3_font_inter")
+theme_override_font_sizes/font_size = 13
+text = "TARGET: SOVEREIGN LEVIATHAN THERMAL EXHAUST CORE"
+horizontal_alignment = 1
+
+[node name="CommsBanner" type="PanelContainer" parent="CinematicSpace"]
+visible = false
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -400.0
+offset_top = -105.0
+offset_right = 400.0
+offset_bottom = -30.0
+grow_horizontal = 2
+grow_vertical = 0
+
+[node name="CommsText" type="Label" parent="CinematicSpace/CommsBanner"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.2, 0.9, 1, 1)
+theme_override_fonts/font = ExtResource("3_font_inter")
+theme_override_font_sizes/font_size = 16
+text = "[RADIO COMMS]"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="MemoryFlash" type="Control" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Tint" type="ColorRect" parent="MemoryFlash"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(1, 0.85, 0.6, 0.4)
+
+[node name="PortraitCard" type="PanelContainer" parent="MemoryFlash"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -160.0
+offset_top = -160.0
+offset_right = 160.0
+offset_bottom = 160.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="VBox" type="VBoxContainer" parent="MemoryFlash/PortraitCard"]
+layout_mode = 2
+alignment = 1
+
+[node name="MayaPortrait" type="TextureRect" parent="MemoryFlash/PortraitCard/VBox"]
+custom_minimum_size = Vector2(220, 220)
+layout_mode = 2
+size_flags_horizontal = 4
+texture = ExtResource("19_maya")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="MemoryLabel" type="Label" parent="MemoryFlash/PortraitCard/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.92, 0.75, 1)
+theme_override_fonts/font = ExtResource("3_font_inter")
+theme_override_font_sizes/font_size = 15
+text = "MAYA: \"I love you to the stars, Daddy.\""
+horizontal_alignment = 1
 
 [node name="ExplosionFlash" type="ColorRect" parent="."]
 modulate = Color(1, 1, 1, 0)
@@ -158,7 +697,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(1, 0.95, 0.8, 1)
+color = Color(1, 0.96, 0.88, 1)
 
 [node name="EpilogueCutscene" type="Control" parent="."]
 visible = false
@@ -176,7 +715,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0.06, 0.08, 0.16, 1)
+color = Color(0.04, 0.06, 0.13, 1)
 
 [node name="DawnGlow" type="ColorRect" parent="EpilogueCutscene"]
 layout_mode = 1
@@ -184,20 +723,57 @@ anchors_preset = 12
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_top = -260.0
+offset_top = -340.0
 grow_horizontal = 2
 grow_vertical = 0
-color = Color(0.25, 0.18, 0.28, 0.7)
+color = Color(0.85, 0.45, 0.25, 0.6)
+
+[node name="Sunbeam" type="ColorRect" parent="EpilogueCutscene"]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -320.0
+offset_top = -240.0
+offset_right = 320.0
+grow_horizontal = 2
+grow_vertical = 0
+color = Color(1, 0.8, 0.35, 0.45)
+
+[node name="ShootingStars" type="CPUParticles2D" parent="EpilogueCutscene"]
+position = Vector2(800, -20)
+amount = 25
+lifetime = 3.5
+emission_shape = 3
+emission_rect_extents = Vector2(600, 10)
+direction = Vector2(-1, 0.8)
+spread = 10.0
+gravity = Vector2(0, 10)
+initial_velocity_min = 120.0
+initial_velocity_max = 240.0
+scale_amount_min = 3.0
+scale_amount_max = 6.0
+color_ramp = SubResource("Gradient_stars")
+
+[node name="MountainBack" type="Polygon2D" parent="EpilogueCutscene"]
+color = Color(0.1, 0.08, 0.16, 0.9)
+polygon = PackedVector2Array(0, 520, 180, 430, 360, 480, 580, 400, 780, 470, 960, 410, 1140, 460, 1280, 430, 1280, 720, 0, 720)
+
+[node name="MountainFront" type="Polygon2D" parent="EpilogueCutscene"]
+color = Color(0.05, 0.05, 0.09, 1)
+polygon = PackedVector2Array(0, 580, 120, 510, 280, 550, 450, 470, 640, 530, 820, 480, 1020, 540, 1200, 490, 1280, 520, 1280, 720, 0, 720)
 
 [node name="HeaderInfo" type="VBoxContainer" parent="EpilogueCutscene"]
 layout_mode = 1
 anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5
-offset_left = -400.0
-offset_top = 60.0
-offset_right = 400.0
-offset_bottom = 140.0
+offset_left = -450.0
+offset_top = 36.0
+offset_right = 450.0
+offset_bottom = 116.0
 grow_horizontal = 2
 theme_override_constants/separation = 6
 
@@ -211,9 +787,9 @@ horizontal_alignment = 1
 
 [node name="StatusTag" type="Label" parent="EpilogueCutscene/HeaderInfo"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.3, 1, 0.6, 0.9)
+theme_override_colors/font_color = Color(0.4, 1, 0.7, 0.9)
 theme_override_fonts/font = ExtResource("3_font_inter")
-theme_override_font_sizes/font_size = 15
+theme_override_font_sizes/font_size = 14
 text = "ORBITAL STATUS: METEOR STORM DISSIPATED // SKY CLEAR"
 horizontal_alignment = 1
 
@@ -236,7 +812,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0.04, 0.05, 0.09, 1)
+color = Color(0.03, 0.04, 0.08, 1)
 
 [node name="VBoxContainer" type="VBoxContainer" parent="MemorialCredits"]
 layout_mode = 1
@@ -245,10 +821,10 @@ anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -450.0
-offset_top = -240.0
-offset_right = 450.0
-offset_bottom = 240.0
+offset_left = -480.0
+offset_top = -250.0
+offset_right = 480.0
+offset_bottom = 250.0
 grow_horizontal = 2
 grow_vertical = 2
 theme_override_constants/separation = 16
@@ -271,7 +847,7 @@ text = "CONVERGENCE ACHIEVED // EARTH DEFENDED"
 horizontal_alignment = 1
 
 [node name="HSeparator" type="HSeparator" parent="MemorialCredits/VBoxContainer"]
-custom_minimum_size = Vector2(0, 20)
+custom_minimum_size = Vector2(0, 18)
 layout_mode = 2
 
 [node name="Memorial" type="Label" parent="MemorialCredits/VBoxContainer"]
@@ -293,7 +869,7 @@ It was about love.\""
 horizontal_alignment = 1
 
 [node name="HSeparator2" type="HSeparator" parent="MemorialCredits/VBoxContainer"]
-custom_minimum_size = Vector2(0, 20)
+custom_minimum_size = Vector2(0, 18)
 layout_mode = 2
 
 [node name="UnlockBanner" type="Label" parent="MemorialCredits/VBoxContainer"]
@@ -310,31 +886,20 @@ theme_override_constants/separation = 24
 alignment = 1
 
 [node name="EndlessBtn" type="Button" parent="MemorialCredits/VBoxContainer/Buttons"]
-custom_minimum_size = Vector2(280, 50)
+custom_minimum_size = Vector2(280, 52)
 layout_mode = 2
 theme_override_fonts/font = ExtResource("2_font")
 theme_override_font_sizes/font_size = 14
 theme_override_styles/normal = SubResource("StyleBoxFlat_btn")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
 text = "ENDLESS SIMULATION"
 
 [node name="MainMenuBtn" type="Button" parent="MemorialCredits/VBoxContainer/Buttons"]
-custom_minimum_size = Vector2(220, 50)
+custom_minimum_size = Vector2(220, 52)
 layout_mode = 2
 theme_override_fonts/font = ExtResource("2_font")
 theme_override_font_sizes/font_size = 14
 text = "MAIN MENU"
-
-[node name="AudioLaser" type="AudioStreamPlayer" parent="."]
-stream = ExtResource("8_laser")
-volume_db = -6.0
-
-[node name="AudioZap" type="AudioStreamPlayer" parent="."]
-stream = ExtResource("9_zap")
-volume_db = 2.0
-
-[node name="AudioBeeps" type="AudioStreamPlayer" parent="."]
-stream = ExtResource("10_beeps")
-volume_db = -10.0
 
 [connection signal="pressed" from="MemorialCredits/VBoxContainer/Buttons/EndlessBtn" to="." method="_on_endless_mode_pressed"]
 [connection signal="pressed" from="MemorialCredits/VBoxContainer/Buttons/MainMenuBtn" to="." method="_on_main_menu_pressed"]

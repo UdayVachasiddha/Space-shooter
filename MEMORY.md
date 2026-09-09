@@ -127,9 +127,27 @@
 - [x] **Layered Sonic Boom Audio**: Down-pitched bass drop (`AudioBoom`) paired with an electric EMP blast (`AudioZap`).
 - [x] **Intense Screen Trauma Shake**: Added 0.95 camera shake punch on bomb detonation.
 
+### 18. High-Resolution Powerup Icons & Visual Polish
+- [x] **5 High-Res 256x256 Transparent Powerup Icons**: Generated and integrated crisp vector-style icons (`shield_icon.png`, `repair_icon.png`, `bomb_icon.png`, `rapid_icon.png`, `spread_icon.png`) in `Graphics/PNG/Powerups/`.
+- [x] **In-Game Collectibles & Drops**: Standardized scales, collision shapes, and added gentle floating breathing pulse animations across `Scenes/powerup.*`, `Scenes/health_powerup.*`, `Scenes/bomb_powerup.*`, `Scenes/rapid_powerup.*`, and `Scenes/spread_powerup.*`.
+- [x] **HUD & Intel Integration**: Updated `Scenes/ui.gd` and `Scenes/Story/story_hud.gd` icon preloads, increased icon minimum size in `Scenes/powerup_bar.tscn`, and updated `Scenes/main_menu.tscn` HowToPlayModal.
+
+### 19. Story Dialogue Simplification & Anti-Spoiler Lore Pacing
+- [x] **Layman Language**: Rewrote narrative lines across Chapters 1-5 in `Scenes/Story/story_data.gd` to be natural, accessible, and emotionally grounded while retaining core space flavor.
+- [x] **Strict Anti-Spoiler Revelation**: Purged all premature mentions of Silo 04, the real-world missile, and simulation training from Chapters 1 and 2. Cole believes he is a living pilot until the shocking Chapter 3 midpoint revelation.
+
+### 20. Blockbuster Cinematic Ending Overhaul ("Protocol: Echo-Zero")
+- [x] **Seamless Simulation Breakdown Handshake**: Added smooth matrix dissolution, camera shake, and music ducking on final boss defeat in `Scenes/Story/story_level.gd`.
+- [x] **Act 1 (Neural Convergence)**: High-tech terminal console, automated upload progress bar, ascending green/cyan matrix data stream particles, and dissolving holographic wireframe player ship.
+- [x] **Act 2 (Cheyenne Silo 04 Launch Rail)**: Full physical subterranean launch bay with steel gantry scaffolding towers, hazard stripes, central launch rail, physical hypersonic kinetic missile with pulsing cyan avionics core, sliding overhead blast doors, cryogenic LOX vent steam, swinging red alert beacons, retractable clamps, and scramjet solid rocket ignition blast.
+- [x] **Act 3 (Mach-20 Orbital Dogfight & Supernova Cataclysm)**: Low Earth Orbit backdrop with Earth curve and blue atmospheric glow, multi-part Sovereign Leviathan dreadnought with charging super-laser, high-G meteor evasion, Void Harmonic Shield deflecting the alien beam into space, Singularity EMP shattering the alien shield, bullet-time slow motion dive (`time_scale = 0.18`), tender 0.35s Maya memory flash vignette, and cataclysmic supernova dreadnought breakup with dual vector shockwaves and golden stardust.
+- [x] **Act 4 (The Golden Dawn)**: Golden sunrise over Cheyenne Mountain silhouettes with peaceful golden shooting stars drifting across the morning sky and heartfelt closure dialogue with Maya and Dr. Reyes.
+- [x] **Act 5 (Memorial & Dynamic Audio Scoring)**: Memorial tribute with Endless Mode unlock and dynamic cinematic music using `chiphead64 - endgame.mp3`.
+
 ---
 
 ## 📂 Currently Active / Working Files
+
 
 | File | Purpose |
 | :--- | :--- |
