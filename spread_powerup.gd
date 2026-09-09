@@ -1,13 +1,20 @@
 extends Area2D
 
 enum Type { SHIELD, HEALTH, BOMB, RAPID, SPREAD }
-# This exposes a dropdown in the Inspector to choose the type
 @export var current_type: Type = Type.SPREAD 
 
 var speed: float = 80.0
+var float_time: float = 0.0
+@onready var sprite = $Sprite2D
+
+func _ready():
+	float_time = randf() * TAU
 
 func _process(delta):
 	position.y += speed * delta
+	float_time += delta * 4.0
+	if sprite:
+		sprite.scale = Vector2(0.24, 0.24) * (1.0 + sin(float_time) * 0.06)
 	if position.y > 800:
 		queue_free()
 

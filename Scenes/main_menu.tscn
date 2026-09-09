@@ -651,17 +651,17 @@ layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.85, 0.2, 1)
 theme_override_fonts/font = ExtResource("3_font")
 theme_override_font_sizes/font_size = 14
-text = "--- TACTICAL POWER-UPS ---"
+text = "--- TACTICAL COMBAT SUBROUTINES ---"
 
 [node name="PowerupText" type="Label" parent="HowToPlayModal/Panel/VBoxContainer" unique_id=429238984]
 layout_mode = 2
 theme_override_fonts/font = ExtResource("4_font_thin")
 theme_override_font_sizes/font_size = 13
-text = "• RAPID FIRE : 2.5x Firerate Boost (5.0s)
-• SPREAD FIRE: Triple Laser Spread (5.0s)
-• ENERGY SHIELD: Absorbs 1 Direct Impact
-• EMP BOMB : Stores Screen-Clearing Nuke
-• REPAIR KIT : Restores +1 Hull Health"
+text = "• TEMPORAL ACCELERATOR : 2.5x Firerate Hyper-Boost (5.0s)
+• DIMENSIONAL SCATTER : Angled Triple Plasma Spread (5.0s)
+• VOID HARMONIC SHIELD : Absorbs 1 Direct Kinetic/Laser Impact
+• SINGULARITY CHARGE : Screen-Clearing Micro-Blackhole EMP
+• REPAIR NANO-MATRIX : Cellular Nanite Hull Reconstruction (+1 HP)"
 
 [node name="Sec3" type="Label" parent="HowToPlayModal/Panel/VBoxContainer" unique_id=999262659]
 layout_mode = 2

@@ -64,12 +64,14 @@ const CHAPTERS = {
 			{"speaker": "COLE", "emotion": "SHOCKED", "text": "Gah! I... I couldn't breathe! The fire... the rock crushing my chest... Sarah, I just died! I swear to God, I was torn apart in that cockpit!"},
 			{"speaker": "REYES", "emotion": "TENDER", "text": "Cole! Easy, breathe! You're on the launch rail in Silo 04. You experienced high-G sensory blackout during engine pre-ignition. Take a deep breath."},
 			{"speaker": "COLE", "emotion": "PANICKED", "text": "No, it wasn't a blackout! I felt the titanium buckle against my ribs! I remember forty different ways to die in this exact sector! My head feels like it's burning with memories I never made... Is this experimental neuro-helmet frying my brain?! Am I losing my mind?!"},
-			{"speaker": "REYES", "emotion": "DESPERATE", "text": "Cole, please... the alien vanguard fighters are descending through the meteor field. They're locking onto our ground silos. We need you in the air right now!"},
-			{"speaker": "COLE", "emotion": "DETERMINED", "text": "Every nerve in my arms is screaming with flight paths I've never flown... God help me, let's see if these phantom reflexes keep me alive."}
+			{"speaker": "REYES", "emotion": "DESPERATE", "text": "Cole, listen to me: alien hunter-killer interceptors are descending through the meteor field. To counter them, A.R.I.A. has compiled Earth's experimental combat subroutines and injected them as deployable field capsules directly into your simulation buffer. Look for glowing tactical cores falling through the debris!"},
+			{"speaker": "ARIA", "emotion": "CALCULATING", "text": "Subroutine protocols loaded: [color=#ffd700]Temporal Accelerator[/color] (hyper-cadence fire), [color=#26ff99]Dimensional Scatter[/color] (angled 3-way spread), [color=#00e5ff]Void Harmonic Shield[/color] (kinetic absorption), [color=#ff3366]Singularity Charge[/color] (screen-clearing EMP pulse), and [color=#55ff88]Repair Nano-Matrix[/color] (hull restoration)."},
+			{"speaker": "COLE", "emotion": "DETERMINED", "text": "Deployable subroutines... Every nerve in my arms is screaming with flight paths I've never flown. Let's see if these tactical upgrades keep me alive."}
 		],
 		"outro": [
-			{"speaker": "COLE", "emotion": "SHOCKED", "text": "I destroyed that entire interceptor squadron before my conscious mind even saw their radar pings. My hands moved on their own... like involuntary muscle spasms. Sarah, what is this neuro-suit doing to my nerves?! Something is deeply wrong with me."},
-			{"speaker": "ARIA", "emotion": "CALCULATING", "text": "Synaptic latency decreased to 8ms. Combat model sync rate: [color=#00e5ff]42.8%[/color]. Tactical divergence within tolerance."},
+			{"speaker": "COLE", "emotion": "SHOCKED", "text": "Those subroutines A.R.I.A. injected... the moment I grabbed the [color=#ff3366]Singularity Charge[/color] and detonated that EMP shockwave, the entire sector collapsed. And the [color=#ffd700]Temporal Accelerator[/color] let me fire faster than human reflexes allow. My hands moved on their own... Sarah, what is this tech doing to my mind?!"},
+			{"speaker": "REYES", "emotion": "TENDER", "text": "Every subroutine you assimilate doesn't just keep your simulation alive, Cole—its telemetry is compiling directly into the autonomous guidance core of the physical hypersonic missile in Silo 04. When that missile launches in real life, your battle-tested subroutines will deploy automatically against the alien mothership."},
+			{"speaker": "ARIA", "emotion": "CALCULATING", "text": "Synaptic latency decreased to 8ms. Combat model sync rate: [color=#00e5ff]42.8%[/color]. Five subroutine libraries assimilated."},
 			{"speaker": "REYES", "emotion": "GRIEF", "text": "Epoch 42 complete. God forgive me... prepare the next cycle."}
 		]
 	},
@@ -113,7 +115,7 @@ const CHAPTERS = {
 		"objective": "Shatter the automated dreadnought vanguard surrounding the Mothership",
 		"target_score": 2000,
 		"intro": [
-			{"speaker": "COLE", "emotion": "RESOLUTE", "text": "Cheyenne Command. Predictive telemetry is synced. The alien Mothership has deployed its entire automated escort fleet to guard its planetary lance."},
+			{"speaker": "COLE", "emotion": "RESOLUTE", "text": "Cheyenne Command. Predictive telemetry is synced. All five combat subroutines—shields, scatter cannons, singularity EMPs, and repair nanites—are operating at 100% neural coherence. The Mothership has deployed its entire automated escort fleet to guard its planetary lance."},
 			{"speaker": "REYES", "emotion": "RESOLUTE", "text": "Simulation convergence is at [color=#00e5ff]98.4%[/color]. Your predictive neural matrix is processing millions of kinetic trajectories a second. You're flying faster than their targeting computers."},
 			{"speaker": "COLE", "emotion": "DETERMINED", "text": "I carry the memory of two thousand simulated deaths. I know every angle they fire from. Sarah... tell launch control in Sector 4 to begin fueling the real kinetic missile. I'm tearing their defensive line apart."},
 			{"speaker": "ARIA", "emotion": "CALCULATING", "text": "All neural safety limiters disengaged. Processing overclocked to 400%."}

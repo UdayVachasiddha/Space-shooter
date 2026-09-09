@@ -57,10 +57,10 @@ func _on_score_timer_timeout():
 # --- Powerup Timer Bars (Subway Surfers Style) ---
 var powerup_bar_scene: PackedScene = preload("res://Scenes/powerup_bar.tscn")
 
-var tex_rapid: Texture2D = preload("res://Graphics/PNG/Power-ups/bolt_gold.png")
-var tex_spread: Texture2D = preload("res://Graphics/PNG/Power-ups/powerupGreen_bolt.png")
-var tex_shield: Texture2D = preload("res://Graphics/PNG/Power-ups/shield_gold.png")
-var tex_bomb: Texture2D = preload("res://Graphics/PNG/Power-ups/bold_silver.png")
+var tex_rapid: Texture2D = preload("res://Graphics/PNG/Powerups/rapid_icon.png")
+var tex_spread: Texture2D = preload("res://Graphics/PNG/Powerups/spread_icon.png")
+var tex_shield: Texture2D = preload("res://Graphics/PNG/Powerups/shield_icon.png")
+var tex_bomb: Texture2D = preload("res://Graphics/PNG/Powerups/bomb_icon.png")
 
 func show_powerup_bar(id: String, title: String, tex: Texture2D, color: Color, duration: float, is_timed: bool = true):
 	if not powerup_container:

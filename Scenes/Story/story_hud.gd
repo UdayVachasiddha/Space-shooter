@@ -29,10 +29,10 @@ extends CanvasLayer
 var life_icon_tex: Texture2D = preload("res://Graphics/PNG/UI/playerLife1_red.png")
 var powerup_bar_scene: PackedScene = preload("res://Scenes/powerup_bar.tscn")
 
-var tex_rapid: Texture2D = preload("res://Graphics/PNG/Power-ups/bolt_gold.png")
-var tex_spread: Texture2D = preload("res://Graphics/PNG/Power-ups/powerupGreen_bolt.png")
-var tex_shield: Texture2D = preload("res://Graphics/PNG/Power-ups/shield_gold.png")
-var tex_bomb: Texture2D = preload("res://Graphics/PNG/Power-ups/bold_silver.png")
+var tex_rapid: Texture2D = preload("res://Graphics/PNG/Powerups/rapid_icon.png")
+var tex_spread: Texture2D = preload("res://Graphics/PNG/Powerups/spread_icon.png")
+var tex_shield: Texture2D = preload("res://Graphics/PNG/Powerups/shield_icon.png")
+var tex_bomb: Texture2D = preload("res://Graphics/PNG/Powerups/bomb_icon.png")
 
 var mystery_time: float = 0.0
 var bpm_timer: float = 0.0
