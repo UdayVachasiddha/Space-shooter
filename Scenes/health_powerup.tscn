@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://c12jo5rfgn585"]
 
-[ext_resource type="Script" uid="uid://bv51h3200a74" path="res://Scenes/health_powerup.gd" id="1_7gw7a"]
-[ext_resource type="Texture2D" uid="uid://breprpwrp1" path="res://Graphics/PNG/Powerups/repair_icon.png" id="2_repair"]
+[ext_resource type="Script" path="res://Scenes/health_powerup.gd" id="1_7gw7a"]
+[ext_resource type="Texture2D" path="res://Graphics/PNG/Powerups/repair_icon.png" id="2_repair"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_s0mc3"]
 radius = 28.0

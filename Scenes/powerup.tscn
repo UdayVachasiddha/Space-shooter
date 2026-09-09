@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://drh2pnmf5gion"]
 
-[ext_resource type="Script" uid="uid://c5vve24s2qsqb" path="res://Scenes/powerup.gd" id="1_uykyk"]
-[ext_resource type="Texture2D" uid="uid://bshldpwrp1" path="res://Graphics/PNG/Powerups/shield_icon.png" id="2_shield"]
+[ext_resource type="Script" path="res://Scenes/powerup.gd" id="1_uykyk"]
+[ext_resource type="Texture2D" path="res://Graphics/PNG/Powerups/shield_icon.png" id="2_shield"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_ibwk8"]
 radius = 28.0
