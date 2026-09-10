@@ -2,29 +2,66 @@ extends CanvasLayer
 
 @onready var score_label = $ScorePod/VBoxContainer/Label
 @onready var canopy_reticles = $CanopyReticles
-@onready var life_icons: Array[TextureRect] = [
-	$PilotStatusPod/VBoxContainer/HealthContainer/Life1,
-	$PilotStatusPod/VBoxContainer/HealthContainer/Life2,
-	$PilotStatusPod/VBoxContainer/HealthContainer/Life3
+@onready var pilot_status_pod = $PilotStatusPod
+@onready var status_value_label = $PilotStatusPod/VBoxContainer/Header/StatusValue
+@onready var health_cells: Array[Panel] = [
+	$PilotStatusPod/VBoxContainer/HealthContainer/Cell1,
+	$PilotStatusPod/VBoxContainer/HealthContainer/Cell2,
+	$PilotStatusPod/VBoxContainer/HealthContainer/Cell3
 ]
 @onready var powerup_container = $PowerupContainer
 
 var time_elapsed: int = 0
 var mystery_time: float = 0.0
+var critical_pulse_timer: float = 0.0
+var current_health: int = 3
+
+var style_cell_full: StyleBoxFlat
+var style_cell_caution: StyleBoxFlat
+var style_cell_critical: StyleBoxFlat
+var style_cell_empty: StyleBoxFlat
+
+func _init_styles():
+	style_cell_full = StyleBoxFlat.new()
+	style_cell_full.bg_color = Color(0.0, 0.92, 0.95, 0.95)
+	style_cell_full.border_color = Color(0.75, 1.0, 1.0, 0.95)
+	style_cell_full.set_border_width_all(1)
+	style_cell_full.set_corner_radius_all(3)
+
+	style_cell_caution = StyleBoxFlat.new()
+	style_cell_caution.bg_color = Color(1.0, 0.72, 0.12, 0.95)
+	style_cell_caution.border_color = Color(1.0, 0.9, 0.55, 0.95)
+	style_cell_caution.set_border_width_all(1)
+	style_cell_caution.set_corner_radius_all(3)
+
+	style_cell_critical = StyleBoxFlat.new()
+	style_cell_critical.bg_color = Color(1.0, 0.18, 0.25, 0.95)
+	style_cell_critical.border_color = Color(1.0, 0.6, 0.65, 0.95)
+	style_cell_critical.set_border_width_all(1)
+	style_cell_critical.set_corner_radius_all(3)
+
+	style_cell_empty = StyleBoxFlat.new()
+	style_cell_empty.bg_color = Color(0.06, 0.08, 0.13, 0.8)
+	style_cell_empty.border_color = Color(0.85, 0.2, 0.25, 0.45)
+	style_cell_empty.set_border_width_all(1)
+	style_cell_empty.set_corner_radius_all(3)
 
 func _ensure_nodes():
 	if score_label == null:
 		score_label = get_node_or_null("ScorePod/VBoxContainer/Label")
 		canopy_reticles = get_node_or_null("CanopyReticles")
-		life_icons = []
-		for p in ["Life1", "Life2", "Life3"]:
+		pilot_status_pod = get_node_or_null("PilotStatusPod")
+		status_value_label = get_node_or_null("PilotStatusPod/VBoxContainer/Header/StatusValue")
+		health_cells = []
+		for p in ["Cell1", "Cell2", "Cell3"]:
 			var node = get_node_or_null("PilotStatusPod/VBoxContainer/HealthContainer/" + p)
-			if node:
-				life_icons.append(node)
+			if node and node is Panel:
+				health_cells.append(node)
 		powerup_container = get_node_or_null("PowerupContainer")
 
 func _ready():
 	add_to_group('ui')
+	_init_styles()
 	_ensure_nodes()
 	Global.score = 0
 	_update_score(Global.score)
@@ -35,14 +72,68 @@ func _process(delta):
 		var reticle_alpha = 0.4 + (sin(mystery_time * 2.2) + 1.0) * 0.15
 		canopy_reticles.modulate.a = reticle_alpha
 
+	# Critical health pulse (1 HP)
+	if current_health == 1:
+		critical_pulse_timer += delta
+		var hp_pulse = (sin(critical_pulse_timer * 8.5) + 1.0) * 0.5
+		if health_cells.size() > 0 and is_instance_valid(health_cells[0]):
+			health_cells[0].modulate = Color(1.0 + hp_pulse * 1.5, 1.0 - hp_pulse * 0.4, 1.0 - hp_pulse * 0.4, 1.0)
+		if status_value_label:
+			status_value_label.modulate = Color(1.0, 0.15 + hp_pulse * 0.45, 0.2 + hp_pulse * 0.35, 1.0)
+	elif health_cells.size() > 0 and is_instance_valid(health_cells[0]):
+		health_cells[0].modulate = Color(1.0, 1.0, 1.0, 1.0)
+
 func _set_health(amount: int):
 	_ensure_nodes()
-	for i in range(life_icons.size()):
-		if i < amount:
-			life_icons[i].modulate = Color(1.0, 1.0, 1.0, 1.0)
+	if not style_cell_full:
+		_init_styles()
+		
+	var prev_health = current_health
+	current_health = clampi(amount, 0, 3)
+	
+	if status_value_label:
+		match current_health:
+			3:
+				status_value_label.text = "100% [OPTIMAL]"
+				status_value_label.modulate = Color(0.1, 1.0, 0.75)
+			2:
+				status_value_label.text = "66% [CAUTION]"
+				status_value_label.modulate = Color(1.0, 0.75, 0.15)
+			1:
+				status_value_label.text = "33% [CRITICAL]"
+				status_value_label.modulate = Color(1.0, 0.2, 0.25)
+			_:
+				status_value_label.text = "0% [OFFLINE]"
+				status_value_label.modulate = Color(0.6, 0.2, 0.2)
+				
+	for i in range(health_cells.size()):
+		var cell = health_cells[i]
+		if not cell:
+			continue
+		if i < current_health:
+			match current_health:
+				3:
+					cell.add_theme_stylebox_override("panel", style_cell_full)
+				2:
+					cell.add_theme_stylebox_override("panel", style_cell_caution)
+				1:
+					cell.add_theme_stylebox_override("panel", style_cell_critical)
 		else:
-			# Lost armor cell - dimmed holographic outline
-			life_icons[i].modulate = Color(0.2, 0.28, 0.45, 0.35)
+			cell.add_theme_stylebox_override("panel", style_cell_empty)
+			
+	if current_health < prev_health:
+		for i in range(mini(current_health, health_cells.size())):
+			var cell = health_cells[i]
+			if cell:
+				cell.modulate = Color(3.5, 3.5, 3.5, 1.0)
+				var tw = create_tween()
+				tw.tween_property(cell, "modulate", Color(1.0, 1.0, 1.0, 1.0), 0.18)
+		if pilot_status_pod:
+			var orig_pos = pilot_status_pod.position
+			var tw_shake = create_tween()
+			tw_shake.tween_property(pilot_status_pod, "position:x", orig_pos.x + 4.0, 0.04)
+			tw_shake.tween_property(pilot_status_pod, "position:x", orig_pos.x - 3.0, 0.04)
+			tw_shake.tween_property(pilot_status_pod, "position:x", orig_pos.x, 0.04)
 
 func _update_score(amount: int):
 	_ensure_nodes()
