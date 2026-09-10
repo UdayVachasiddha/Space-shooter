@@ -10,6 +10,23 @@
 
 ---
 
+## [2026-09-10] - Visual Effects: Multi-Layered Rocket Booster & Exhaust Overhaul
+- **Files**: `Graphics/PNG/Effects/exhaust_particle.png` [NEW], `Scenes/player.tscn`, `Scenes/player.gd`
+- **Features**:
+  - **Replaced Blocky Untextured Particles**: Removed the old untextured `GPUParticles2D` that formed a muddy brown pixel clump behind the engine nozzle.
+  - **Generated Radial Glow Particle Texture (`exhaust_particle.png`)**: Created a 64x64 smooth quadratic alpha radial glow sprite for silky-smooth particle blending.
+  - **Multi-Layered Rocket Booster Assembly (`BoosterContainer`)**:
+    - **`ThrusterCore`**: Authentic Kenney exhaust flame jet (`fire14.png`) rotated 180° so the wide base attaches seamlessly to the starfighter's nozzle, modulated with HDR solar flame glow (`Color(1.8, 1.3, 0.6, 0.95)`).
+    - **`ThrusterPlume` (`CPUParticles2D`)**: 32 additively blended particles streaming downward at 280-540 px/s with a white-hot -> solar gold -> fiery orange -> dark crimson color ramp and tapering scale curve.
+    - **`ThrusterSparks` (`CPUParticles2D`)**: 14 high-velocity micro-sparks (380-720 px/s) scattering through the flame core.
+  - **Kinematic Afterburner Dynamics (`player.gd`)**:
+    - **Forward Thrust (`Up` / `W`)**: Afterburners surge into action (`scale.y = 2.4x`), flame flares white-hot (`Color(2.5, 1.8, 0.9)`), particle speed scales to `2.2x`.
+    - **Braking / Deceleration (`Down` / `S`)**: Low idle throttle (`scale.y = 0.45x`), dimmed plume.
+    - **Cruising**: Organic flame length flicker (`1.2 ± 0.1x`).
+    - **Vector Banking**: Plume and sparks deflect dynamically opposite to lateral banking tilt.
+
+---
+
 ## [2026-09-10] - Post-Processing Pipeline, Visual Effects Overhaul & Game Polish
 - **Files**:
   - `Scenes/world_environment.tscn` [NEW]

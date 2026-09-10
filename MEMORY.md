@@ -158,6 +158,13 @@
 - [x] **In-Game Pause Menu (`Scenes/pause_menu.tscn`)**: Responsive pause overlay on `[ESC]` or `[P]` with Resume, Restart, Master Volume slider, and Main Menu navigation.
 - [x] **Audio & Visual Bug Fixes**: Fixed 4.08x music pitch in `level.tscn`, converted background music in `level.tscn` and `story_level.tscn` to non-positional `AudioStreamPlayer`, and upgraded `control.tscn` (Game Over) with animated space background.
 
+### 25. Multi-Layered Rocket Booster & Exhaust Overhaul
+- [x] **Replaced Muddy Particle Blobs**: Eliminated the untextured square brown pixel clump under the nozzle, replacing it with a 3-tier high-velocity propulsion system (`BoosterContainer`):
+  1. `ThrusterCore`: Authentic Kenney rocket flame jet (`fire14.png`) rotated 180° with HDR solar glow.
+  2. `ThrusterPlume` (`CPUParticles2D`): 32 additively blended particles using smooth radial glow texture `exhaust_particle.png`, tapering from white-hot to solar gold, orange, and crimson.
+  3. `ThrusterSparks` (`CPUParticles2D`): High-speed micro-sparks scattering through the flame core.
+- [x] **Kinematic Afterburner Dynamics**: Forward thrust (`Up`) surges flame length to 2.4x with white-hot flare; braking (`Down`) drops to low idle (0.45x); lateral banking tilts the exhaust plume vector.
+
 ---
 
 ## 📂 Currently Active / Working Files

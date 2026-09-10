@@ -38,17 +38,54 @@ func _process(_delta):
 	if has_node("PlayerImage"):
 		$PlayerImage.rotation = lerpf($PlayerImage.rotation, direction.x * 0.2, _delta * 12.0)
 	
-	# Dynamic thruster particle response
-	if has_node("GPUParticles2D"):
+	# Dynamic rocket booster response
+	if has_node("BoosterContainer"):
+		var booster = $BoosterContainer
+		var plume: CPUParticles2D = booster.get_node_or_null("ThrusterPlume")
+		var sparks: CPUParticles2D = booster.get_node_or_null("ThrusterSparks")
+		var flame: Sprite2D = booster.get_node_or_null("ThrusterCore")
+		
+		# Slight lateral deflection opposite to banking motion
+		var exhaust_dir = Vector2(-direction.x * 0.25, 1.0).normalized()
+		if plume:
+			plume.direction = exhaust_dir
+		if sparks:
+			sparks.direction = exhaust_dir
+		if flame:
+			flame.rotation = exhaust_dir.angle() - PI / 2.0
+			
+		var target_scale_y = 1.2
 		if direction.y < 0.0:
-			$GPUParticles2D.amount_ratio = 1.0
-			$GPUParticles2D.speed_scale = 1.8
-		elif direction != Vector2.ZERO:
-			$GPUParticles2D.amount_ratio = 0.8
-			$GPUParticles2D.speed_scale = 1.3
+			# Accelerating forward (W / Up): Afterburner Surge!
+			target_scale_y = 2.4 + randf_range(-0.15, 0.25)
+			if plume:
+				plume.speed_scale = 2.2
+			if sparks:
+				sparks.speed_scale = 2.0
+			if flame:
+				flame.modulate = Color(2.5, 1.8, 0.9, 1.0)
+		elif direction.y > 0.0:
+			# Decelerating / Moving down (S / Down): Low throttle idle
+			target_scale_y = 0.45
+			if plume:
+				plume.speed_scale = 0.55
+			if sparks:
+				sparks.speed_scale = 0.5
+			if flame:
+				flame.modulate = Color(1.0, 0.65, 0.3, 0.55)
 		else:
-			$GPUParticles2D.amount_ratio = 0.5
-			$GPUParticles2D.speed_scale = 0.9
+			# Cruising forward in space: organic flame flicker
+			target_scale_y = 1.2 + randf_range(-0.08, 0.12)
+			if plume:
+				plume.speed_scale = 1.0
+			if sparks:
+				sparks.speed_scale = 1.0
+			if flame:
+				flame.modulate = Color(1.8, 1.3, 0.6, 0.95)
+				
+		if flame:
+			flame.scale.y = lerpf(flame.scale.y, target_scale_y, _delta * 18.0)
+			flame.scale.x = 1.0 + (target_scale_y - 1.0) * 0.15
 	
 	# Dynamic aerodynamic wind stream response (speed.png)
 	if has_node("WindLeft") and has_node("WindRight"):
