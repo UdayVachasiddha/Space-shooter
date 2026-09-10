@@ -43,7 +43,7 @@ func _process(_delta):
 		var booster = $BoosterContainer
 		var plume: CPUParticles2D = booster.get_node_or_null("ThrusterPlume")
 		var sparks: CPUParticles2D = booster.get_node_or_null("ThrusterSparks")
-		var flame: Sprite2D = booster.get_node_or_null("ThrusterCore")
+		var nozzle_glow: Sprite2D = booster.get_node_or_null("NozzleGlow")
 		
 		# Slight lateral deflection opposite to banking motion
 		var exhaust_dir = Vector2(-direction.x * 0.25, 1.0).normalized()
@@ -51,41 +51,38 @@ func _process(_delta):
 			plume.direction = exhaust_dir
 		if sparks:
 			sparks.direction = exhaust_dir
-		if flame:
-			flame.rotation = exhaust_dir.angle() - PI / 2.0
 			
-		var target_scale_y = 1.2
 		if direction.y < 0.0:
 			# Accelerating forward (W / Up): Afterburner Surge!
-			target_scale_y = 2.4 + randf_range(-0.15, 0.25)
 			if plume:
 				plume.speed_scale = 2.2
+				plume.scale_amount_max = 0.52
 			if sparks:
 				sparks.speed_scale = 2.0
-			if flame:
-				flame.modulate = Color(2.5, 1.8, 0.9, 1.0)
+			if nozzle_glow:
+				nozzle_glow.scale = Vector2(0.48, 0.48)
+				nozzle_glow.modulate = Color(3.0, 2.4, 1.4, 1.0)
 		elif direction.y > 0.0:
 			# Decelerating / Moving down (S / Down): Low throttle idle
-			target_scale_y = 0.45
 			if plume:
 				plume.speed_scale = 0.55
+				plume.scale_amount_max = 0.3
 			if sparks:
 				sparks.speed_scale = 0.5
-			if flame:
-				flame.modulate = Color(1.0, 0.65, 0.3, 0.55)
+			if nozzle_glow:
+				nozzle_glow.scale = Vector2(0.22, 0.22)
+				nozzle_glow.modulate = Color(1.4, 0.9, 0.4, 0.6)
 		else:
-			# Cruising forward in space: organic flame flicker
-			target_scale_y = 1.2 + randf_range(-0.08, 0.12)
+			# Cruising forward in space: subtle white-hot nozzle glow
 			if plume:
 				plume.speed_scale = 1.0
+				plume.scale_amount_max = 0.42
 			if sparks:
 				sparks.speed_scale = 1.0
-			if flame:
-				flame.modulate = Color(1.8, 1.3, 0.6, 0.95)
-				
-		if flame:
-			flame.scale.y = lerpf(flame.scale.y, target_scale_y, _delta * 18.0)
-			flame.scale.x = 1.0 + (target_scale_y - 1.0) * 0.15
+			if nozzle_glow:
+				var pulse = 0.32 + sin(Time.get_ticks_msec() * 0.008) * 0.04
+				nozzle_glow.scale = Vector2(pulse, pulse)
+				nozzle_glow.modulate = Color(2.4, 1.9, 1.1, 0.95)
 	
 	# Dynamic aerodynamic wind stream response (speed.png)
 	if has_node("WindLeft") and has_node("WindRight"):

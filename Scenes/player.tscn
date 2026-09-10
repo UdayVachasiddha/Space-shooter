@@ -7,8 +7,7 @@
 [ext_resource type="Texture2D" uid="uid://dcltcms7ijif0" path="res://Graphics/PNG/Effects/shield3.png" id="5_ue4d8"]
 [ext_resource type="Texture2D" uid="uid://dtwyu7mg7pf0y" path="res://Graphics/PNG/Effects/speed.png" id="6_speed"]
 [ext_resource type="Texture2D" uid="uid://b0kr733wryss" path="res://Graphics/PNG/Effects/shield1.png" id="7_shield1"]
-[ext_resource type="Texture2D" uid="uid://6wxeo5epgben" path="res://Graphics/PNG/Effects/fire14.png" id="8_fire14"]
-[ext_resource type="Texture2D" uid="uid://bklsib6wtadom" path="res://Graphics/PNG/Effects/exhaust_particle.png" id="9_exhaust"]
+[ext_resource type="Texture2D" path="res://Graphics/PNG/Effects/exhaust_particle.png" id="9_exhaust"]
 
 [sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_add"]
 blend_mode = 1
@@ -92,12 +91,10 @@ scale_amount_min = 0.08
 scale_amount_max = 0.18
 color_ramp = SubResource("Gradient_sparks")
 
-[node name="ThrusterCore" type="Sprite2D" parent="BoosterContainer"]
-position = Vector2(0, 14)
-rotation = 3.14159
-scale = Vector2(1.1, 1.25)
-texture = ExtResource("8_fire14")
-modulate = Color(1.8, 1.3, 0.6, 0.95)
+[node name="NozzleGlow" type="Sprite2D" parent="BoosterContainer"]
+scale = Vector2(0.35, 0.35)
+texture = ExtResource("9_exhaust")
+modulate = Color(2.5, 2, 1.2, 0.95)
 
 [node name="ShieldSprite" type="Sprite2D" parent="."]
 visible = false
