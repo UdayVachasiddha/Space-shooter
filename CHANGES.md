@@ -8,6 +8,46 @@
 > 3. Also update `MEMORY.md` if the state of completed/pending tasks or active files has changed.
 > 4. **Never** omit updating this file after completing a code change.
 
+## [2026-09-10] - Main Menu Space Ambient BGM, HUD Viewport Optimization & Healthbar UI Overhaul
+- **Files**:
+  - `Audio/space_ambient_theme.wav` [NEW]
+  - `Audio/space_ambient_theme.wav.import` [NEW]
+  - `Scenes/main_menu.tscn`, `Scenes/main_menu.gd`
+  - `Scenes/Story/story_hud.tscn`, `Scenes/Story/story_hud.gd`
+  - `Scenes/ui.tscn`, `Scenes/ui.gd`
+  - `Graphics/PNG/Powerups/rapid_icon.png`, `Graphics/PNG/Powerups/spread_icon.png`
+  - `Scenes/player.gd`, `Scenes/Story/story_level.gd`, `Scenes/Story/ch1_cutscene.gd`
+- **Features & Enhancements**:
+  - **Rhythmic Downtempo Space-Themed Main Menu BGM (`Audio/space_ambient_theme.wav`)**:
+    - Transformed the static linear drone into an evocative 80 BPM rhythmic space downtempo track (48.0s seamless loop, 44.1kHz 16-bit PCM stereo):
+      - **Syncopated Drum Groove**: Deep 808-style kick pattern (beats 1, 2.5, 3), soft atmospheric rimshot on beats 2 & 4, and 16th-note velocity-accented hi-hats/shakers providing organic rhythmic momentum.
+      - **Pulsing Cyber-Bassline**: Plucked 16th/8th-note syncopated bassline with octave and fifth bounces following chord roots (Dm9 -> Bbmaj7 -> Gm9 -> Asus4).
+      - **Sidechained Space Pads**: Warm multi-oscillator detuned pads with dynamic sidechain ducking on kick hits, giving the harmony a breathing, rhythmic pulse.
+      - **Celestial Arpeggiator**: Melodic bell plucks with dotted-8th ping-pong stereo delay creating spatial depth.
+      - **Seamless Circular Loop**: Rendered with circular FFT convolution reverb and mathematically aligned 16-bar boundaries for 100% clickless, gapless looping.
+    - Added `MenuMusic` (`AudioStreamPlayer`) to `Scenes/main_menu.tscn` configured on the `Master` bus with loop mode enabled (`edit/loop_mode = 1`).
+    - Calibrated playback volume to `-13.0 dB` in both `main_menu.tscn` and `main_menu.gd` for a comfortable, soothing listening level that sits cleanly behind UI button hover/click sound effects.
+    - Implemented cinematic audio fadeout in `Scenes/main_menu.gd` on launching missions into Story or Arcade mode.
+    - Converted menu UI sound effects (`HoverSound`, `ClickSound`) to non-positional `AudioStreamPlayer` for clean, centered stereo playback.
+  - **Top Panel Streamlining & Screen Unblocking (`story_hud.tscn`, `story_hud.gd`)**:
+    - Reduced the bulky 108px high top center panel down to an ultra-compact 34px slim header docked at `y = 4`, reclaiming over 74 pixels of vertical combat visibility.
+    - Switched panel styling to glassmorphic translucent dark tint (`bg_color.a = 0.35`), ensuring meteors and enemy starfighters entering the top of the viewport are 100% visible immediately.
+    - Relocated secondary telemetry (frequency / grav-flux) into the upper-right canopy reticle.
+  - **High-Visibility Segmented Healthbar UI (`story_hud`, `ui`)**:
+    - Replaced the 3 tiny, low-contrast spaceship sprites with 3 bold, high-visibility segmented sci-fi armor energy cells.
+    - Full Health (3 HP): Radiant cyan-teal energy fill (`#00f5ff`) with `100% [OPTIMAL]`.
+    - Damaged (2 HP): Warning amber-gold fill (`#ffb820`) with `66% [CAUTION]`.
+    - Critical (1 HP): Rhythmic heartbeat pulsing crimson fill (`#ff2040`) with `33% [CRITICAL]`.
+    - Depleted Cells: Dark charcoal wireframe cells with crimson hazard borders, making missing health instantly obvious.
+    - Punchy white hit-flash and status pod micro-shake on taking damage.
+  - **Unmistakable Shoot-Em-Up Powerup Icons (`rapid_icon.png`, `spread_icon.png`)**:
+    - Replaced the abstract lightning "X" and crystal disc icons with dedicated arcade weapon graphics.
+    - Rapid Fire: Twin forward-blasting crimson laser cannon bolts with fiery kinetic streaks and muzzle sparks.
+    - Spread Fire: 3-way fanned neon-green laser bolts bursting outward from a central emitter.
+  - **Player Cutscene & Dialogue Input Locking**:
+    - Added `can_control` and `set_control_enabled(bool)` to `Scenes/player.gd`.
+    - Completely locks player movement, laser fire, and bombs during pre-flight briefings, cutscenes, mid-event revelations, and outro dialogues, preventing unintended attacks while pressing Space or clicking to advance text.
+
 ---
 
 ## [2026-09-10] - Visual Effects: Multi-Layered Rocket Booster & Exhaust Overhaul

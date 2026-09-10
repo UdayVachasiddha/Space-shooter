@@ -34,12 +34,18 @@ var story_level_scene: PackedScene = preload("res://Scenes/Story/story_level.tsc
 
 @onready var hover_sound = $HoverSound
 @onready var click_sound = $ClickSound
+@onready var menu_music = $MenuMusic
 
 var selected_chapter: int = 1
 
 func _ready():
 	Engine.time_scale = 1.0
 	Global.load_story_progress()
+	
+	# Start Main Menu BGM
+	if menu_music and not menu_music.playing:
+		menu_music.volume_db = -13.0
+		menu_music.play()
 	
 	# Load current settings into UI
 	volume_slider.value = Global.master_volume * 100.0
@@ -63,6 +69,13 @@ func play_click():
 		click_sound.pitch_scale = randf_range(0.95, 1.05)
 		click_sound.play()
 
+func _transition_to_scene(scene: PackedScene):
+	if menu_music and menu_music.playing:
+		var fade = create_tween()
+		fade.tween_property(menu_music, "volume_db", -40.0, 0.35)
+		await fade.finished
+	get_tree().change_scene_to_packed(scene)
+
 # --- Main Buttons ---
 func _on_story_btn_pressed():
 	play_click()
@@ -74,7 +87,7 @@ func _on_story_btn_pressed():
 func _on_play_btn_pressed():
 	play_click()
 	Global.is_story_mode = false
-	get_tree().change_scene_to_packed(level_scene)
+	_transition_to_scene(level_scene)
 
 func _on_settings_btn_pressed():
 	play_click()
@@ -141,7 +154,7 @@ func _on_launch_epoch_pressed():
 	play_click()
 	Global.is_story_mode = true
 	Global.current_story_chapter = selected_chapter
-	get_tree().change_scene_to_packed(story_level_scene)
+	_transition_to_scene(story_level_scene)
 
 func _on_reset_story_pressed():
 	play_click()

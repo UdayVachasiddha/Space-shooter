@@ -160,10 +160,36 @@
 
 ### 25. Multi-Layered Rocket Booster & Exhaust Overhaul
 - [x] **Replaced Muddy Particle Blobs**: Eliminated the untextured square brown pixel clump under the nozzle, replacing it with a 3-tier high-velocity propulsion system (`BoosterContainer`):
-  1. `ThrusterCore`: Authentic Kenney rocket flame jet (`fire14.png`) rotated 180° with HDR solar glow.
+  1. `NozzleGlow`: Internal circular radial flame glow directly inside nozzle opening, smoothly pulsating with engine throttle.
   2. `ThrusterPlume` (`CPUParticles2D`): 32 additively blended particles using smooth radial glow texture `exhaust_particle.png`, tapering from white-hot to solar gold, orange, and crimson.
   3. `ThrusterSparks` (`CPUParticles2D`): High-speed micro-sparks scattering through the flame core.
-- [x] **Kinematic Afterburner Dynamics**: Forward thrust (`Up`) surges flame length to 2.4x with white-hot flare; braking (`Down`) drops to low idle (0.45x); lateral banking tilts the exhaust plume vector.
+- [x] **Kinematic Afterburner Dynamics**: Forward thrust (`Up`) surges flame length to 2.2x with white-hot flare; braking (`Down`) drops to low idle (0.55x); lateral banking tilts the exhaust plume vector.
+
+### 26. Shoot-Em-Up Powerup Icons & Cutscene Control Locking
+- [x] **Redesigned Powerup Icons**: Replaced abstract lightning 'X' and crystal disc with intuitive shoot-em-up weapon graphics:
+  - `rapid_icon.png`: Twin forward-firing glowing crimson laser cannon bolts with fiery kinetic streaks and muzzle sparks.
+  - `spread_icon.png`: 3-way fanned neon-green laser bolts bursting outward from an energy emitter.
+- [x] **Cutscene & Dialogue Player Control Locking**:
+  - Added `can_control` and `set_control_enabled(bool)` to `Scenes/player.gd`.
+  - Disables movement, laser firing, and bomb usage during story dialogues, pre-flight briefings, mid-event revelations, and chapter outro cinematics, preventing accidental shooting while clicking or pressing Space to advance dialogue text.
+
+### 27. Top Panel Viewport Optimization & High-Visibility Segmented Healthbar UI
+- [x] **Top Panel Screen Unblocking (`Scenes/Story/story_hud.tscn`)**: Reduced the bulky 108px high top center panel down to an ultra-compact 34px slim header docked at `y = 4`, reclaiming over 74 pixels of vertical screen space. Styled with translucent glassmorphism (`alpha = 0.35`) so incoming meteors and enemy craft are 100% visible immediately. Relocated frequency/grav-flux telemetry to the upper-right canopy reticle.
+- [x] **High-Visibility Segmented Healthbar UI (`story_hud`, `ui`)**: Replaced tiny, muffled spaceship sprites with 3 bold, high-contrast segmented sci-fi armor energy cells with dynamic state colors:
+  - 3 HP: Radiant cyan energy (`#00f5ff`) with `100% [OPTIMAL]`.
+  - 2 HP: Warning amber-gold (`#ffb820`) with `66% [CAUTION]`.
+  - 1 HP: Rhythmic heartbeat pulsing crimson (`#ff2040`) with `33% [CRITICAL]`.
+  - Depleted cells: Dark charcoal wireframe cells with crimson hazard borders.
+  - Punchy white hit-flash and pod micro-shake on taking damage.
+
+### 28. Space-Themed Main Menu BGM Overhaul (`Audio/space_ambient_theme.wav`)
+- [x] **Rhythmic Downtempo Space Soundtrack**: Re-synthesized the track into an 80 BPM space downtempo groove (48.0s loop, 44.1kHz stereo) eliminating the linear drone feel while preserving soothing suspense:
+  - Syncopated 808-style kick pattern (beats 1, 2.5, 3), soft atmospheric rimshot on beats 2 & 4, and 16th-note hi-hats.
+  - Plucked 16th/8th-note syncopated cyber-bassline with octave/fifth bounces following Dm9 -> Bbmaj7 -> Gm9 -> Asus4.
+  - Sidechain kick ducking on lush detuned pads for dynamic breathing movement.
+  - Melodic arpeggiator bells with dotted-8th ping-pong stereo delay.
+  - 100% seamless circular FFT convolution reverb loop with zero clicks or gaps.
+- [x] **Menu Integration & Volume Calibration**: Configured `MenuMusic` (`AudioStreamPlayer`) at balanced `-13.0 dB` on the `Master` bus with loop mode enabled, and implemented smooth audio fadeout in `Scenes/main_menu.gd` when transitioning into missions.
 
 ---
 
