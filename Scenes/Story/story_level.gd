@@ -387,6 +387,8 @@ func _on_enemy_timer_timeout():
 	add_child(enemy)
 
 func _on_powerup_timer_timeout():
+	if chapter_index < 2:
+		return
 	var random_powerup_scene = powerup_scenes.pick_random()
 	var powerup = random_powerup_scene.instantiate()
 	add_child(powerup)
@@ -439,5 +441,8 @@ func _resume_spawners():
 		enemy_timer.wait_time = clampf(7.0 - (chapter_index * 0.6), 3.5, 7.0)
 		enemy_timer.start()
 		
-	powerup_timer.wait_time = 8.0
-	powerup_timer.start()
+		powerup_timer.wait_time = 8.0
+		powerup_timer.start()
+	else:
+		enemy_timer.stop()
+		powerup_timer.stop()

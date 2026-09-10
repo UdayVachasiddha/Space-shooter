@@ -47,6 +47,9 @@
   - **Player Cutscene & Dialogue Input Locking**:
     - Added `can_control` and `set_control_enabled(bool)` to `Scenes/player.gd`.
     - Completely locks player movement, laser fire, and bombs during pre-flight briefings, cutscenes, mid-event revelations, and outro dialogues, preventing unintended attacks while pressing Space or clicking to advance text.
+  - **Narrative Progression: Powerup Spawning Restricted to Chapter 2+ (`Scenes/Story/story_level.gd`)**:
+    - In accordance with the campaign narrative where Dr. Reyes and A.R.I.A. formally deploy and introduce the 5 experimental combat subroutines in Chapter 2 (Epoch 042), powerup drops are now disabled during Chapter 1.
+    - Chapter 1 emphasizes the raw maiden flight surviving the dense falling meteor shower with standard starfighter weapons, making the tactical upgrade deployment in Chapter 2 impactful and story-accurate.
 
 ---
 

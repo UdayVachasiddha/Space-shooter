@@ -191,6 +191,9 @@
   - 100% seamless circular FFT convolution reverb loop with zero clicks or gaps.
 - [x] **Menu Integration & Volume Calibration**: Configured `MenuMusic` (`AudioStreamPlayer`) at balanced `-13.0 dB` on the `Master` bus with loop mode enabled, and implemented smooth audio fadeout in `Scenes/main_menu.gd` when transitioning into missions.
 
+### 29. Campaign Pacing: Chapter 1 Powerup Exclusion (`Scenes/Story/story_level.gd`)
+- [x] **Story Canon Alignment**: Restricted tactical powerup drops to Chapter 2 and above (`chapter_index >= 2`). In Chapter 1 (Epoch 001 - Maiden Flight), Cole faces the dense orbital meteor barrage with standard starfighter weapons alone. In Chapter 2 (Epoch 042), Dr. Reyes and A.R.I.A. deploy the 5 tactical subroutines (Rapid, Spread, Shield, Bomb, Repair) as combat reinforcements, making the gameplay perfectly match the story briefings.
+
 ---
 
 ## 📂 Currently Active / Working Files
