@@ -68,6 +68,20 @@ func _ready():
 	if music:
 		music.play()
 		
+	# Connect dialogue signals to lock and unlock player controls
+	dialogue_box.dialogue_started.connect(func():
+		if player and player.has_method("set_control_enabled"):
+			player.set_control_enabled(false)
+	)
+	dialogue_box.dialogue_finished.connect(func():
+		if is_gameplay_active and player and player.has_method("set_control_enabled"):
+			player.set_control_enabled(true)
+	)
+	
+	# Lock player controls during pre-flight briefing
+	if player and player.has_method("set_control_enabled"):
+		player.set_control_enabled(false)
+		
 	# Pause spawners during pre-flight briefing
 	_pause_spawners()
 	
@@ -84,6 +98,8 @@ func _on_intro_finished():
 
 func _start_gameplay():
 	is_gameplay_active = true
+	if player and player.has_method("set_control_enabled"):
+		player.set_control_enabled(true)
 	_resume_spawners()
 	progress_timer.start(1.0)
 
@@ -124,6 +140,8 @@ func _check_chapter_completion():
 		return
 		
 	is_gameplay_active = false
+	if player and player.has_method("set_control_enabled"):
+		player.set_control_enabled(false)
 	radio_queue.clear()
 	is_broadcasting_queue = false
 	_pause_spawners()
@@ -162,6 +180,9 @@ func _advance_next_chapter():
 
 func _trigger_chapter_3_revelation():
 	mid_event_triggered = true
+	is_gameplay_active = false
+	if player and player.has_method("set_control_enabled"):
+		player.set_control_enabled(false)
 	_pause_spawners()
 	progress_timer.stop()
 	_clear_all_hazards()
@@ -179,6 +200,9 @@ func _trigger_chapter_3_revelation():
 			
 			# Brief grace period before combat resumes
 			await get_tree().create_timer(1.2).timeout
+			is_gameplay_active = true
+			if player and player.has_method("set_control_enabled"):
+				player.set_control_enabled(true)
 			_resume_spawners()
 			progress_timer.start(1.0)
 		, CONNECT_ONE_SHOT)
@@ -201,6 +225,8 @@ func _spawn_chapter_5_boss():
 
 func _on_final_boss_defeated():
 	is_gameplay_active = false
+	if player and player.has_method("set_control_enabled"):
+		player.set_control_enabled(false)
 	_pause_spawners()
 	hud.hide_boss_bar()
 	_clear_all_hazards()
@@ -291,6 +317,8 @@ func _handle_model_failure():
 	if has_node("PostProcessingOverlay"):
 		$PostProcessingOverlay.set_critical_hull(false)
 	is_gameplay_active = false
+	if player and player.has_method("set_control_enabled"):
+		player.set_control_enabled(false)
 	radio_queue.clear()
 	is_broadcasting_queue = false
 	_pause_spawners()

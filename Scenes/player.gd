@@ -7,6 +7,7 @@ var default_fire_rate = 0.25
 var rapid_fire_rate = 0.1
 var has_rapid_fire = false
 var has_spread_fire = false
+var can_control: bool = true
 
 var sfx_shield_up: AudioStream = preload("res://Audio/sfx_shieldUp.ogg")
 var sfx_powerup: AudioStream = preload("res://Audio/sfx_twoTone.ogg")
@@ -18,12 +19,20 @@ signal bomb_used
 
 # Called when the node enters the scene tree for the first time.
 func _ready():
-	pass # Replace with function body.
+	add_to_group("player")
 
+func set_control_enabled(enabled: bool) -> void:
+	can_control = enabled
+	if not enabled:
+		velocity = Vector2.ZERO
+		if has_node("PlayerImage"):
+			$PlayerImage.rotation = 0.0
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
 func _process(_delta):
-	var direction = Input.get_vector("Left", "Right", "Up", "Down")
+	var direction = Vector2.ZERO
+	if can_control:
+		direction = Input.get_vector("Left", "Right", "Up", "Down")
 	velocity = speed * direction
 	move_and_slide()
 	
@@ -120,7 +129,7 @@ func _process(_delta):
 		$ShieldSprite.scale = Vector2(breath, breath)
 	
 	# Shoot input 
-	if Input.is_action_pressed("shoot") and $LaserTimer.is_stopped():
+	if can_control and Input.is_action_pressed("shoot") and $LaserTimer.is_stopped():
 		# 1. Default laser color is HDR cyan/blue glow
 		var current_color = Color(0.4, 1.8, 3.2) 
 		
@@ -144,7 +153,7 @@ func _process(_delta):
 		$LaserSound.play()
 		$LaserTimer.start()
 	
-	if Input.is_action_just_pressed("bomb") and has_bomb:
+	if can_control and Input.is_action_just_pressed("bomb") and has_bomb:
 		has_bomb = false
 		get_tree().call_group('ui', '_on_bomb_updated', false)
 		bomb_used.emit()

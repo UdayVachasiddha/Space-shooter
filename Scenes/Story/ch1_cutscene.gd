@@ -32,6 +32,8 @@ func play_cutscene(target_player: CharacterBody2D, dialogue_box: Control, glitch
 	
 	# 1. Lock player controls and center ship
 	if player:
+		if player.has_method("set_control_enabled"):
+			player.set_control_enabled(false)
 		player.set_process(false)
 		player.set_physics_process(false)
 		

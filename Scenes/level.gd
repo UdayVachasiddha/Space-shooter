@@ -100,6 +100,8 @@ func _on_meteor_collision():
 			Engine.time_scale = 1.0
 			if has_node("PostProcessingOverlay"):
 				$PostProcessingOverlay.set_critical_hull(false)
+			if $Player.has_method("set_control_enabled"):
+				$Player.set_control_enabled(false)
 			$Player.set_physics_process(false)
 			$Player.hide()
 			
