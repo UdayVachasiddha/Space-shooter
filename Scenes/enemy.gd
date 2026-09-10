@@ -46,6 +46,15 @@ func _on_shoot_timer_timeout():
 func _on_area_entered(area):
 	if not can_collide:
 		return
+	var hit_color = Color(0.4, 1.8, 3.2)
+	if "laser_modulate" in area:
+		hit_color = area.laser_modulate
+	var hit_scene = preload("res://Scenes/laser_hit_effect.tscn")
+	var spark = hit_scene.instantiate()
+	spark.global_position = area.global_position
+	get_parent().add_child(spark)
+	spark.setup(hit_color, Vector2.DOWN)
+	
 	area.queue_free()
 	explode()
 

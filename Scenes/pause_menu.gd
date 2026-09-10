@@ -1,0 +1,81 @@
+extends CanvasLayer
+
+@onready var panel = $Control/CenterContainer/PanelContainer
+@onready var volume_slider = $Control/CenterContainer/PanelContainer/VBoxContainer/VolumeRow/VolumeSlider
+@onready var volume_label = $Control/CenterContainer/PanelContainer/VBoxContainer/VolumeRow/VolumeValue
+@onready var hover_sound = $HoverSound
+@onready var click_sound = $ClickSound
+
+func _get_global() -> Node:
+	if is_inside_tree() and get_tree().root:
+		return get_tree().root.get_node_or_null("Global")
+	return null
+
+func _ready():
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	visible = false
+	var g = _get_global()
+	var cur_vol: float = 0.8
+	if g and "master_volume" in g:
+		cur_vol = g.master_volume
+	if volume_slider:
+		volume_slider.value = cur_vol * 100.0
+		if volume_label:
+			volume_label.text = str(int(volume_slider.value)) + "%"
+
+func _input(event):
+	if event.is_action_pressed("ui_cancel") or (event is InputEventKey and event.pressed and not event.echo and (event.keycode == KEY_ESCAPE or event.keycode == KEY_P)):
+		var cur_scene = get_tree().current_scene
+		if cur_scene and cur_scene.name == "GameOver":
+			return
+		toggle_pause()
+		get_viewport().set_input_as_handled()
+
+func toggle_pause():
+	var new_state = not get_tree().paused
+	get_tree().paused = new_state
+	visible = new_state
+	if new_state:
+		play_sound(click_sound)
+
+func resume_game():
+	get_tree().paused = false
+	visible = false
+	play_sound(click_sound)
+
+func restart_mission():
+	get_tree().paused = false
+	visible = false
+	Engine.time_scale = 1.0
+	var g = _get_global()
+	if g and "score" in g:
+		g.score = 0
+	play_sound(click_sound)
+	get_tree().reload_current_scene()
+
+func quit_to_menu():
+	get_tree().paused = false
+	visible = false
+	Engine.time_scale = 1.0
+	var g = _get_global()
+	if g and "score" in g:
+		g.score = 0
+	play_sound(click_sound)
+	get_tree().change_scene_to_file("res://Scenes/main_menu.tscn")
+
+func _on_volume_slider_value_changed(val: float):
+	var vol_frac = val / 100.0
+	if volume_label:
+		volume_label.text = str(int(val)) + "%"
+	var g = _get_global()
+	if g and g.has_method("save_settings"):
+		var is_fs = g.is_fullscreen if "is_fullscreen" in g else false
+		g.save_settings(vol_frac, is_fs)
+
+func play_hover():
+	play_sound(hover_sound, randf_range(0.95, 1.05))
+
+func play_sound(player: AudioStreamPlayer, pitch: float = 1.0):
+	if player:
+		player.pitch_scale = pitch
+		player.play()

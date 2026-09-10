@@ -77,20 +77,26 @@ func _process(_delta):
 			wind_l.speed_scale = 1.0
 			wind_r.speed_scale = 1.0
 	
-	#shoot input 
+	# Dynamic energy shield rotation and breathing
+	if has_shield and has_node("ShieldSprite"):
+		$ShieldSprite.rotation += _delta * 1.5
+		if $ShieldSprite.has_node("ShieldInner"):
+			$ShieldSprite/ShieldInner.rotation -= _delta * 2.8
+		var breath = 1.2 + sin(Time.get_ticks_msec() * 0.006) * 0.05
+		$ShieldSprite.scale = Vector2(breath, breath)
+	
+	# Shoot input 
 	if Input.is_action_pressed("shoot") and $LaserTimer.is_stopped():
+		# 1. Default laser color is HDR cyan/blue glow
+		var current_color = Color(0.4, 1.8, 3.2) 
 		
-		# 1. Default laser color is your standard blue
-		var current_color = Color(0.2, 0.85, 1.0) 
-		
-		# 2. If Rapid Fire is active, change to neon red
+		# 2. If Rapid Fire is active, change to HDR neon red
 		if has_rapid_fire:
-			current_color = Color(1.0, 0.192, 0.192) 
+			current_color = Color(3.2, 0.45, 0.45) 
 			
-		# 3. If Spread Fire is active, change to neon green 
-		# (Checking this last ensures Spread Fire dominates if both are active)
+		# 3. If Spread Fire is active, change to HDR neon green
 		if has_spread_fire:
-			current_color = Color(0, 1, 0)
+			current_color = Color(0.45, 3.2, 0.7)
 			
 			# Left wing laser shoots slightly left (-0.22 rad)
 			laser.emit($LaserStartPosLeft.global_position, current_color, Vector2.UP.rotated(-0.22))
@@ -116,7 +122,6 @@ func play_collision_sound():
 func _on_laser_timer_timeout():
 	can_shoot = true
 	
-# We will fill out the logic for each of these as we build them!
 func collect_powerup(powerup_type: int):
 	# Audio feedback on powerup collection
 	if has_node("PowerupSound"):
@@ -130,9 +135,7 @@ func collect_powerup(powerup_type: int):
 		
 	match powerup_type:
 		0: # SHIELD
-			has_shield = true
-			$ShieldSprite.show()
-			get_tree().call_group('ui', '_on_shield_updated', true)
+			activate_shield()
 		1: # HEALTH
 			health_collected.emit()
 		2: # BOMB
@@ -151,22 +154,34 @@ func collect_powerup(powerup_type: int):
 			
 func activate_shield():
 	has_shield = true
-	$ShieldSprite.show()
-	get_tree().call_group('ui', '_on_shield_updated', true)
+	if has_node("ShieldSprite"):
+		$ShieldSprite.modulate = Color(0.8, 1.8, 3.0, 0.8)
+		$ShieldSprite.show()
+	if is_inside_tree():
+		get_tree().call_group('ui', '_on_shield_updated', true)
+
+func deflect_shield():
+	# Visual flare when shield absorbs an impact
+	if has_node("ShieldSprite"):
+		var orig_mod = Color(0.8, 1.8, 3.0, 0.8)
+		$ShieldSprite.modulate = Color(3.5, 3.5, 3.5, 1.0)
+		var t = create_tween()
+		t.tween_property($ShieldSprite, "modulate", orig_mod, 0.22)
 	
 func break_shield():
 	has_shield = false
-	$ShieldSprite.hide()
-	get_tree().call_group('ui', '_on_shield_updated', false)
-	# Optional: Add a custom sound effect here for the shield breaking!
+	if has_node("ShieldSprite"):
+		$ShieldSprite.hide()
+	if is_inside_tree():
+		get_tree().call_group('ui', '_on_shield_updated', false)
+	if has_node("ShieldBreakParticles"):
+		$ShieldBreakParticles.restart()
+	$DamagedSound.pitch_scale = randf_range(0.95, 1.15)
 	$DamagedSound.play() 
-
-
 
 func _on_rapid_fire_timer_timeout():
 	$LaserTimer.wait_time = default_fire_rate
 	has_rapid_fire = false
-
 
 func _on_spread_timer_timeout():
 	has_spread_fire = false

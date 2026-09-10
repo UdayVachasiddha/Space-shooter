@@ -10,7 +10,78 @@
 
 ---
 
-## [2026-09-09] - Spaceship Rotation Fix, Immersive Dynamic Parallax Background & Aerodynamic Wind Slipstreams
+## [2026-09-10] - Post-Processing Pipeline, Visual Effects Overhaul & Game Polish
+- **Files**:
+  - `Scenes/world_environment.tscn` [NEW]
+  - `Scenes/post_processing.gdshader` [NEW]
+  - `Scenes/post_processing_overlay.gd` [NEW]
+  - `Scenes/post_processing_overlay.tscn` [NEW]
+  - `Scenes/laser_hit_effect.gd` [NEW]
+  - `Scenes/laser_hit_effect.tscn` [NEW]
+  - `Scenes/pause_menu.gd` [NEW]
+  - `Scenes/pause_menu.tscn` [NEW]
+  - `Scenes/player.tscn`, `Scenes/player.gd`
+  - `Scenes/level.tscn`, `Scenes/level.gd`
+  - `Scenes/Story/story_level.tscn`, `Scenes/Story/story_level.gd`
+  - `Scenes/Story/boss_mothership.gd`
+  - `Scenes/meteor.gd`
+  - `Scenes/enemy.gd`
+  - `Scenes/control.tscn`
+  - `Scenes/main_menu.tscn`
+- **Features**:
+  - **2D HDR WorldEnvironment Pipeline (`world_environment.tscn`)**:
+    - Configured calibrated Godot 4 2D environment with Screen-blend HDR Glow/Bloom (`glow_enabled = true`, `glow_bloom = 0.2`, `glow_intensity = 0.85`, `glow_hdr_threshold = 1.0`).
+    - Integrated across `level.tscn`, `story_level.tscn`, `main_menu.tscn`, and `control.tscn`.
+    - Upgraded player lasers to radiant HDR colors (`Color(0.4, 1.8, 3.2)` blue, `Color(3.2, 0.45, 0.45)` rapid red, `Color(0.45, 3.2, 0.7)` spread green), causing energy projectiles to bloom intensely against deep space.
+  - **Cinematic Fullscreen Post-Processing Shader (`post_processing.gdshader`, `post_processing_overlay.tscn`)**:
+    - **Arcade Vignette & CRT Scanlines**: Soft darkening towards screen corners with subtle, non-intrusive scanlines for authentic CRT monitor aesthetics.
+    - **Critical Hull Alarm (1 HP)**: Rhythmic crimson pulsing perimeter vignette when hull integrity drops to 1 HP, providing unmistakable emergency feedback.
+    - **EMP Shockwave Refraction**: An expanding spherical lens distortion wave rippling across the screen upon Singularity EMP detonation.
+    - **Damage Chromatic Kick**: Dynamic RGB channel displacement flash on taking damage.
+  - **Dynamic Pulsating Energy Shield Overhaul (`player.tscn`, `player.gd`)**:
+    - Replaced static shield sprite with a dual-ring rotating energy barrier (`shield3.png` outer + `shield1.png` inner counter-rotating).
+    - Added breathing scale pulse and cyan HDR energy modulation (`Color(0.8, 1.8, 3.0, 0.8)`).
+    - Implemented `deflect_shield()` for impact flare flashes.
+    - Added `ShieldBreakParticles` (`CPUParticles2D`) emitting 22 cyan energy shards on shield destruction alongside audio pop.
+  - **Laser Impact Spark FX (`laser_hit_effect.tscn`, `meteor.gd`, `enemy.gd`, `boss_mothership.gd`)**:
+    - High-velocity directional micro-spark bursts spawning at the exact point of impact when player lasers hit meteors, enemy scouts, or the boss.
+  - **Boss Thermal Core Visuals (`boss_mothership.gd`)**:
+    - Scaled thermal core modulation in Phase 3 to radiant HDR red/orange heat (`Color(3.5, 0.4 + pulse * 1.8, 0.2)`).
+  - **In-Game Pause Menu (`pause_menu.tscn`, `pause_menu.gd`)**:
+    - Responsive pause overlay on `[ESC]` or `[P]` (`process_mode = PROCESS_MODE_ALWAYS`).
+    - Provides Resume Flight, Restart Mission, Master Audio Volume Slider, and Abort to Main Menu with audio hover/click feedback.
+  - **Audio Pitch & Spatial Stream Bug Fixes**:
+    - Fixed 4.08x chipmunk pitch bug on `Music` in `level.tscn` (reset to normal 1.0 pitch).
+    - Converted `Music` in `level.tscn` and `story_level.tscn` from `AudioStreamPlayer2D` to non-positional `AudioStreamPlayer`.
+    - Converted `GameOver` audio in `control.tscn` to `AudioStreamPlayer` with balanced volume.
+  - **Game Over Screen Visual Upgrade (`control.tscn`)**:
+    - Replaced flat purple box with living animated `SpaceBackground`, `WorldEnvironment`, and `PostProcessingOverlay`.
+
+---
+
+## [2026-09-10] - Documentation: Publication-Grade PDF Pilot Manual (`README.pdf`)
+- **Files**: `README.pdf`
+- **Features**:
+  - Compiled a high-fidelity, magazine-grade 4-page PDF pilot manual and mission dossier (`README.pdf`) tailored for Game Jam players, testers, and judges.
+  - Formatted with a dark sci-fi aesthetic matching the game's CRT and cybernetic holographic UI themes:
+    - **Page 1 (Cover Dossier)**: Classified orbital defense banner, high-resolution Echo-Zero interceptor starfighter render, telemetry specs, and official Game Jam submission badge.
+    - **Page 2 (Deployment & Flight Controls)**: Step-by-step launch instructions for `Protocol.exe` and `Protocol.pck`, full keybindings and flight controls matrix, aerodynamic slipstreams documentation, and dynamic banking explanation.
+    - **Page 3 (Subroutines & Cockpit HUD)**: High-resolution power-up subroutine grid (Void Shield, Nanotech Repair, Singularity EMP, Temporal Accelerator, Dimensional Scatter) with exact tactical effects and durations, alongside a full cockpit HUD breakdown (shield rings, biometrics, EMP stockpiles, Subway-Surfers style timers).
+    - **Page 4 (Personnel Dossier & Flight Operations)**: High-resolution photographic personnel portraits (Cole, Reyes, ARIA, Maya), 5-chapter campaign overview with convergence mechanics, Endless Simulation survival guide, and Godot 4.7 engine credits.
+  - Built with self-contained Base64-embedded assets and precise CSS print rules (`@page { size: A4 portrait }`, fixed 275mm page enclosures, strict page breaks) ensuring exact 4-page alignment with zero unwanted overflow.
+
+---
+
+## [2026-09-10] - Documentation: Player Guide & Export Release README.md / README.txt
+- **Files**: `README.md`, `README.txt`
+- **Features**:
+  - Rewrote the project `README.md` into a comprehensive, player-focused guide tailored for the Game Jam build (`Protocol.exe`, `Protocol.pck`, `Protocol.console.exe`).
+  - Created a clean, beautifully formatted plain text version (`README.txt`) using ASCII layout for players to read in standard text editors like Notepad alongside their exported build.
+  - Added clear instructions on keeping `.exe` and `.pck` files in the same folder.
+  - Documented full controls including aerodynamic banking tilt, wind slipstream acceleration, and dialogue skipping.
+  - Detailed the 5-chapter Story Mode campaign ("Protocol: Echo-Zero"), the Endless Simulation mode, power-ups/subroutines table, and spoiler-free lore.
+  - Provided instructions for judges/developers running the project from source in Godot 4.7.
+
 - **Files**: `Scenes/Story/story_ending.tscn`, `Scenes/space_background.tscn`, `Scenes/space_background.gd`, `Scenes/player.tscn`, `Scenes/player.gd`, `Scenes/level.tscn`, `Scenes/Story/story_level.tscn`
 - **Features**:
   - **Spaceship Vertical Alignment Fix (`Scenes/Story/story_ending.tscn`)**:

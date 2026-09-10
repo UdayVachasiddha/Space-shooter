@@ -6,6 +6,11 @@
 [ext_resource type="AudioStream" uid="uid://d2xbajprqd2hf" path="res://Audio/sfx_shieldDown.ogg" id="4_lalrp"]
 [ext_resource type="Texture2D" uid="uid://dcltcms7ijif0" path="res://Graphics/PNG/Effects/shield3.png" id="5_ue4d8"]
 [ext_resource type="Texture2D" uid="uid://dtwyu7mg7pf0y" path="res://Graphics/PNG/Effects/speed.png" id="6_speed"]
+[ext_resource type="Texture2D" uid="uid://b0kr733wryss" path="res://Graphics/PNG/Effects/shield1.png" id="7_shield1"]
+
+[sub_resource type="Gradient" id="Gradient_shield_break"]
+offsets = PackedFloat32Array(0, 0.5, 1)
+colors = PackedColorArray(1, 1, 1, 1, 0.4, 0.85, 1, 0.8, 0.1, 0.4, 1, 0)
 
 [sub_resource type="Gradient" id="Gradient_wind"]
 offsets = PackedFloat32Array(0, 0.2, 0.7, 1)
@@ -62,8 +67,28 @@ lifetime = 0.4
 
 [node name="ShieldSprite" type="Sprite2D" parent="."]
 visible = false
+modulate = Color(0.8, 1.8, 3, 0.8)
 scale = Vector2(1.2, 1.2)
 texture = ExtResource("5_ue4d8")
+
+[node name="ShieldInner" type="Sprite2D" parent="ShieldSprite"]
+modulate = Color(1.2, 2.2, 3.5, 0.55)
+scale = Vector2(0.85, 0.85)
+texture = ExtResource("7_shield1")
+
+[node name="ShieldBreakParticles" type="CPUParticles2D" parent="."]
+emitting = false
+amount = 22
+lifetime = 0.35
+one_shot = true
+explosiveness = 1.0
+spread = 180.0
+gravity = Vector2(0, 0)
+initial_velocity_min = 160.0
+initial_velocity_max = 340.0
+scale_amount_min = 2.5
+scale_amount_max = 5.0
+color_ramp = SubResource("Gradient_shield_break")
 
 [node name="WindLeft" type="CPUParticles2D" parent="."]
 position = Vector2(-38, 14)

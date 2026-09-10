@@ -52,11 +52,11 @@ func _process(delta):
 	time_passed += delta
 	position.x = base_x + sin(time_passed * move_frequency) * move_amplitude
 	
-	# Phase 3 core rotation and pulse
+	# Phase 3 core rotation and pulse with radiant HDR thermal bloom
 	if phase == 3 and core_sprite:
 		core_sprite.rotation += delta * 3.0
-		var pulse = (sin(time_passed * 6.0) + 1.0) * 0.5
-		core_sprite.modulate = Color(1.0, 0.2 + pulse * 0.6, 0.1, 1.0)
+		var pulse = (sin(time_passed * 8.0) + 1.0) * 0.5
+		core_sprite.modulate = Color(3.5, 0.4 + pulse * 1.8, 0.2, 1.0)
 
 func _on_attack_timer_timeout():
 	if not is_active or is_dying:
@@ -130,6 +130,15 @@ func _on_area_entered(area):
 		return
 	# Player laser contact
 	if area.is_in_group("lasers") or area.name.begins_with("laser") or area.collision_layer == 8:
+		var hit_color = Color(0.4, 1.8, 3.2)
+		if "laser_modulate" in area:
+			hit_color = area.laser_modulate
+		var hit_scene = preload("res://Scenes/laser_hit_effect.tscn")
+		var spark = hit_scene.instantiate()
+		spark.global_position = area.global_position
+		get_parent().add_child(spark)
+		spark.setup(hit_color, Vector2.DOWN)
+		
 		area.queue_free()
 		take_damage(10)
 

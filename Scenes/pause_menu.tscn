@@ -1,0 +1,125 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Scenes/pause_menu.gd" id="1_vmyb1"]
+[ext_resource type="FontFile" path="res://Graphics/Bonus/kenvector_future.ttf" id="2_myy0f"]
+[ext_resource type="FontFile" path="res://Graphics/Bonus/kenvector_future_thin.ttf" id="3_sjs17"]
+[ext_resource type="AudioStream" path="res://Audio/sfx_twoTone.ogg" id="4_u8tnp"]
+[ext_resource type="AudioStream" path="res://Audio/sfx_shieldUp.ogg" id="5_stj27"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ix48p"]
+content_margin_left = 32.0
+content_margin_top = 24.0
+content_margin_right = 32.0
+content_margin_bottom = 24.0
+bg_color = Color(0.06, 0.09, 0.16, 0.95)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.2, 0.7, 1, 0.7)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[node name="PauseMenu" type="CanvasLayer" unique_id=1798528204]
+process_mode = 3
+layer = 25
+script = ExtResource("1_vmyb1")
+
+[node name="Control" type="Control" parent="." unique_id=804815164]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="Backdrop" type="ColorRect" parent="Control" unique_id=1501662166]
+layout_mode = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.02, 0.03, 0.07, 0.82)
+
+[node name="CenterContainer" type="CenterContainer" parent="Control" unique_id=757555710]
+layout_mode = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="PanelContainer" type="PanelContainer" parent="Control/CenterContainer" unique_id=1975601158]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_ix48p")
+
+[node name="VBoxContainer" type="VBoxContainer" parent="Control/CenterContainer/PanelContainer" unique_id=981275935]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="@Label@2" type="Label" parent="Control/CenterContainer/PanelContainer/VBoxContainer" unique_id=1809386710]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("2_myy0f")
+theme_override_font_sizes/font_size = 28
+theme_override_colors/font_color = Color(0.3, 0.85, 1, 1)
+text = "SYSTEM PAUSED"
+horizontal_alignment = 1
+
+[node name="@Label@3" type="Label" parent="Control/CenterContainer/PanelContainer/VBoxContainer" unique_id=454120794]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("3_sjs17")
+theme_override_font_sizes/font_size = 13
+theme_override_colors/font_color = Color(0.6, 0.75, 0.9, 0.8)
+text = "// ORBITAL INTERCEPTOR STANDBY //"
+horizontal_alignment = 1
+
+[node name="@HSeparator@4" type="HSeparator" parent="Control/CenterContainer/PanelContainer/VBoxContainer" unique_id=572990519]
+layout_mode = 2
+
+[node name="ResumeBtn" type="Button" parent="Control/CenterContainer/PanelContainer/VBoxContainer" unique_id=1493778720]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("2_myy0f")
+theme_override_font_sizes/font_size = 16
+text = "RESUME FLIGHT [ESC]"
+
+[node name="RestartBtn" type="Button" parent="Control/CenterContainer/PanelContainer/VBoxContainer" unique_id=641050452]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("2_myy0f")
+theme_override_font_sizes/font_size = 16
+text = "RESTART MISSION"
+
+[node name="VolumeRow" type="HBoxContainer" parent="Control/CenterContainer/PanelContainer/VBoxContainer" unique_id=1033952174]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="@Label@5" type="Label" parent="Control/CenterContainer/PanelContainer/VBoxContainer/VolumeRow" unique_id=321666968]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("3_sjs17")
+theme_override_font_sizes/font_size = 14
+text = "AUDIO VOLUME:"
+
+[node name="VolumeSlider" type="HSlider" parent="Control/CenterContainer/PanelContainer/VBoxContainer/VolumeRow" unique_id=1666628694]
+custom_minimum_size = Vector2(120, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+value = 80.0
+
+[node name="VolumeValue" type="Label" parent="Control/CenterContainer/PanelContainer/VBoxContainer/VolumeRow" unique_id=1563098564]
+custom_minimum_size = Vector2(45, 0)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("2_myy0f")
+theme_override_font_sizes/font_size = 13
+text = "80%"
+
+[node name="@HSeparator@6" type="HSeparator" parent="Control/CenterContainer/PanelContainer/VBoxContainer" unique_id=566468379]
+layout_mode = 2
+
+[node name="MenuBtn" type="Button" parent="Control/CenterContainer/PanelContainer/VBoxContainer" unique_id=1589618059]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("2_myy0f")
+theme_override_font_sizes/font_size = 16
+text = "ABORT TO MAIN MENU"
+
+[node name="HoverSound" type="AudioStreamPlayer" parent="." unique_id=1656696932]
+stream = ExtResource("4_u8tnp")
+volume_db = -10.0
+
+[node name="ClickSound" type="AudioStreamPlayer" parent="." unique_id=576390597]
+stream = ExtResource("5_stj27")
+volume_db = -6.0

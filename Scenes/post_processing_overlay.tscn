@@ -1,0 +1,27 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Scenes/post_processing_overlay.gd" id="1_jmi35"]
+[ext_resource type="Shader" path="res://Scenes/post_processing.gdshader" id="2_wc22h"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_tmti1"]
+shader = ExtResource("2_wc22h")
+shader_parameter/vignette_intensity = null
+shader_parameter/vignette_opacity = null
+shader_parameter/scanline_intensity = null
+shader_parameter/hit_flash_intensity = null
+shader_parameter/critical_pulse = null
+shader_parameter/shockwave_center = null
+shader_parameter/shockwave_progress = null
+shader_parameter/shockwave_size = null
+shader_parameter/shockwave_strength = null
+
+[node name="PostProcessingOverlay" type="CanvasLayer" unique_id=1452363359]
+layer = 12
+script = ExtResource("1_jmi35")
+
+[node name="EffectRect" type="ColorRect" parent="." unique_id=406686889]
+material = SubResource("ShaderMaterial_tmti1")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2

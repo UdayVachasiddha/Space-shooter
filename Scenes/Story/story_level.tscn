@@ -10,6 +10,9 @@
 [ext_resource type="PackedScene" path="res://Scenes/Story/dialogue_box.tscn" id="8_diag"]
 [ext_resource type="PackedScene" uid="uid://c3radiochatter" path="res://Scenes/Story/radio_chatter.tscn" id="9_radio"]
 [ext_resource type="PackedScene" path="res://Scenes/space_background.tscn" id="10_spacebg"]
+[ext_resource type="PackedScene" path="res://Scenes/world_environment.tscn" id="11_worldenv"]
+[ext_resource type="PackedScene" path="res://Scenes/post_processing_overlay.tscn" id="12_postproc"]
+[ext_resource type="PackedScene" path="res://Scenes/pause_menu.tscn" id="13_pause"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_w1"]
 size = Vector2(399, 731.5)
@@ -77,9 +80,15 @@ wait_time = 8.0
 
 [node name="Lasers" type="Node2D" parent="."]
 
-[node name="Music" type="AudioStreamPlayer2D" parent="."]
+[node name="Music" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("5_music")
-volume_db = -18.0
+volume_db = -14.0
+
+[node name="WorldEnvironment" parent="." instance=ExtResource("11_worldenv")]
+
+[node name="PostProcessingOverlay" parent="." instance=ExtResource("12_postproc")]
+
+[node name="PauseMenu" parent="." instance=ExtResource("13_pause")]
 
 [node name="StoryHUD" parent="." instance=ExtResource("6_hud")]
 

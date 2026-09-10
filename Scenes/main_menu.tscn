@@ -8,6 +8,8 @@
 [ext_resource type="AudioStream" uid="uid://b5hluvoregcnm" path="res://Audio/sfx_twoTone.ogg" id="6_hover_sfx"]
 [ext_resource type="AudioStream" uid="uid://7elgffcwvwmj" path="res://Audio/sfx_shieldUp.ogg" id="7_click_sfx"]
 [ext_resource type="FontFile" uid="uid://un6s1cswag8b" path="res://Graphics/Bonus/Inter.ttf" id="8_font_inter"]
+[ext_resource type="PackedScene" path="res://Scenes/world_environment.tscn" id="9_worldenv"]
+[ext_resource type="PackedScene" path="res://Scenes/post_processing_overlay.tscn" id="10_postproc"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_story_normal"]
 content_margin_left = 24.0
@@ -114,6 +116,10 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_menu_script")
+
+[node name="WorldEnvironment" parent="." instance=ExtResource("9_worldenv")]
+
+[node name="PostProcessingOverlay" parent="." instance=ExtResource("10_postproc")]
 
 [node name="Background" type="TextureRect" parent="." unique_id=1999843800]
 layout_mode = 1

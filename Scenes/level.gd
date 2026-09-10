@@ -83,15 +83,23 @@ func _on_meteor_collision():
 		# Break the shield, but don't touch the health!
 		$Player.break_shield()
 		trigger_camera_shake(0.35)
+		if has_node("PostProcessingOverlay"):
+			$PostProcessingOverlay.trigger_hit_flash(0.45, 0.14)
 		hit_stop(0.04)
 	else:
 		# Normal damage logic
 		health -= 1
 		get_tree().call_group('ui', '_set_health', health)
 		trigger_camera_shake(0.55)
+		if has_node("PostProcessingOverlay"):
+			$PostProcessingOverlay.trigger_hit_flash(0.85, 0.22)
+			if health == 1:
+				$PostProcessingOverlay.set_critical_hull(true)
 		
 		if health <= 0:
 			Engine.time_scale = 1.0
+			if has_node("PostProcessingOverlay"):
+				$PostProcessingOverlay.set_critical_hull(false)
 			$Player.set_physics_process(false)
 			$Player.hide()
 			
@@ -132,16 +140,21 @@ func _on_player_health_collected():
 	if health < 3:
 		health += 1
 		get_tree().call_group('ui', '_set_health', health)
+		if health > 1 and has_node("PostProcessingOverlay"):
+			$PostProcessingOverlay.set_critical_hull(false)
 
 func _on_player_bomb_collected():
 	# Player stores bomb in inventory until used
 	pass
 
 func _on_player_bomb_used():
+	var screen_pos = $Player.get_global_transform_with_canvas().origin
 	var explosion = explosion_scene.instantiate()
-	explosion.explosion_position = $Player.get_global_transform_with_canvas().origin
-	
+	explosion.explosion_position = screen_pos
 	add_child(explosion)
+	
+	if has_node("PostProcessingOverlay"):
+		$PostProcessingOverlay.trigger_emp_shockwave(screen_pos, 0.7)
 	
 	trigger_camera_shake(0.85)
 	hit_stop(0.06)

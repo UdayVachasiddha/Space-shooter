@@ -263,12 +263,18 @@ func _on_meteor_collision():
 		player.break_shield()
 		trigger_camera_shake(0.35)
 		hit_stop(0.04)
+		if has_node("PostProcessingOverlay"):
+			$PostProcessingOverlay.trigger_hit_flash(0.45, 0.14)
 		if chapter_index >= 2:
 			glitch_overlay.flash_glitch(0.5, 0.2)
 	else:
 		health -= 1
 		hud._set_health(health)
 		trigger_camera_shake(0.55)
+		if has_node("PostProcessingOverlay"):
+			$PostProcessingOverlay.trigger_hit_flash(0.85, 0.22)
+			if health == 1:
+				$PostProcessingOverlay.set_critical_hull(true)
 		
 		# Glitch progression on impact
 		if chapter_index >= 2:
@@ -282,6 +288,8 @@ func _on_meteor_collision():
 		player.play_collision_sound()
 
 func _handle_model_failure():
+	if has_node("PostProcessingOverlay"):
+		$PostProcessingOverlay.set_critical_hull(false)
 	is_gameplay_active = false
 	radio_queue.clear()
 	is_broadcasting_queue = false
@@ -363,14 +371,20 @@ func _on_player_health_collected():
 	if health < 3:
 		health += 1
 		hud._set_health(health)
+		if health > 1 and has_node("PostProcessingOverlay"):
+			$PostProcessingOverlay.set_critical_hull(false)
 
 func _on_player_bomb_collected():
 	pass
 
 func _on_player_bomb_used():
+	var screen_pos = player.get_global_transform_with_canvas().origin
 	var explosion = explosion_scene.instantiate()
-	explosion.explosion_position = player.get_global_transform_with_canvas().origin
+	explosion.explosion_position = screen_pos
 	add_child(explosion)
+	
+	if has_node("PostProcessingOverlay"):
+		$PostProcessingOverlay.trigger_emp_shockwave(screen_pos, 0.7)
 	
 	trigger_camera_shake(0.85)
 	hit_stop(0.06)

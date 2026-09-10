@@ -147,39 +147,36 @@
 - [x] **Aerodynamic Wingtip Slipstreams (`speed.png`)**: Added dual `CPUParticles2D` emitters (`WindLeft`, `WindRight`) on the player ship wingtips in `Scenes/player.tscn` using `res://Graphics/PNG/Effects/speed.png`. Updated `Scenes/player.gd` to dynamically accelerate slipstream speed when moving forward (`speed_scale = 2.2`), decelerate when moving down, and deflect wind streams laterally with smooth banking tilt (`PlayerImage.rotation = lerpf(...)`).
 - [x] **Immersive 5-Layer Parallax Space Background (`Scenes/space_background.tscn`, `Scenes/space_background.gd`)**: Replaced flat static background in `Scenes/level.tscn` and `Scenes/Story/story_level.tscn` with seamless vertical scrolling, distant twinkling stars, midground bright diamond stars (`star1.png`), high-velocity warp wind streaks (`speed.png`), and breathing cosmic nebula gas clouds that dynamically react to player speed and lateral banking.
 
----
+### 22. Player Guide & Game Jam Release Documentation (`README.md` & `README.txt`)
+- [x] **Comprehensive Player Guide**: Replaced outdated legacy notes with an engaging player-facing guide tailored for the GameJam26 release build (`Protocol.exe`, `Protocol.pck`, `Protocol.console.exe`). Outlined quick start instructions (keeping `.exe` and `.pck` together), controls, flight mechanics, Story Campaign chapters, Endless Mode, power-up subroutines table, spoiler-free lore, and developer engine notes for Godot 4.7. Created both a rich Markdown version (`README.md`) and a clean ASCII plain-text version (`README.txt`) for opening in standard text viewers like Notepad.
 
+### 24. Post-Processing Pipeline, Visual Effects Overhaul & Game Polish
+- [x] **2D HDR WorldEnvironment & Bloom**: Added calibrated WorldEnvironment with Screen-blend glow across all scenes, giving player lasers, powerup auras, and thrusters intense radiant bloom.
+- [x] **Cinematic Post-Processing Shader (`Scenes/post_processing.gdshader`)**: Fullscreen CRT corner vignette, subtle scanlines, hit chromatic kick, 1-HP critical hull pulsing red alarm, and EMP expanding shockwave refraction.
+- [x] **Dynamic Energy Shield Overhaul (`Scenes/player.tscn`)**: Counter-rotating dual-ring energy barrier, breathing pulse, deflection flare flash, and 22-particle cyan dispersion shatter effect.
+- [x] **Laser Impact Spark FX (`Scenes/laser_hit_effect.tscn`)**: Direct-hit micro-burst sparks on meteors, enemy scouts, and boss armor.
+- [x] **In-Game Pause Menu (`Scenes/pause_menu.tscn`)**: Responsive pause overlay on `[ESC]` or `[P]` with Resume, Restart, Master Volume slider, and Main Menu navigation.
+- [x] **Audio & Visual Bug Fixes**: Fixed 4.08x music pitch in `level.tscn`, converted background music in `level.tscn` and `story_level.tscn` to non-positional `AudioStreamPlayer`, and upgraded `control.tscn` (Game Over) with animated space background.
+
+---
 
 ## 📂 Currently Active / Working Files
 
-
 | File | Purpose |
 | :--- | :--- |
-| [Scenes/explosion.tscn](file:///c:/Godot/Space%20shooter/Scenes/explosion.tscn) | Visual & audio container for bomb powerup detonation (flash, shockwaves, particles, audio) |
-| [Scenes/explosion.gd](file:///c:/Godot/Space%20shooter/Scenes/explosion.gd) | Animation logic for expanding vector shockwaves, camera shake, and flash tweening |
-| [Graphics/PNG/Portraits/](file:///c:/Godot/Space%20shooter/Graphics/PNG/Portraits/) | Character visual portraits for Cole, Reyes, A.R.I.A., and Maya |
-| [Scenes/Story/story_level.tscn](file:///c:/Godot/Space%20shooter/Scenes/Story/story_level.tscn) | Story gameplay arena orchestrating chapter milestones, spawners, and dialogue |
-| [Scenes/Story/story_level.gd](file:///c:/Godot/Space%20shooter/Scenes/Story/story_level.gd) | Story level logic driving convergence, voice barks, boss spawn, and transitions |
-| [Scenes/Story/dialogue_box.tscn](file:///c:/Godot/Space%20shooter/Scenes/Story/dialogue_box.tscn) | Narrative holographic comms HUD with portraits, BBCode, and typewriter text |
-| [Scenes/Story/dialogue_box.gd](file:///c:/Godot/Space%20shooter/Scenes/Story/dialogue_box.gd) | Dialogue box controller handling character portraits, emotion glow, and audio chatter |
-| [Scenes/Story/radio_chatter.tscn](file:///c:/Godot/Space%20shooter/Scenes/Story/radio_chatter.tscn) | Top-anchored in-flight transmission banner with avatar thumbnails |
-| [Scenes/Story/radio_chatter.gd](file:///c:/Godot/Space%20shooter/Scenes/Story/radio_chatter.gd) | Radio chatter animation and thumbnail controller |
-| [Scenes/Story/story_data.gd](file:///c:/Godot/Space%20shooter/Scenes/Story/story_data.gd) | Complete transcript and narrative database with milestone dialogues and BBCode |
-| [Scenes/Story/boss_mothership.tscn](file:///c:/Godot/Space%20shooter/Scenes/Story/boss_mothership.tscn) | Sovereign Leviathan flagship scene with modular hull, turrets, and core |
-| [Scenes/Story/boss_mothership.gd](file:///c:/Godot/Space%20shooter/Scenes/Story/boss_mothership.gd) | 3-phase boss AI with phase change signals connected to battle chatter |
-| [Scenes/Story/story_hud.tscn](file:///c:/Godot/Space%20shooter/Scenes/Story/story_hud.tscn) | Story HUD showing chapter info, biometrics (140 vs 000 BPM), convergence meter, and boss health |
-| [Scenes/Story/story_hud.gd](file:///c:/Godot/Space%20shooter/Scenes/Story/story_hud.gd) | Story HUD logic for convergence, biometrics, and boss HP |
-| [Scenes/Story/boss_mothership.tscn](file:///c:/Godot/Space%20shooter/Scenes/Story/boss_mothership.tscn) | Sovereign Leviathan flagship scene with modular hull, turrets, and core |
-| [Scenes/Story/boss_mothership.gd](file:///c:/Godot/Space%20shooter/Scenes/Story/boss_mothership.gd) | 3-phase boss AI with targeted twin lasers, scout summons, and radial spirals |
-| [Scenes/Story/dialogue_box.tscn](file:///c:/Godot/Space%20shooter/Scenes/Story/dialogue_box.tscn) | Narrative holographic comms HUD with typewriter text and skip support |
-| [Scenes/Story/dialogue_box.gd](file:///c:/Godot/Space%20shooter/Scenes/Story/dialogue_box.gd) | Dialogue box controller handling character styles and audio chatter |
-| [Scenes/Story/story_data.gd](file:///c:/Godot/Space%20shooter/Scenes/Story/story_data.gd) | Complete transcript and narrative database for all 5 story chapters |
-| [Scenes/Story/glitch_overlay.tscn](file:///c:/Godot/Space%20shooter/Scenes/Story/glitch_overlay.tscn) | Screen-space CRT, chromatic aberration, and matrix code shader overlay |
-| [Scenes/Story/story_ending.tscn](file:///c:/Godot/Space%20shooter/Scenes/Story/story_ending.tscn) | Cinematic finale with terminal snap, real Earth launch, and memorial credits |
-| [Scenes/Story/story_ending.gd](file:///c:/Godot/Space%20shooter/Scenes/Story/story_ending.gd) | Controller for real-world kinetic missile strike cutscene and endless unlock |
-| [Scenes/main_menu.gd](file:///c:/Godot/Space%20shooter/Scenes/main_menu.gd) | Main Menu logic, Story Mode hub modal, chapter selection, settings, high score |
-| [Scenes/main_menu.tscn](file:///c:/Godot/Space%20shooter/Scenes/main_menu.tscn) | Main Menu scene with Story Mode button and dedicated mission modal |
-| [Global/Global.gd](file:///c:/Godot/Space%20shooter/Global/Global.gd) | Autoload singleton tracking story chapter unlocks and persistence |
+| [Scenes/world_environment.tscn](file:///c:/Godot/Space%20shooter/Scenes/world_environment.tscn) | 2D HDR WorldEnvironment with calibrated Screen-blend bloom/glow |
+| [Scenes/post_processing_overlay.tscn](file:///c:/Godot/Space%20shooter/Scenes/post_processing_overlay.tscn) | Fullscreen CRT vignette, hit flash, critical hull, and EMP shockwave overlay |
+| [Scenes/post_processing.gdshader](file:///c:/Godot/Space%20shooter/Scenes/post_processing.gdshader) | Screen-space shader for vignette, scanlines, 1-HP pulse, and EMP refraction |
+| [Scenes/pause_menu.tscn](file:///c:/Godot/Space%20shooter/Scenes/pause_menu.tscn) | In-game pause modal with resume, restart, volume, and menu controls |
+| [Scenes/laser_hit_effect.tscn](file:///c:/Godot/Space%20shooter/Scenes/laser_hit_effect.tscn) | High-speed directional spark burst for projectile impacts |
+| [Scenes/player.tscn](file:///c:/Godot/Space%20shooter/Scenes/player.tscn) | Player ship with rotating dual-ring shield, break particles, and slipstreams |
+| [Scenes/level.tscn](file:///c:/Godot/Space%20shooter/Scenes/level.tscn) | Endless Mode level with normal music pitch, environment, and pause menu |
+| [Scenes/Story/story_level.tscn](file:///c:/Godot/Space%20shooter/Scenes/Story/story_level.tscn) | Story level with environment, post-processing, and pause menu |
+| [Scenes/control.tscn](file:///c:/Godot/Space%20shooter/Scenes/control.tscn) | Polished Game Over screen with animated space background and post-processing |
+| [Scenes/main_menu.tscn](file:///c:/Godot/Space%20shooter/Scenes/main_menu.tscn) | Main Menu with 2D HDR bloom and CRT vignette |
+| [README.pdf](file:///c:/Godot/Space%20shooter/README.pdf) | Publication-grade 4-page illustrated pilot manual and mission dossier |
+| [README.txt](file:///c:/Godot/Space%20shooter/README.txt) | Plain text ASCII-formatted player guide for standard text editors |
+| [README.md](file:///c:/Godot/Space%20shooter/README.md) | GitHub markdown player guide and source documentation |
 | [CHANGES.md](file:///c:/Godot/Space%20shooter/CHANGES.md) | Complete changelog of all project edits |
 | [MEMORY.md](file:///c:/Godot/Space%20shooter/MEMORY.md) | Active development roadmap and task status |
 
@@ -187,7 +184,7 @@
 
 ## 🚀 Potential Future Enhancements (Phase 4 & Beyond)
 - [x] **Boss Encounter**: Completed as the Sovereign Leviathan in Chapter 5!
-- [ ] **Shield Visual Effect**: Animated pulsating energy ring or ripple shader around the player when shield is active.
+- [x] **Shield Visual Effect**: Animated pulsating energy ring and shatter particles around the player when shield is active!
 - [ ] **Achievement System**: Unlockable skins or badges for reaching combo milestones or survival times.
 
 ---
@@ -196,5 +193,5 @@
 
 Validate codebase without opening the graphical editor:
 ```powershell
-& "C:\Users\Ansh\Downloads\Godot_v4.7.2-stable_mono_win64\Godot_v4.7.2-stable_mono_win64\Godot_v4.7.2-stable_mono_win64_console.exe" --headless --quit
+& "C:\Godot\Godot (latest)\Godot_v4.7.2-stable_win64_console.exe" --headless --quit
 ```
