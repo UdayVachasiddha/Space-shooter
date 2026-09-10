@@ -13,11 +13,18 @@
   - `Audio/space_ambient_theme.wav` [NEW]
   - `Audio/space_ambient_theme.wav.import` [NEW]
   - `Scenes/main_menu.tscn`, `Scenes/main_menu.gd`
+  - `Scenes/pause_menu.tscn`, `Scenes/pause_menu.gd`
   - `Scenes/Story/story_hud.tscn`, `Scenes/Story/story_hud.gd`
   - `Scenes/ui.tscn`, `Scenes/ui.gd`
   - `Graphics/PNG/Powerups/rapid_icon.png`, `Graphics/PNG/Powerups/spread_icon.png`
   - `Scenes/player.gd`, `Scenes/Story/story_level.gd`, `Scenes/Story/ch1_cutscene.gd`
 - **Features & Enhancements**:
+  - **In-Game Pause Menu Button & Slider Signal Wiring (`Scenes/pause_menu.tscn`, `Scenes/pause_menu.gd`)**:
+    - Fixed an issue where clicking Pause Menu buttons had no effect because the signal connections were missing in both the scene and code.
+    - Wired `ResumeBtn.pressed` to `resume_game()`, `RestartBtn.pressed` to `restart_mission()`, and `MenuBtn.pressed` to `quit_to_menu()`.
+    - Wired `VolumeSlider.value_changed` to `_on_volume_slider_value_changed()` and updated live volume percentage display.
+    - Added hover SFX connections on all buttons and slider.
+    - Added `mouse_filter = 2` (`MOUSE_FILTER_IGNORE`) on `Backdrop` (`ColorRect`) so mouse clicks pass unobstructed to all menu controls.
   - **Cinematic Sovereign Leviathan Boss Destruction Sequence (`Scenes/Story/boss_mothership.tscn`, `Scenes/Story/boss_mothership.gd`)**:
     - Replaced the brief 1.2s placeholder fadeout with an epic, multi-stage in-simulation destruction sequence:
       - **Stage 1 (Core Meltdown & Hull Jitter, 0.0s - 1.2s)**: Immediate ceasefire, collision disabled, and enemy minions/bullets wiped; dreadnought shudders with high-frequency micro-jitter while electric arc sparks pop across the armor with pitch-shifted zaps; thermal core swells with blinding HDR pulse (`Color(5.0, 0.8, 3.0)`).

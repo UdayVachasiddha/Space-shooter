@@ -155,7 +155,7 @@
 - [x] **Cinematic Post-Processing Shader (`Scenes/post_processing.gdshader`)**: Fullscreen CRT corner vignette, subtle scanlines, hit chromatic kick, 1-HP critical hull pulsing red alarm, and EMP expanding shockwave refraction.
 - [x] **Dynamic Energy Shield Overhaul (`Scenes/player.tscn`)**: Counter-rotating dual-ring energy barrier, breathing pulse, deflection flare flash, and 22-particle cyan dispersion shatter effect.
 - [x] **Laser Impact Spark FX (`Scenes/laser_hit_effect.tscn`)**: Direct-hit micro-burst sparks on meteors, enemy scouts, and boss armor.
-- [x] **In-Game Pause Menu (`Scenes/pause_menu.tscn`)**: Responsive pause overlay on `[ESC]` or `[P]` with Resume, Restart, Master Volume slider, and Main Menu navigation.
+- [x] **In-Game Pause Menu (`Scenes/pause_menu.tscn`, `Scenes/pause_menu.gd`)**: Responsive pause overlay on `[ESC]` or `[P]` with fully wired signals for Resume Flight, Restart Mission, live Master Volume slider with percentage label, hover SFX, and Abort to Main Menu navigation.
 - [x] **Audio & Visual Bug Fixes**: Fixed 4.08x music pitch in `level.tscn`, converted background music in `level.tscn` and `story_level.tscn` to non-positional `AudioStreamPlayer`, and upgraded `control.tscn` (Game Over) with animated space background.
 
 ### 25. Multi-Layered Rocket Booster & Exhaust Overhaul

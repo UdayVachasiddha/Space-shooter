@@ -38,6 +38,7 @@ mouse_filter = 2
 layout_mode = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
+mouse_filter = 2
 color = Color(0.02, 0.03, 0.07, 0.82)
 
 [node name="CenterContainer" type="CenterContainer" parent="Control" unique_id=757555710]
@@ -123,3 +124,12 @@ volume_db = -10.0
 [node name="ClickSound" type="AudioStreamPlayer" parent="." unique_id=576390597]
 stream = ExtResource("5_stj27")
 volume_db = -6.0
+
+[connection signal="mouse_entered" from="Control/CenterContainer/PanelContainer/VBoxContainer/ResumeBtn" to="." method="play_hover"]
+[connection signal="pressed" from="Control/CenterContainer/PanelContainer/VBoxContainer/ResumeBtn" to="." method="resume_game"]
+[connection signal="mouse_entered" from="Control/CenterContainer/PanelContainer/VBoxContainer/RestartBtn" to="." method="play_hover"]
+[connection signal="pressed" from="Control/CenterContainer/PanelContainer/VBoxContainer/RestartBtn" to="." method="restart_mission"]
+[connection signal="mouse_entered" from="Control/CenterContainer/PanelContainer/VBoxContainer/VolumeRow/VolumeSlider" to="." method="play_hover"]
+[connection signal="value_changed" from="Control/CenterContainer/PanelContainer/VBoxContainer/VolumeRow/VolumeSlider" to="." method="_on_volume_slider_value_changed"]
+[connection signal="mouse_entered" from="Control/CenterContainer/PanelContainer/VBoxContainer/MenuBtn" to="." method="play_hover"]
+[connection signal="pressed" from="Control/CenterContainer/PanelContainer/VBoxContainer/MenuBtn" to="." method="quit_to_menu"]

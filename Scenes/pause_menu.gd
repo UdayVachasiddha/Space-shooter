@@ -1,6 +1,9 @@
 extends CanvasLayer
 
 @onready var panel = $Control/CenterContainer/PanelContainer
+@onready var resume_btn = $Control/CenterContainer/PanelContainer/VBoxContainer/ResumeBtn
+@onready var restart_btn = $Control/CenterContainer/PanelContainer/VBoxContainer/RestartBtn
+@onready var menu_btn = $Control/CenterContainer/PanelContainer/VBoxContainer/MenuBtn
 @onready var volume_slider = $Control/CenterContainer/PanelContainer/VBoxContainer/VolumeRow/VolumeSlider
 @onready var volume_label = $Control/CenterContainer/PanelContainer/VBoxContainer/VolumeRow/VolumeValue
 @onready var hover_sound = $HoverSound
@@ -14,6 +17,28 @@ func _get_global() -> Node:
 func _ready():
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	visible = false
+	
+	if resume_btn and not resume_btn.pressed.is_connected(resume_game):
+		resume_btn.pressed.connect(resume_game)
+	if resume_btn and not resume_btn.mouse_entered.is_connected(play_hover):
+		resume_btn.mouse_entered.connect(play_hover)
+		
+	if restart_btn and not restart_btn.pressed.is_connected(restart_mission):
+		restart_btn.pressed.connect(restart_mission)
+	if restart_btn and not restart_btn.mouse_entered.is_connected(play_hover):
+		restart_btn.mouse_entered.connect(play_hover)
+		
+	if menu_btn and not menu_btn.pressed.is_connected(quit_to_menu):
+		menu_btn.pressed.connect(quit_to_menu)
+	if menu_btn and not menu_btn.mouse_entered.is_connected(play_hover):
+		menu_btn.mouse_entered.connect(play_hover)
+		
+	if volume_slider:
+		if not volume_slider.value_changed.is_connected(_on_volume_slider_value_changed):
+			volume_slider.value_changed.connect(_on_volume_slider_value_changed)
+		if not volume_slider.mouse_entered.is_connected(play_hover):
+			volume_slider.mouse_entered.connect(play_hover)
+			
 	var g = _get_global()
 	var cur_vol: float = 0.8
 	if g and "master_volume" in g:
