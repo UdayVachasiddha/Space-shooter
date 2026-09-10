@@ -182,17 +182,21 @@
   - Depleted cells: Dark charcoal wireframe cells with crimson hazard borders.
   - Punchy white hit-flash and pod micro-shake on taking damage.
 
-### 28. Space-Themed Main Menu BGM Overhaul (`Audio/space_ambient_theme.wav`)
-- [x] **Rhythmic Downtempo Space Soundtrack**: Re-synthesized the track into an 80 BPM space downtempo groove (48.0s loop, 44.1kHz stereo) eliminating the linear drone feel while preserving soothing suspense:
-  - Syncopated 808-style kick pattern (beats 1, 2.5, 3), soft atmospheric rimshot on beats 2 & 4, and 16th-note hi-hats.
-  - Plucked 16th/8th-note syncopated cyber-bassline with octave/fifth bounces following Dm9 -> Bbmaj7 -> Gm9 -> Asus4.
-  - Sidechain kick ducking on lush detuned pads for dynamic breathing movement.
-  - Melodic arpeggiator bells with dotted-8th ping-pong stereo delay.
-  - 100% seamless circular FFT convolution reverb loop with zero clicks or gaps.
-- [x] **Menu Integration & Volume Calibration**: Configured `MenuMusic` (`AudioStreamPlayer`) at balanced `-13.0 dB` on the `Master` bus with loop mode enabled, and implemented smooth audio fadeout in `Scenes/main_menu.gd` when transitioning into missions.
+### 28. Main Menu Rhythmic Space BGM & Infinite Loop Protection (`Audio/space_ambient_theme.wav`)
+- [x] **Restored Rhythmic Space BGM**: Kept the popular 80 BPM downtempo space theme (48.0s loop, 44.1kHz stereo) with deep 808 kicks, crisp rimshot on 2 & 4, 16th-note hi-hats, syncopated cyber-bass, sidechained pads, and celestial bell arpeggios.
+- [x] **Fixed Audio Playback & Infinite Loop Guarantee**:
+  - Removed faulty `loop_end = -1` sample manipulation that prematurely killed playback in Godot.
+  - Configured `volume_db = -12.0 dB` and connected `finished.connect(play)` across `Scenes/main_menu.gd`, `Scenes/level.gd`, and `Scenes/Story/story_level.gd` so menu music and extended gameplay/boss sessions loop continuously and never stop.
 
 ### 29. Campaign Pacing: Chapter 1 Powerup Exclusion (`Scenes/Story/story_level.gd`)
 - [x] **Story Canon Alignment**: Restricted tactical powerup drops to Chapter 2 and above (`chapter_index >= 2`). In Chapter 1 (Epoch 001 - Maiden Flight), Cole faces the dense orbital meteor barrage with standard starfighter weapons alone. In Chapter 2 (Epoch 042), Dr. Reyes and A.R.I.A. deploy the 5 tactical subroutines (Rapid, Spread, Shield, Bomb, Repair) as combat reinforcements, making the gameplay perfectly match the story briefings.
+
+### 30. Sovereign Leviathan Cinematic Boss Destruction Sequence (`Scenes/Story/boss_mothership.gd`)
+- [x] **Multi-Stage In-Simulation Destruction**: Replaced the brief 1.2s placeholder fadeout with an epic 4-stage catastrophe sequence:
+  - **Stage 1**: Ceasefire & minion wipe; intense hull jitter, electric arc sparks (`laser_hit_effect`) with pitch-shifted zaps; thermal core hyper-critical pulsating bloom.
+  - **Stage 2**: Heavy wing ruptures; left and right wings shear off with explosive bursts, tumbling and drifting outward into space; turret platform explosions with 0.35x slow-motion bullet-time punch.
+  - **Stage 3**: Core supernova implosion and cataclysmic detonation with vector EMP shockwave refraction (`PostProcessingOverlay`), deep bass boom (`sfx_lose.ogg`), and shattering hull fragment dispersal.
+  - **Stage 4**: Wreckage dissolves into holographic green matrix code and digital glitch static before cleanly emitting `boss_defeated` to advance to the Chapter 5 epilogue.
 
 ---
 

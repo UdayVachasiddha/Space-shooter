@@ -66,6 +66,8 @@ func _ready():
 	hud._set_health(health)
 	
 	if music:
+		if not music.finished.is_connected(music.play):
+			music.finished.connect(music.play)
 		music.play()
 		
 	# Connect dialogue signals to lock and unlock player controls

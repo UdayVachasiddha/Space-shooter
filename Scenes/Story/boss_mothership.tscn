@@ -7,6 +7,7 @@
 [ext_resource type="AudioStream" uid="uid://h4dc8ll1rkkw" path="res://Audio/sfx_zap.ogg" id="5_zap"]
 [ext_resource type="AudioStream" uid="uid://c4axgf2hi0ali" path="res://Audio/sfx_laser1.ogg" id="6_laser"]
 [ext_resource type="AudioStream" uid="uid://d2xbajprqd2hf" path="res://Audio/sfx_shieldDown.ogg" id="7_hit"]
+[ext_resource type="AudioStream" uid="uid://c2lbsuerfuj7" path="res://Audio/sfx_lose.ogg" id="8_boom"]
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_boss"]
 radius = 65.0
@@ -64,6 +65,10 @@ volume_db = 1.0
 [node name="HitSound" type="AudioStreamPlayer2D" parent="."]
 stream = ExtResource("7_hit")
 volume_db = -3.0
+
+[node name="BoomSound" type="AudioStreamPlayer2D" parent="."]
+stream = ExtResource("8_boom")
+volume_db = 5.0
 
 [node name="DebrisParticles" type="CPUParticles2D" parent="."]
 emitting = false

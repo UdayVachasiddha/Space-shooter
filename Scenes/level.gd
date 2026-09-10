@@ -23,6 +23,8 @@ const COMBO_TIMEOUT: float = 1.6
 func _ready():
 	Engine.time_scale = 1.0
 	get_tree().call_group('ui', '_set_health', health)
+	if not $Music.finished.is_connected($Music.play):
+		$Music.finished.connect($Music.play)
 	$Music.play()
 
 func _process(delta):

@@ -42,10 +42,13 @@ func _ready():
 	Engine.time_scale = 1.0
 	Global.load_story_progress()
 	
-	# Start Main Menu BGM
-	if menu_music and not menu_music.playing:
-		menu_music.volume_db = -13.0
-		menu_music.play()
+	# Start Main Menu BGM with continuous loop fallback
+	if menu_music:
+		menu_music.volume_db = -12.0
+		if not menu_music.finished.is_connected(menu_music.play):
+			menu_music.finished.connect(menu_music.play)
+		if not menu_music.playing:
+			menu_music.play()
 	
 	# Load current settings into UI
 	volume_slider.value = Global.master_volume * 100.0

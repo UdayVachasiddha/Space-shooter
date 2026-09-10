@@ -18,17 +18,18 @@
   - `Graphics/PNG/Powerups/rapid_icon.png`, `Graphics/PNG/Powerups/spread_icon.png`
   - `Scenes/player.gd`, `Scenes/Story/story_level.gd`, `Scenes/Story/ch1_cutscene.gd`
 - **Features & Enhancements**:
-  - **Rhythmic Downtempo Space-Themed Main Menu BGM (`Audio/space_ambient_theme.wav`)**:
-    - Transformed the static linear drone into an evocative 80 BPM rhythmic space downtempo track (48.0s seamless loop, 44.1kHz 16-bit PCM stereo):
-      - **Syncopated Drum Groove**: Deep 808-style kick pattern (beats 1, 2.5, 3), soft atmospheric rimshot on beats 2 & 4, and 16th-note velocity-accented hi-hats/shakers providing organic rhythmic momentum.
-      - **Pulsing Cyber-Bassline**: Plucked 16th/8th-note syncopated bassline with octave and fifth bounces following chord roots (Dm9 -> Bbmaj7 -> Gm9 -> Asus4).
-      - **Sidechained Space Pads**: Warm multi-oscillator detuned pads with dynamic sidechain ducking on kick hits, giving the harmony a breathing, rhythmic pulse.
-      - **Celestial Arpeggiator**: Melodic bell plucks with dotted-8th ping-pong stereo delay creating spatial depth.
-      - **Seamless Circular Loop**: Rendered with circular FFT convolution reverb and mathematically aligned 16-bar boundaries for 100% clickless, gapless looping.
-    - Added `MenuMusic` (`AudioStreamPlayer`) to `Scenes/main_menu.tscn` configured on the `Master` bus with loop mode enabled (`edit/loop_mode = 1`).
-    - Calibrated playback volume to `-13.0 dB` in both `main_menu.tscn` and `main_menu.gd` for a comfortable, soothing listening level that sits cleanly behind UI button hover/click sound effects.
-    - Implemented cinematic audio fadeout in `Scenes/main_menu.gd` on launching missions into Story or Arcade mode.
-    - Converted menu UI sound effects (`HoverSound`, `ClickSound`) to non-positional `AudioStreamPlayer` for clean, centered stereo playback.
+  - **Cinematic Sovereign Leviathan Boss Destruction Sequence (`Scenes/Story/boss_mothership.tscn`, `Scenes/Story/boss_mothership.gd`)**:
+    - Replaced the brief 1.2s placeholder fadeout with an epic, multi-stage in-simulation destruction sequence:
+      - **Stage 1 (Core Meltdown & Hull Jitter, 0.0s - 1.2s)**: Immediate ceasefire, collision disabled, and enemy minions/bullets wiped; dreadnought shudders with high-frequency micro-jitter while electric arc sparks pop across the armor with pitch-shifted zaps; thermal core swells with blinding HDR pulse (`Color(5.0, 0.8, 3.0)`).
+      - **Stage 2 (Cascading Wing Detonations & Ruptures, 1.2s - 2.6s)**: Heavy explosive charges detonate along the wings; left and right wings shear off sequentially, tumbling and drifting away into deep space with rotation and burning trails; turret batteries explode with 0.35x slow-motion bullet-time punch.
+      - **Stage 3 (Core Supernova & Full EMP Shockwave, 2.6s - 3.8s)**: Thermal core implodes and detonates in a blinding supernova whiteout; triggers expanding vector EMP shockwave refraction via `PostProcessingOverlay.trigger_emp_shockwave()`, sub-bass detonation boom (`BoomSound`), and 80-particle debris dispersion as the central hull shatters.
+      - **Stage 4 (Digital Simulation Breakdown, 3.8s - 4.6s)**: Dreadnought wreckage dissolves into holographic green matrix code and digital glitch static before cleanly emitting `boss_defeated` to advance to the Chapter 5 epilogue.
+  - **Main Menu Rhythmic Space BGM & Continuous Loop Protection (`Audio/space_ambient_theme.wav`, `main_menu.gd`, `level.gd`, `story_level.gd`)**:
+    - Restored the 80 BPM rhythmic space downtempo theme (48.0s seamless loop, 44.1kHz stereo) featuring punchy 808-style kicks, crisp atmospheric rimshot on beats 2 & 4, 16th-note hi-hats, syncopated cyber-bassline, sidechained space pads, and celestial bell arpeggios.
+    - **Fixed Main Menu Audio Playback**:
+      - Removed the problematic `loop_end = -1` sample offset modification which was causing the engine to prematurely kill the audio stream upon entering the menu.
+      - Fixed `Scenes/main_menu.gd` to cleanly set `volume_db = -12.0 dB`, connect `menu_music.finished` to `menu_music.play()`, and guarantee immediate playback on launch and scene return.
+      - Added `finished.connect(music.play)` loop handlers to `Scenes/level.gd` and `Scenes/Story/story_level.gd` so gameplay and boss fight music never cuts out during extended sessions.
   - **Top Panel Streamlining & Screen Unblocking (`story_hud.tscn`, `story_hud.gd`)**:
     - Reduced the bulky 108px high top center panel down to an ultra-compact 34px slim header docked at `y = 4`, reclaiming over 74 pixels of vertical combat visibility.
     - Switched panel styling to glassmorphic translucent dark tint (`bg_color.a = 0.35`), ensuring meteors and enemy starfighters entering the top of the viewport are 100% visible immediately.
