@@ -41,6 +41,9 @@ const CHAPTERS = {
 		"title": "GROUNDHOG ORBIT",
 		"epoch": "EPOCH 001",
 		"subtitle": "The Maiden Flight",
+		"sector": "GRID 01-A // LOW EARTH ORBIT",
+		"threat": "CLASS-1 KINETIC METEOR BARRAGE",
+		"intel": "Focus on thruster evasion and kinetic deflection. Hostile combat craft offline.",
 		"objective": "Survive the meteor barrage & calibrate thruster vectors",
 		"target_score": 600,
 		"intro": [
@@ -58,6 +61,9 @@ const CHAPTERS = {
 		"title": "PHANTOM TRAJECTORIES",
 		"epoch": "EPOCH 042",
 		"subtitle": "The Glitched Déjà Vu",
+		"sector": "GRID 03-D // STRATOSPHERIC PERIMETER",
+		"threat": "CLASS-2 HUNTER-KILLER SCOUTS",
+		"intel": "Recommended Arsenal: Rapid Fire and Dimensional Scatter for rapid target acquisition.",
 		"objective": "Collect weapon subroutines & break the alien hunter-killer perimeter",
 		"target_score": 1000,
 		"intro": [
@@ -79,6 +85,9 @@ const CHAPTERS = {
 		"title": "THE FLATLINE REVELATION",
 		"epoch": "EPOCH 210",
 		"subtitle": "The Unbroken Truth",
+		"sector": "GRID 05-M // ORBITAL MIDPOINT",
+		"threat": "CLASS-3 HEAVY ESCORT SWARM",
+		"intel": "Recommended Arsenal: Void Harmonic Shield and Singularity Bomb for cluster clearing.",
 		"objective": "Fight through the vanguard blockade to the orbital midpoint",
 		"target_score": 1500,
 		"intro": [
@@ -112,6 +121,9 @@ const CHAPTERS = {
 		"title": "THE SOVEREIGN PERIMETER",
 		"epoch": "EPOCH 950",
 		"subtitle": "The Awakened Will",
+		"sector": "GRID 07-Ω // DEEP VOID PERIMETER",
+		"threat": "CLASS-4 DREADNOUGHT VANGUARD",
+		"intel": "Heavy forward laser arrays. Recommended Arsenal: Dimensional Scatter & Void Harmonic Shield.",
 		"objective": "Shatter the automated dreadnought vanguard surrounding the Mothership",
 		"target_score": 2000,
 		"intro": [
@@ -131,6 +143,9 @@ const CHAPTERS = {
 		"title": "THE CONVERGENCE VECTOR",
 		"epoch": "EPOCH 1000",
 		"subtitle": "Showdown with the Sovereign Dreadnought",
+		"sector": "GRID 09-CORE // MOTHERSHIP APEX",
+		"threat": "CLASS-5 EXTINCTION (SOVEREIGN LEVIATHAN)",
+		"intel": "Target vulnerable exhaust vents. Combine Singularity Charges with high-velocity evasive loops.",
 		"objective": "Destroy the Sovereign Leviathan simulation & export the winning vector to the real world",
 		"target_score": 3500,
 		"intro": [

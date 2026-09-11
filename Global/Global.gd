@@ -49,12 +49,6 @@ const FONTS: Dictionary = {
 		"vibe": "Humanist Military Comms",
 		"path": "res://Graphics/Fonts/trebuchet_ms.ttf"
 	},
-	"kenney": {
-		"id": "kenney",
-		"name": "Kenney Future",
-		"vibe": "Retro 80s Polygon Vector",
-		"path": "res://Graphics/Fonts/kenney_future.ttf"
-	},
 	"garamond": {
 		"id": "garamond",
 		"name": "Garamond",
@@ -228,6 +222,8 @@ func load_settings():
 		master_volume = config.get_value("Settings", "master_volume", 0.8)
 		is_fullscreen = config.get_value("Settings", "fullscreen", false)
 		current_font_id = config.get_value("Settings", "font_id", "agency")
+		if not FONTS.has(current_font_id):
+			current_font_id = "agency"
 		current_theme_color_id = config.get_value("Settings", "theme_color_id", "cyan")
 
 func apply_settings():
