@@ -198,6 +198,11 @@
   - **Stage 3**: Core supernova implosion and cataclysmic detonation with vector EMP shockwave refraction (`PostProcessingOverlay`), deep bass boom (`sfx_lose.ogg`), and shattering hull fragment dispersal.
   - **Stage 4**: Wreckage dissolves into holographic green matrix code and digital glitch static before cleanly emitting `boss_defeated` to advance to the Chapter 5 epilogue.
 
+### 31. Fullscreen Display Scaling & UID Collision Repair (`project.godot`, `main_menu.gd`, `story_hud.tscn`, `ui.tscn`)
+- [x] **Responsive Display Stretch Settings**: Configured `window/stretch/mode = "canvas_items"` and `window/stretch/aspect = "keep"` in `project.godot`. Eliminates the unrendered grey void, aspect distortion, and out-of-bounds meteor drops when running the game in fullscreen on 1080p, 1440p, or 4K monitors.
+- [x] **Main Menu Ship Dynamic Centering**: Centered `ShipPreview` dynamically on `get_viewport_rect().size.x * 0.5` in `Scenes/main_menu.gd`.
+- [x] **Player Life Icon UID Collision Fix**: Restored `uid://cvdlr12rha0sb` for `playerLife1_red.png` in `Scenes/ui.tscn` and `Scenes/Story/story_hud.tscn`, restoring proper starfighter life icons instead of micro-portraits of Cole Vance.
+
 ---
 
 ## 📂 Currently Active / Working Files

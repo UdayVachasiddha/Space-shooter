@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://Scenes/ui.gd" id="1_k6eth"]
 [ext_resource type="FontFile" uid="uid://f08gmc54tocy" path="res://Graphics/Bonus/kenvector_future.ttf" id="2_font"]
 [ext_resource type="FontFile" uid="uid://un6s1cswag8b" path="res://Graphics/Bonus/Inter.ttf" id="3_font_inter"]
-[ext_resource type="Texture2D" uid="uid://bliwfy3cec50w" path="res://Graphics/PNG/UI/playerLife1_red.png" id="4_life"]
+[ext_resource type="Texture2D" uid="uid://cvdlr12rha0sb" path="res://Graphics/PNG/UI/playerLife1_red.png" id="4_life"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_pod"]
 content_margin_left = 12.0

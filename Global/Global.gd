@@ -87,4 +87,3 @@ func reset_story_progress():
 	config.set_value("StoryData", "max_unlocked_chapter", 1)
 	config.set_value("StoryData", "story_completed", false)
 	config.save(SAVE_PATH)
-
