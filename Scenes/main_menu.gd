@@ -32,11 +32,27 @@ var story_level_scene: PackedScene = preload("res://Scenes/Story/story_level.tsc
 	$StoryModal/Panel/VBoxContainer/ChapterList/Ch5Btn
 ]
 
+# Settings Modal nodes
+@onready var font_option_btn = $SettingsModal/Panel/VBoxContainer/FontRow/FontOptionBtn
+@onready var font_vibe_label = $SettingsModal/Panel/VBoxContainer/FontRow/FontHeader/FontVibeLabel
+@onready var font_preview_label = $SettingsModal/Panel/VBoxContainer/FontRow/FontPreviewPanel/FontPreviewLabel
+@onready var theme_option_btn = $SettingsModal/Panel/VBoxContainer/ThemeRow/ThemeOptionBtn
+@onready var theme_swatch = $SettingsModal/Panel/VBoxContainer/ThemeRow/ThemeSwatch
+
 @onready var hover_sound = $HoverSound
 @onready var click_sound = $ClickSound
 @onready var menu_music = $MenuMusic
 
 var selected_chapter: int = 1
+
+var font_keys_order: Array[String] = [
+	"agency", "bahnschrift", "consolas", "century_gothic", "impact",
+	"inter", "trebuchet", "kenney", "garamond", "times"
+]
+
+var theme_keys_order: Array[String] = [
+	"cyan", "amber", "emerald", "violet", "crimson", "titanium"
+]
 
 func _ready():
 	Engine.time_scale = 1.0
@@ -55,6 +71,16 @@ func _ready():
 	volume_label.text = str(int(volume_slider.value)) + "%"
 	_update_fullscreen_button_text()
 	_update_highscore_display()
+	
+	# Initialize typography and theme styling
+	_update_button_theme_styles()
+	_setup_settings_controls()
+	
+	Global.theme_color_changed.connect(func(_c, _id): 
+		_update_button_theme_styles()
+		_update_theme_swatch()
+	)
+	Global.font_changed.connect(func(font, font_id): _on_global_font_changed(font, font_id))
 	
 	# Gentle floating animation for the title ship
 	if has_node("ShipPreview"):
@@ -227,3 +253,140 @@ func _on_reset_score_btn_pressed():
 	Global.reset_highscore()
 	_update_highscore_display()
 	reset_confirm_label.text = "Score reset successfully!"
+
+# --- Typography & Theme Settings Engine ---
+func _setup_settings_controls():
+	if font_option_btn:
+		font_option_btn.clear()
+		var selected_f_idx = 0
+		for i in range(font_keys_order.size()):
+			var key = font_keys_order[i]
+			var info = Global.FONTS[key]
+			font_option_btn.add_item("%s" % info.name, i)
+			if key == Global.current_font_id:
+				selected_f_idx = i
+		font_option_btn.selected = selected_f_idx
+		if not font_option_btn.item_selected.is_connected(_on_font_option_selected):
+			font_option_btn.item_selected.connect(_on_font_option_selected)
+		_update_font_preview(Global.current_font_id)
+
+	if theme_option_btn:
+		theme_option_btn.clear()
+		var selected_t_idx = 0
+		for i in range(theme_keys_order.size()):
+			var key = theme_keys_order[i]
+			var info = Global.THEME_COLORS[key]
+			theme_option_btn.add_item("%s" % info.name, i)
+			if key == Global.current_theme_color_id:
+				selected_t_idx = i
+		theme_option_btn.selected = selected_t_idx
+		if not theme_option_btn.item_selected.is_connected(_on_theme_option_selected):
+			theme_option_btn.item_selected.connect(_on_theme_option_selected)
+		_update_theme_swatch()
+
+func _on_font_option_selected(idx: int):
+	play_click()
+	if idx >= 0 and idx < font_keys_order.size():
+		var key = font_keys_order[idx]
+		Global.set_global_font(key)
+		_update_font_preview(key)
+
+func _update_font_preview(font_key: String):
+	var info = Global.FONTS.get(font_key, Global.FONTS["agency"])
+	if font_vibe_label:
+		font_vibe_label.text = "[ %s ]" % info.vibe
+		font_vibe_label.modulate = Global.get_current_theme_color()
+	var f = Global.get_current_font()
+	if f and font_preview_label:
+		font_preview_label.add_theme_font_override("font", f)
+
+func _on_global_font_changed(_font: FontFile, font_id: String):
+	if font_option_btn:
+		var idx = font_keys_order.find(font_id)
+		if idx != -1 and font_option_btn.selected != idx:
+			font_option_btn.selected = idx
+	_update_font_preview(font_id)
+
+func _on_theme_option_selected(idx: int):
+	play_click()
+	if idx >= 0 and idx < theme_keys_order.size():
+		var key = theme_keys_order[idx]
+		Global.set_theme_color(key)
+		_update_theme_swatch()
+		_update_button_theme_styles()
+
+func _update_theme_swatch():
+	var col = Global.get_current_theme_color()
+	if theme_swatch:
+		theme_swatch.color = col
+	if font_vibe_label:
+		font_vibe_label.modulate = col
+
+func _update_button_theme_styles():
+	var theme_color = Global.get_current_theme_color()
+	
+	# Normal style: clean, unified obsidian glass base
+	var normal_style = StyleBoxFlat.new()
+	normal_style.bg_color = Color(0.04, 0.07, 0.13, 0.88)
+	normal_style.border_width_left = 1
+	normal_style.border_width_top = 1
+	normal_style.border_width_right = 1
+	normal_style.border_width_bottom = 1
+	normal_style.border_color = Color(0.18, 0.26, 0.4, 0.45)
+	normal_style.corner_radius_top_left = 6
+	normal_style.corner_radius_top_right = 6
+	normal_style.corner_radius_bottom_right = 6
+	normal_style.corner_radius_bottom_left = 6
+	normal_style.content_margin_left = 20
+	normal_style.content_margin_right = 20
+	normal_style.content_margin_top = 10
+	normal_style.content_margin_bottom = 10
+
+	# Hover style: minimal, crisp border in active theme color
+	var hover_style = StyleBoxFlat.new()
+	hover_style.bg_color = Color(0.07, 0.13, 0.23, 0.95)
+	hover_style.border_width_left = 1
+	hover_style.border_width_top = 1
+	hover_style.border_width_right = 1
+	hover_style.border_width_bottom = 1
+	hover_style.border_color = theme_color
+	hover_style.corner_radius_top_left = 6
+	hover_style.corner_radius_top_right = 6
+	hover_style.corner_radius_bottom_right = 6
+	hover_style.corner_radius_bottom_left = 6
+	hover_style.content_margin_left = 20
+	hover_style.content_margin_right = 20
+	hover_style.content_margin_top = 10
+	hover_style.content_margin_bottom = 10
+	hover_style.shadow_color = Color(theme_color.r, theme_color.g, theme_color.b, 0.3)
+	hover_style.shadow_size = 6
+
+	# Pressed style: solid feedback
+	var pressed_style = StyleBoxFlat.new()
+	pressed_style.bg_color = Color(0.05, 0.09, 0.17, 0.98)
+	pressed_style.border_width_left = 2
+	pressed_style.border_width_top = 2
+	pressed_style.border_width_right = 2
+	pressed_style.border_width_bottom = 2
+	pressed_style.border_color = theme_color
+	pressed_style.corner_radius_top_left = 6
+	pressed_style.corner_radius_top_right = 6
+	pressed_style.corner_radius_bottom_right = 6
+	pressed_style.corner_radius_bottom_left = 6
+	pressed_style.content_margin_left = 20
+	pressed_style.content_margin_right = 20
+	pressed_style.content_margin_top = 10
+	pressed_style.content_margin_bottom = 10
+
+	if main_buttons:
+		for btn in main_buttons.get_children():
+			if btn is Button:
+				btn.add_theme_stylebox_override("normal", normal_style)
+				btn.add_theme_stylebox_override("hover", hover_style)
+				btn.add_theme_stylebox_override("pressed", pressed_style)
+				btn.add_theme_stylebox_override("focus", hover_style)
+				btn.add_theme_color_override("font_color", Color(0.88, 0.94, 1.0, 0.95))
+				btn.add_theme_color_override("font_hover_color", Color.WHITE)
+				btn.add_theme_color_override("font_pressed_color", theme_color)
+				if not btn.mouse_entered.is_connected(play_hover):
+					btn.mouse_entered.connect(play_hover)

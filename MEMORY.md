@@ -203,6 +203,12 @@
 - [x] **Main Menu Ship Dynamic Centering**: Centered `ShipPreview` dynamically on `get_viewport_rect().size.x * 0.5` in `Scenes/main_menu.gd`.
 - [x] **Player Life Icon UID Collision Fix**: Restored `uid://cvdlr12rha0sb` for `playerLife1_red.png` in `Scenes/ui.tscn` and `Scenes/Story/story_hud.tscn`, restoring proper starfighter life icons instead of micro-portraits of Cole Vance.
 
+### 32. 10-Font Typography Engine, Dynamic Theme Customization & Obsidian Glass Buttons (`Global.gd`, `Graphics/Fonts/`, `main_menu.tscn`, `main_menu.gd`, `pause_menu.gd`)
+- [x] **Unified Obsidian Glass Button Design**: Replaced mismatched rainbow borders and mobile emojis (`🏆`, `📖`) with a clean, unified obsidian glass aesthetic (`340x48px`). In active state, buttons remain sleek and subdued; only upon mouse hover or focus do they display a crisp 1px border and glowing drop shadow in the player's active theme color. Refactored labels with tactical sci-fi typography (`✦ STORY CAMPAIGN`, `◈ ENDLESS SIMULATION`, `⚙ SYSTEM SETTINGS`, `★ RECORD ARCHIVES`, `≡ MISSION INTEL`, `✕ EXIT GAME`).
+- [x] **10-Font Typography Engine**: Bundled 10 portable `.ttf` fonts in `res://Graphics/Fonts/` including Garamond, Times New Roman, Agency FB, Bahnschrift, Consolas, Century Gothic, Impact, Inter, Trebuchet MS, and Kenney Future. All fonts load with `.import` files for universal export compatibility.
+- [x] **Dynamic Tree Font Switching & Persistence**: Updated `Global.set_global_font()` to update `ThemeDB.fallback_font`, recursively traverse active scenes with `apply_font_to_tree()`, listen on `node_added`, and persist choice to `user://save_data.cfg`.
+- [x] **Theme Accent Customizer & Live Controls**: Added 6 curated sci-fi themes (Cyber Cyan, Solar Amber, Matrix Emerald, Singularity Violet, Crimson Hazard, Titanium Ice) with live swatch preview in Settings and instant visual feedback on all button hover borders in Main Menu and Pause Menu.
+
 ---
 
 ## 📂 Currently Active / Working Files

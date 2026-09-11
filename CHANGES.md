@@ -8,6 +8,51 @@
 > 3. Also update `MEMORY.md` if the state of completed/pending tasks or active files has changed.
 > 4. **Never** omit updating this file after completing a code change.
 
+## [2026-09-11] - 10-Font Typography Engine, Dynamic Theme Color Selector & Obsidian Glass Button Redesign
+- **Files**:
+  - `Graphics/Fonts/` [NEW]:
+    - `agency_fb.ttf` + `.import` (Agency FB - Aerospace Tactical Starfighter HUD)
+    - `bahnschrift.ttf` + `.import` (Bahnschrift - Modern DIN Aerospace Geometric)
+    - `consolas.ttf` + `.import` (Consolas - Cybernetic A.R.I.A. Terminal Code)
+    - `century_gothic.ttf` + `.import` (Century Gothic - Deep-Space Minimalist)
+    - `impact.ttf` + `.import` (Impact - Heavy Combat Shmup Arcade)
+    - `inter.ttf` + `.import` (Inter - Clean Contemporary UI)
+    - `trebuchet_ms.ttf` + `.import` (Trebuchet MS - Humanist Military Comms)
+    - `kenney_future.ttf` + `.import` (Kenney Future - Retro 80s Polygon Vector)
+    - `garamond.ttf` + `.import` (Garamond - Literary & Existential Space Drama)
+    - `times_new_roman.ttf` + `.import` (Times New Roman - Classified Military Dossier)
+  - `Global/Global.gd`
+  - `Scenes/main_menu.tscn`
+  - `Scenes/main_menu.gd`
+  - `Scenes/pause_menu.gd`
+- **Features & Enhancements**:
+  - **Unified Obsidian Glass Button Design**:
+    - Replaced disparate neon outlines (cyan, green, red, plain text) and casual mobile emojis (`🏆`, `📖`) with sleek, unified Obsidian Glass button styling across all menu items.
+    - Standardized button dimensions (`340x48px`) with subtle semi-transparent dark backgrounds (`Color(0.04, 0.07, 0.13, 0.88)`) and subdued borders (`Color(0.18, 0.26, 0.4, 0.45)`).
+    - Rested buttons now look professional, uniform, and minimal.
+    - Minimal borders and glow shadows (`shadow_size = 6`) illuminate **only on hover and keyboard focus**, dynamically adopting the player's chosen theme accent color.
+    - Refactored button labels to modern military iconography: `✦ STORY CAMPAIGN`, `◈ ENDLESS SIMULATION`, `⚙ SYSTEM SETTINGS`, `★ RECORD ARCHIVES`, `≡ MISSION INTEL`, `✕ EXIT GAME`.
+  - **Global 10-Font Typography Engine**:
+    - Added bundled portable font assets inside `res://Graphics/Fonts/` with generated `.import` configurations, ensuring cross-platform export compatibility without requiring local OS font installations.
+    - Explicitly includes **Garamond** and **Times New Roman** alongside 8 aerospace and sci-fi typefaces.
+    - Extended `Global.gd` with `FONTS` dictionary containing IDs, display names, and theme vibes.
+    - Implemented `Global.set_global_font(font_id)` which updates `ThemeDB.fallback_font`, traverses active scene nodes via `apply_font_to_tree()`, and emits `font_changed(font, id)`.
+    - Hooked `get_tree().node_added` to dynamically inject the active font into newly spawned nodes, dialogue boxes, and HUD overlays.
+    - Added live font selector in `SettingsModal` complete with descriptive vibe subtitles and live preview sentence.
+    - Persistent font preference saved to `user://save_data.cfg` under `[Settings] font_id`.
+  - **Dynamic Theme Accent Color Customizer**:
+    - Extended `Global.gd` with 6 curated sci-fi accent themes:
+      - `Cyber Cyan` (`#00E5FF`) - Default Aerospace HUD
+      - `Solar Amber` (`#FFB300`) - Hazard & Stellar Flare
+      - `Matrix Emerald` (`#00E676`) - Bio-Scanner & Subsystems
+      - `Singularity Violet` (`#D500F9`) - Warp Anomaly Matrix
+      - `Crimson Hazard` (`#FF1744`) - Red Alert Combat Protocol
+      - `Titanium Ice` (`#E0F7FA`) - Monochrome Minimalist Terminal
+    - Added live Theme Selector OptionButton and color swatch in `SettingsModal`.
+    - Implemented `Global.set_theme_color(color_id)` and `theme_color_changed(color, id)` signal.
+    - Saved persistently to `user://save_data.cfg` under `[Settings] theme_color_id`.
+    - Main Menu and Pause Menu buttons and panel borders automatically re-tint their hover outlines and pressed states when the accent theme changes.
+
 ## [2026-09-11] - Fullscreen Display Stretch Mode Resolution & HUD UID Collision Fix
 - **Files**:
   - `project.godot`

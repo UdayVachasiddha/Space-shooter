@@ -200,23 +200,22 @@ grow_vertical = 0
 theme_override_constants/separation = 12
 
 [node name="StoryBtn" type="Button" parent="MainButtons" unique_id=538962491]
-custom_minimum_size = Vector2(340, 56)
+custom_minimum_size = Vector2(340, 48)
 layout_mode = 2
-theme_override_colors/font_color = Color(0.25, 0.95, 1, 1)
 theme_override_fonts/font = ExtResource("3_font")
-theme_override_font_sizes/font_size = 20
-theme_override_styles/normal = SubResource("StyleBoxFlat_story_normal")
+theme_override_font_sizes/font_size = 17
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
 theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
-text = "⚡  STORY MODE"
+text = "✦  STORY CAMPAIGN"
 
 [node name="PlayBtn" type="Button" parent="MainButtons" unique_id=1215961955]
-custom_minimum_size = Vector2(340, 52)
+custom_minimum_size = Vector2(340, 48)
 layout_mode = 2
 theme_override_fonts/font = ExtResource("3_font")
-theme_override_font_sizes/font_size = 18
-theme_override_styles/normal = SubResource("StyleBoxFlat_play_normal")
+theme_override_font_sizes/font_size = 17
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
 theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
-text = "▶  ENDLESS SIMULATION"
+text = "◈  ENDLESS SIMULATION"
 
 [node name="SettingsBtn" type="Button" parent="MainButtons" unique_id=213619895]
 custom_minimum_size = Vector2(340, 48)
@@ -225,7 +224,7 @@ theme_override_fonts/font = ExtResource("3_font")
 theme_override_font_sizes/font_size = 17
 theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
 theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
-text = "⚙  SETTINGS"
+text = "⚙  SYSTEM SETTINGS"
 
 [node name="HighScoreBtn" type="Button" parent="MainButtons" unique_id=135745033]
 custom_minimum_size = Vector2(340, 48)
@@ -234,7 +233,7 @@ theme_override_fonts/font = ExtResource("3_font")
 theme_override_font_sizes/font_size = 17
 theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
 theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
-text = "🏆  HIGH SCORE"
+text = "★  RECORD ARCHIVES"
 
 [node name="HowToPlayBtn" type="Button" parent="MainButtons" unique_id=687593005]
 custom_minimum_size = Vector2(340, 48)
@@ -243,17 +242,16 @@ theme_override_fonts/font = ExtResource("3_font")
 theme_override_font_sizes/font_size = 17
 theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
 theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
-text = "📖  HOW TO PLAY"
+text = "≡  MISSION INTEL"
 
 [node name="QuitBtn" type="Button" parent="MainButtons" unique_id=361961368]
-custom_minimum_size = Vector2(340, 44)
+custom_minimum_size = Vector2(340, 48)
 layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.45, 0.45, 1)
 theme_override_fonts/font = ExtResource("3_font")
-theme_override_font_sizes/font_size = 15
+theme_override_font_sizes/font_size = 17
 theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
 theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
-text = "Quit Game"
+text = "✕  EXIT GAME"
 
 [node name="StoryModal" type="ColorRect" parent="." unique_id=352107666]
 visible = false
@@ -449,32 +447,90 @@ grow_vertical = 2
 color = Color(0.03, 0.03, 0.07, 0.85)
 
 [node name="Panel" type="PanelContainer" parent="SettingsModal" unique_id=1837992131]
-custom_minimum_size = Vector2(460, 320)
+custom_minimum_size = Vector2(520, 480)
 layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -230.0
-offset_top = -160.0
-offset_right = 230.0
-offset_bottom = 160.0
+offset_left = -260.0
+offset_top = -240.0
+offset_right = 260.0
+offset_bottom = 240.0
 grow_horizontal = 2
 grow_vertical = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_modal")
 
 [node name="VBoxContainer" type="VBoxContainer" parent="SettingsModal/Panel" unique_id=1498679448]
 layout_mode = 2
-theme_override_constants/separation = 20
+theme_override_constants/separation = 14
 
 [node name="Title" type="Label" parent="SettingsModal/Panel/VBoxContainer" unique_id=1827420526]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.3, 0.8, 1, 1)
 theme_override_fonts/font = ExtResource("3_font")
-theme_override_font_sizes/font_size = 24
+theme_override_font_sizes/font_size = 22
 text = "SYSTEM SETTINGS"
 horizontal_alignment = 1
+
+[node name="FontRow" type="VBoxContainer" parent="SettingsModal/Panel/VBoxContainer" unique_id=1102938475]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="FontHeader" type="HBoxContainer" parent="SettingsModal/Panel/VBoxContainer/FontRow"]
+layout_mode = 2
+
+[node name="FontLabel" type="Label" parent="SettingsModal/Panel/VBoxContainer/FontRow/FontHeader"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_fonts/font = ExtResource("4_font_thin")
+theme_override_font_sizes/font_size = 14
+text = "INTERFACE TYPOGRAPHY"
+
+[node name="FontVibeLabel" type="Label" parent="SettingsModal/Panel/VBoxContainer/FontRow/FontHeader" unique_id=987123456]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.3, 0.8, 1, 0.85)
+theme_override_fonts/font = ExtResource("4_font_thin")
+theme_override_font_sizes/font_size = 12
+text = "[ Tactical Aerospace ]"
+
+[node name="FontOptionBtn" type="OptionButton" parent="SettingsModal/Panel/VBoxContainer/FontRow" unique_id=1982736450]
+custom_minimum_size = Vector2(0, 38)
+layout_mode = 2
+
+[node name="FontPreviewPanel" type="PanelContainer" parent="SettingsModal/Panel/VBoxContainer/FontRow"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_briefing")
+
+[node name="FontPreviewLabel" type="Label" parent="SettingsModal/Panel/VBoxContainer/FontRow/FontPreviewPanel" unique_id=876543219]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.85, 0.95, 1, 0.95)
+theme_override_font_sizes/font_size = 13
+text = "COLE VANCE // 100% CONVERGENCE [MACH-20]"
+horizontal_alignment = 1
+
+[node name="ThemeRow" type="HBoxContainer" parent="SettingsModal/Panel/VBoxContainer" unique_id=1627384950]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="ThemeLabel" type="Label" parent="SettingsModal/Panel/VBoxContainer/ThemeRow"]
+custom_minimum_size = Vector2(160, 0)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("4_font_thin")
+theme_override_font_sizes/font_size = 14
+text = "ACCENT THEME"
+
+[node name="ThemeOptionBtn" type="OptionButton" parent="SettingsModal/Panel/VBoxContainer/ThemeRow" unique_id=1472583690]
+layout_mode = 2
+size_flags_horizontal = 3
+custom_minimum_size = Vector2(0, 38)
+
+[node name="ThemeSwatch" type="ColorRect" parent="SettingsModal/Panel/VBoxContainer/ThemeRow" unique_id=1239874561]
+custom_minimum_size = Vector2(34, 34)
+layout_mode = 2
+size_flags_vertical = 4
+color = Color(0, 0.9, 1, 1)
 
 [node name="VolumeRow" type="HBoxContainer" parent="SettingsModal/Panel/VBoxContainer" unique_id=852765115]
 layout_mode = 2
@@ -484,7 +540,7 @@ theme_override_constants/separation = 16
 custom_minimum_size = Vector2(100, 0)
 layout_mode = 2
 theme_override_fonts/font = ExtResource("4_font_thin")
-theme_override_font_sizes/font_size = 15
+theme_override_font_sizes/font_size = 14
 text = "VOLUME"
 
 [node name="VolumeSlider" type="HSlider" parent="SettingsModal/Panel/VBoxContainer/VolumeRow" unique_id=1357643668]
@@ -503,7 +559,7 @@ text = "80%"
 horizontal_alignment = 2
 
 [node name="FullscreenBtn" type="Button" parent="SettingsModal/Panel/VBoxContainer" unique_id=1221797767]
-custom_minimum_size = Vector2(0, 44)
+custom_minimum_size = Vector2(0, 40)
 layout_mode = 2
 theme_override_fonts/font = ExtResource("3_font")
 theme_override_font_sizes/font_size = 15
@@ -512,7 +568,7 @@ theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
 text = "MODE: WINDOWED"
 
 [node name="SettingsBackBtn" type="Button" parent="SettingsModal/Panel/VBoxContainer" unique_id=743082089]
-custom_minimum_size = Vector2(0, 44)
+custom_minimum_size = Vector2(0, 40)
 layout_mode = 2
 theme_override_fonts/font = ExtResource("3_font")
 theme_override_font_sizes/font_size = 15
