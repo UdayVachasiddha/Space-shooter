@@ -8,6 +8,23 @@
 > 3. Also update `MEMORY.md` if the state of completed/pending tasks or active files has changed.
 > 4. **Never** omit updating this file after completing a code change.
 
+## [2026-09-11] - Fullscreen Display Stretch Mode Resolution & HUD UID Collision Fix
+- **Files**:
+  - `project.godot`
+  - `Scenes/main_menu.gd`
+  - `Scenes/ui.tscn`
+  - `Scenes/Story/story_hud.tscn`
+- **Fixes & Enhancements**:
+  - **Fullscreen Display Stretch Mode (`project.godot`)**:
+    - Added `window/stretch/mode="canvas_items"` and `window/stretch/aspect="keep"` under the `[display]` configuration.
+    - **Resolution Issue Resolved**: When fullscreening or resizing to 1080p, 1440p, or 4K, the game no longer leaves 2D backgrounds in a small 1280x720 box with an empty grey void on the right and bottom.
+    - Preserves the 16:9 aspect ratio across any monitor, eliminating out-of-bounds meteor spawning and stretched HUD elements.
+  - **Main Menu Ship Alignment (`Scenes/main_menu.gd`)**:
+    - Dynamically centered `ShipPreview` on `get_viewport_rect().size.x * 0.5` on ready, ensuring the floating starfighter stays locked directly beneath the title regardless of aspect ratio or window resizing.
+  - **Player Life Icon UID Collision Fix (`Scenes/ui.tscn`, `Scenes/Story/story_hud.tscn`)**:
+    - Corrected the `playerLife1_red.png` UID attribute from `uid://bliwfy3cec50w` (which collided with `cole_portrait.jpg`) to `uid://cvdlr12rha0sb`.
+    - Fixes the bug where three squished micro-portraits of Cole Vance appeared in the health pod instead of spaceship life icons.
+
 ## [2026-09-10] - Main Menu Space Ambient BGM, HUD Viewport Optimization & Healthbar UI Overhaul
 - **Files**:
   - `Audio/space_ambient_theme.wav` [NEW]

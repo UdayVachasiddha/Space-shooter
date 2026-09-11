@@ -58,6 +58,7 @@ func _ready():
 	
 	# Gentle floating animation for the title ship
 	if has_node("ShipPreview"):
+		$ShipPreview.position.x = get_viewport_rect().size.x * 0.5
 		var ship_tween = create_tween().set_loops()
 		ship_tween.tween_property($ShipPreview, "position:y", $ShipPreview.position.y - 12.0, 1.8).set_trans(Tween.TRANS_SINE)
 		ship_tween.tween_property($ShipPreview, "position:y", $ShipPreview.position.y + 12.0, 1.8).set_trans(Tween.TRANS_SINE)
