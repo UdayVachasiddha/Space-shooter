@@ -8,6 +8,42 @@
 > 3. Also update `MEMORY.md` if the state of completed/pending tasks or active files has changed.
 > 4. **Never** omit updating this file after completing a code change.
 
+## [2026-09-11] - Tactical Mission Dossier, 2-Step Story Reset Confirmation, Red Exit Glow & Typography Polish
+- **Files**:
+  - `Global/Global.gd`
+  - `Scenes/Story/story_data.gd`
+  - `Scenes/main_menu.tscn`
+  - `Scenes/main_menu.gd`
+  - `CHANGES.md`
+  - `MEMORY.md`
+- **Features & Enhancements**:
+  - **Tactical Mission Dossier Visual Hierarchy Overhaul**:
+    - Replaced the previous flat text block in `StoryModal` with a high-tech modular combat briefing dossier:
+      - **Dossier Header**: Displays clean uppercase chapter tag (`CHAPTER 01 // 05`) above prominent mission title (`OPERATION: GROUNDHOG ORBIT`).
+      - **Telemetry Grid Chips**: Three glass-morphic data chips displaying `SECTOR` (e.g. `GRID 01-A // LOW EARTH ORBIT`), `THREAT` (e.g. `CLASS-1 KINETIC METEOR BARRAGE`), and `GOAL` (e.g. `600 PTS`).
+      - **Directive Card**: Inset card with a cyan `#4DD4F3` left accent bar presenting the Primary Mission Directive.
+      - **Tactical Intel & Arsenal Card**: Inset card with an amber `#FFB72B` left accent bar presenting combat intelligence, recommended weapon subroutines, and hazard advisories.
+    - Removed cluttered and redundant status tag lines (`"STATUS: REPLAY AVAILABLE..."` / `"STATUS: ACTIVE COMBAT VECTOR..."`) and bracketed epoch telemetry (`"[ EPOCH XXX // ... ]"`) per user direction.
+  - **Emoji & Symbol Strip Down**:
+    - Stripped all decorative symbols and emojis (`✦`, `◈`, `⚙`, `★`, `≡`, `✕`, `⚡`, `◀`, `▶`, `🔒`) from main menu buttons and modals.
+    - Button labels now use crisp, minimalist military aerospace typography: `STORY CAMPAIGN`, `ENDLESS SIMULATION`, `SYSTEM SETTINGS`, `RECORD ARCHIVES`, `MISSION INTEL`, `EXIT GAME`, `LAUNCH MISSION`, `RESET STORY`, `BACK`.
+  - **Exit Game Button Red Hover Glow**:
+    - Implemented a dedicated high-visibility red alert hover state for `QuitBtn`:
+      - Border: `#FF2E40` red.
+      - Glow: Crimson shadow (`Color(1.0, 0.18, 0.25, 0.45)`, `shadow_size = 9`).
+      - Inset background: Deep wine obsidian `Color(0.16, 0.04, 0.07, 0.96)`.
+      - Text hover color: Bright White with `#FF2E40` pressed feedback.
+  - **Two-Step Story Reset Safety Confirmation**:
+    - Solved the instant accidental campaign progress wipe risk when clicking `RESET STORY`.
+    - Clicking `RESET STORY` now prompts `CONFIRM RESET?` in warning red, illuminates a helper label, and starts a 3.5-second countdown timer.
+    - Clicking a second time within 3.5 seconds safely erases campaign progress and resets to Chapter 01.
+    - If the user moves away, switches chapters, closes the modal, or lets 3.5 seconds elapse without confirming, the prompt automatically cancels safely.
+  - **Kenney Future Font Removal (Glyph Distortion Fix)**:
+    - Removed `Kenney Future` from the selectable font dictionary in `Global.gd` and `main_menu.gd` because its rounded font geometry rendered the letter 'V' identically to 'U' (e.g. `COLE UANCE`, `ADUANCE`, `SOUEREIGN`).
+    - Added automatic fallback in `Global.load_settings()` to seamlessly migrate existing user configurations away from `kenney` to `agency`.
+  - **Story Data Enrichment**:
+    - Added structured metadata (`sector`, `threat`, and `intel`) across all 5 chapters in `story_data.gd` providing tactical advice regarding powerups, enemy classes, and mothership weakpoints.
+
 ## [2026-09-11] - 10-Font Typography Engine, Dynamic Theme Color Selector & Obsidian Glass Button Redesign
 - **Files**:
   - `Graphics/Fonts/` [NEW]:
@@ -26,12 +62,13 @@
   - `Scenes/main_menu.gd`
   - `Scenes/pause_menu.gd`
 - **Features & Enhancements**:
-  - **Unified Obsidian Glass Button Design**:
-    - Replaced disparate neon outlines (cyan, green, red, plain text) and casual mobile emojis (`🏆`, `📖`) with sleek, unified Obsidian Glass button styling across all menu items.
-    - Standardized button dimensions (`340x48px`) with subtle semi-transparent dark backgrounds (`Color(0.04, 0.07, 0.13, 0.88)`) and subdued borders (`Color(0.18, 0.26, 0.4, 0.45)`).
-    - Rested buttons now look professional, uniform, and minimal.
-    - Minimal borders and glow shadows (`shadow_size = 6`) illuminate **only on hover and keyboard focus**, dynamically adopting the player's chosen theme accent color.
-    - Refactored button labels to modern military iconography: `✦ STORY CAMPAIGN`, `◈ ENDLESS SIMULATION`, `⚙ SYSTEM SETTINGS`, `★ RECORD ARCHIVES`, `≡ MISSION INTEL`, `✕ EXIT GAME`.
+  - **Obsidian Glass Button Design & Primary Mode Accents**:
+    - Primary Game Modes feature distinct, refined signature borders with subtle glowing drop shadows:
+      - **Story Campaign (`StoryBtn`)**: Signature border `#4DD4F3` (crisp cyan) with a soft outer glow (`shadow_color = Color(0.302, 0.831, 0.953, 0.28)`, `shadow_size = 5`), expanding to an intense cyan highlight on hover.
+      - **Endless Simulation (`PlayBtn`)**: Signature border `#5EAE78` (refined emerald) with a soft outer glow (`shadow_color = Color(0.369, 0.682, 0.471, 0.28)`, `shadow_size = 5`), expanding on hover.
+    - Utility & Navigation buttons (`⚙ SYSTEM SETTINGS`, `★ RECORD ARCHIVES`, `≡ MISSION INTEL`, `✕ EXIT GAME`) share a clean, unified obsidian glass base (`Color(0.04, 0.07, 0.13, 0.88)` with subtle `Color(0.18, 0.26, 0.4, 0.45)` border), dynamically illuminating with the user's chosen Theme Accent color on hover.
+    - Standardized button dimensions (`340x48px`) across all menu items.
+    - Removed mobile emojis (`🏆`, `📖`) and replaced with tactical aerospace symbols: `✦ STORY CAMPAIGN`, `◈ ENDLESS SIMULATION`, `⚙ SYSTEM SETTINGS`, `★ RECORD ARCHIVES`, `≡ MISSION INTEL`, `✕ EXIT GAME`.
   - **Global 10-Font Typography Engine**:
     - Added bundled portable font assets inside `res://Graphics/Fonts/` with generated `.import` configurations, ensuring cross-platform export compatibility without requiring local OS font installations.
     - Explicitly includes **Garamond** and **Times New Roman** alongside 8 aerospace and sci-fi typefaces.

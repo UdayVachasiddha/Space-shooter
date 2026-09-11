@@ -18,11 +18,15 @@ var story_level_scene: PackedScene = preload("res://Scenes/Story/story_level.tsc
 @onready var reset_confirm_label = $HighScoreModal/Panel/VBoxContainer/ResetConfirmLabel
 
 # Story Modal nodes
-@onready var story_ch_title = $StoryModal/Panel/VBoxContainer/BriefingPanel/MarginContainer/VBoxContainer/ChTitle
-@onready var story_ch_epoch = $StoryModal/Panel/VBoxContainer/BriefingPanel/MarginContainer/VBoxContainer/ChEpoch
-@onready var story_ch_obj = $StoryModal/Panel/VBoxContainer/BriefingPanel/MarginContainer/VBoxContainer/ChObjective
-@onready var story_ch_status = $StoryModal/Panel/VBoxContainer/BriefingPanel/MarginContainer/VBoxContainer/ChStatus
+@onready var story_ch_tag = $StoryModal/Panel/VBoxContainer/BriefingPanel/MarginContainer/VBoxContainer/DossierHeader/ChNumberBadge
+@onready var story_ch_title = $StoryModal/Panel/VBoxContainer/BriefingPanel/MarginContainer/VBoxContainer/DossierHeader/ChTitle
+@onready var story_ch_sector = $StoryModal/Panel/VBoxContainer/BriefingPanel/MarginContainer/VBoxContainer/TelemetryRow/SectorChip/SectorLabel
+@onready var story_ch_threat = $StoryModal/Panel/VBoxContainer/BriefingPanel/MarginContainer/VBoxContainer/TelemetryRow/ThreatChip/ThreatLabel
+@onready var story_ch_target = $StoryModal/Panel/VBoxContainer/BriefingPanel/MarginContainer/VBoxContainer/TelemetryRow/ScoreChip/ScoreLabel
+@onready var story_ch_obj = $StoryModal/Panel/VBoxContainer/BriefingPanel/MarginContainer/VBoxContainer/DirectiveCard/Margin/DirectiveVBox/ChObjective
+@onready var story_ch_intel = $StoryModal/Panel/VBoxContainer/BriefingPanel/MarginContainer/VBoxContainer/IntelCard/Margin/IntelVBox/ChIntel
 @onready var story_launch_btn = $StoryModal/Panel/VBoxContainer/ActionRow/LaunchBtn
+@onready var story_reset_btn = $StoryModal/Panel/VBoxContainer/ActionRow/ResetBtn
 @onready var story_reset_label = $StoryModal/Panel/VBoxContainer/ResetLabel
 @onready var ch_buttons = [
 	$StoryModal/Panel/VBoxContainer/ChapterList/Ch1Btn,
@@ -44,10 +48,12 @@ var story_level_scene: PackedScene = preload("res://Scenes/Story/story_level.tsc
 @onready var menu_music = $MenuMusic
 
 var selected_chapter: int = 1
+var reset_confirm_pending: bool = false
+var reset_confirm_timer: float = 0.0
 
 var font_keys_order: Array[String] = [
 	"agency", "bahnschrift", "consolas", "century_gothic", "impact",
-	"inter", "trebuchet", "kenney", "garamond", "times"
+	"inter", "trebuchet", "garamond", "times"
 ]
 
 var theme_keys_order: Array[String] = [
@@ -106,9 +112,16 @@ func _transition_to_scene(scene: PackedScene):
 		await fade.finished
 	get_tree().change_scene_to_packed(scene)
 
+func _process(delta):
+	if reset_confirm_pending:
+		reset_confirm_timer -= delta
+		if reset_confirm_timer <= 0.0:
+			_cancel_reset_confirmation()
+
 # --- Main Buttons ---
 func _on_story_btn_pressed():
 	play_click()
+	_cancel_reset_confirmation()
 	story_reset_label.text = ""
 	selected_chapter = clampi(Global.max_unlocked_chapter, 1, 5)
 	_update_story_ui()
@@ -140,45 +153,49 @@ func _on_quit_btn_pressed():
 # --- Story Modal Functionality ---
 func _select_chapter(idx: int):
 	play_click()
+	_cancel_reset_confirmation()
 	selected_chapter = idx
 	_update_story_ui()
 
 func _update_story_ui():
 	var data = StoryData.CHAPTERS.get(selected_chapter, StoryData.CHAPTERS[1])
-	story_ch_title.text = "CHAPTER %d: %s" % [selected_chapter, data.title]
-	story_ch_epoch.text = "[ %s // %s ]" % [data.epoch, data.subtitle]
-	story_ch_obj.text = "MISSION OBJECTIVE:\n• %s" % data.objective
+	if story_ch_tag:
+		story_ch_tag.text = "CHAPTER 0%d // 05" % selected_chapter
+	if story_ch_title:
+		story_ch_title.text = "OPERATION: %s" % data.title
+	if story_ch_sector:
+		story_ch_sector.text = "SECTOR: %s" % data.get("sector", "GRID 01-A")
+	if story_ch_threat:
+		story_ch_threat.text = "THREAT: %s" % data.get("threat", "STANDARD HAZARDS")
+	if story_ch_target:
+		story_ch_target.text = "GOAL: %s PTS" % str(data.get("target_score", 1000))
+	if story_ch_obj:
+		story_ch_obj.text = data.objective
+	if story_ch_intel:
+		story_ch_intel.text = data.get("intel", "Calibrate thrusters and maintain evasive vectors.")
 	
 	var is_unlocked = selected_chapter <= Global.max_unlocked_chapter
 	if is_unlocked:
 		story_launch_btn.disabled = false
-		story_launch_btn.text = "⚡  LAUNCH %s" % data.epoch
-		if selected_chapter < Global.max_unlocked_chapter or Global.story_completed:
-			story_ch_status.text = "STATUS: REPLAY AVAILABLE (PREVIOUSLY CONVERGED)"
-			story_ch_status.modulate = Color(0.3, 1.0, 0.5)
-		else:
-			story_ch_status.text = "STATUS: ACTIVE COMBAT VECTOR // READY FOR FLIGHT"
-			story_ch_status.modulate = Color(0.2, 0.85, 1.0)
+		story_launch_btn.text = "LAUNCH MISSION"
 	else:
 		story_launch_btn.disabled = true
-		story_launch_btn.text = "🔒  EPOCH RESTRICTED"
-		story_ch_status.text = "STATUS: LOCKED // ACHIEVE CONVERGENCE IN PREVIOUS EPOCH"
-		story_ch_status.modulate = Color(1.0, 0.4, 0.4)
+		story_launch_btn.text = "MISSION LOCKED"
 		
-	# Update chapter button visuals
+	# Update chapter button visuals (clean text, no emojis/icons)
 	for i in range(ch_buttons.size()):
 		var btn = ch_buttons[i]
 		var ch_num = i + 1
 		var btn_unlocked = ch_num <= Global.max_unlocked_chapter
 		if ch_num == selected_chapter:
-			btn.text = "▶ CH %d" % ch_num
-			btn.modulate = Color(0.3, 1.0, 1.0)
+			btn.text = "CH 0%d" % ch_num
+			btn.modulate = Color(0.3, 0.9, 1.0)
 		elif btn_unlocked:
-			btn.text = "CH %d" % ch_num
-			btn.modulate = Color(1.0, 1.0, 1.0)
+			btn.text = "CH 0%d" % ch_num
+			btn.modulate = Color(0.85, 0.92, 1.0)
 		else:
-			btn.text = "🔒 %d" % ch_num
-			btn.modulate = Color(0.5, 0.5, 0.6, 0.6)
+			btn.text = "LOCKED"
+			btn.modulate = Color(0.4, 0.45, 0.55, 0.5)
 
 func _on_launch_epoch_pressed():
 	play_click()
@@ -188,12 +205,34 @@ func _on_launch_epoch_pressed():
 
 func _on_reset_story_pressed():
 	play_click()
-	Global.reset_story_progress()
-	selected_chapter = 1
-	_update_story_ui()
-	story_reset_label.text = "Story progress reset to Epoch 001."
+	if not reset_confirm_pending:
+		reset_confirm_pending = true
+		reset_confirm_timer = 3.5
+		story_reset_btn.text = "CONFIRM RESET?"
+		story_reset_btn.add_theme_color_override("font_color", Color(1.0, 0.25, 0.25))
+		story_reset_label.text = "Click again within 3 seconds to erase story progress."
+		story_reset_label.modulate = Color(1.0, 0.75, 0.2)
+	else:
+		reset_confirm_pending = false
+		Global.reset_story_progress()
+		selected_chapter = 1
+		_update_story_ui()
+		story_reset_btn.text = "RESET STORY"
+		story_reset_btn.remove_theme_color_override("font_color")
+		story_reset_label.text = "Story progress reset to Chapter 01."
+		story_reset_label.modulate = Color(0.4, 0.95, 0.5)
+
+func _cancel_reset_confirmation():
+	if reset_confirm_pending:
+		reset_confirm_pending = false
+		if story_reset_btn:
+			story_reset_btn.text = "RESET STORY"
+			story_reset_btn.remove_theme_color_override("font_color")
+		if story_reset_label:
+			story_reset_label.text = ""
 
 func _on_story_back_pressed():
+	_cancel_reset_confirmation()
 	_close_modal(story_modal)
 
 func _on_ch1_pressed(): _select_chapter(1)
@@ -325,7 +364,7 @@ func _update_theme_swatch():
 func _update_button_theme_styles():
 	var theme_color = Global.get_current_theme_color()
 	
-	# Normal style: clean, unified obsidian glass base
+	# Normal style: clean, unified obsidian glass base for utility buttons
 	var normal_style = StyleBoxFlat.new()
 	normal_style.bg_color = Color(0.04, 0.07, 0.13, 0.88)
 	normal_style.border_width_left = 1
@@ -378,15 +417,184 @@ func _update_button_theme_styles():
 	pressed_style.content_margin_top = 10
 	pressed_style.content_margin_bottom = 10
 
+	# --- Story Campaign Button (#4DD4F3 with subtle glow) ---
+	var story_color = Color("4dd4f3")
+	var story_normal = StyleBoxFlat.new()
+	story_normal.bg_color = Color(0.04, 0.08, 0.16, 0.90)
+	story_normal.border_width_left = 1
+	story_normal.border_width_top = 1
+	story_normal.border_width_right = 1
+	story_normal.border_width_bottom = 1
+	story_normal.border_color = story_color
+	story_normal.corner_radius_top_left = 6
+	story_normal.corner_radius_top_right = 6
+	story_normal.corner_radius_bottom_right = 6
+	story_normal.corner_radius_bottom_left = 6
+	story_normal.content_margin_left = 20
+	story_normal.content_margin_right = 20
+	story_normal.content_margin_top = 10
+	story_normal.content_margin_bottom = 10
+	story_normal.shadow_color = Color(story_color.r, story_color.g, story_color.b, 0.28)
+	story_normal.shadow_size = 5
+
+	var story_hover = StyleBoxFlat.new()
+	story_hover.bg_color = Color(0.06, 0.13, 0.24, 0.96)
+	story_hover.border_width_left = 2
+	story_hover.border_width_top = 2
+	story_hover.border_width_right = 2
+	story_hover.border_width_bottom = 2
+	story_hover.border_color = story_color
+	story_hover.corner_radius_top_left = 6
+	story_hover.corner_radius_top_right = 6
+	story_hover.corner_radius_bottom_right = 6
+	story_hover.corner_radius_bottom_left = 6
+	story_hover.content_margin_left = 20
+	story_hover.content_margin_right = 20
+	story_hover.content_margin_top = 10
+	story_hover.content_margin_bottom = 10
+	story_hover.shadow_color = Color(story_color.r, story_color.g, story_color.b, 0.5)
+	story_hover.shadow_size = 9
+
+	var story_pressed = StyleBoxFlat.new()
+	story_pressed.bg_color = Color(0.03, 0.07, 0.14, 0.98)
+	story_pressed.border_width_left = 2
+	story_pressed.border_width_top = 2
+	story_pressed.border_width_right = 2
+	story_pressed.border_width_bottom = 2
+	story_pressed.border_color = Color.WHITE
+	story_pressed.corner_radius_top_left = 6
+	story_pressed.corner_radius_top_right = 6
+	story_pressed.corner_radius_bottom_right = 6
+	story_pressed.corner_radius_bottom_left = 6
+	story_pressed.content_margin_left = 20
+	story_pressed.content_margin_right = 20
+	story_pressed.content_margin_top = 10
+	story_pressed.content_margin_bottom = 10
+
+	# --- Endless Simulation Button (#5EAE78 with subtle glow) ---
+	var endless_color = Color("5eae78")
+	var endless_normal = StyleBoxFlat.new()
+	endless_normal.bg_color = Color(0.04, 0.09, 0.07, 0.90)
+	endless_normal.border_width_left = 1
+	endless_normal.border_width_top = 1
+	endless_normal.border_width_right = 1
+	endless_normal.border_width_bottom = 1
+	endless_normal.border_color = endless_color
+	endless_normal.corner_radius_top_left = 6
+	endless_normal.corner_radius_top_right = 6
+	endless_normal.corner_radius_bottom_right = 6
+	endless_normal.corner_radius_bottom_left = 6
+	endless_normal.content_margin_left = 20
+	endless_normal.content_margin_right = 20
+	endless_normal.content_margin_top = 10
+	endless_normal.content_margin_bottom = 10
+	endless_normal.shadow_color = Color(endless_color.r, endless_color.g, endless_color.b, 0.28)
+	endless_normal.shadow_size = 5
+
+	var endless_hover = StyleBoxFlat.new()
+	endless_hover.bg_color = Color(0.06, 0.16, 0.11, 0.96)
+	endless_hover.border_width_left = 2
+	endless_hover.border_width_top = 2
+	endless_hover.border_width_right = 2
+	endless_hover.border_width_bottom = 2
+	endless_hover.border_color = endless_color
+	endless_hover.corner_radius_top_left = 6
+	endless_hover.corner_radius_top_right = 6
+	endless_hover.corner_radius_bottom_right = 6
+	endless_hover.corner_radius_bottom_left = 6
+	endless_hover.content_margin_left = 20
+	endless_hover.content_margin_right = 20
+	endless_hover.content_margin_top = 10
+	endless_hover.content_margin_bottom = 10
+	endless_hover.shadow_color = Color(endless_color.r, endless_color.g, endless_color.b, 0.5)
+	endless_hover.shadow_size = 9
+
+	var endless_pressed = StyleBoxFlat.new()
+	endless_pressed.bg_color = Color(0.03, 0.08, 0.05, 0.98)
+	endless_pressed.border_width_left = 2
+	endless_pressed.border_width_top = 2
+	endless_pressed.border_width_right = 2
+	endless_pressed.border_width_bottom = 2
+	endless_pressed.border_color = Color.WHITE
+	endless_pressed.corner_radius_top_left = 6
+	endless_pressed.corner_radius_top_right = 6
+	endless_pressed.corner_radius_bottom_right = 6
+	endless_pressed.corner_radius_bottom_left = 6
+	endless_pressed.content_margin_left = 20
+	endless_pressed.content_margin_right = 20
+	endless_pressed.content_margin_top = 10
+	endless_pressed.content_margin_bottom = 10
+
+	# --- Exit Game Button (#FF2E40 red border glow on hover/focus) ---
+	var quit_color = Color("ff2e40")
+	var quit_hover = StyleBoxFlat.new()
+	quit_hover.bg_color = Color(0.16, 0.04, 0.07, 0.96)
+	quit_hover.border_width_left = 2
+	quit_hover.border_width_top = 2
+	quit_hover.border_width_right = 2
+	quit_hover.border_width_bottom = 2
+	quit_hover.border_color = quit_color
+	quit_hover.corner_radius_top_left = 6
+	quit_hover.corner_radius_top_right = 6
+	quit_hover.corner_radius_bottom_right = 6
+	quit_hover.corner_radius_bottom_left = 6
+	quit_hover.content_margin_left = 20
+	quit_hover.content_margin_right = 20
+	quit_hover.content_margin_top = 10
+	quit_hover.content_margin_bottom = 10
+	quit_hover.shadow_color = Color(1.0, 0.18, 0.25, 0.45)
+	quit_hover.shadow_size = 9
+
+	var quit_pressed = StyleBoxFlat.new()
+	quit_pressed.bg_color = Color(0.10, 0.02, 0.03, 0.98)
+	quit_pressed.border_width_left = 2
+	quit_pressed.border_width_top = 2
+	quit_pressed.border_width_right = 2
+	quit_pressed.border_width_bottom = 2
+	quit_pressed.border_color = Color.WHITE
+	quit_pressed.corner_radius_top_left = 6
+	quit_pressed.corner_radius_top_right = 6
+	quit_pressed.corner_radius_bottom_right = 6
+	quit_pressed.corner_radius_bottom_left = 6
+	quit_pressed.content_margin_left = 20
+	quit_pressed.content_margin_right = 20
+	quit_pressed.content_margin_top = 10
+	quit_pressed.content_margin_bottom = 10
+
 	if main_buttons:
 		for btn in main_buttons.get_children():
 			if btn is Button:
-				btn.add_theme_stylebox_override("normal", normal_style)
-				btn.add_theme_stylebox_override("hover", hover_style)
-				btn.add_theme_stylebox_override("pressed", pressed_style)
-				btn.add_theme_stylebox_override("focus", hover_style)
-				btn.add_theme_color_override("font_color", Color(0.88, 0.94, 1.0, 0.95))
-				btn.add_theme_color_override("font_hover_color", Color.WHITE)
-				btn.add_theme_color_override("font_pressed_color", theme_color)
+				if btn.name == "StoryBtn":
+					btn.add_theme_stylebox_override("normal", story_normal)
+					btn.add_theme_stylebox_override("hover", story_hover)
+					btn.add_theme_stylebox_override("pressed", story_pressed)
+					btn.add_theme_stylebox_override("focus", story_hover)
+					btn.add_theme_color_override("font_color", Color(0.92, 0.97, 1.0, 1.0))
+					btn.add_theme_color_override("font_hover_color", Color.WHITE)
+					btn.add_theme_color_override("font_pressed_color", story_color)
+				elif btn.name == "PlayBtn":
+					btn.add_theme_stylebox_override("normal", endless_normal)
+					btn.add_theme_stylebox_override("hover", endless_hover)
+					btn.add_theme_stylebox_override("pressed", endless_pressed)
+					btn.add_theme_stylebox_override("focus", endless_hover)
+					btn.add_theme_color_override("font_color", Color(0.92, 1.0, 0.94, 1.0))
+					btn.add_theme_color_override("font_hover_color", Color.WHITE)
+					btn.add_theme_color_override("font_pressed_color", endless_color)
+				elif btn.name == "QuitBtn":
+					btn.add_theme_stylebox_override("normal", normal_style)
+					btn.add_theme_stylebox_override("hover", quit_hover)
+					btn.add_theme_stylebox_override("pressed", quit_pressed)
+					btn.add_theme_stylebox_override("focus", quit_hover)
+					btn.add_theme_color_override("font_color", Color(0.95, 0.85, 0.85, 0.95))
+					btn.add_theme_color_override("font_hover_color", Color.WHITE)
+					btn.add_theme_color_override("font_pressed_color", quit_color)
+				else:
+					btn.add_theme_stylebox_override("normal", normal_style)
+					btn.add_theme_stylebox_override("hover", hover_style)
+					btn.add_theme_stylebox_override("pressed", pressed_style)
+					btn.add_theme_stylebox_override("focus", hover_style)
+					btn.add_theme_color_override("font_color", Color(0.88, 0.94, 1.0, 0.95))
+					btn.add_theme_color_override("font_hover_color", Color.WHITE)
+					btn.add_theme_color_override("font_pressed_color", theme_color)
 				if not btn.mouse_entered.is_connected(play_hover):
 					btn.mouse_entered.connect(play_hover)

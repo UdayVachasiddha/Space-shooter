@@ -13,52 +13,56 @@
 [ext_resource type="AudioStream" uid="uid://3lepomlhs2ug" path="res://Audio/space_ambient_theme.wav" id="11_menu_music"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_story_normal"]
-content_margin_left = 24.0
-content_margin_top = 12.0
-content_margin_right = 24.0
-content_margin_bottom = 12.0
-bg_color = Color(0.1, 0.28, 0.45, 0.95)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.2, 0.9, 1, 0.9)
-corner_radius_top_left = 8
-corner_radius_top_right = 8
-corner_radius_bottom_right = 8
-corner_radius_bottom_left = 8
+content_margin_left = 20.0
+content_margin_top = 10.0
+content_margin_right = 20.0
+content_margin_bottom = 10.0
+bg_color = Color(0.04, 0.08, 0.16, 0.9)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.302, 0.831, 0.953, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+shadow_color = Color(0.302, 0.831, 0.953, 0.28)
+shadow_size = 5
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_hover"]
 content_margin_left = 20.0
 content_margin_top = 10.0
 content_margin_right = 20.0
 content_margin_bottom = 10.0
-bg_color = Color(0.2, 0.28, 0.48, 0.95)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.4, 0.8, 1, 0.9)
-corner_radius_top_left = 8
-corner_radius_top_right = 8
-corner_radius_bottom_right = 8
-corner_radius_bottom_left = 8
+bg_color = Color(0.07, 0.13, 0.23, 0.95)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0, 0.9, 1, 0.8)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_play_normal"]
-content_margin_left = 24.0
-content_margin_top = 12.0
-content_margin_right = 24.0
-content_margin_bottom = 12.0
-bg_color = Color(0.15, 0.4, 0.25, 0.9)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.3, 0.9, 0.45, 0.8)
-corner_radius_top_left = 8
-corner_radius_top_right = 8
-corner_radius_bottom_right = 8
-corner_radius_bottom_left = 8
+content_margin_left = 20.0
+content_margin_top = 10.0
+content_margin_right = 20.0
+content_margin_bottom = 10.0
+bg_color = Color(0.04, 0.09, 0.07, 0.9)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.369, 0.682, 0.471, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+shadow_color = Color(0.369, 0.682, 0.471, 0.28)
+shadow_size = 5
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_normal"]
 content_margin_left = 20.0
@@ -108,6 +112,54 @@ corner_radius_top_left = 8
 corner_radius_top_right = 8
 corner_radius_bottom_right = 8
 corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_directive_card"]
+content_margin_left = 16.0
+content_margin_top = 10.0
+content_margin_right = 16.0
+content_margin_bottom = 10.0
+bg_color = Color(0.04, 0.08, 0.15, 0.85)
+border_width_left = 3
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.302, 0.831, 0.953, 0.8)
+corner_radius_top_left = 4
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_intel_card"]
+content_margin_left = 16.0
+content_margin_top = 10.0
+content_margin_right = 16.0
+content_margin_bottom = 10.0
+bg_color = Color(0.06, 0.08, 0.12, 0.85)
+border_width_left = 3
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(1, 0.72, 0.1, 0.8)
+corner_radius_top_left = 4
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_telemetry_chip"]
+content_margin_left = 12.0
+content_margin_top = 6.0
+content_margin_right = 12.0
+content_margin_bottom = 6.0
+bg_color = Color(0.03, 0.06, 0.11, 0.9)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.2, 0.35, 0.55, 0.5)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
 
 [node name="MainMenu" type="Control" unique_id=460368775]
 layout_mode = 3
@@ -204,18 +256,18 @@ custom_minimum_size = Vector2(340, 48)
 layout_mode = 2
 theme_override_fonts/font = ExtResource("3_font")
 theme_override_font_sizes/font_size = 17
-theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
+theme_override_styles/normal = SubResource("StyleBoxFlat_story_normal")
 theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
-text = "✦  STORY CAMPAIGN"
+text = "STORY CAMPAIGN"
 
 [node name="PlayBtn" type="Button" parent="MainButtons" unique_id=1215961955]
 custom_minimum_size = Vector2(340, 48)
 layout_mode = 2
 theme_override_fonts/font = ExtResource("3_font")
 theme_override_font_sizes/font_size = 17
-theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
+theme_override_styles/normal = SubResource("StyleBoxFlat_play_normal")
 theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
-text = "◈  ENDLESS SIMULATION"
+text = "ENDLESS SIMULATION"
 
 [node name="SettingsBtn" type="Button" parent="MainButtons" unique_id=213619895]
 custom_minimum_size = Vector2(340, 48)
@@ -224,7 +276,7 @@ theme_override_fonts/font = ExtResource("3_font")
 theme_override_font_sizes/font_size = 17
 theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
 theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
-text = "⚙  SYSTEM SETTINGS"
+text = "SYSTEM SETTINGS"
 
 [node name="HighScoreBtn" type="Button" parent="MainButtons" unique_id=135745033]
 custom_minimum_size = Vector2(340, 48)
@@ -233,7 +285,7 @@ theme_override_fonts/font = ExtResource("3_font")
 theme_override_font_sizes/font_size = 17
 theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
 theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
-text = "★  RECORD ARCHIVES"
+text = "RECORD ARCHIVES"
 
 [node name="HowToPlayBtn" type="Button" parent="MainButtons" unique_id=687593005]
 custom_minimum_size = Vector2(340, 48)
@@ -242,7 +294,7 @@ theme_override_fonts/font = ExtResource("3_font")
 theme_override_font_sizes/font_size = 17
 theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
 theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
-text = "≡  MISSION INTEL"
+text = "MISSION INTEL"
 
 [node name="QuitBtn" type="Button" parent="MainButtons" unique_id=361961368]
 custom_minimum_size = Vector2(340, 48)
@@ -251,7 +303,7 @@ theme_override_fonts/font = ExtResource("3_font")
 theme_override_font_sizes/font_size = 17
 theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
 theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
-text = "✕  EXIT GAME"
+text = "EXIT GAME"
 
 [node name="StoryModal" type="ColorRect" parent="." unique_id=352107666]
 visible = false
@@ -314,7 +366,7 @@ theme_override_fonts/font = ExtResource("3_font")
 theme_override_font_sizes/font_size = 13
 theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
 theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
-text = "CH 1"
+text = "CH 01"
 
 [node name="Ch2Btn" type="Button" parent="StoryModal/Panel/VBoxContainer/ChapterList" unique_id=113419098]
 custom_minimum_size = Vector2(130, 42)
@@ -323,7 +375,7 @@ theme_override_fonts/font = ExtResource("3_font")
 theme_override_font_sizes/font_size = 13
 theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
 theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
-text = "CH 2"
+text = "CH 02"
 
 [node name="Ch3Btn" type="Button" parent="StoryModal/Panel/VBoxContainer/ChapterList" unique_id=1374376939]
 custom_minimum_size = Vector2(130, 42)
@@ -332,7 +384,7 @@ theme_override_fonts/font = ExtResource("3_font")
 theme_override_font_sizes/font_size = 13
 theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
 theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
-text = "CH 3"
+text = "CH 03"
 
 [node name="Ch4Btn" type="Button" parent="StoryModal/Panel/VBoxContainer/ChapterList" unique_id=2030944417]
 custom_minimum_size = Vector2(130, 42)
@@ -341,7 +393,7 @@ theme_override_fonts/font = ExtResource("3_font")
 theme_override_font_sizes/font_size = 13
 theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
 theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
-text = "CH 4"
+text = "CH 04"
 
 [node name="Ch5Btn" type="Button" parent="StoryModal/Panel/VBoxContainer/ChapterList" unique_id=1762475765]
 custom_minimum_size = Vector2(130, 42)
@@ -350,7 +402,7 @@ theme_override_fonts/font = ExtResource("3_font")
 theme_override_font_sizes/font_size = 13
 theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
 theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
-text = "CH 5"
+text = "CH 05"
 
 [node name="BriefingPanel" type="PanelContainer" parent="StoryModal/Panel/VBoxContainer" unique_id=1549549333]
 layout_mode = 2
@@ -362,38 +414,120 @@ layout_mode = 2
 
 [node name="VBoxContainer" type="VBoxContainer" parent="StoryModal/Panel/VBoxContainer/BriefingPanel/MarginContainer" unique_id=1937951757]
 layout_mode = 2
-theme_override_constants/separation = 8
+theme_override_constants/separation = 10
 
-[node name="ChTitle" type="Label" parent="StoryModal/Panel/VBoxContainer/BriefingPanel/MarginContainer/VBoxContainer" unique_id=1303642116]
+[node name="DossierHeader" type="VBoxContainer" parent="StoryModal/Panel/VBoxContainer/BriefingPanel/MarginContainer/VBoxContainer"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.3, 0.85, 1, 1)
+theme_override_constants/separation = 2
+
+[node name="ChNumberBadge" type="Label" parent="StoryModal/Panel/VBoxContainer/BriefingPanel/MarginContainer/VBoxContainer/DossierHeader" unique_id=1303642118]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.3, 0.85, 1, 0.85)
+theme_override_fonts/font = ExtResource("8_font_inter")
+theme_override_font_sizes/font_size = 11
+text = "CHAPTER 01 // 05"
+
+[node name="ChTitle" type="Label" parent="StoryModal/Panel/VBoxContainer/BriefingPanel/MarginContainer/VBoxContainer/DossierHeader" unique_id=1303642116]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9, 0.96, 1, 1)
 theme_override_fonts/font = ExtResource("3_font")
 theme_override_font_sizes/font_size = 18
-text = "CHAPTER 1: THE MAIDEN FLIGHT"
+text = "OPERATION: GROUNDHOG ORBIT"
 
-[node name="ChEpoch" type="Label" parent="StoryModal/Panel/VBoxContainer/BriefingPanel/MarginContainer/VBoxContainer" unique_id=769566788]
+[node name="TelemetryRow" type="HBoxContainer" parent="StoryModal/Panel/VBoxContainer/BriefingPanel/MarginContainer/VBoxContainer"]
 layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.85, 0.3, 0.9)
-theme_override_fonts/font = ExtResource("8_font_inter")
-theme_override_font_sizes/font_size = 13
-text = "[ EPOCH 001 // The Simulated Void ]"
+theme_override_constants/separation = 8
 
-[node name="ChObjective" type="Label" parent="StoryModal/Panel/VBoxContainer/BriefingPanel/MarginContainer/VBoxContainer" unique_id=294583168]
-custom_minimum_size = Vector2(0, 60)
+[node name="SectorChip" type="PanelContainer" parent="StoryModal/Panel/VBoxContainer/BriefingPanel/MarginContainer/VBoxContainer/TelemetryRow"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.88, 0.94, 1, 0.95)
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_telemetry_chip")
+
+[node name="SectorLabel" type="Label" parent="StoryModal/Panel/VBoxContainer/BriefingPanel/MarginContainer/VBoxContainer/TelemetryRow/SectorChip" unique_id=769566789]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.75, 0.88, 1, 0.9)
 theme_override_fonts/font = ExtResource("8_font_inter")
-theme_override_font_sizes/font_size = 15
-text = "MISSION OBJECTIVE:
-• Dodge kinetic hazards and calibrate flight vectors"
+theme_override_font_sizes/font_size = 11
+text = "SECTOR: GRID 01-A"
+clip_text = true
+
+[node name="ThreatChip" type="PanelContainer" parent="StoryModal/Panel/VBoxContainer/BriefingPanel/MarginContainer/VBoxContainer/TelemetryRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_telemetry_chip")
+
+[node name="ThreatLabel" type="Label" parent="StoryModal/Panel/VBoxContainer/BriefingPanel/MarginContainer/VBoxContainer/TelemetryRow/ThreatChip" unique_id=769566790]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.5, 0.4, 0.95)
+theme_override_fonts/font = ExtResource("8_font_inter")
+theme_override_font_sizes/font_size = 11
+text = "THREAT: CLASS-1 BARRAGE"
+clip_text = true
+
+[node name="ScoreChip" type="PanelContainer" parent="StoryModal/Panel/VBoxContainer/BriefingPanel/MarginContainer/VBoxContainer/TelemetryRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_telemetry_chip")
+
+[node name="ScoreLabel" type="Label" parent="StoryModal/Panel/VBoxContainer/BriefingPanel/MarginContainer/VBoxContainer/TelemetryRow/ScoreChip" unique_id=769566791]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.3, 1, 0.6, 0.95)
+theme_override_fonts/font = ExtResource("8_font_inter")
+theme_override_font_sizes/font_size = 11
+text = "GOAL: 600 PTS"
+clip_text = true
+
+[node name="DirectiveCard" type="PanelContainer" parent="StoryModal/Panel/VBoxContainer/BriefingPanel/MarginContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_directive_card")
+
+[node name="Margin" type="MarginContainer" parent="StoryModal/Panel/VBoxContainer/BriefingPanel/MarginContainer/VBoxContainer/DirectiveCard"]
+layout_mode = 2
+
+[node name="DirectiveVBox" type="VBoxContainer" parent="StoryModal/Panel/VBoxContainer/BriefingPanel/MarginContainer/VBoxContainer/DirectiveCard/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="DirectiveHeader" type="Label" parent="StoryModal/Panel/VBoxContainer/BriefingPanel/MarginContainer/VBoxContainer/DirectiveCard/Margin/DirectiveVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.302, 0.831, 0.953, 1)
+theme_override_fonts/font = ExtResource("8_font_inter")
+theme_override_font_sizes/font_size = 11
+text = "PRIMARY MISSION DIRECTIVE"
+
+[node name="ChObjective" type="Label" parent="StoryModal/Panel/VBoxContainer/BriefingPanel/MarginContainer/VBoxContainer/DirectiveCard/Margin/DirectiveVBox" unique_id=294583168]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.92, 0.96, 1, 1)
+theme_override_fonts/font = ExtResource("8_font_inter")
+theme_override_font_sizes/font_size = 14
+text = "Survive the meteor barrage & calibrate thruster vectors"
 autowrap_mode = 3
 
-[node name="ChStatus" type="Label" parent="StoryModal/Panel/VBoxContainer/BriefingPanel/MarginContainer/VBoxContainer" unique_id=2131691755]
+[node name="IntelCard" type="PanelContainer" parent="StoryModal/Panel/VBoxContainer/BriefingPanel/MarginContainer/VBoxContainer"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.3, 1, 0.5, 1)
-theme_override_fonts/font = ExtResource("3_font")
-theme_override_font_sizes/font_size = 12
-text = "STATUS: ACTIVE COMBAT VECTOR // READY FOR FLIGHT"
+theme_override_styles/panel = SubResource("StyleBoxFlat_intel_card")
+
+[node name="Margin" type="MarginContainer" parent="StoryModal/Panel/VBoxContainer/BriefingPanel/MarginContainer/VBoxContainer/IntelCard"]
+layout_mode = 2
+
+[node name="IntelVBox" type="VBoxContainer" parent="StoryModal/Panel/VBoxContainer/BriefingPanel/MarginContainer/VBoxContainer/IntelCard/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="IntelHeader" type="Label" parent="StoryModal/Panel/VBoxContainer/BriefingPanel/MarginContainer/VBoxContainer/IntelCard/Margin/IntelVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.72, 0.1, 1)
+theme_override_fonts/font = ExtResource("8_font_inter")
+theme_override_font_sizes/font_size = 11
+text = "TACTICAL INTEL & RECOMMENDED ARSENAL"
+
+[node name="ChIntel" type="Label" parent="StoryModal/Panel/VBoxContainer/BriefingPanel/MarginContainer/VBoxContainer/IntelCard/Margin/IntelVBox" unique_id=2131691756]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.85, 0.9, 0.95, 0.9)
+theme_override_fonts/font = ExtResource("8_font_inter")
+theme_override_font_sizes/font_size = 13
+text = "Focus on thruster evasion and kinetic deflection. Hostile combat craft offline."
+autowrap_mode = 3
 
 [node name="ResetLabel" type="Label" parent="StoryModal/Panel/VBoxContainer" unique_id=1863347729]
 custom_minimum_size = Vector2(0, 18)
@@ -415,7 +549,7 @@ theme_override_fonts/font = ExtResource("3_font")
 theme_override_font_sizes/font_size = 15
 theme_override_styles/normal = SubResource("StyleBoxFlat_story_normal")
 theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
-text = "⚡  LAUNCH EPOCH"
+text = "LAUNCH MISSION"
 
 [node name="ResetBtn" type="Button" parent="StoryModal/Panel/VBoxContainer/ActionRow" unique_id=1899983355]
 custom_minimum_size = Vector2(180, 48)
@@ -434,7 +568,7 @@ theme_override_fonts/font = ExtResource("3_font")
 theme_override_font_sizes/font_size = 14
 theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
 theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
-text = "◀  BACK"
+text = "BACK"
 
 [node name="SettingsModal" type="ColorRect" parent="." unique_id=1549560789]
 visible = false

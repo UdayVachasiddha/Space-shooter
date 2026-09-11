@@ -203,11 +203,19 @@
 - [x] **Main Menu Ship Dynamic Centering**: Centered `ShipPreview` dynamically on `get_viewport_rect().size.x * 0.5` in `Scenes/main_menu.gd`.
 - [x] **Player Life Icon UID Collision Fix**: Restored `uid://cvdlr12rha0sb` for `playerLife1_red.png` in `Scenes/ui.tscn` and `Scenes/Story/story_hud.tscn`, restoring proper starfighter life icons instead of micro-portraits of Cole Vance.
 
-### 32. 10-Font Typography Engine, Dynamic Theme Customization & Obsidian Glass Buttons (`Global.gd`, `Graphics/Fonts/`, `main_menu.tscn`, `main_menu.gd`, `pause_menu.gd`)
-- [x] **Unified Obsidian Glass Button Design**: Replaced mismatched rainbow borders and mobile emojis (`🏆`, `📖`) with a clean, unified obsidian glass aesthetic (`340x48px`). In active state, buttons remain sleek and subdued; only upon mouse hover or focus do they display a crisp 1px border and glowing drop shadow in the player's active theme color. Refactored labels with tactical sci-fi typography (`✦ STORY CAMPAIGN`, `◈ ENDLESS SIMULATION`, `⚙ SYSTEM SETTINGS`, `★ RECORD ARCHIVES`, `≡ MISSION INTEL`, `✕ EXIT GAME`).
+- [x] **Obsidian Glass Button Design & Primary Mode Accents**: Replaced mobile emojis (`🏆`, `📖`) and mismatched amateur styling with a clean obsidian glass aesthetic (`340x48px`). Primary game modes feature signature 1px borders with subtle glowing drop shadows: **Story Campaign** in `#4DD4F3` (crisp cyan) and **Endless Simulation** in `#5EAE78` (emerald green). Utility buttons illuminate in the active theme accent color on hover.
 - [x] **10-Font Typography Engine**: Bundled 10 portable `.ttf` fonts in `res://Graphics/Fonts/` including Garamond, Times New Roman, Agency FB, Bahnschrift, Consolas, Century Gothic, Impact, Inter, Trebuchet MS, and Kenney Future. All fonts load with `.import` files for universal export compatibility.
 - [x] **Dynamic Tree Font Switching & Persistence**: Updated `Global.set_global_font()` to update `ThemeDB.fallback_font`, recursively traverse active scenes with `apply_font_to_tree()`, listen on `node_added`, and persist choice to `user://save_data.cfg`.
 - [x] **Theme Accent Customizer & Live Controls**: Added 6 curated sci-fi themes (Cyber Cyan, Solar Amber, Matrix Emerald, Singularity Violet, Crimson Hazard, Titanium Ice) with live swatch preview in Settings and instant visual feedback on all button hover borders in Main Menu and Pause Menu.
+
+### 32. Tactical Mission Dossier, 2-Step Reset Safety, Red Exit Glow & Typography Polish
+- [x] **Tactical Mission Dossier Hierarchy**: Replaced flat text briefings with a structured layout featuring a Dossier Header (`CHAPTER 01 // 05` + `OPERATION: ...`), Telemetry Grid Chips (`SECTOR`, `THREAT`, `GOAL`), Directive Inset Card (cyan `#4DD4F3` accent), and Tactical Intel Inset Card (amber `#FFB72B` accent).
+- [x] **Clutter Elimination**: Stripped cluttered status tag lines (`"STATUS: REPLAY AVAILABLE..."`) and bracketed epoch telemetry (`"[ EPOCH XXX // ... ]"`).
+- [x] **Strict No-Emoji / No-Icon Cleanliness**: Removed all decorative symbols (`✦`, `◈`, `⚙`, `★`, `≡`, `✕`, `⚡`, `◀`, `▶`, `🔒`) across main buttons and modals in favor of sleek military aerospace typography.
+- [x] **Exit Game Red Alert Hover Glow**: Configured `QuitBtn` with wine-red plate, `#FF2E40` red border, and glowing crimson drop shadow (`Color(1.0, 0.18, 0.25, 0.45)`, `shadow_size = 9`).
+- [x] **Two-Step Story Reset Confirmation**: Implemented `CONFIRM RESET?` prompt with 3.5s countdown window and auto-reversion to prevent accidental campaign erasure.
+- [x] **Kenney Future Font Deprecation**: Removed Kenney Future from the font options to eliminate the 'V' rendering as 'U' letterform distortion. Added fallback to `agency` in `Global.load_settings()`.
+- [x] **Story Data Enrichment**: Added `sector`, `threat`, and `intel` metadata across all chapters in `story_data.gd`.
 
 ---
 
