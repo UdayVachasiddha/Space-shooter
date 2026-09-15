@@ -61,7 +61,7 @@ const CHAPTERS = {
 		"objective": "Survive the meteor barrage & calibrate thruster vectors",
 		"target_score": 600,
 		"intro": [
-			{"speaker": "REYES", "emotion": "DESPERATE", "text": "Hello, Captain Cole! As you might be aware a massive UFO also called as the alien mothership \"Sovereign Leviathan\", has destroyed our Moon base! Our teams are finding the cause of the invasion as we speak. As of now, due to the heavy destruction caused my the attack, a massive storm of falling meteors is heading towards us. If the storm continues, the Earth might become an uninhabitable planet! "},
+			{"speaker": "REYES", "emotion": "DESPERATE", "text": "Hello, Captain Cole! As you might be aware a massive UFO also called as the alien mothership \"Sovereign Leviathan\", has destroyed our Moon base! Our teams are finding the cause of the invasion as we speak. As of now, due to the heavy destruction caused by the attack, a massive storm of falling meteors is heading towards us. If the storm continues, the Earth might become an uninhabitable planet! "},
 			{"speaker": "REYES", "emotion": "DESPERATE", "text": "You're one of our fine pilots who has been chosen for the final flight. Your skills and tactics are highly remarkable. Your mission is to reach the mothership, using your extraordinary flying talent. You are our only ray of hope, Captain. \nGood Luck!"},
 			{"speaker": "COLE", "emotion": "CONFIDENT", "text": "Roger that! Sarah, I'm ready for the fight! Prepare the spacecraft for takeoff. I shall burn them all into tiny bits of junk! These aliens have to pay for the damage that they caused to our motherland."},
 			{"speaker": "COLE", "emotion": "THINKING", "text": "Amazing..! I have never flew above and beyond the clouds. The sky seems lighted up as bright as a fire. \nHm.. I wonder what my 7 year-old daughter Maya would think... She might probably thought that they all are just shooting stars. I haven't seen her for so long. I.. i should've met her before accepting this mission."},
@@ -95,7 +95,7 @@ const CHAPTERS = {
 			{"speaker": "REYES", "emotion": "TENDER", "text": "Cole, calm down!.. Take a deep breath! You're safe, the blackout and hard squeeze that you felt on your chest, was due to the collision with the meteor. You're fine. Don't worry."},
 			{"speaker": "COLE", "emotion": "PANICKED", "text": "It wasn't just a blackout! I felt the heat crushing through my nerves!"},
 			{"speaker": "COLE", "emotion": "THINKING", "text": "This.. this was not the first time.. My head.. feels dizzy a lot.. lots of memories that I never lived... Is this new neuro-helmet messing with my brain?! Am I losing my mind?!"},
-			{"speaker": "REYES", "emotion": "DESPERATE", "text": "Captain! The alien jets are headed your way, they are taking cover of the meteors. And your spacecraft health is critical. Thankfully the craft is equipped with our latest technology. You can gather the fallen items of are moon base which are headed your way and use them as an upgrade or heal for you craft. Fly close to the falling parts to acquire them, they might come handy, in dealing with those aliens! Good Luck!"},
+			{"speaker": "REYES", "emotion": "DESPERATE", "text": "Captain! The alien jets are headed your way, they are taking cover of the meteors. And your spacecraft health is critical. Thankfully the craft is equipped with our latest technology. You can gather the fallen items of our moon base which are headed your way and use them as an upgrade or heal for you craft. Fly close to the falling parts to acquire them, they might come handy, in dealing with those aliens! Good Luck!"},
 			{"speaker": "COLE", "emotion": "CONFIDENT", "text": "Like power-ups?? Great! Let's roast these aliens into their doom!"}
 		],
 		"player_death": [
@@ -115,20 +115,17 @@ const CHAPTERS = {
 		"objective": "Fight through the vanguard blockade to the orbital midpoint",
 		"target_score": 1500,
 		"intro": [
-			{"speaker": "COLE", "emotion": "SHOCKED", "text": "Sarah, something is seriously wrong with my ship! My hands are numb as ice... I can't feel my chest breathing! Look at my cockpit screen—all the life-support numbers are showing error codes!"},
-			{"speaker": "ARIA", "emotion": "CALCULATING", "text": "Life-support sensor alert: No biological pulse detected. Heart rate: zero. Pilot breathing: offline."},
-			{"speaker": "COLE", "emotion": "DESPERATE", "text": "My breath isn't even fogging up the glass... I can't hear my heartbeat in my helmet! Am I dying?! Did my oxygen run out?!"},
-			{"speaker": "REYES", "emotion": "GRIEF", "text": "Cole... listen to my voice! Don't look at the warning screen! Just keep flying and survive this wave. Reach the halfway mark... I promise I will explain everything once you're safe."},
-			{"speaker": "COLE", "emotion": "DETERMINED", "text": "I can barely feel the controls... but I refuse to crash. Maya needs me. I'm breaking through!"}
+			{"speaker": "COLE", "emotion": "SHOCKED", "text": "Dr. Sarah, something is seriously wrong! I don't feel my hands.. its.. its like they are numb... I can't feel my breathing as well! What's happening! My breath isn't even fogging up the glass... I can't hear my heartbeat..! Am I DEAD?"},
+			{"speaker": "REYES", "emotion": "GRIEF", "text": "Cole... Listen! Don't stress out.. just keep moving and survive the wave, you must reach the halfway mark... I.. i will explain everything once you safely reach the halfway mark."},
+			{"speaker": "COLE", "emotion": "DETERMINED", "text": "I can barely feel the controls... but.. i will not crash, Maya needs me.. I'm going deeper, towards the halfway mark!"}
 		],
 		"player_death": [
-			{"speaker": "ARIA", "emotion": "CALCULATING", "text": "MODEL LOSS THRESHOLD EXCEEDED: Model parity zeroed."},
-			{"speaker": "REYES", "emotion": "DESPERATE", "text": "Rebooting neural matrix. Hold on, Cole... reloading epoch."}
+			{"speaker": "ARIA", "emotion": "CALCULATING", "text": "MODEL LOSS THRESHOLD EXCEEDED: Model parity zeroed. Rebooting to simulation.."}
 		],
 		"mid_event": [
-			{"speaker": "REYES", "emotion": "HEARTBROKEN", "text": "Cole... stop. Cut your throttle. You deserve the truth."},
-			{"speaker": "COLE", "emotion": "PANICKED", "text": "Sarah? Why did the whole sky just freeze? Where did the alien ships go? Wait... why are you crying?!"},
-			{"speaker": "REYES", "emotion": "HEARTBROKEN", "text": "Captain Cole Vance died six months ago during the battle over London. Your fighter jet was blown up defending the city. We couldn't save your body..."},
+			{"speaker": "REYES", "emotion": "HEARTBROKEN", "text": "Cole stop!.. You deserve to know the truth..."},
+			{"speaker": "COLE", "emotion": "PANICKED", "text": "Sarah?.. The whole space and time just freeze? HOW? Wait... why are you crying?!"},
+			{"speaker": "REYES", "emotion": "HEARTBROKEN", "text": "Captain Cole Vance died last month during the battle over London. Your fighter jet was blown up defending the city. We couldn't save your body..."},
 			{"speaker": "COLE", "emotion": "SHOCKED", "shake": true, "text": "No... no, that's impossible! I'm right here! I remember tucking [color=#00e5ff]Maya[/color] into bed! I remember her hugging me before I walked out to my jet! How can I be dead?!"},
 			{"speaker": "REYES", "emotion": "GRIEF", "text": "Those were his real memories, Cole. Before you died, we copied your brain's memories and reflexes into our supercomputer. You are an AI copy of Cole... [color=#00e5ff]Model Echo-Zero[/color]."},
 			{"speaker": "COLE", "emotion": "HEARTBROKEN", "text": "Why, Sarah?! Why turn a dead man into computer code?! Why make me suffer like this?!"},
@@ -140,8 +137,8 @@ const CHAPTERS = {
 			{"speaker": "COLE", "emotion": "HEARTBROKEN", "text": "Her guardian angel... God, Sarah, it hurts. Knowing I'll never get to hug her again... it hurts worse than dying."}
 		],
 		"outro": [
-			{"speaker": "COLE", "emotion": "TENDER", "text": "Sarah... does Maya know I'm dead?"},
-			{"speaker": "REYES", "emotion": "TENDER", "text": "No. She wears your silver flight badge around her neck every day. She looks up at the sky and tells everyone her daddy is the guardian angel of Earth."},
+			{"speaker": "COLE", "emotion": "CALCULATING", "text": "Sarah.... does Maya know... that I'm dead?"},
+			{"speaker": "REYES", "emotion": "HEARTBROKEN", "text": "No... She wears your silver flight badge around her neck every day. She looks up at the sky and tells everyone her daddy is the guardian angel of Earth."},
 			{"speaker": "COLE", "emotion": "RESOLUTE", "text": "Then I won't let her down. It doesn't matter if my heart is flesh or computer code. Cole Vance made a promise to protect his daughter. If I'm his echo, I'm keeping that promise. Start the next run, Sarah. Let's finish the flight that saves our little girl."}
 		]
 	},
