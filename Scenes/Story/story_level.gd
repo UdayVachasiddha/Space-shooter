@@ -87,6 +87,9 @@ func _ready():
 	# Pause spawners during pre-flight briefing
 	_pause_spawners()
 	
+	# Temporary Dialogue Simulation Overlay (ignored when file deleted or mode 0)
+	_setup_debug_simulation_overlay()
+	
 	# Start Intro Briefing Dialogue
 	var intro_lines = chapter_data.get("intro", [])
 	if intro_lines.size() > 0:
@@ -94,6 +97,14 @@ func _ready():
 		dialogue_box.dialogue_finished.connect(_on_intro_finished, CONNECT_ONE_SHOT)
 	else:
 		_start_gameplay()
+
+func _setup_debug_simulation_overlay() -> void:
+	if ResourceLoader.exists("res://Scenes/Story/story_debug_overlay.gd"):
+		var script = load("res://Scenes/Story/story_debug_overlay.gd")
+		if script:
+			var overlay = script.new()
+			add_child(overlay)
+			overlay.setup(self, dialogue_box)
 
 func _on_intro_finished():
 	_start_gameplay()
@@ -149,12 +160,14 @@ func _check_chapter_completion():
 	_pause_spawners()
 	_clear_all_hazards()
 	
+	if player and player.has_method("activate_shield"):
+		player.activate_shield()
+	
+	# Chapter 1 Asteroid Hit Cutscene
 	if chapter_index == 1:
 		_play_chapter_1_comet_cutscene()
 		return
 		
-	player.activate_shield()
-	
 	# Play Outro Dialogue & Transition
 	var outro_lines = chapter_data.get("outro", [])
 	if outro_lines.size() > 0:
@@ -164,6 +177,14 @@ func _check_chapter_completion():
 		_advance_next_chapter()
 
 func _play_chapter_1_comet_cutscene():
+	is_gameplay_active = false
+	if player and player.has_method("set_control_enabled"):
+		player.set_control_enabled(false)
+	radio_queue.clear()
+	is_broadcasting_queue = false
+	_pause_spawners()
+	_clear_all_hazards()
+	
 	var cutscene = ch1_cutscene_scene.instantiate()
 	add_child(cutscene)
 	cutscene.cutscene_finished.connect(func():
@@ -336,18 +357,21 @@ func _handle_model_failure():
 	death_effect.play_death()
 	
 	death_effect.death_finished.connect(func():
-		# Epoch Reset Sequence (adaptive before/after AI revelation)
-		var fail_lines: Array = []
-		if chapter_index < 3 or (chapter_index == 3 and not mid_event_triggered):
-			fail_lines = [
-				{"speaker": "ARIA", "emotion": "CALCULATING", "text": "CRITICAL HULL INTEGRITY LOST. SIGNAL CARRIER DROPPED."},
-				{"speaker": "REYES", "emotion": "DESPERATE", "text": "Cole?! Cole, respond! Medical telemetry is dropping... emergency neuro-link reboot!"}
-			]
-		else:
-			fail_lines = [
-				{"speaker": "ARIA", "emotion": "CALCULATING", "text": "MODEL LOSS THRESHOLD EXCEEDED: Model parity zeroed."},
-				{"speaker": "REYES", "emotion": "DESPERATE", "text": "Rebooting neural matrix. Hold on, Cole... reloading epoch."}
-			]
+		# Epoch Reset Sequence (read dynamically from story_data.gd)
+		var fail_lines: Array = chapter_data.get("player_death", [])
+		if fail_lines.is_empty():
+			fail_lines = chapter_data.get("death", [])
+		if fail_lines.is_empty():
+			if chapter_index < 3 or (chapter_index == 3 and not mid_event_triggered):
+				fail_lines = [
+					{"speaker": "ARIA", "emotion": "CALCULATING", "text": "CRITICAL HULL INTEGRITY LOST. SIGNAL CARRIER DROPPED."},
+					{"speaker": "REYES", "emotion": "DESPERATE", "text": "Cole?! Cole, respond! Medical telemetry is dropping... emergency neuro-link reboot!"}
+				]
+			else:
+				fail_lines = [
+					{"speaker": "ARIA", "emotion": "CALCULATING", "text": "MODEL LOSS THRESHOLD EXCEEDED: Model parity zeroed."},
+					{"speaker": "REYES", "emotion": "DESPERATE", "text": "Rebooting neural matrix. Hold on, Cole... reloading epoch."}
+				]
 		dialogue_box.start_dialogue(fail_lines)
 		dialogue_box.dialogue_finished.connect(func():
 			await glitch_overlay.flash_whiteout(0.3, 0.2, 0.4)

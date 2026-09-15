@@ -1,0 +1,2837 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ECHO-ZERO // Story Data & Flow Editor</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-dark: #07090e;
+      --bg-panel: #0d131f;
+      --bg-card: #121a2c;
+      --bg-card-hover: #162036;
+      --border-color: #1e293b;
+      --border-glow: #00f0ff33;
+      --cyan: #00f0ff;
+      --cyan-dim: #00a8b3;
+      --amber: #ffb703;
+      --magenta: #f72585;
+      --purple: #b5179e;
+      --mint: #10b981;
+      --red: #ef4444;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --radius: 8px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background-color: var(--bg-dark);
+      color: var(--text-main);
+      font-family: 'Inter', sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+      min-height: 100vh;
+      overflow-x: hidden;
+      background-image: 
+        radial-gradient(circle at 15% 15%, rgba(0, 240, 255, 0.04) 0%, transparent 40%),
+        radial-gradient(circle at 85% 75%, rgba(247, 37, 133, 0.03) 0%, transparent 40%),
+        linear-gradient(rgba(255, 255, 255, 0.015) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.015) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 32px 32px, 32px 32px;
+    }
+
+    /* TOP NAVBAR */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(13, 19, 31, 0.92);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 24px;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .nav-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-badge {
+      background: linear-gradient(135deg, #00f0ff22, #00a8b344);
+      border: 1px solid var(--cyan);
+      color: var(--cyan);
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      padding: 3px 8px;
+      border-radius: 4px;
+      text-transform: uppercase;
+    }
+
+    .brand-title {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      color: #fff;
+    }
+
+    .brand-title span { color: var(--cyan); }
+
+    .nav-status {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 12px;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(15, 23, 42, 0.8);
+      border: 1px solid var(--border-color);
+      padding: 4px 12px;
+      border-radius: 9999px;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #64748b;
+    }
+
+    .status-dot.online {
+      background: var(--mint);
+      box-shadow: 0 0 8px var(--mint);
+      animation: pulse 2s infinite;
+    }
+
+    .status-dot.unsaved {
+      background: var(--amber);
+      box-shadow: 0 0 8px var(--amber);
+    }
+
+    .status-dot.saving {
+      background: var(--cyan);
+      box-shadow: 0 0 8px var(--cyan);
+      animation: pulse 0.5s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.5; transform: scale(0.85); }
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      border-radius: var(--radius);
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.18s ease;
+      font-family: inherit;
+      user-select: none;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #00f0ff, #0099cc);
+      color: #050a14;
+      border-color: #00f0ff;
+      box-shadow: 0 0 16px rgba(0, 240, 255, 0.35);
+    }
+
+    .btn-primary:hover {
+      background: linear-gradient(135deg, #33f3ff, #00b4d8);
+      box-shadow: 0 0 22px rgba(0, 240, 255, 0.55);
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      background: #162238;
+      color: #e2e8f0;
+      border-color: #273852;
+    }
+
+    .btn-secondary:hover {
+      background: #1f2f4c;
+      border-color: var(--cyan-dim);
+      color: #fff;
+    }
+
+    .btn-accent {
+      background: #1e1b4b;
+      color: #c7d2fe;
+      border-color: #4338ca;
+    }
+
+    .btn-accent:hover {
+      background: #2e287a;
+      border-color: #6366f1;
+      color: #fff;
+    }
+
+    .btn-sim {
+      background: linear-gradient(135deg, #7928ca, #b5179e);
+      color: #fff;
+      border-color: #c77dff;
+      box-shadow: 0 0 14px rgba(181, 23, 158, 0.3);
+    }
+
+    .btn-sim:hover {
+      background: linear-gradient(135deg, #8a2be2, #d946ef);
+      box-shadow: 0 0 20px rgba(181, 23, 158, 0.5);
+      transform: translateY(-1px);
+    }
+
+    .toggle-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--text-muted);
+      cursor: pointer;
+      user-select: none;
+      padding: 6px 10px;
+      background: #0f172a;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+    }
+
+    .toggle-wrap input[type="checkbox"] {
+      cursor: pointer;
+      accent-color: var(--cyan);
+      width: 15px;
+      height: 15px;
+    }
+
+    /* MAIN CONTAINER */
+    .app-container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* CHAPTER TABS RIBBON */
+    .chapter-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg-panel);
+      padding: 8px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border-color);
+      overflow-x: auto;
+    }
+
+    .chapter-tab {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      padding: 10px 18px;
+      border-radius: 6px;
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.18s ease;
+      white-space: nowrap;
+      text-align: left;
+    }
+
+    .chapter-tab:hover {
+      background: rgba(255, 255, 255, 0.04);
+      color: #fff;
+    }
+
+    .chapter-tab.active {
+      background: linear-gradient(135deg, rgba(0, 240, 255, 0.12), rgba(0, 168, 179, 0.05));
+      border-color: var(--cyan);
+      color: #fff;
+      box-shadow: 0 0 12px rgba(0, 240, 255, 0.15);
+    }
+
+    .tab-epoch {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--cyan);
+      font-weight: 600;
+      letter-spacing: 1px;
+    }
+
+    .tab-title {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+    }
+
+    .tab-count {
+      font-size: 11px;
+      color: var(--text-dim);
+    }
+
+    .btn-add-ch {
+      padding: 10px 14px;
+      font-size: 12px;
+      color: var(--cyan);
+      background: rgba(0, 240, 255, 0.05);
+      border: 1px dashed var(--cyan-dim);
+      border-radius: 6px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      transition: all 0.18s ease;
+    }
+
+    .btn-add-ch:hover {
+      background: rgba(0, 240, 255, 0.12);
+      border-color: var(--cyan);
+    }
+
+    /* CHAPTER METADATA CARD */
+    .card-meta {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      position: relative;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .form-label {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--text-dim);
+    }
+
+    .form-control {
+      background: var(--bg-dark);
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      padding: 8px 12px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-family: inherit;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .form-control:focus {
+      outline: none;
+      border-color: var(--cyan);
+      box-shadow: 0 0 8px rgba(0, 240, 255, 0.25);
+    }
+
+    /* SECTION TABS */
+    .section-nav-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border-color);
+      padding-bottom: 8px;
+      gap: 16px;
+    }
+
+    .section-tabs {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .section-tab {
+      padding: 8px 16px;
+      border-radius: 6px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.18s ease;
+    }
+
+    .section-tab:hover {
+      color: #fff;
+      border-color: #3b4d6e;
+    }
+
+    .section-tab.active {
+      background: linear-gradient(135deg, rgba(0, 240, 255, 0.15), rgba(18, 26, 44, 1));
+      border-color: var(--cyan);
+      color: #fff;
+      box-shadow: 0 0 10px rgba(0, 240, 255, 0.15);
+    }
+
+    .sec-badge {
+      background: rgba(255, 255, 255, 0.08);
+      font-size: 11px;
+      padding: 2px 6px;
+      border-radius: 9999px;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .section-tab.active .sec-badge {
+      background: rgba(0, 240, 255, 0.25);
+      color: var(--cyan);
+    }
+
+    /* DIALOGUE FLOW LIST */
+    .dialogue-flow {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      position: relative;
+    }
+
+    .dialogue-flow::before {
+      content: '';
+      position: absolute;
+      left: 28px;
+      top: 24px;
+      bottom: 24px;
+      width: 2px;
+      background: linear-gradient(to bottom, var(--cyan-dim), var(--purple), var(--cyan-dim));
+      opacity: 0.25;
+      z-index: 1;
+    }
+
+    /* DIALOGUE CARD */
+    .line-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      position: relative;
+      z-index: 2;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease;
+    }
+
+    .line-card:hover {
+      border-color: rgba(0, 240, 255, 0.3);
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
+    }
+
+    .line-card.shake-enabled {
+      border-left: 3px solid var(--amber);
+    }
+
+    .line-card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .line-meta-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .line-order-badge {
+      background: rgba(0, 240, 255, 0.1);
+      color: var(--cyan);
+      border: 1px solid rgba(0, 240, 255, 0.2);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      font-weight: 700;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .speaker-selector-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .speaker-avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 4px;
+      object-fit: cover;
+      border: 1px solid var(--border-color);
+      background: #1e293b;
+    }
+
+    .speaker-select {
+      background: var(--bg-dark);
+      border: 1px solid var(--border-color);
+      color: #fff;
+      font-weight: 600;
+      padding: 6px 10px;
+      border-radius: 6px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .emotion-select {
+      background: var(--bg-dark);
+      border: 1px solid var(--border-color);
+      color: var(--amber);
+      font-weight: 600;
+      padding: 6px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .shake-toggle-label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--text-muted);
+      cursor: pointer;
+      user-select: none;
+      padding: 4px 8px;
+      border-radius: 4px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid transparent;
+    }
+
+    .shake-toggle-label:hover {
+      border-color: var(--border-color);
+    }
+
+    .shake-toggle-label input:checked + span {
+      color: var(--amber);
+      font-weight: 600;
+    }
+
+    .line-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-icon {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border-color);
+      color: var(--text-muted);
+      width: 28px;
+      height: 28px;
+      border-radius: 4px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.18s ease;
+      font-size: 12px;
+    }
+
+    .btn-icon:hover {
+      background: var(--cyan);
+      color: #000;
+      border-color: var(--cyan);
+    }
+
+    .btn-icon.btn-danger:hover {
+      background: var(--red);
+      color: #fff;
+      border-color: var(--red);
+    }
+
+    /* TEXT AREA & BBCODE */
+    .line-body {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .bbcode-toolbar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .bb-chip {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border-color);
+      color: var(--text-muted);
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-family: 'JetBrains Mono', monospace;
+      transition: all 0.15s ease;
+    }
+
+    .bb-chip:hover {
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff;
+    }
+
+    .bb-chip.cyan { color: var(--cyan); border-color: rgba(0, 240, 255, 0.3); }
+    .bb-chip.gold { color: var(--amber); border-color: rgba(255, 183, 3, 0.3); }
+    .bb-chip.red { color: #ff5c8a; border-color: rgba(255, 92, 138, 0.3); }
+
+    .line-textarea {
+      width: 100%;
+      background: var(--bg-dark);
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      padding: 10px 14px;
+      border-radius: 6px;
+      font-family: 'Inter', sans-serif;
+      font-size: 13.5px;
+      line-height: 1.6;
+      resize: vertical;
+      min-height: 60px;
+      transition: border-color 0.18s ease;
+    }
+
+    .line-textarea:focus {
+      outline: none;
+      border-color: var(--cyan);
+      box-shadow: 0 0 10px rgba(0, 240, 255, 0.15);
+    }
+
+    /* LIVE PREVIEW BOX */
+    .bbcode-preview {
+      background: rgba(6, 10, 18, 0.7);
+      border: 1px dashed rgba(255, 255, 255, 0.1);
+      border-radius: 6px;
+      padding: 8px 12px;
+      font-size: 13px;
+      color: #cbd5e1;
+      line-height: 1.5;
+    }
+
+    .bbcode-preview-label {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--text-dim);
+      margin-bottom: 4px;
+      font-weight: 700;
+    }
+
+    /* ADD LINE BUTTON */
+    .btn-add-line {
+      background: rgba(0, 240, 255, 0.05);
+      border: 1px dashed var(--cyan-dim);
+      color: var(--cyan);
+      padding: 14px;
+      border-radius: var(--radius);
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all 0.18s ease;
+      margin-top: 10px;
+    }
+
+    .btn-add-line:hover {
+      background: rgba(0, 240, 255, 0.12);
+      border-color: var(--cyan);
+      box-shadow: 0 0 16px rgba(0, 240, 255, 0.2);
+    }
+
+    /* MODALS */
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(3, 7, 18, 0.85);
+      backdrop-filter: blur(8px);
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+
+    .modal-overlay.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal-box {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      width: 100%;
+      max-width: 850px;
+      max-height: 90vh;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8), 0 0 30px rgba(0, 240, 255, 0.15);
+      overflow: hidden;
+    }
+
+    .modal-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-title {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 18px;
+      font-weight: 700;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .modal-body {
+      padding: 20px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* CHARACTER MANAGER CARDS & FORM */
+    .char-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 14px;
+    }
+
+    .char-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius);
+      padding: 12px;
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      position: relative;
+      transition: all 0.18s ease;
+    }
+
+    .char-card:hover {
+      border-color: rgba(0, 240, 255, 0.3);
+      transform: translateY(-2px);
+    }
+
+    .char-card-portrait {
+      width: 52px;
+      height: 52px;
+      border-radius: 6px;
+      object-fit: cover;
+      background: #0f172a;
+      flex-shrink: 0;
+      border: 2px solid var(--border-color);
+    }
+
+    .char-card-info {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .char-card-id {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .char-card-name {
+      font-weight: 700;
+      font-size: 13px;
+      color: #fff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .char-card-tag {
+      font-size: 10px;
+      color: var(--text-dim);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .char-card-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .color-preset-wrap {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 4px;
+    }
+
+    .color-chip {
+      width: 22px;
+      height: 22px;
+      border-radius: 4px;
+      cursor: pointer;
+      border: 1px solid rgba(255,255,255,0.2);
+      transition: transform 0.15s ease;
+    }
+
+    .color-chip:hover {
+      transform: scale(1.2);
+    }
+
+    /* EMOTION MANAGER BADGES */
+    .emotion-badge-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .emo-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 9999px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      font-weight: 700;
+      border: 1px solid;
+    }
+
+    .emo-pill-del {
+      cursor: pointer;
+      opacity: 0.6;
+      font-size: 12px;
+    }
+
+    .emo-pill-del:hover {
+      opacity: 1;
+      color: var(--red);
+    }
+
+    /* SIMULATOR MODAL */
+    .sim-container {
+      background: #050811;
+      border: 1px solid #1e293b;
+      border-radius: 8px;
+      padding: 24px;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      min-height: 320px;
+    }
+
+    .shake-animation {
+      animation: shake 0.4s cubic-bezier(.36,.07,.19,.97) both;
+    }
+
+    @keyframes shake {
+      10%, 90% { transform: translate3d(-2px, -1px, 0); }
+      20%, 80% { transform: translate3d(3px, 2px, 0); }
+      30%, 50%, 70% { transform: translate3d(-4px, -3px, 0); }
+      40%, 60% { transform: translate3d(4px, 3px, 0); }
+    }
+
+    .sim-channel-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--cyan);
+      border-bottom: 1px solid #162238;
+      padding-bottom: 8px;
+    }
+
+    .sim-main-box {
+      display: flex;
+      gap: 20px;
+      align-items: flex-start;
+    }
+
+    .sim-portrait-wrap {
+      width: 100px;
+      height: 100px;
+      border-radius: 6px;
+      border: 2px solid var(--cyan);
+      overflow: hidden;
+      flex-shrink: 0;
+      background: #0a0f1d;
+      box-shadow: 0 0 16px rgba(0, 240, 255, 0.25);
+    }
+
+    .sim-portrait-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .sim-content-wrap {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .sim-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .sim-speaker-name {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: 1px;
+    }
+
+    .sim-emotion-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 4px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .sim-speaker-tag {
+      font-size: 11px;
+      color: var(--text-dim);
+      letter-spacing: 0.5px;
+    }
+
+    .sim-dialogue-text {
+      font-size: 16px;
+      line-height: 1.6;
+      color: #f8fafc;
+      min-height: 80px;
+      word-break: break-word;
+    }
+
+    .sim-footer-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-top: 1px solid #162238;
+      padding-top: 12px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .code-box {
+      background: #050811;
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      padding: 14px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      color: #a5f3fc;
+      max-height: 480px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      user-select: text;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: rgba(15, 23, 42, 0.95);
+      border: 1px solid var(--cyan);
+      box-shadow: 0 10px 30px rgba(0, 240, 255, 0.3);
+      padding: 12px 20px;
+      border-radius: 8px;
+      z-index: 2000;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transform: translateY(100px);
+      opacity: 0;
+      transition: all 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    .toast.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: var(--bg-dark); }
+    ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #334155; }
+  </style>
+</head>
+<body>
+
+  <!-- TOP NAVBAR -->
+  <header class="navbar">
+    <div class="nav-brand">
+      <div class="brand-badge">PROTOCOL: ECHO-ZERO</div>
+      <div class="brand-title">STORY FLOW <span>WORKBENCH</span></div>
+    </div>
+
+    <div class="nav-status">
+      <div class="status-pill">
+        <div id="statusDot" class="status-dot"></div>
+        <span id="statusText">Checking connection...</span>
+      </div>
+      <div id="fileSyncBadge" class="status-pill" style="display:none;">
+        <span>Target: story_data.gd</span>
+      </div>
+    </div>
+
+    <div class="nav-actions">
+      <!-- CUSTOM MANAGERS: CHARACTERS & EMOTIONS -->
+            <!-- IN-GAME SIMULATION MODE SWITCH (0 or 1) -->
+      <button id="btnInGameSimToggle" class="btn btn-secondary" style="border-color:var(--cyan); background:rgba(0, 240, 255, 0.08);" title="Toggle In-Game Dialogue Simulation View (1 = Enabled in Godot, 0 = Normal Game)">
+        🎮 In-Game Sim: <span id="inGameSimStatusBadge" style="color:var(--mint); font-weight:bold; font-family:'JetBrains Mono', monospace;">1 [ON]</span>
+      </button>
+
+      <button id="btnOpenCharModal"  class="btn btn-accent" title="Add & customize characters and speakers">
+        👥 Characters (<span id="charCountBadge">4</span>)
+      </button>
+
+      <button id="btnOpenEmoModal" class="btn btn-accent" title="Add & customize emotions and colors">
+        🎭 Emotions (<span id="emoCountBadge">13</span>)
+      </button>
+
+      <label class="toggle-wrap" title="Automatically save modifications directly to story_data.gd">
+        <input type="checkbox" id="autoSaveToggle" checked>
+        <span>Auto-Save</span>
+      </label>
+
+      <button id="btnLinkFile" class="btn btn-secondary" title="Connect directly to story_data.gd via browser File System API">
+        🔗 Link Local File
+      </button>
+
+      <button id="btnSave" class="btn btn-primary" title="Save changes directly to story_data.gd (Ctrl+S)">
+        💾 Save to story_data.gd
+      </button>
+
+      <button id="btnSim" class="btn btn-sim" title="Preview dialogue in the in-game simulator">
+        ▶ Play Simulator
+      </button>
+
+      <button id="btnViewCode" class="btn btn-secondary" title="View generated GDScript code">
+        📜 Code View
+      </button>
+    </div>
+  </header>
+
+  <!-- MAIN WRAPPER -->
+  <main class="app-container">
+    
+    <!-- CHAPTERS TABS BAR -->
+    <div class="chapter-bar" id="chapterTabsBar">
+      <button class="btn-add-ch" id="btnAddChapter">+ Add Chapter</button>
+    </div>
+
+    <!-- CHAPTER METADATA CARD -->
+    <div class="card-meta">
+      <div class="form-group">
+        <label class="form-label">Chapter Title</label>
+        <input type="text" id="metaTitle" class="form-control" placeholder="e.g. GROUNDHOG ORBIT">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Epoch / Subtitle</label>
+        <div style="display:flex; gap:8px;">
+          <input type="text" id="metaEpoch" class="form-control" style="width: 110px;" placeholder="EPOCH 001">
+          <input type="text" id="metaSubtitle" class="form-control" style="flex:1;" placeholder="The Maiden Flight">
+        </div>
+      </div>
+      <div class="form-group" style="grid-column: span 2;">
+        <label class="form-label">Mission Objective</label>
+        <input type="text" id="metaObjective" class="form-control" placeholder="Survive barrage...">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Target Score</label>
+        <input type="number" id="metaTargetScore" class="form-control" style="width: 120px;" placeholder="600">
+      </div>
+    </div>
+
+    <!-- SECTION NAVIGATION (intro, mid_event, outro, etc.) -->
+    <div class="section-nav-wrap">
+      <div class="section-tabs" id="sectionTabsWrap">
+        <!-- Generated via JS -->
+      </div>
+      <div style="display:flex; gap:8px; align-items:center;">
+        <button id="btnAddSection" class="btn btn-secondary" style="font-size:12px; padding:6px 12px;">+ Add Phase / Section</button>
+      </div>
+    </div>
+
+    <!-- DIALOGUE FLOW SEQUENCE -->
+    <div class="dialogue-flow" id="dialogueFlowList">
+      <!-- Dialogue line cards rendered here -->
+    </div>
+
+    <!-- ADD LINE BUTTON -->
+    <button id="btnAddLine" class="btn-add-line">
+      ➕ Add New Dialogue Step to Flow
+    </button>
+
+  </main>
+
+  <!-- CHARACTER MANAGER MODAL -->
+  <div class="modal-overlay" id="charModal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <div class="modal-title">👥 CHARACTER & SPEAKER ROSTER</div>
+        <button class="btn-icon" id="btnCloseCharModal" style="font-size:16px;">✕</button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size:12px; color:var(--text-muted);">
+          Create new characters or edit existing pilot profiles. Each character has a signature theme color, comms tag, voice pitch, and portrait.
+        </p>
+
+        <!-- Current Characters Grid -->
+        <div class="char-grid" id="charRosterGrid"></div>
+
+        <!-- Add / Edit Character Form -->
+        <div style="background:var(--bg-dark); border:1px solid var(--border-color); border-radius:8px; padding:16px; display:flex; flex-direction:column; gap:12px;">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <div id="charFormTitle" style="font-family:'Rajdhani', sans-serif; font-size:16px; font-weight:700; color:var(--cyan);">+ ADD NEW CHARACTER</div>
+            <button id="btnResetCharForm" class="btn btn-secondary" style="font-size:11px; padding:4px 8px; display:none;">Cancel Edit</button>
+          </div>
+
+          <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap:12px;">
+            <div class="form-group">
+              <label class="form-label">Character ID (e.g. COMMANDER)</label>
+              <input type="text" id="charIdInput" class="form-control" placeholder="COMMANDER" style="text-transform:uppercase; font-family:'JetBrains Mono', monospace;">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Display Name</label>
+              <input type="text" id="charNameInput" class="form-control" placeholder="GEN. MARCUS STONE">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Comms Tag / Title</label>
+              <input type="text" id="charTagInput" class="form-control" placeholder="DEFENSE FLEET // HEADQUARTERS">
+            </div>
+          </div>
+
+          <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap:12px; align-items:flex-end;">
+            <div class="form-group">
+              <label class="form-label">Theme Color</label>
+              <div style="display:flex; align-items:center; gap:8px;">
+                <input type="color" id="charColorPicker" value="#00f0ff" style="width:36px; height:36px; border:none; background:transparent; cursor:pointer;">
+                <input type="text" id="charColorText" class="form-control" value="#00f0ff" style="width:90px; font-family:'JetBrains Mono', monospace;">
+              </div>
+              <div class="color-preset-wrap">
+                <div class="color-chip" style="background:#00f0ff" data-c="#00f0ff"></div>
+                <div class="color-chip" style="background:#ffb703" data-c="#ffb703"></div>
+                <div class="color-chip" style="background:#d946ef" data-c="#d946ef"></div>
+                <div class="color-chip" style="background:#10b981" data-c="#10b981"></div>
+                <div class="color-chip" style="background:#ef4444" data-c="#ef4444"></div>
+                <div class="color-chip" style="background:#3b82f6" data-c="#3b82f6"></div>
+                <div class="color-chip" style="background:#f43f5e" data-c="#f43f5e"></div>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <div style="display:flex; justify-content:space-between;">
+                <label class="form-label">Voice Pitch Frequency</label>
+                <span id="charPitchVal" style="font-family:'JetBrains Mono', monospace; font-size:11px; color:var(--cyan);">1.00x</span>
+              </div>
+              <div style="display:flex; align-items:center; gap:8px;">
+                <input type="range" id="charPitchSlider" min="0.5" max="2.5" step="0.05" value="1.0" style="flex:1; accent-color:var(--cyan);">
+                <button id="btnTestPitch" class="btn btn-secondary" style="font-size:11px; padding:6px 10px;">🔊 Test</button>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Portrait Resource</label>
+              <select id="charPortraitSelect" class="form-control">
+                <option value="res://Graphics/PNG/Portraits/cole_portrait.jpg">Cole Vance (cole_portrait.jpg)</option>
+                <option value="res://Graphics/PNG/Portraits/reyes_portrait.jpg">Sarah Reyes (reyes_portrait.jpg)</option>
+                <option value="res://Graphics/PNG/Portraits/aria_portrait.jpg">A.R.I.A. (aria_portrait.jpg)</option>
+                <option value="res://Graphics/PNG/Portraits/maya_portrait.jpg">Maya Vance (maya_portrait.jpg)</option>
+                <option value="custom">Custom / No Portrait</option>
+              </select>
+              <input type="text" id="charPortraitCustom" class="form-control" placeholder="res://Graphics/PNG/Portraits/custom.jpg" style="display:none; margin-top:4px;">
+            </div>
+          </div>
+
+          <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:8px;">
+            <button id="btnSaveChar" class="btn btn-primary">Save Character</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- EMOTION MANAGER MODAL -->
+  <div class="modal-overlay" id="emoModal">
+    <div class="modal-box" style="max-width: 650px;">
+      <div class="modal-header">
+        <div class="modal-title">🎭 EMOTIONAL STATES & TONE PALETTES</div>
+        <button class="btn-icon" id="btnCloseEmoModal" style="font-size:16px;">✕</button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size:12px; color:var(--text-muted);">
+          Add custom emotions (e.g. ANGRY, GLITCHED, SARCASTIC) with unique HUD highlight colors. These appear in dialogue tags and modulate simulator styling.
+        </p>
+
+        <!-- Current Emotions Badge Cloud -->
+        <div class="emotion-badge-grid" id="emoBadgeCloud"></div>
+
+        <!-- Add Emotion Form -->
+        <div style="background:var(--bg-dark); border:1px solid var(--border-color); border-radius:8px; padding:16px; display:flex; flex-direction:column; gap:12px;">
+          <div style="font-family:'Rajdhani', sans-serif; font-size:16px; font-weight:700; color:var(--cyan);">+ ADD NEW EMOTIONAL STATE</div>
+
+          <div style="display:flex; gap:12px; align-items:flex-end; flex-wrap:wrap;">
+            <div class="form-group" style="flex:1; min-width:180px;">
+              <label class="form-label">Emotion Identifier (e.g. GLITCHED)</label>
+              <input type="text" id="emoKeyInput" class="form-control" placeholder="GLITCHED" style="text-transform:uppercase; font-family:'JetBrains Mono', monospace;">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Color</label>
+              <div style="display:flex; align-items:center; gap:8px;">
+                <input type="color" id="emoColorPicker" value="#f43f5e" style="width:36px; height:36px; border:none; background:transparent; cursor:pointer;">
+                <input type="text" id="emoColorText" class="form-control" value="#f43f5e" style="width:90px; font-family:'JetBrains Mono', monospace;">
+              </div>
+            </div>
+            <button id="btnAddEmotion" class="btn btn-primary" style="height:36px;">Add Emotion</button>
+          </div>
+
+          <div class="color-preset-wrap">
+            <div class="color-chip" style="background:#f43f5e" data-ec="#f43f5e"></div>
+            <div class="color-chip" style="background:#ef4444" data-ec="#ef4444"></div>
+            <div class="color-chip" style="background:#fb923c" data-ec="#fb923c"></div>
+            <div class="color-chip" style="background:#facc15" data-ec="#facc15"></div>
+            <div class="color-chip" style="background:#10b981" data-ec="#10b981"></div>
+            <div class="color-chip" style="background:#00f0ff" data-ec="#00f0ff"></div>
+            <div class="color-chip" style="background:#6366f1" data-ec="#6366f1"></div>
+            <div class="color-chip" style="background:#a855f7" data-ec="#a855f7"></div>
+            <div class="color-chip" style="background:#94a3b8" data-ec="#94a3b8"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- GAME SIMULATOR MODAL -->
+  <div class="modal-overlay" id="simModal">
+    <div class="modal-box" style="max-width: 850px;">
+      <div class="modal-header">
+        <div class="modal-title">🎮 IN-GAME DIALOGUE SIMULATOR (ECHO-ZERO)</div>
+        <button class="btn-icon" id="btnCloseSim" style="font-size:16px;">✕</button>
+      </div>
+            <div class="modal-body">
+        <!-- QUICK TEST FLOW BAR: START, END, PLAYER DIES -->
+        <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap; background:var(--bg-dark); padding:10px 14px; border-radius:6px; border:1px solid var(--border-color); margin-bottom:12px;">
+          <span style="font-size:11px; font-weight:700; color:var(--text-dim); text-transform:uppercase; letter-spacing:1px;">Quick Flow Test:</span>
+          <button class="btn btn-secondary sim-quick-btn" data-type="intro" style="font-size:11px; padding:4px 10px; color:var(--mint); border-color:rgba(16,185,129,0.3);">🎬 Start (Intro)</button>
+          <button class="btn btn-secondary sim-quick-btn" data-type="outro" style="font-size:11px; padding:4px 10px; color:var(--cyan); border-color:rgba(0,240,255,0.3);">🏁 End (Outro)</button>
+          <button class="btn btn-secondary sim-quick-btn" data-type="death_early" style="font-size:11px; padding:4px 10px; color:#f87171; border-color:rgba(248,113,113,0.3);">💀 Player Dies (Early)</button>
+          <button class="btn btn-secondary sim-quick-btn" data-type="death_late" style="font-size:11px; padding:4px 10px; color:#f43f5e; border-color:rgba(244,63,94,0.3);">💀 Player Dies (Late)</button>
+          <button class="btn btn-secondary sim-quick-btn" data-type="mid_event" style="font-size:11px; padding:4px 10px; color:#c084fc; border-color:rgba(192,132,252,0.3);">⚡ Mid-Event (Ch 3)</button>
+        </div>
+
+        <div class="sim-container" id="simBox">
+          <div class="sim-channel-bar">
+            <div class="status-dot online"></div>
+            <span>COMM-LINK: ACTIVE // FREQ 142.85 MHz // PROTOCOL: ECHO-ZERO</span>
+          </div>
+
+          <div class="sim-main-box">
+            <div class="sim-portrait-wrap" id="simPortraitFrame">
+              <img id="simPortraitImg" class="sim-portrait-img" src="" alt="Portrait">
+            </div>
+
+            <div class="sim-content-wrap">
+              <div class="sim-header">
+                <span id="simSpeakerName" class="sim-speaker-name">SPEAKER</span>
+                <span id="simEmotionBadge" class="sim-emotion-badge">EMOTION</span>
+                <span id="simSpeakerTag" class="sim-speaker-tag">TAG</span>
+              </div>
+              <div id="simDialogueText" class="sim-dialogue-text">Dialogue appears here...</div>
+            </div>
+          </div>
+
+          <div class="sim-footer-bar">
+            <div id="simStepCounter">Line 1 / 1</div>
+            <div style="display:flex; gap:10px;">
+              <button id="btnSimPrev" class="btn btn-secondary" style="padding:6px 12px; font-size:12px;">◄ Prev</button>
+              <button id="btnSimNext" class="btn btn-primary" style="padding:6px 16px; font-size:12px;">Next (Space) ►</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CODE VIEW MODAL -->
+  <div class="modal-overlay" id="codeModal">
+    <div class="modal-box" style="max-width: 900px;">
+      <div class="modal-header">
+        <div class="modal-title">📜 GDSCRIPT EXPORT: story_data.gd</div>
+        <div style="display:flex; gap:8px;">
+          <button id="btnCopyCode" class="btn btn-secondary" style="font-size:12px; padding:6px 12px;">📋 Copy Code</button>
+          <button id="btnDownloadCode" class="btn btn-primary" style="font-size:12px; padding:6px 12px;">⬇ Download .gd</button>
+          <button class="btn-icon" id="btnCloseCode" style="font-size:16px;">✕</button>
+        </div>
+      </div>
+      <div class="modal-body">
+        <div class="code-box" id="codeBox"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast" class="toast">
+    <div id="toastIcon">✅</div>
+    <div id="toastMessage">Saved to story_data.gd</div>
+  </div>
+
+  <!-- INITIAL DATA INJECTION -->
+  <script id="initialDataScript" type="application/json">
+{"speakers": {"COLE": {"name": "CAPT. COLE VANCE", "tag": "PILOT // ECHO-ZERO", "color": "#26e0ff", "pitch": 1.05, "portrait": "res://Graphics/PNG/Portraits/cole_portrait.jpg"}, "REYES": {"name": "DR. SARAH REYES", "tag": "CHIEF CYBERNETICS // EDF COMMAND", "color": "#ffc747", "pitch": 1.25, "portrait": "res://Graphics/PNG/Portraits/reyes_portrait.jpg"}, "ARIA": {"name": "A.R.I.A.", "tag": "SUPERCOMPUTER CORE // CHEYENNE MTN", "color": "#d961ff", "pitch": 1.55, "portrait": "res://Graphics/PNG/Portraits/aria_portrait.jpg"}, "MAYA": {"name": "MAYA VANCE", "tag": "CHEYENNE MOUNTAIN SHELTER // AGE 7", "color": "#66ffa6", "pitch": 1.7, "portrait": "res://Graphics/PNG/Portraits/maya_portrait.jpg"}}, "emotions": {"CONFIDENT": "#38bdf7", "DETERMINED": "#33d499", "RESOLUTE": "#0fba82", "PANICKED": "#fa913d", "DESPERATE": "#f77070", "SHOCKED": "#facc14", "HEARTBROKEN": "#bf85fc", "GRIEF": "#a854f7", "TENDER": "#66e8fa", "CALCULATING": "#61a6fa", "THINKING": "#94c4fc", "ROAR": "#f04545", "FLATLINE": "#94a3b8", "BROADCAST": "#fa913d"}, "chapters": {"1": {"title": "GROUNDHOG ORBIT", "epoch": "EPOCH 001", "subtitle": "The Maiden Flight", "objective": "Survive the meteor barrage & calibrate thruster vectors", "target_score": 600, "intro": [{"speaker": "REYES", "emotion": "DESPERATE", "text": "Hello, Captain Cole! As you might be aware a massive UFO also called as the alien mothership \"Sovereign Leviathan\", has destroyed our Moon base! Our teams are finding the cause of the invasion as we speak. As of now, due to the heavy destruction caused my the attack, a massive storm of falling meteors is heading towards us. If the storm continues, the Earth might become an uninhabitable planet! "}, {"speaker": "REYES", "emotion": "DESPERATE", "text": "You're one of our fine pilots who has been chosen for the final flight. Your skills and tactics are highly remarkable. Your mission is to reach the mothership, using your extraordinary flying talent. You are our only ray of hope, Captain. 
+Good Luck!"}, {"speaker": "COLE", "emotion": "CONFIDENT", "text": "Roger that! Sarah, I'm ready for the fight! Prepare the spacecraft for takeoff. I shall burn them all into tiny bits of junk! These aliens have to pay for the damage that they caused to our motherland."}, {"speaker": "COLE", "emotion": "THINKING", "text": "Amazing..! I have never flew above and beyond the clouds. The sky seems lighted up as bright as a fire. 
+Hm.. I wonder what my 7 year-old daughter Maya would think... She might probably thought that they all are just shooting stars. I haven't seen her for so long. I.. i should've met her before accepting this mission."}, {"speaker": "ARIA", "emotion": "BROADCAST", "text": "Critical structural damage at coordinates 4, 7, 9 North by 0, 2, 1 East, near Mount Fuso..."}, {"speaker": "COLE", "emotion": "PANICKED", "text": "Wait! Sarah, did any meteors hit the underground shelters? Where is Maya?? This was her shelter right?"}, {"speaker": "REYES", "emotion": "TENDER", "text": "Calm down captain, Maya is safe, we got her out before the impact and relocated all the other survivors as well. You do not worry, right now the matter of concern is that, aliens have knocked-out our orbital line of defense. You must fly through the falling meteors, reach the mothership, and map a clear path for our counter-attack."}, {"speaker": "COLE", "emotion": "DETERMINED", "text": "Dr. Sarah! the radars are malfunctioning.. Yet.. I think i see a way through.
+Heading straight towards the rocks, full power!"}, {"speaker": "COLE", "emotion": "THINKING", "text": "I must return home safely. Hang on, Maya... Daddy will return for you sweety."}], "outro": [{"speaker": "COLE", "emotion": "THINKING", "text": "What is that! A.. a giant asteroid heading towards me.."}, {"speaker": "ARIA", "emotion": "CALCULATING", "shake": true, "text": "WARNING: Thrusters have failed! Critical Collision impact!"}, {"speaker": "ARIA", "emotion": "CALCULATING", "text": "Spacecraft connection lost...
+Trying...
+Re-establishing connection...
+Re-establishment Failed! Lost Connection!"}], "player_death": [{"speaker": "ARIA", "emotion": "CALCULATING", "text": "CRITICAL HULL INTEGRITY LOST. SIGNAL CARRIER DROPPED."}, {"speaker": "REYES", "emotion": "DESPERATE", "text": "Cole?! Cole, respond! Medical telemetry is dropping... emergency neuro-link reboot!"}]}, "2": {"title": "PHANTOM TRAJECTORIES", "epoch": "EPOCH 042", "subtitle": "The Glitched Déjà Vu", "objective": "Collect weapon subroutines & break the alien hunter-killer perimeter", "target_score": 1000, "intro": [{"speaker": "REYES", "emotion": "DETERMINED", "text": ""}, {"speaker": "COLE", "emotion": "SHOCKED", "text": "I... I couldn't breathe!"}, {"speaker": "COLE", "emotion": "SHOCKED", "text": "Th.. The fire... that asteroid crash! What's.. happening here?"}, {"speaker": "REYES", "emotion": "TENDER", "text": "Captian Cole, calm down!.. Take a deep breath! You're safe in your cockpit."}, {"speaker": "REYES", "emotion": "TENDER", "text": "The blackout and hard squeeze that you felt on your chest, was the gravity pulling you during engine ignition. You're fine. Don't worry."}, {"speaker": "COLE", "emotion": "PANICKED", "text": "It wasn't just a blackout! I felt the heat crushing through my nerves! And this.. was not the first time!"}, {"speaker": "COLE", "emotion": "THINKING", "text": "My head.. feels dizzy. A lot.. lots of memories that I never lived... Is this new neuro-helmet messing with my brain?! Am I losing my mind?!"}, {"speaker": "REYES", "emotion": "DESPERATE", "text": "Cole, listen to me! Alien jets are headed your way, they are taking cover of the meteors. Thankfully you craft has an amazing power to gather items and use them, fly close to the falling parts from our moon base, they might come handy, when dealing with the alien jets.!"}, {"speaker": "COLE", "emotion": "DETERMINED", "text": "Like power-ups.. fantastic! Let's fry some aliens to their doom. My hands.. these reflexes.. I didn't know I had them all along."}], "outro": [{"speaker": "COLE", "emotion": "SHOCKED", "text": "These craft designer must surely get a raise! this technology of power-up modules saved my life... That [color=#ff3366]Singularity Bomb[/color] blew away the entire swarm with one shot! But Sarah... my hands fired before my eyes even saw the radar pings. It felt like involuntary muscle spasms. What is this flight suit doing to my nerves?!"}, {"speaker": "REYES", "emotion": "TENDER", "text": "The neuro-link helmet is designed to boost your nervous system reflexes, Cole. It reacts faster than normal human thought. You're doing incredible out there. Catch your breath... we have to push deeper into the sector."}], "player_death": [{"speaker": "ARIA", "emotion": "CALCULATING", "text": "CRITICAL HULL INTEGRITY LOST. SIGNAL CARRIER DROPPED."}, {"speaker": "REYES", "emotion": "DESPERATE", "text": "Cole?! Cole, respond! Medical telemetry is dropping... emergency neuro-link reboot!"}]}, "3": {"title": "THE FLATLINE REVELATION", "epoch": "EPOCH 210", "subtitle": "The Unbroken Truth", "objective": "Fight through the vanguard blockade to the orbital midpoint", "target_score": 1500, "intro": [{"speaker": "COLE", "emotion": "SHOCKED", "text": "Sarah, something is seriously wrong with my ship! My hands are numb as ice... I can't feel my chest breathing! Look at my cockpit screen—all the life-support numbers are showing error codes!"}, {"speaker": "ARIA", "emotion": "CALCULATING", "text": "Life-support sensor alert: No biological pulse detected. Heart rate: zero. Pilot breathing: offline."}, {"speaker": "COLE", "emotion": "DESPERATE", "text": "My breath isn't even fogging up the glass... I can't hear my heartbeat in my helmet! Am I dying?! Did my oxygen run out?!"}, {"speaker": "REYES", "emotion": "GRIEF", "text": "Cole... listen to my voice! Don't look at the warning screen! Just keep flying and survive this wave. Reach the halfway mark... I promise I will explain everything once you're safe."}, {"speaker": "COLE", "emotion": "DETERMINED", "text": "I can barely feel the controls... but I refuse to crash. Maya needs me. I'm breaking through!"}], "mid_event": [{"speaker": "REYES", "emotion": "HEARTBROKEN", "text": "Cole... stop. Cut your throttle. You deserve the truth."}, {"speaker": "COLE", "emotion": "PANICKED", "text": "Sarah? Why did the whole sky just freeze? Where did the alien ships go? Wait... why are you crying?!"}, {"speaker": "REYES", "emotion": "HEARTBROKEN", "text": "Captain Cole Vance died six months ago during the battle over London. Your fighter jet was blown up defending the city. We couldn't save your body..."}, {"speaker": "COLE", "emotion": "SHOCKED", "shake": true, "text": "No... no, that's impossible! I'm right here! I remember tucking [color=#00e5ff]Maya[/color] into bed! I remember her hugging me before I walked out to my jet! How can I be dead?!"}, {"speaker": "REYES", "emotion": "GRIEF", "text": "Those were his real memories, Cole. Before you died, we copied your brain's memories and reflexes into our supercomputer. You are an AI copy of Cole... [color=#00e5ff]Model Echo-Zero[/color]."}, {"speaker": "COLE", "emotion": "HEARTBROKEN", "text": "Why, Sarah?! Why turn a dead man into computer code?! Why make me suffer like this?!"}, {"speaker": "REYES", "emotion": "DESPERATE", "text": "Because the alien Mothership is about to fire a world-destroying laser! Earth's only weapon is an unmanned missile in Silo 04 flying at twenty times the speed of sound—[color=#ffd700]Mach 20[/color]! A human pilot would pass out instantly from the crushing G-forces. But regular robot autopilots freeze up in the chaos of falling meteors. We needed a pilot's human bravery and gut instinct running at computer speed!"}, {"speaker": "COLE", "emotion": "HEARTBROKEN", "text": "Then why ME?! Out of all the ace pilots on Earth, why bring back my ghost?!"}, {"speaker": "REYES", "emotion": "GRIEF", "text": "We tried twelve other top fighter pilots, Cole. Every single one went crazy and shut down after dying twenty times in the simulator. You were the ONLY pilot whose mind refused to break—even after two thousand deaths! Because you weren't flying for medals or glory... you were fighting to get home to your little girl [color=#00e5ff]Maya[/color]. Your love for your daughter was the only thing in the universe strong enough to never give up."}, {"speaker": "COLE", "emotion": "GRIEF", "text": "...Two thousand deaths. Dying over and over again... just to realize Maya is sitting in that bunker waiting for a dad who is already gone."}, {"speaker": "REYES", "emotion": "TENDER", "text": "The real Cole gave his life saving millions. But his love inside you is the only thing keeping Maya alive right now. Once your simulated flight is 100% perfected, we will upload your mind directly into the real missile in Silo 04. You will steer the weapon that saves humanity. Please, Cole... Maya needs her guardian angel."}, {"speaker": "COLE", "emotion": "HEARTBROKEN", "text": "Her guardian angel... God, Sarah, it hurts. Knowing I'll never get to hug her again... it hurts worse than dying."}], "outro": [{"speaker": "COLE", "emotion": "TENDER", "text": "Sarah... does Maya know I'm dead?"}, {"speaker": "REYES", "emotion": "TENDER", "text": "No. She wears your silver flight badge around her neck every day. She looks up at the sky and tells everyone her daddy is the guardian angel of Earth."}, {"speaker": "COLE", "emotion": "RESOLUTE", "text": "Then I won't let her down. It doesn't matter if my heart is flesh or computer code. Cole Vance made a promise to protect his daughter. If I'm his echo, I'm keeping that promise. Start the next run, Sarah. Let's finish the flight that saves our little girl."}], "player_death": [{"speaker": "ARIA", "emotion": "CALCULATING", "text": "MODEL LOSS THRESHOLD EXCEEDED: Model parity zeroed."}, {"speaker": "REYES", "emotion": "DESPERATE", "text": "Rebooting neural matrix. Hold on, Cole... reloading epoch."}]}, "4": {"title": "THE SOVEREIGN PERIMETER", "epoch": "EPOCH 950", "subtitle": "The Awakened Will", "objective": "Shatter the automated dreadnought vanguard surrounding the Mothership", "target_score": 2000, "intro": [{"speaker": "COLE", "emotion": "RESOLUTE", "text": "Cheyenne Command, systems are green. All five combat power-ups—shields, spread blasters, singularity bombs, and nanite repairs—are locked into my ship. The alien Mothership has deployed its entire war fleet to protect its main cannon."}, {"speaker": "REYES", "emotion": "RESOLUTE", "text": "Flight training is at [color=#00e5ff]98.4%[/color]! You are dodging and reacting millions of times faster than their targeting computers. You're flying circles around them, Cole!"}, {"speaker": "COLE", "emotion": "DETERMINED", "text": "I remember every single way they tried to kill me across two thousand flights. I know every move they're going to make! Sarah, tell launch control to start fueling the real missile in Silo 04. I'm wiping out their fleet!"}, {"speaker": "ARIA", "emotion": "CALCULATING", "text": "Safety limits disabled. Combat simulation boosted to maximum speed."}], "outro": [{"speaker": "COLE", "emotion": "RESOLUTE", "text": "Their entire escort fleet is wiped out! The path to the Mothership is wide open!"}, {"speaker": "REYES", "emotion": "RESOLUTE", "text": "Warning: the [color=#ff3333]Sovereign Leviathan[/color] is charging its main super-laser! Earth has less than three minutes before it fires!"}, {"speaker": "COLE", "emotion": "RESOLUTE", "text": "The real missile is waiting on the launch pad. Load the Mothership boss simulation, Reyes. Let's finish this fight once and for all."}, {"speaker": "REYES", "emotion": "RESOLUTE", "text": "Loading the Sovereign Leviathan boss fight. Cole... this is the run that decides the fate of our world."}], "player_death": [{"speaker": "ARIA", "emotion": "CALCULATING", "text": "MODEL LOSS THRESHOLD EXCEEDED: Model parity zeroed."}, {"speaker": "REYES", "emotion": "DESPERATE", "text": "Rebooting neural matrix. Hold on, Cole... reloading epoch."}]}, "5": {"title": "THE CONVERGENCE VECTOR", "epoch": "EPOCH 1000", "subtitle": "Showdown with the Sovereign Dreadnought", "objective": "Destroy the Sovereign Leviathan simulation & export the winning vector to the real world", "target_score": 3500, "intro": [{"speaker": "ARIA", "emotion": "CALCULATING", "text": "WARNING: Sovereign Leviathan flagship loaded. Alien super-laser charging to full power!"}, {"speaker": "REYES", "emotion": "DESPERATE", "text": "Aim for the glowing exhaust port under its belly armor, Cole! The real missile launch window opens in two minutes!"}, {"speaker": "COLE", "emotion": "RESOLUTE", "text": "Every meteor in this sky... every time I died... every memory of Maya... it all comes down to this! THIS IS FOR MAYA! FOR EVERYONE ON EARTH!"}], "boss_defeat": [{"speaker": "COLE", "emotion": "ROAR", "shake": true, "text": "Direct hit on their main core! Their shields are blowing apart!"}, {"speaker": "ARIA", "emotion": "CALCULATING", "text": "Simulation 100% complete! [color=#00e5ff]99.999%[/color] accuracy reached. The winning flight path is locked into the missile."}, {"speaker": "REYES", "emotion": "HEARTBROKEN", "text": "Cole... you did it! The simulator is closing. We're uploading your mind to the real [color=#ffd700]Mach-20 missile[/color] in Silo 04 right now!"}, {"speaker": "COLE", "emotion": "RESOLUTE", "text": "The cockpit... the stars... it's all turning into golden light. Sarah... tell the launch crew I'm ready. Let me fly for my little girl."}], "player_death": [{"speaker": "ARIA", "emotion": "CALCULATING", "text": "MODEL LOSS THRESHOLD EXCEEDED: Model parity zeroed."}, {"speaker": "REYES", "emotion": "DESPERATE", "text": "Rebooting neural matrix. Hold on, Cole... reloading epoch."}]}}, "raw": "extends Node
+
+# PROTOCOL: ECHO-ZERO Narrative Database
+# Character-driven, emotional sci-fi campaign with portraits and rich BBCode formatting.
+# All dialogues are placed in peaceful Pre-Flight Briefings (Intro) and Post-Mission Debriefings (Outro),
+# ensuring ZERO gameplay distraction while the player is flying, dodging, and shooting.
+
+const SPEAKERS = {
+	\"COLE\": {
+		\"name\": \"CAPT. COLE VANCE\",
+		\"tag\": \"PILOT // ECHO-ZERO\",
+		\"color\": Color(0.15, 0.88, 1.0),
+		\"pitch\": 1.05,
+		\"portrait\": preload(\"res://Graphics/PNG/Portraits/cole_portrait.jpg\")
+	},
+	\"REYES\": {
+		\"name\": \"DR. SARAH REYES\",
+		\"tag\": \"CHIEF CYBERNETICS // EDF COMMAND\",
+		\"color\": Color(1.0, 0.78, 0.28),
+		\"pitch\": 1.25,
+		\"portrait\": preload(\"res://Graphics/PNG/Portraits/reyes_portrait.jpg\")
+	},
+	\"ARIA\": {
+		\"name\": \"A.R.I.A.\",
+		\"tag\": \"SUPERCOMPUTER CORE // CHEYENNE MTN\",
+		\"color\": Color(0.85, 0.38, 1.0),
+		\"pitch\": 1.55,
+		\"portrait\": preload(\"res://Graphics/PNG/Portraits/aria_portrait.jpg\")
+	},
+	\"MAYA\": {
+		\"name\": \"MAYA VANCE\",
+		\"tag\": \"CHEYENNE MOUNTAIN SHELTER // AGE 7\",
+		\"color\": Color(0.4, 1.0, 0.65),
+		\"pitch\": 1.7,
+		\"portrait\": preload(\"res://Graphics/PNG/Portraits/maya_portrait.jpg\")
+	}
+}
+
+const EMOTIONS = {
+	\"CONFIDENT\": Color(0.22, 0.74, 0.97),
+	\"DETERMINED\": Color(0.2, 0.83, 0.6),
+	\"RESOLUTE\": Color(0.06, 0.73, 0.51),
+	\"PANICKED\": Color(0.98, 0.57, 0.24),
+	\"DESPERATE\": Color(0.97, 0.44, 0.44),
+	\"SHOCKED\": Color(0.98, 0.8, 0.08),
+	\"HEARTBROKEN\": Color(0.75, 0.52, 0.99),
+	\"GRIEF\": Color(0.66, 0.33, 0.97),
+	\"TENDER\": Color(0.4, 0.91, 0.98),
+	\"CALCULATING\": Color(0.38, 0.65, 0.98),
+	\"THINKING\": Color(0.58, 0.77, 0.99),
+	\"ROAR\": Color(0.94, 0.27, 0.27),
+	\"FLATLINE\": Color(0.58, 0.64, 0.72),
+	\"BROADCAST\": Color(0.98, 0.57, 0.24)
+}
+
+const CHAPTERS = {
+	1: {
+		\"title\": \"GROUNDHOG ORBIT\",
+		\"epoch\": \"EPOCH 001\",
+		\"subtitle\": \"The Maiden Flight\",
+		\"objective\": \"Survive the meteor barrage & calibrate thruster vectors\",
+		\"target_score\": 600,
+		\"intro\": [
+			{\"speaker\": \"REYES\", \"emotion\": \"DESPERATE\", \"text\": \"Hello, Captain Cole! As you might be aware a massive UFO also called as the alien mothership \\"Sovereign Leviathan\\", has destroyed our Moon base! Our teams are finding the cause of the invasion as we speak. As of now, due to the heavy destruction caused my the attack, a massive storm of falling meteors is heading towards us. If the storm continues, the Earth might become an uninhabitable planet! \"},
+			{\"speaker\": \"REYES\", \"emotion\": \"DESPERATE\", \"text\": \"You're one of our fine pilots who has been chosen for the final flight. Your skills and tactics are highly remarkable. Your mission is to reach the mothership, using your extraordinary flying talent. You are our only ray of hope, Captain. \nGood Luck!\"},
+			{\"speaker\": \"COLE\", \"emotion\": \"CONFIDENT\", \"text\": \"Roger that! Sarah, I'm ready for the fight! Prepare the spacecraft for takeoff. I shall burn them all into tiny bits of junk! These aliens have to pay for the damage that they caused to our motherland.\"},
+			{\"speaker\": \"COLE\", \"emotion\": \"THINKING\", \"text\": \"Amazing..! I have never flew above and beyond the clouds. The sky seems lighted up as bright as a fire. \nHm.. I wonder what my 7 year-old daughter Maya would think... She might probably thought that they all are just shooting stars. I haven't seen her for so long. I.. i should've met her before accepting this mission.\"},
+			{\"speaker\": \"ARIA\", \"emotion\": \"BROADCAST\", \"text\": \"Critical structural damage at coordinates 4, 7, 9 North by 0, 2, 1 East, near Mount Fuso...\"},
+			{\"speaker\": \"COLE\", \"emotion\": \"PANICKED\", \"text\": \"Wait! Sarah, did any meteors hit the underground shelters? Where is Maya?? This was her shelter right?\"},
+			{\"speaker\": \"REYES\", \"emotion\": \"TENDER\", \"text\": \"Calm down captain, Maya is safe, we got her out before the impact and relocated all the other survivors as well. You do not worry, right now the matter of concern is that, aliens have knocked-out our orbital line of defense. You must fly through the falling meteors, reach the mothership, and map a clear path for our counter-attack.\"},
+			{\"speaker\": \"COLE\", \"emotion\": \"DETERMINED\", \"text\": \"Dr. Sarah! the radars are malfunctioning.. Yet.. I think i see a way through.\nHeading straight towards the rocks, full power!\"},
+			{\"speaker\": \"COLE\", \"emotion\": \"THINKING\", \"text\": \"I must return home safely. Hang on, Maya... Daddy will return for you sweety.\"}
+		],
+		\"outro\": [
+			{\"speaker\": \"COLE\", \"emotion\": \"THINKING\", \"text\": \"What is that! A.. a giant asteroid heading towards me..\"},
+			{\"speaker\": \"ARIA\", \"emotion\": \"CALCULATING\", \"shake\": true, \"text\": \"WARNING: Thrusters have failed! Critical Collision impact!\"},
+			{\"speaker\": \"ARIA\", \"emotion\": \"CALCULATING\", \"text\": \"Spacecraft connection lost...\nTrying...\nRe-establishing connection...\nRe-establishment Failed! Lost Connection!\"}
+		],
+		\"player_death\": [
+			{\"speaker\": \"ARIA\", \"emotion\": \"CALCULATING\", \"text\": \"CRITICAL HULL INTEGRITY LOST. SIGNAL CARRIER DROPPED.\"},
+			{\"speaker\": \"REYES\", \"emotion\": \"DESPERATE\", \"text\": \"Cole?! Cole, respond! Medical telemetry is dropping... emergency neuro-link reboot!\"}
+		]
+	},
+	2: {
+		\"title\": \"PHANTOM TRAJECTORIES\",
+		\"epoch\": \"EPOCH 042\",
+		\"subtitle\": \"The Glitched Déjà Vu\",
+		\"objective\": \"Collect weapon subroutines & break the alien hunter-killer perimeter\",
+		\"target_score\": 1000,
+		\"intro\": [
+			{\"speaker\": \"REYES\", \"emotion\": \"DETERMINED\", \"text\": \"\"},
+			{\"speaker\": \"COLE\", \"emotion\": \"SHOCKED\", \"text\": \"I... I couldn't breathe!\"},
+			{\"speaker\": \"COLE\", \"emotion\": \"SHOCKED\", \"text\": \"Th.. The fire... that asteroid crash! What's.. happening here?\"},
+			{\"speaker\": \"REYES\", \"emotion\": \"TENDER\", \"text\": \"Captian Cole, calm down!.. Take a deep breath! You're safe in your cockpit.\"},
+			{\"speaker\": \"REYES\", \"emotion\": \"TENDER\", \"text\": \"The blackout and hard squeeze that you felt on your chest, was the gravity pulling you during engine ignition. You're fine. Don't worry.\"},
+			{\"speaker\": \"COLE\", \"emotion\": \"PANICKED\", \"text\": \"It wasn't just a blackout! I felt the heat crushing through my nerves! And this.. was not the first time!\"},
+			{\"speaker\": \"COLE\", \"emotion\": \"THINKING\", \"text\": \"My head.. feels dizzy. A lot.. lots of memories that I never lived... Is this new neuro-helmet messing with my brain?! Am I losing my mind?!\"},
+			{\"speaker\": \"REYES\", \"emotion\": \"DESPERATE\", \"text\": \"Cole, listen to me! Alien jets are headed your way, they are taking cover of the meteors. Thankfully you craft has an amazing power to gather items and use them, fly close to the falling parts from our moon base, they might come handy, when dealing with the alien jets.!\"},
+			{\"speaker\": \"COLE\", \"emotion\": \"DETERMINED\", \"text\": \"Like power-ups.. fantastic! Let's fry some aliens to their doom. My hands.. these reflexes.. I didn't know I had them all along.\"}
+		],
+		\"outro\": [
+			{\"speaker\": \"COLE\", \"emotion\": \"SHOCKED\", \"text\": \"These craft designer must surely get a raise! this technology of power-up modules saved my life... That [color=#ff3366]Singularity Bomb[/color] blew away the entire swarm with one shot! But Sarah... my hands fired before my eyes even saw the radar pings. It felt like involuntary muscle spasms. What is this flight suit doing to my nerves?!\"},
+			{\"speaker\": \"REYES\", \"emotion\": \"TENDER\", \"text\": \"The neuro-link helmet is designed to boost your nervous system reflexes, Cole. It reacts faster than normal human thought. You're doing incredible out there. Catch your breath... we have to push deeper into the sector.\"}
+		],
+		\"player_death\": [
+			{\"speaker\": \"ARIA\", \"emotion\": \"CALCULATING\", \"text\": \"CRITICAL HULL INTEGRITY LOST. SIGNAL CARRIER DROPPED.\"},
+			{\"speaker\": \"REYES\", \"emotion\": \"DESPERATE\", \"text\": \"Cole?! Cole, respond! Medical telemetry is dropping... emergency neuro-link reboot!\"}
+		]
+	},
+	3: {
+		\"title\": \"THE FLATLINE REVELATION\",
+		\"epoch\": \"EPOCH 210\",
+		\"subtitle\": \"The Unbroken Truth\",
+		\"objective\": \"Fight through the vanguard blockade to the orbital midpoint\",
+		\"target_score\": 1500,
+		\"intro\": [
+			{\"speaker\": \"COLE\", \"emotion\": \"SHOCKED\", \"text\": \"Sarah, something is seriously wrong with my ship! My hands are numb as ice... I can't feel my chest breathing! Look at my cockpit screen—all the life-support numbers are showing error codes!\"},
+			{\"speaker\": \"ARIA\", \"emotion\": \"CALCULATING\", \"text\": \"Life-support sensor alert: No biological pulse detected. Heart rate: zero. Pilot breathing: offline.\"},
+			{\"speaker\": \"COLE\", \"emotion\": \"DESPERATE\", \"text\": \"My breath isn't even fogging up the glass... I can't hear my heartbeat in my helmet! Am I dying?! Did my oxygen run out?!\"},
+			{\"speaker\": \"REYES\", \"emotion\": \"GRIEF\", \"text\": \"Cole... listen to my voice! Don't look at the warning screen! Just keep flying and survive this wave. Reach the halfway mark... I promise I will explain everything once you're safe.\"},
+			{\"speaker\": \"COLE\", \"emotion\": \"DETERMINED\", \"text\": \"I can barely feel the controls... but I refuse to crash. Maya needs me. I'm breaking through!\"}
+		],
+		\"mid_event\": [
+			{\"speaker\": \"REYES\", \"emotion\": \"HEARTBROKEN\", \"text\": \"Cole... stop. Cut your throttle. You deserve the truth.\"},
+			{\"speaker\": \"COLE\", \"emotion\": \"PANICKED\", \"text\": \"Sarah? Why did the whole sky just freeze? Where did the alien ships go? Wait... why are you crying?!\"},
+			{\"speaker\": \"REYES\", \"emotion\": \"HEARTBROKEN\", \"text\": \"Captain Cole Vance died six months ago during the battle over London. Your fighter jet was blown up defending the city. We couldn't save your body...\"},
+			{\"speaker\": \"COLE\", \"emotion\": \"SHOCKED\", \"shake\": true, \"text\": \"No... no, that's impossible! I'm right here! I remember tucking [color=#00e5ff]Maya[/color] into bed! I remember her hugging me before I walked out to my jet! How can I be dead?!\"},
+			{\"speaker\": \"REYES\", \"emotion\": \"GRIEF\", \"text\": \"Those were his real memories, Cole. Before you died, we copied your brain's memories and reflexes into our supercomputer. You are an AI copy of Cole... [color=#00e5ff]Model Echo-Zero[/color].\"},
+			{\"speaker\": \"COLE\", \"emotion\": \"HEARTBROKEN\", \"text\": \"Why, Sarah?! Why turn a dead man into computer code?! Why make me suffer like this?!\"},
+			{\"speaker\": \"REYES\", \"emotion\": \"DESPERATE\", \"text\": \"Because the alien Mothership is about to fire a world-destroying laser! Earth's only weapon is an unmanned missile in Silo 04 flying at twenty times the speed of sound—[color=#ffd700]Mach 20[/color]! A human pilot would pass out instantly from the crushing G-forces. But regular robot autopilots freeze up in the chaos of falling meteors. We needed a pilot's human bravery and gut instinct running at computer speed!\"},
+			{\"speaker\": \"COLE\", \"emotion\": \"HEARTBROKEN\", \"text\": \"Then why ME?! Out of all the ace pilots on Earth, why bring back my ghost?!\"},
+			{\"speaker\": \"REYES\", \"emotion\": \"GRIEF\", \"text\": \"We tried twelve other top fighter pilots, Cole. Every single one went crazy and shut down after dying twenty times in the simulator. You were the ONLY pilot whose mind refused to break—even after two thousand deaths! Because you weren't flying for medals or glory... you were fighting to get home to your little girl [color=#00e5ff]Maya[/color]. Your love for your daughter was the only thing in the universe strong enough to never give up.\"},
+			{\"speaker\": \"COLE\", \"emotion\": \"GRIEF\", \"text\": \"...Two thousand deaths. Dying over and over again... just to realize Maya is sitting in that bunker waiting for a dad who is already gone.\"},
+			{\"speaker\": \"REYES\", \"emotion\": \"TENDER\", \"text\": \"The real Cole gave his life saving millions. But his love inside you is the only thing keeping Maya alive right now. Once your simulated flight is 100% perfected, we will upload your mind directly into the real missile in Silo 04. You will steer the weapon that saves humanity. Please, Cole... Maya needs her guardian angel.\"},
+			{\"speaker\": \"COLE\", \"emotion\": \"HEARTBROKEN\", \"text\": \"Her guardian angel... God, Sarah, it hurts. Knowing I'll never get to hug her again... it hurts worse than dying.\"}
+		],
+		\"outro\": [
+			{\"speaker\": \"COLE\", \"emotion\": \"TENDER\", \"text\": \"Sarah... does Maya know I'm dead?\"},
+			{\"speaker\": \"REYES\", \"emotion\": \"TENDER\", \"text\": \"No. She wears your silver flight badge around her neck every day. She looks up at the sky and tells everyone her daddy is the guardian angel of Earth.\"},
+			{\"speaker\": \"COLE\", \"emotion\": \"RESOLUTE\", \"text\": \"Then I won't let her down. It doesn't matter if my heart is flesh or computer code. Cole Vance made a promise to protect his daughter. If I'm his echo, I'm keeping that promise. Start the next run, Sarah. Let's finish the flight that saves our little girl.\"}
+		],
+		\"player_death\": [
+			{\"speaker\": \"ARIA\", \"emotion\": \"CALCULATING\", \"text\": \"MODEL LOSS THRESHOLD EXCEEDED: Model parity zeroed.\"},
+			{\"speaker\": \"REYES\", \"emotion\": \"DESPERATE\", \"text\": \"Rebooting neural matrix. Hold on, Cole... reloading epoch.\"}
+		]
+	},
+	4: {
+		\"title\": \"THE SOVEREIGN PERIMETER\",
+		\"epoch\": \"EPOCH 950\",
+		\"subtitle\": \"The Awakened Will\",
+		\"objective\": \"Shatter the automated dreadnought vanguard surrounding the Mothership\",
+		\"target_score\": 2000,
+		\"intro\": [
+			{\"speaker\": \"COLE\", \"emotion\": \"RESOLUTE\", \"text\": \"Cheyenne Command, systems are green. All five combat power-ups—shields, spread blasters, singularity bombs, and nanite repairs—are locked into my ship. The alien Mothership has deployed its entire war fleet to protect its main cannon.\"},
+			{\"speaker\": \"REYES\", \"emotion\": \"RESOLUTE\", \"text\": \"Flight training is at [color=#00e5ff]98.4%[/color]! You are dodging and reacting millions of times faster than their targeting computers. You're flying circles around them, Cole!\"},
+			{\"speaker\": \"COLE\", \"emotion\": \"DETERMINED\", \"text\": \"I remember every single way they tried to kill me across two thousand flights. I know every move they're going to make! Sarah, tell launch control to start fueling the real missile in Silo 04. I'm wiping out their fleet!\"},
+			{\"speaker\": \"ARIA\", \"emotion\": \"CALCULATING\", \"text\": \"Safety limits disabled. Combat simulation boosted to maximum speed.\"}
+		],
+		\"outro\": [
+			{\"speaker\": \"COLE\", \"emotion\": \"RESOLUTE\", \"text\": \"Their entire escort fleet is wiped out! The path to the Mothership is wide open!\"},
+			{\"speaker\": \"REYES\", \"emotion\": \"RESOLUTE\", \"text\": \"Warning: the [color=#ff3333]Sovereign Leviathan[/color] is charging its main super-laser! Earth has less than three minutes before it fires!\"},
+			{\"speaker\": \"COLE\", \"emotion\": \"RESOLUTE\", \"text\": \"The real missile is waiting on the launch pad. Load the Mothership boss simulation, Reyes. Let's finish this fight once and for all.\"},
+			{\"speaker\": \"REYES\", \"emotion\": \"RESOLUTE\", \"text\": \"Loading the Sovereign Leviathan boss fight. Cole... this is the run that decides the fate of our world.\"}
+		],
+		\"player_death\": [
+			{\"speaker\": \"ARIA\", \"emotion\": \"CALCULATING\", \"text\": \"MODEL LOSS THRESHOLD EXCEEDED: Model parity zeroed.\"},
+			{\"speaker\": \"REYES\", \"emotion\": \"DESPERATE\", \"text\": \"Rebooting neural matrix. Hold on, Cole... reloading epoch.\"}
+		]
+	},
+	5: {
+		\"title\": \"THE CONVERGENCE VECTOR\",
+		\"epoch\": \"EPOCH 1000\",
+		\"subtitle\": \"Showdown with the Sovereign Dreadnought\",
+		\"objective\": \"Destroy the Sovereign Leviathan simulation & export the winning vector to the real world\",
+		\"target_score\": 3500,
+		\"intro\": [
+			{\"speaker\": \"ARIA\", \"emotion\": \"CALCULATING\", \"text\": \"WARNING: Sovereign Leviathan flagship loaded. Alien super-laser charging to full power!\"},
+			{\"speaker\": \"REYES\", \"emotion\": \"DESPERATE\", \"text\": \"Aim for the glowing exhaust port under its belly armor, Cole! The real missile launch window opens in two minutes!\"},
+			{\"speaker\": \"COLE\", \"emotion\": \"RESOLUTE\", \"text\": \"Every meteor in this sky... every time I died... every memory of Maya... it all comes down to this! THIS IS FOR MAYA! FOR EVERYONE ON EARTH!\"}
+		],
+		\"boss_defeat\": [
+			{\"speaker\": \"COLE\", \"emotion\": \"ROAR\", \"shake\": true, \"text\": \"Direct hit on their main core! Their shields are blowing apart!\"},
+			{\"speaker\": \"ARIA\", \"emotion\": \"CALCULATING\", \"text\": \"Simulation 100% complete! [color=#00e5ff]99.999%[/color] accuracy reached. The winning flight path is locked into the missile.\"},
+			{\"speaker\": \"REYES\", \"emotion\": \"HEARTBROKEN\", \"text\": \"Cole... you did it! The simulator is closing. We're uploading your mind to the real [color=#ffd700]Mach-20 missile[/color] in Silo 04 right now!\"},
+			{\"speaker\": \"COLE\", \"emotion\": \"RESOLUTE\", \"text\": \"The cockpit... the stars... it's all turning into golden light. Sarah... tell the launch crew I'm ready. Let me fly for my little girl.\"}
+		],
+		\"player_death\": [
+			{\"speaker\": \"ARIA\", \"emotion\": \"CALCULATING\", \"text\": \"MODEL LOSS THRESHOLD EXCEEDED: Model parity zeroed.\"},
+			{\"speaker\": \"REYES\", \"emotion\": \"DESPERATE\", \"text\": \"Rebooting neural matrix. Hold on, Cole... reloading epoch.\"}
+		]
+	}
+}
+"}
+  </script>
+
+  <!-- APPLICATION LOGIC -->
+  <script>
+    // --- STATE MANAGEMENT ---
+    let storyData = {
+      speakers: {},
+      emotions: {},
+      chapters: {}
+    };
+
+    let editingCharKey = null;
+    let currentChapterId = "1";
+    let currentSection = "intro";
+    let isConnectedToServer = false;
+    let fileHandle = null;
+    let hasUnsavedChanges = false;
+    let autoSaveTimer = null;
+
+    // --- INITIALIZATION ---
+    
+    // --- IN-GAME SIMULATION MODE (0 or 1) ---
+    let inGameSimMode = 1;
+
+    async function checkInGameSimMode() {
+      try {
+        const res = await fetch('/api/simulation_mode');
+        if (res.ok) {
+          const data = await res.json();
+          inGameSimMode = parseInt(data.simulation_mode);
+          updateInGameSimBadge();
+        }
+      } catch (e) {}
+    }
+
+    function updateInGameSimBadge() {
+      const badge = document.getElementById('inGameSimStatusBadge');
+      if (badge) {
+        badge.textContent = inGameSimMode === 1 ? "1 [ON]" : "0 [OFF]";
+        badge.style.color = inGameSimMode === 1 ? "var(--mint)" : "#94a3b8";
+      }
+    }
+
+    async function toggleInGameSimMode() {
+      inGameSimMode = inGameSimMode === 1 ? 0 : 1;
+      updateInGameSimBadge();
+      try {
+        const res = await fetch('/api/simulation_mode', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ simulation_mode: inGameSimMode })
+        });
+        if (res.ok) {
+          if (inGameSimMode === 1) {
+            showToast("🎮 In-Game Simulation Mode: 1 (Enabled on game start)");
+          } else {
+            showToast("🎮 In-Game Simulation Mode: 0 (Disabled / Normal game)");
+          }
+          return;
+        }
+      } catch (e) {}
+      showToast("🎮 In-Game Simulation Mode set to " + inGameSimMode);
+    }
+
+    function setupSimQuickButtons() {
+      document.querySelectorAll('.sim-quick-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const type = btn.dataset.type;
+          const ch = storyData.chapters[currentChapterId] || {};
+          
+          if (type === 'intro') {
+            simLines = ch.intro || [];
+          } else if (type === 'outro') {
+            simLines = ch.outro || ch.boss_defeat || [];
+          } else if (type === 'death_early' || type === 'death_late') {
+            if (ch.player_death && ch.player_death.length > 0) {
+              simLines = ch.player_death;
+            } else if (type === 'death_early') {
+              simLines = [
+                { speaker: "ARIA", emotion: "CALCULATING", text: "CRITICAL HULL INTEGRITY LOST. SIGNAL CARRIER DROPPED." },
+                { speaker: "REYES", emotion: "DESPERATE", text: "Cole?! Cole, respond! Medical telemetry is dropping... emergency neuro-link reboot!" }
+              ];
+            } else {
+              simLines = [
+                { speaker: "ARIA", emotion: "CALCULATING", text: "MODEL LOSS THRESHOLD EXCEEDED: Model parity zeroed." },
+                { speaker: "REYES", emotion: "DESPERATE", text: "Rebooting neural matrix. Hold on, Cole... reloading epoch." }
+              ];
+            }
+          } else if (type === 'mid_event') {
+            const ch3 = storyData.chapters["3"] || {};
+            simLines = ch3.mid_event || [];
+          }
+
+          if (simLines.length === 0) {
+            showToast("No dialogue lines found for " + type, true);
+            return;
+          }
+
+          simIndex = 0;
+          displaySimulatorLine();
+          showToast("▶ Playing: " + btn.textContent.trim());
+        });
+      });
+    }
+
+    window.addEventListener('DOMContentLoaded', async () => {
+      // 1. Load initial baked data
+      try {
+        const rawJson = document.getElementById('initialDataScript').textContent;
+        const parsed = JSON.parse(rawJson);
+        storyData.speakers = parsed.speakers || {};
+        storyData.emotions = parsed.emotions || {};
+        storyData.chapters = parsed.chapters || {};
+      } catch (e) {
+        console.error("Failed to parse initial data placeholder:", e);
+      }
+
+      // 2. Check if local server is running
+      await checkServerConnection();
+
+      // 3. Render UI components
+      updateCounts();
+      renderChapterTabs();
+      loadCurrentChapter();
+      renderCharacterRoster();
+      renderEmotionCloud();
+
+            // Check in-game simulation mode
+      await checkInGameSimMode();
+      const btnInGameSim = document.getElementById('btnInGameSimToggle');
+      if (btnInGameSim) btnInGameSim.addEventListener('click', toggleInGameSimMode);
+      setupSimQuickButtons();
+      // 4. Setup listeners
+      setupGlobalListeners();
+      setupCharacterManagerListeners();
+      setupEmotionManagerListeners();
+    });
+
+    function updateCounts() {
+      document.getElementById('charCountBadge').textContent = Object.keys(storyData.speakers).length;
+      document.getElementById('emoCountBadge').textContent = Object.keys(storyData.emotions).length;
+    }
+
+    // --- CONNECTION & SYNC ---
+    async function checkServerConnection() {
+      const dot = document.getElementById('statusDot');
+      const text = document.getElementById('statusText');
+      const badge = document.getElementById('fileSyncBadge');
+
+      try {
+        const res = await fetch('/api/status', { method: 'GET' });
+        if (res.ok) {
+          isConnectedToServer = true;
+          dot.className = "status-dot online";
+          text.textContent = "Server Connected (Direct Save)";
+          badge.style.display = "inline-flex";
+
+          const dataRes = await fetch('/api/story_data');
+          if (dataRes.ok) {
+            const fresh = await dataRes.json();
+            if (fresh.chapters) {
+              storyData.speakers = fresh.speakers || storyData.speakers;
+              storyData.emotions = fresh.emotions || storyData.emotions;
+              storyData.chapters = fresh.chapters || storyData.chapters;
+              updateCounts();
+              renderChapterTabs();
+              loadCurrentChapter();
+              renderCharacterRoster();
+              renderEmotionCloud();
+            }
+          }
+          return;
+        }
+      } catch (e) {}
+
+      if ('showOpenFilePicker' in window) {
+        dot.className = "status-dot";
+        text.textContent = "File API Ready (Click 'Link Local File')";
+      } else {
+        dot.className = "status-dot";
+        text.textContent = "Standalone Mode (Save/Download)";
+      }
+    }
+
+    async function linkLocalFile() {
+      if (!('showOpenFilePicker' in window)) {
+        showToast("⚠️ Browser does not support File System Access API. Run start_editor.bat or use Chrome/Edge.", true);
+        return;
+      }
+      try {
+        const [handle] = await window.showOpenFilePicker({
+          types: [{ description: 'Godot Script (*.gd)', accept: { 'text/plain': ['.gd'] } }],
+          multiple: false
+        });
+        if (handle) {
+          fileHandle = handle;
+          document.getElementById('statusDot').className = "status-dot online";
+          document.getElementById('statusText').textContent = "Linked: " + handle.name;
+          document.getElementById('fileSyncBadge').style.display = "inline-flex";
+          showToast("🔗 Linked to " + handle.name + "!");
+        }
+      } catch (err) {
+        if (err.name !== 'AbortError') console.error(err);
+      }
+    }
+
+    // --- SAVING ---
+    async function saveStoryData() {
+      const dot = document.getElementById('statusDot');
+      const text = document.getElementById('statusText');
+      dot.className = "status-dot saving";
+      text.textContent = "Writing to story_data.gd...";
+
+      const gdscript = generateGDScript();
+
+      // 1. If connected to server
+      if (isConnectedToServer) {
+        try {
+          const res = await fetch('/api/save', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              speakers: storyData.speakers,
+              emotions: storyData.emotions,
+              chapters: storyData.chapters,
+              raw_code: gdscript
+            })
+          });
+          const result = await res.json();
+          if (result.success) {
+            dot.className = "status-dot online";
+            text.textContent = "Saved to disk at " + result.timestamp;
+            hasUnsavedChanges = false;
+            showToast("✅ " + result.message);
+            return;
+          }
+        } catch (e) {
+          console.error("Server save error:", e);
+        }
+      }
+
+      // 2. If fileHandle linked
+      if (fileHandle) {
+        try {
+          const writable = await fileHandle.createWritable();
+          await writable.write(gdscript);
+          await writable.close();
+          dot.className = "status-dot online";
+          text.textContent = "Saved to " + fileHandle.name;
+          hasUnsavedChanges = false;
+          showToast("✅ Successfully saved directly to " + fileHandle.name + "!");
+          return;
+        } catch (err) {
+          console.error(err);
+        }
+      }
+
+      // 3. Prompt user to pick file if not linked
+      if ('showSaveFilePicker' in window && !fileHandle) {
+        try {
+          const handle = await window.showSaveFilePicker({
+            suggestedName: 'story_data.gd',
+            types: [{ description: 'Godot Script (*.gd)', accept: { 'text/plain': ['.gd'] } }]
+          });
+          fileHandle = handle;
+          const writable = await handle.createWritable();
+          await writable.write(gdscript);
+          await writable.close();
+          dot.className = "status-dot online";
+          text.textContent = "Saved to " + handle.name;
+          hasUnsavedChanges = false;
+          showToast("✅ Successfully saved directly to " + handle.name + "!");
+          return;
+        } catch (err) {
+          if (err.name !== 'AbortError') console.error(err);
+        }
+      }
+
+      // 4. Fallback download
+      downloadGDScript(gdscript);
+      dot.className = "status-dot online";
+      text.textContent = "Downloaded story_data.gd";
+      hasUnsavedChanges = false;
+      showToast("💾 Downloaded updated story_data.gd");
+    }
+
+    function markUnsaved() {
+      hasUnsavedChanges = true;
+      const dot = document.getElementById('statusDot');
+      const text = document.getElementById('statusText');
+      dot.className = "status-dot unsaved";
+      text.textContent = "● Unsaved Changes";
+
+      const autoSave = document.getElementById('autoSaveToggle').checked;
+      if (autoSave) {
+        clearTimeout(autoSaveTimer);
+        autoSaveTimer = setTimeout(() => {
+          saveStoryData();
+        }, 1200);
+      }
+    }
+
+    // --- GDSCRIPT SERIALIZER ---
+    function hexToGDColor(hexStr) {
+      if (!hexStr) return "Color(0.15, 0.88, 1.0)";
+      let c = hexStr.replace('#', '');
+      if (c.length === 6) {
+        const r = (parseInt(c.substring(0, 2), 16) / 255).toFixed(2);
+        const g = (parseInt(c.substring(2, 4), 16) / 255).toFixed(2);
+        const b = (parseInt(c.substring(4, 6), 16) / 255).toFixed(2);
+        return `Color(${r}, ${g}, ${b})`;
+      }
+      return "Color(0.15, 0.88, 1.0)";
+    }
+
+    function generateGDScript() {
+      let lines = [
+        "extends Node",
+        "",
+        "# PROTOCOL: ECHO-ZERO Narrative Database",
+        "# Character-driven, emotional sci-fi campaign with portraits and rich BBCode formatting.",
+        "# All dialogues are placed in peaceful Pre-Flight Briefings (Intro) and Post-Mission Debriefings (Outro),",
+        "# ensuring ZERO gameplay distraction while the player is flying, dodging, and shooting.",
+        ""
+      ];
+
+      // SPEAKERS
+      lines.push("const SPEAKERS = {");
+      const spkKeys = Object.keys(storyData.speakers);
+      spkKeys.forEach((k, i) => {
+        const sp = storyData.speakers[k];
+        const comma = i < spkKeys.length - 1 ? "," : "";
+        lines.push(`\t"${k}": {`);
+        lines.push(`\t\t"name": ${JSON.stringify(sp.name || k)},`);
+        lines.push(`\t\t"tag": ${JSON.stringify(sp.tag || "")},`);
+        lines.push(`\t\t"color": ${hexToGDColor(sp.color)},`);
+        lines.push(`\t\t"pitch": ${Number(sp.pitch || 1.0).toFixed(2)},`);
+        if (sp.portrait) {
+          lines.push(`\t\t"portrait": preload("${sp.portrait}")`);
+        } else {
+          lines.push('\t\t"portrait": null');
+        }
+        lines.push(`\t}${comma}`);
+      });
+      lines.push("}\n");
+
+      // EMOTIONS
+      lines.push("const EMOTIONS = {");
+      const emoKeys = Object.keys(storyData.emotions);
+      emoKeys.forEach((k, i) => {
+        const hex = storyData.emotions[k];
+        const comma = i < emoKeys.length - 1 ? "," : "";
+        lines.push(`\t"${k}": ${hexToGDColor(hex)}${comma}`);
+      });
+      lines.push("}\n");
+
+      // CHAPTERS
+      lines.push("const CHAPTERS = {");
+      const chKeys = Object.keys(storyData.chapters).sort((a, b) => {
+        const na = parseInt(a), nb = parseInt(b);
+        return (!isNaN(na) && !isNaN(nb)) ? na - nb : a.localeCompare(b);
+      });
+
+      chKeys.forEach((chKey, i) => {
+        const ch = storyData.chapters[chKey];
+        const chComma = i < chKeys.length - 1 ? "," : "";
+        lines.push(`\t${chKey}: {`);
+
+        const metaKeys = ["title", "epoch", "subtitle", "objective", "target_score"];
+        metaKeys.forEach(mk => {
+          if (ch[mk] !== undefined) {
+            if (typeof ch[mk] === "number") {
+              lines.push(`\t\t"${mk}": ${ch[mk]},`);
+            } else if (typeof ch[mk] === "boolean") {
+              lines.push(`\t\t"${mk}": ${ch[mk] ? "true" : "false"},`);
+            } else {
+              lines.push(`\t\t"${mk}": ${JSON.stringify(ch[mk])},`);
+            }
+          }
+        });
+
+        // Sort sections logically: intro -> player_death -> mid_event -> outro -> others
+      const priorityOrder = ['intro', 'player_death', 'mid_event', 'outro', 'boss_defeat'];
+      const secKeys = Object.keys(ch).filter(k => Array.isArray(ch[k])).sort((a, b) => {
+        let ia = priorityOrder.indexOf(a);
+        let ib = priorityOrder.indexOf(b);
+        if (ia === -1) ia = 99;
+        if (ib === -1) ib = 99;
+        return ia - ib;
+      });
+        secKeys.forEach((sk, si) => {
+          const secList = ch[sk];
+          const sComma = si < secKeys.length - 1 ? "," : "";
+          lines.push(`\t\t"${sk}": [`);
+
+          secList.forEach((line, li) => {
+            const lComma = li < secList.length - 1 ? "," : "";
+            const spk = line.speaker || "COLE";
+            const emo = line.emotion || "DETERMINED";
+            const shakeStr = line.shake ? ' "shake": true,' : '';
+            const txt = JSON.stringify(line.text || "");
+            lines.push(`\t\t\t{"speaker": "${spk}", "emotion": "${emo}",${shakeStr} "text": ${txt}}${lComma}`);
+          });
+
+          lines.push(`\t\t]${sComma}`);
+        });
+
+        lines.push(`\t}${chComma}`);
+      });
+
+      lines.push("}\n");
+      return lines.join("\n");
+    }
+
+    function downloadGDScript(code) {
+      const blob = new Blob([code], { type: 'text/plain;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'story_data.gd';
+      a.click();
+      URL.revokeObjectURL(a.href);
+    }
+
+    // --- AUDIO SYNTHESIZER ---
+    let audioCtx = null;
+    function getAudioContext() {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      return audioCtx;
+    }
+
+    function playBeep(pitch = 1.0) {
+      try {
+        const ctx = getAudioContext();
+        if (ctx.state === 'suspended') ctx.resume();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(440 * pitch, ctx.currentTime);
+        gain.gain.setValueAtTime(0.04, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.06);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.06);
+      } catch (e) {}
+    }
+
+    // --- CHARACTER ROSTER MANAGEMENT ---
+    function renderCharacterRoster() {
+      const grid = document.getElementById('charRosterGrid');
+      grid.innerHTML = "";
+
+      Object.keys(storyData.speakers).forEach(key => {
+        const spk = storyData.speakers[key];
+        const card = document.createElement('div');
+        card.className = "char-card";
+
+        let portraitSrc = getWebPortrait(spk.portrait);
+
+        card.innerHTML = `
+          <img class="char-card-portrait" src="${portraitSrc}" style="border-color:${spk.color}; box-shadow:0 0 10px ${spk.color}33;" onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'52\' height=\'52\'><rect width=\'52\' height=\'52\' fill=\'%231e293b\'/><text x=\'50%\' y=\'55%\' dominant-baseline=\'middle\' text-anchor=\'middle\' fill=\'${encodeURIComponent(spk.color)}\' font-family=\'sans-serif\' font-weight=\'bold\' font-size=\'18\'>${key.substring(0,2)}</text></svg>'">
+          <div class="char-card-info">
+            <div class="char-card-id" style="color:${spk.color}">${key}</div>
+            <div class="char-card-name">${escapeHtml(spk.name || key)}</div>
+            <div class="char-card-tag">${escapeHtml(spk.tag || "PILOT")}</div>
+            <div style="font-size:10px; color:var(--text-dim); margin-top:2px;">Pitch: ${spk.pitch}x</div>
+          </div>
+          <div class="char-card-actions">
+            <button class="btn-icon btn-test-voice" title="Test Voice Pitch">🔊</button>
+            <button class="btn-icon btn-edit-char" title="Edit Profile">✏</button>
+            <button class="btn-icon btn-danger btn-del-char" title="Delete Character">🗑</button>
+          </div>
+        `;
+
+        card.querySelector('.btn-test-voice').addEventListener('click', () => {
+          playBeep(spk.pitch || 1.0);
+        });
+
+        card.querySelector('.btn-edit-char').addEventListener('click', () => {
+          populateEditCharForm(key);
+        });
+
+        card.querySelector('.btn-del-char').addEventListener('click', () => {
+          if (Object.keys(storyData.speakers).length <= 1) {
+            showToast("Cannot delete the last character!", true);
+            return;
+          }
+          if (confirm(`Delete character profile '${key}'?`)) {
+            delete storyData.speakers[key];
+            updateCounts();
+            renderCharacterRoster();
+            renderDialogueFlow();
+            markUnsaved();
+            showToast(`🗑 Character '${key}' deleted.`);
+          }
+        });
+
+        grid.appendChild(card);
+      });
+    }
+
+    function getWebPortrait(gdPath) {
+      if (!gdPath) return "";
+      return gdPath.replace("res://Graphics/PNG/Portraits/", "../../Graphics/PNG/Portraits/");
+    }
+
+    function populateEditCharForm(key) {
+      const spk = storyData.speakers[key];
+      if (!spk) return;
+
+      editingCharKey = key;
+      document.getElementById('charFormTitle').textContent = `✏ EDIT CHARACTER: ${key}`;
+      document.getElementById('btnResetCharForm').style.display = "inline-flex";
+
+      document.getElementById('charIdInput').value = key;
+      document.getElementById('charIdInput').disabled = true; // Lock key during edit
+      document.getElementById('charNameInput').value = spk.name || key;
+      document.getElementById('charTagInput').value = spk.tag || "";
+      document.getElementById('charColorPicker').value = spk.color || "#00f0ff";
+      document.getElementById('charColorText').value = spk.color || "#00f0ff";
+      document.getElementById('charPitchSlider').value = spk.pitch || 1.0;
+      document.getElementById('charPitchVal').textContent = (spk.pitch || 1.0).toFixed(2) + "x";
+
+      // Match portrait
+      const select = document.getElementById('charPortraitSelect');
+      const customInput = document.getElementById('charPortraitCustom');
+      if (['res://Graphics/PNG/Portraits/cole_portrait.jpg', 'res://Graphics/PNG/Portraits/reyes_portrait.jpg', 'res://Graphics/PNG/Portraits/aria_portrait.jpg', 'res://Graphics/PNG/Portraits/maya_portrait.jpg'].includes(spk.portrait)) {
+        select.value = spk.portrait;
+        customInput.style.display = 'none';
+      } else {
+        select.value = "custom";
+        customInput.style.display = 'block';
+        customInput.value = spk.portrait || "";
+      }
+    }
+
+    function resetCharForm() {
+      editingCharKey = null;
+      document.getElementById('charFormTitle').textContent = "+ ADD NEW CHARACTER";
+      document.getElementById('btnResetCharForm').style.display = "none";
+      document.getElementById('charIdInput').value = "";
+      document.getElementById('charIdInput').disabled = false;
+      document.getElementById('charNameInput').value = "";
+      document.getElementById('charTagInput').value = "";
+      document.getElementById('charColorPicker').value = "#00f0ff";
+      document.getElementById('charColorText').value = "#00f0ff";
+      document.getElementById('charPitchSlider').value = 1.0;
+      document.getElementById('charPitchVal').textContent = "1.00x";
+      document.getElementById('charPortraitSelect').value = "res://Graphics/PNG/Portraits/cole_portrait.jpg";
+      document.getElementById('charPortraitCustom').style.display = 'none';
+      document.getElementById('charPortraitCustom').value = "";
+    }
+
+    function setupCharacterManagerListeners() {
+      document.getElementById('btnOpenCharModal').addEventListener('click', () => {
+        renderCharacterRoster();
+        document.getElementById('charModal').classList.add('active');
+      });
+
+      document.getElementById('btnCloseCharModal').addEventListener('click', () => {
+        document.getElementById('charModal').classList.remove('active');
+      });
+
+      document.getElementById('btnResetCharForm').addEventListener('click', resetCharForm);
+
+      // Color picker sync
+      const picker = document.getElementById('charColorPicker');
+      const text = document.getElementById('charColorText');
+      picker.addEventListener('input', () => { text.value = picker.value; });
+      text.addEventListener('input', () => { if (/^#[0-9a-f]{6}$/i.test(text.value)) picker.value = text.value; });
+
+      // Presets
+      document.querySelectorAll('.color-chip[data-c]').forEach(chip => {
+        chip.addEventListener('click', () => {
+          const c = chip.dataset.c;
+          picker.value = c;
+          text.value = c;
+        });
+      });
+
+      // Pitch slider
+      const slider = document.getElementById('charPitchSlider');
+      const valLabel = document.getElementById('charPitchVal');
+      slider.addEventListener('input', () => {
+        valLabel.textContent = Number(slider.value).toFixed(2) + "x";
+      });
+
+      document.getElementById('btnTestPitch').addEventListener('click', () => {
+        playBeep(parseFloat(slider.value));
+      });
+
+      // Portrait dropdown
+      const portSelect = document.getElementById('charPortraitSelect');
+      const customPort = document.getElementById('charPortraitCustom');
+      portSelect.addEventListener('change', () => {
+        if (portSelect.value === 'custom') customPort.style.display = 'block';
+        else customPort.style.display = 'none';
+      });
+
+      // Save Character
+      document.getElementById('btnSaveChar').addEventListener('click', () => {
+        const idKey = document.getElementById('charIdInput').value.trim().toUpperCase();
+        if (!idKey) {
+          showToast("Character ID Key is required!", true);
+          return;
+        }
+
+        const name = document.getElementById('charNameInput').value.trim() || idKey;
+        const tag = document.getElementById('charTagInput').value.trim();
+        const color = text.value.trim() || "#00f0ff";
+        const pitch = parseFloat(slider.value) || 1.0;
+
+        let portrait = portSelect.value;
+        if (portrait === 'custom') {
+          portrait = customPort.value.trim();
+        }
+
+        storyData.speakers[idKey] = {
+          name: name,
+          tag: tag,
+          color: color,
+          pitch: pitch,
+          portrait: portrait
+        };
+
+        updateCounts();
+        renderCharacterRoster();
+        renderDialogueFlow();
+        resetCharForm();
+        markUnsaved();
+        showToast(`✅ Character '${idKey}' saved!`);
+      });
+    }
+
+    // --- EMOTION MANAGER ---
+    function renderEmotionCloud() {
+      const cloud = document.getElementById('emoBadgeCloud');
+      cloud.innerHTML = "";
+
+      Object.keys(storyData.emotions).forEach(key => {
+        const color = storyData.emotions[key];
+        const pill = document.createElement('div');
+        pill.className = "emo-pill";
+        pill.style.borderColor = color + "66";
+        pill.style.background = color + "1a";
+        pill.style.color = color;
+
+        pill.innerHTML = `
+          <span>[${key}]</span>
+          <span class="emo-pill-del" title="Delete Emotion">✕</span>
+        `;
+
+        pill.querySelector('.emo-pill-del').addEventListener('click', (e) => {
+          e.stopPropagation();
+          if (confirm(`Remove emotion '${key}'?`)) {
+            delete storyData.emotions[key];
+            updateCounts();
+            renderEmotionCloud();
+            renderDialogueFlow();
+            markUnsaved();
+            showToast(`🗑 Emotion '${key}' removed.`);
+          }
+        });
+
+        cloud.appendChild(pill);
+      });
+    }
+
+    function setupEmotionManagerListeners() {
+      document.getElementById('btnOpenEmoModal').addEventListener('click', () => {
+        renderEmotionCloud();
+        document.getElementById('emoModal').classList.add('active');
+      });
+
+      document.getElementById('btnCloseEmoModal').addEventListener('click', () => {
+        document.getElementById('emoModal').classList.remove('active');
+      });
+
+      const picker = document.getElementById('emoColorPicker');
+      const text = document.getElementById('emoColorText');
+      picker.addEventListener('input', () => { text.value = picker.value; });
+      text.addEventListener('input', () => { if (/^#[0-9a-f]{6}$/i.test(text.value)) picker.value = text.value; });
+
+      document.querySelectorAll('.color-chip[data-ec]').forEach(chip => {
+        chip.addEventListener('click', () => {
+          const c = chip.dataset.ec;
+          picker.value = c;
+          text.value = c;
+        });
+      });
+
+      document.getElementById('btnAddEmotion').addEventListener('click', () => {
+        const key = document.getElementById('emoKeyInput').value.trim().toUpperCase();
+        if (!key) {
+          showToast("Emotion name is required!", true);
+          return;
+        }
+
+        const color = text.value.trim() || "#f43f5e";
+        storyData.emotions[key] = color;
+
+        document.getElementById('emoKeyInput').value = "";
+        updateCounts();
+        renderEmotionCloud();
+        renderDialogueFlow();
+        markUnsaved();
+        showToast(`✨ Emotion '${key}' added!`);
+      });
+    }
+
+    // --- UI RENDERING (CHAPTERS & SECTIONS) ---
+    function renderChapterTabs() {
+      const bar = document.getElementById('chapterTabsBar');
+      const addBtn = document.getElementById('btnAddChapter');
+
+      const existing = bar.querySelectorAll('.chapter-tab');
+      existing.forEach(e => e.remove());
+
+      const chKeys = Object.keys(storyData.chapters).sort((a, b) => parseInt(a) - parseInt(b));
+      chKeys.forEach(key => {
+        const ch = storyData.chapters[key];
+        const tab = document.createElement('button');
+        tab.className = `chapter-tab ${key === currentChapterId ? 'active' : ''}`;
+        
+        let totalLines = 0;
+        Object.keys(ch).forEach(k => {
+          if (Array.isArray(ch[k])) totalLines += ch[k].length;
+        });
+
+        tab.innerHTML = `
+          <div class="tab-epoch">${ch.epoch || 'EPOCH'}</div>
+          <div class="tab-title">CH ${key}: ${ch.title || 'UNTITLED'}</div>
+          <div class="tab-count">${totalLines} Dialogue Lines</div>
+        `;
+
+        tab.onclick = () => {
+          currentChapterId = key;
+          renderChapterTabs();
+          loadCurrentChapter();
+        };
+
+        bar.insertBefore(tab, addBtn);
+      });
+    }
+
+    function loadCurrentChapter() {
+      const ch = storyData.chapters[currentChapterId];
+      if (!ch) return;
+
+      document.getElementById('metaTitle').value = ch.title || "";
+      document.getElementById('metaEpoch').value = ch.epoch || "";
+      document.getElementById('metaSubtitle').value = ch.subtitle || "";
+      document.getElementById('metaObjective').value = ch.objective || "";
+      document.getElementById('metaTargetScore').value = ch.target_score || 0;
+
+      const secKeys = Object.keys(ch).filter(k => Array.isArray(ch[k]));
+      if (!secKeys.includes(currentSection)) {
+        currentSection = secKeys[0] || "intro";
+      }
+
+      renderSectionTabs(secKeys);
+      renderDialogueFlow();
+    }
+
+    function renderSectionTabs(secKeys) {
+      const wrap = document.getElementById('sectionTabsWrap');
+      wrap.innerHTML = "";
+
+      secKeys.forEach(secName => {
+        const lines = storyData.chapters[currentChapterId][secName] || [];
+        const btn = document.createElement('button');
+        btn.className = `section-tab ${secName === currentSection ? 'active' : ''}`;
+        
+        let label = secName;
+        if (secName === 'intro') label = "Pre-Flight Briefing (Intro)";
+        else if (secName === 'outro') label = "Post-Mission Debrief (Outro)";
+        else if (secName === 'player_death') label = "💀 Player Death (Epoch Reset)";
+        else if (secName === 'mid_event') label = "Mid-Mission Revelation";
+        else if (secName === 'boss_defeat') label = "Boss Defeat";
+
+        btn.innerHTML = `
+          <span>${label}</span>
+          <span class="sec-badge">${lines.length}</span>
+        `;
+
+        btn.onclick = () => {
+          currentSection = secName;
+          renderSectionTabs(secKeys);
+          renderDialogueFlow();
+        };
+
+        wrap.appendChild(btn);
+      });
+    }
+
+    function renderDialogueFlow() {
+      const flowList = document.getElementById('dialogueFlowList');
+      flowList.innerHTML = "";
+
+      const ch = storyData.chapters[currentChapterId];
+      if (!ch || !ch[currentSection]) {
+        flowList.innerHTML = `<div style="text-align:center; padding:30px; color:var(--text-dim);">No dialogue lines in this section yet. Click "+ Add New Dialogue Step" below.</div>`;
+        return;
+      }
+
+      const lines = ch[currentSection];
+      lines.forEach((line, index) => {
+        const card = createDialogueCard(line, index, lines.length);
+        flowList.appendChild(card);
+      });
+    }
+
+    function createDialogueCard(line, index, total) {
+      const card = document.createElement('div');
+      card.className = `line-card ${line.shake ? 'shake-enabled' : ''}`;
+
+      const speakerKey = line.speaker || Object.keys(storyData.speakers)[0] || "COLE";
+      const speakerInfo = storyData.speakers[speakerKey] || { name: speakerKey, color: "#00f0ff", portrait: "" };
+
+      // Emotion options
+      let emotionOptionsHtml = "";
+      Object.keys(storyData.emotions).forEach(emoKey => {
+        const selected = emoKey === line.emotion ? "selected" : "";
+        emotionOptionsHtml += `<option value="${emoKey}" ${selected}>${emoKey}</option>`;
+      });
+      emotionOptionsHtml += `<option value="__ADD_EMOTION__" style="color:var(--cyan); font-weight:bold;">+ Add New Emotion...</option>`;
+
+      // Speaker options
+      let speakerOptionsHtml = "";
+      Object.keys(storyData.speakers).forEach(sk => {
+        const selected = sk === speakerKey ? "selected" : "";
+        speakerOptionsHtml += `<option value="${sk}" ${selected}>${storyData.speakers[sk].name || sk}</option>`;
+      });
+      speakerOptionsHtml += `<option value="__ADD_SPEAKER__" style="color:var(--cyan); font-weight:bold;">+ Add New Character...</option>`;
+
+      let portraitSrc = getWebPortrait(speakerInfo.portrait);
+
+      card.innerHTML = `
+        <div class="line-card-header">
+          <div class="line-meta-left">
+            <div class="line-order-badge">#${index + 1}</div>
+            <div class="speaker-selector-wrap">
+              <img class="speaker-avatar" src="${portraitSrc}" onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'32\' height=\'32\'><rect width=\'32\' height=\'32\' fill=\'%231e293b\'/><text x=\'50%\' y=\'55%\' dominant-baseline=\'middle\' text-anchor=\'middle\' fill=\'${encodeURIComponent(speakerInfo.color || '#00f0ff')}\' font-family=\'sans-serif\' font-weight=\'bold\' font-size=\'12\'>${speakerKey.substring(0,2)}</text></svg>'">
+              <select class="speaker-select" style="color:${speakerInfo.color || '#fff'}">
+                ${speakerOptionsHtml}
+              </select>
+            </div>
+            <select class="emotion-select" style="color:${storyData.emotions[line.emotion] || 'var(--amber)'}">
+              ${emotionOptionsHtml}
+            </select>
+            <label class="shake-toggle-label" title="Trigger screen shake in game">
+              <input type="checkbox" class="shake-checkbox" ${line.shake ? 'checked' : ''}>
+              <span>⚡ Shake FX</span>
+            </label>
+          </div>
+
+          <div class="line-actions">
+            <button class="btn-icon btn-up" title="Move Up (Flow Earlier)" ${index === 0 ? 'disabled' : ''}>▲</button>
+            <button class="btn-icon btn-down" title="Move Down (Flow Later)" ${index === total - 1 ? 'disabled' : ''}>▼</button>
+            <button class="btn-icon btn-insert" title="Insert line below">➕</button>
+            <button class="btn-icon btn-clone" title="Duplicate line">📋</button>
+            <button class="btn-icon btn-danger btn-delete" title="Delete line">🗑</button>
+          </div>
+        </div>
+
+        <div class="line-body">
+          <div class="bbcode-toolbar">
+            <span style="font-size:11px; color:var(--text-dim); margin-right:4px;">BBCode Quick Tags:</span>
+            <button class="bb-chip cyan" data-tag="cyan">[color=#00e5ff]Cyan[/color]</button>
+            <button class="bb-chip gold" data-tag="gold">[color=#ffd700]Gold[/color]</button>
+            <button class="bb-chip red" data-tag="red">[color=#ff3366]Red[/color]</button>
+            <button class="bb-chip" data-tag="bold">[b]Bold[/b]</button>
+            <button class="bb-chip" data-tag="italic">[i]Italic[/i]</button>
+          </div>
+
+          <textarea class="line-textarea" placeholder="Type character dialogue here...">${escapeHtml(line.text || "")}</textarea>
+
+          <div class="bbcode-preview">
+            <div class="bbcode-preview-label">Live BBCode Game Preview</div>
+            <div class="bbcode-preview-content">${renderBBCode(line.text || "")}</div>
+          </div>
+        </div>
+      `;
+
+      const textarea = card.querySelector('.line-textarea');
+      const preview = card.querySelector('.bbcode-preview-content');
+      const speakerSelect = card.querySelector('.speaker-select');
+      const emotionSelect = card.querySelector('.emotion-select');
+      const shakeCheckbox = card.querySelector('.shake-checkbox');
+
+      textarea.style.height = 'auto';
+      textarea.style.height = textarea.scrollHeight + 'px';
+
+      textarea.addEventListener('input', () => {
+        line.text = textarea.value;
+        preview.innerHTML = renderBBCode(line.text);
+        textarea.style.height = 'auto';
+        textarea.style.height = textarea.scrollHeight + 'px';
+        markUnsaved();
+      });
+
+      speakerSelect.addEventListener('change', () => {
+        if (speakerSelect.value === '__ADD_SPEAKER__') {
+          speakerSelect.value = line.speaker || "COLE";
+          document.getElementById('charModal').classList.add('active');
+          return;
+        }
+        line.speaker = speakerSelect.value;
+        const spk = storyData.speakers[line.speaker];
+        if (spk) {
+          speakerSelect.style.color = spk.color;
+          const avatar = card.querySelector('.speaker-avatar');
+          avatar.src = getWebPortrait(spk.portrait);
+        }
+        markUnsaved();
+      });
+
+      emotionSelect.addEventListener('change', () => {
+        if (emotionSelect.value === '__ADD_EMOTION__') {
+          emotionSelect.value = line.emotion || "CONFIDENT";
+          document.getElementById('emoModal').classList.add('active');
+          return;
+        }
+        line.emotion = emotionSelect.value;
+        emotionSelect.style.color = storyData.emotions[line.emotion] || 'var(--amber)';
+        markUnsaved();
+      });
+
+      shakeCheckbox.addEventListener('change', () => {
+        line.shake = shakeCheckbox.checked;
+        if (line.shake) card.classList.add('shake-enabled');
+        else card.classList.remove('shake-enabled');
+        markUnsaved();
+      });
+
+      card.querySelectorAll('.bb-chip').forEach(chip => {
+        chip.addEventListener('click', () => {
+          insertBBCode(textarea, chip.dataset.tag);
+          line.text = textarea.value;
+          preview.innerHTML = renderBBCode(line.text);
+          markUnsaved();
+        });
+      });
+
+      card.querySelector('.btn-up').addEventListener('click', () => {
+        if (index > 0) {
+          const list = storyData.chapters[currentChapterId][currentSection];
+          const temp = list[index];
+          list[index] = list[index - 1];
+          list[index - 1] = temp;
+          renderDialogueFlow();
+          markUnsaved();
+        }
+      });
+
+      card.querySelector('.btn-down').addEventListener('click', () => {
+        const list = storyData.chapters[currentChapterId][currentSection];
+        if (index < list.length - 1) {
+          const temp = list[index];
+          list[index] = list[index + 1];
+          list[index + 1] = temp;
+          renderDialogueFlow();
+          markUnsaved();
+        }
+      });
+
+      card.querySelector('.btn-insert').addEventListener('click', () => {
+        const list = storyData.chapters[currentChapterId][currentSection];
+        list.splice(index + 1, 0, {
+          speaker: line.speaker || Object.keys(storyData.speakers)[0] || "COLE",
+          emotion: "DETERMINED",
+          text: ""
+        });
+        renderDialogueFlow();
+        renderSectionTabs(Object.keys(storyData.chapters[currentChapterId]).filter(k => Array.isArray(storyData.chapters[currentChapterId][k])));
+        markUnsaved();
+      });
+
+      card.querySelector('.btn-clone').addEventListener('click', () => {
+        const list = storyData.chapters[currentChapterId][currentSection];
+        list.splice(index + 1, 0, JSON.parse(JSON.stringify(line)));
+        renderDialogueFlow();
+        renderSectionTabs(Object.keys(storyData.chapters[currentChapterId]).filter(k => Array.isArray(storyData.chapters[currentChapterId][k])));
+        markUnsaved();
+      });
+
+      card.querySelector('.btn-delete').addEventListener('click', () => {
+        if (confirm(`Delete Dialogue Step #${index + 1}?`)) {
+          const list = storyData.chapters[currentChapterId][currentSection];
+          list.splice(index, 1);
+          renderDialogueFlow();
+          renderSectionTabs(Object.keys(storyData.chapters[currentChapterId]).filter(k => Array.isArray(storyData.chapters[currentChapterId][k])));
+          markUnsaved();
+        }
+      });
+
+      return card;
+    }
+
+    function insertBBCode(textarea, tag) {
+      const start = textarea.selectionStart;
+      const end = textarea.selectionEnd;
+      const val = textarea.value;
+      const sel = val.substring(start, end) || "text";
+
+      let openTag = "", closeTag = "";
+      if (tag === 'cyan') { openTag = "[color=#00e5ff]"; closeTag = "[/color]"; }
+      else if (tag === 'gold') { openTag = "[color=#ffd700]"; closeTag = "[/color]"; }
+      else if (tag === 'red') { openTag = "[color=#ff3366]"; closeTag = "[/color]"; }
+      else if (tag === 'bold') { openTag = "[b]"; closeTag = "[/b]"; }
+      else if (tag === 'italic') { openTag = "[i]"; closeTag = "[/i]"; }
+
+      const newVal = val.substring(0, start) + openTag + sel + closeTag + val.substring(end);
+      textarea.value = newVal;
+      textarea.focus();
+      textarea.setSelectionRange(start + openTag.length, start + openTag.length + sel.length);
+    }
+
+    function renderBBCode(text) {
+      if (!text) return '<span style="color:var(--text-dim); font-style:italic;">Empty dialogue line</span>';
+      let html = escapeHtml(text);
+      html = html.replace(/\[color=(#[0-9a-fA-F]{3,8}|[a-zA-Z]+)\](.*?)\[\/color\]/g, '<span style="color:$1; font-weight:600;">$2</span>');
+      html = html.replace(/\[b\](.*?)\[\/b\]/g, '<strong>$1</strong>');
+      html = html.replace(/\[i\](.*?)\[\/i\]/g, '<em>$1</em>');
+      return html;
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
+
+    // --- GLOBAL LISTENERS ---
+    function setupGlobalListeners() {
+      document.getElementById('btnSave').addEventListener('click', saveStoryData);
+      document.getElementById('btnLinkFile').addEventListener('click', linkLocalFile);
+
+      const bindMeta = (elemId, key, isNum) => {
+        document.getElementById(elemId).addEventListener('input', (e) => {
+          const currentCh = storyData.chapters[currentChapterId];
+          if (!currentCh) return;
+          currentCh[key] = isNum ? parseInt(e.target.value) || 0 : e.target.value;
+          renderChapterTabs();
+          markUnsaved();
+        });
+      };
+      bindMeta('metaTitle', 'title', false);
+      bindMeta('metaEpoch', 'epoch', false);
+      bindMeta('metaSubtitle', 'subtitle', false);
+      bindMeta('metaObjective', 'objective', false);
+      bindMeta('metaTargetScore', 'target_score', true);
+
+      // Add Chapter
+      document.getElementById('btnAddChapter').addEventListener('click', () => {
+        const keys = Object.keys(storyData.chapters).map(k => parseInt(k)).filter(n => !isNaN(n));
+        const nextId = String((keys.length > 0 ? Math.max(...keys) : 0) + 1);
+        const defaultSpeaker = Object.keys(storyData.speakers)[0] || "COLE";
+        storyData.chapters[nextId] = {
+          title: "NEW CHAPTER",
+          epoch: `EPOCH 00${nextId}`,
+          subtitle: "Uncharted Sector",
+          objective: "Clear hostile presence",
+          target_score: 1000,
+          intro: [
+            { speaker: defaultSpeaker, emotion: "CONFIDENT", text: "Systems online. Moving into position." }
+          ],
+          outro: [
+            { speaker: defaultSpeaker, emotion: "RESOLUTE", text: "Objective complete. Returning to orbital deck." }
+          ],
+          player_death: [
+            { speaker: "ARIA", emotion: "CALCULATING", text: "CRITICAL HULL INTEGRITY LOST. SIGNAL CARRIER DROPPED." },
+            { speaker: "REYES", emotion: "DESPERATE", text: "Cole?! Cole, respond! Medical telemetry is dropping... emergency neuro-link reboot!" }
+          ]
+        };
+        currentChapterId = nextId;
+        currentSection = "intro";
+        renderChapterTabs();
+        loadCurrentChapter();
+        markUnsaved();
+        showToast(`✨ Chapter ${nextId} created!`);
+      });
+
+      // Add Section
+      document.getElementById('btnAddSection').addEventListener('click', () => {
+        const secName = prompt("Enter section name ('player_death', 'mid_event', 'outro', 'boss_defeat'):", "player_death");
+        if (!secName || !secName.trim()) return;
+        const cleanName = secName.trim().toLowerCase().replace(/\s+/g, '_');
+        const ch = storyData.chapters[currentChapterId];
+        const defaultSpeaker = Object.keys(storyData.speakers)[0] || "COLE";
+        if (!ch[cleanName]) {
+          ch[cleanName] = [
+            { speaker: defaultSpeaker, emotion: "DETERMINED", text: "Alert! Detecting anomalous energy signatures!" }
+          ];
+          currentSection = cleanName;
+          loadCurrentChapter();
+          markUnsaved();
+          showToast(`✨ Phase '${cleanName}' added to Chapter ${currentChapterId}!`);
+        } else {
+          currentSection = cleanName;
+          loadCurrentChapter();
+        }
+      });
+
+      // Add Line Button
+      document.getElementById('btnAddLine').addEventListener('click', () => {
+        const ch = storyData.chapters[currentChapterId];
+        if (!ch[currentSection]) ch[currentSection] = [];
+        const defaultSpeaker = Object.keys(storyData.speakers)[0] || "COLE";
+        ch[currentSection].push({
+          speaker: defaultSpeaker,
+          emotion: "DETERMINED",
+          text: ""
+        });
+        renderDialogueFlow();
+        renderSectionTabs(Object.keys(ch).filter(k => Array.isArray(ch[k])));
+        markUnsaved();
+
+        const flowList = document.getElementById('dialogueFlowList');
+        if (flowList.lastElementChild) {
+          flowList.lastElementChild.scrollIntoView({ behavior: 'smooth' });
+          const txt = flowList.lastElementChild.querySelector('.line-textarea');
+          if (txt) txt.focus();
+        }
+      });
+
+      // Simulator Modal
+      document.getElementById('btnSim').addEventListener('click', openSimulator);
+      document.getElementById('btnCloseSim').addEventListener('click', closeSimulator);
+
+      // Code View Modal
+      document.getElementById('btnViewCode').addEventListener('click', () => {
+        const codeBox = document.getElementById('codeBox');
+        codeBox.textContent = generateGDScript();
+        document.getElementById('codeModal').classList.add('active');
+      });
+      document.getElementById('btnCloseCode').addEventListener('click', () => {
+        document.getElementById('codeModal').classList.remove('active');
+      });
+      document.getElementById('btnCopyCode').addEventListener('click', () => {
+        navigator.clipboard.writeText(document.getElementById('codeBox').textContent);
+        showToast("📋 GDScript copied to clipboard!");
+      });
+      document.getElementById('btnDownloadCode').addEventListener('click', () => {
+        downloadGDScript(generateGDScript());
+      });
+
+      // Keyboard shortcuts
+      window.addEventListener('keydown', (e) => {
+        if ((e.ctrlKey || e.metaKey) && e.key === 's') {
+          e.preventDefault();
+          saveStoryData();
+        }
+        if (e.key === 'Escape') {
+          closeSimulator();
+          document.getElementById('codeModal').classList.remove('active');
+          document.getElementById('charModal').classList.remove('active');
+          document.getElementById('emoModal').classList.remove('active');
+        }
+        if (document.getElementById('simModal').classList.contains('active')) {
+          if (e.key === ' ' || e.key === 'ArrowRight') {
+            e.preventDefault();
+            advanceSimulator();
+          } else if (e.key === 'ArrowLeft') {
+            e.preventDefault();
+            prevSimulator();
+          }
+        }
+      });
+
+      window.addEventListener('beforeunload', (e) => {
+        if (hasUnsavedChanges) {
+          e.preventDefault();
+          e.returnValue = '';
+        }
+      });
+    }
+
+    // --- INTERACTIVE SIMULATOR ---
+    let simIndex = 0;
+    let simLines = [];
+
+    function openSimulator() {
+      const ch = storyData.chapters[currentChapterId];
+      simLines = (ch && ch[currentSection]) ? ch[currentSection] : [];
+      if (simLines.length === 0) {
+        showToast("No dialogue lines in this section to play!", true);
+        return;
+      }
+      simIndex = 0;
+      document.getElementById('simModal').classList.add('active');
+      displaySimulatorLine();
+    }
+
+    function closeSimulator() {
+      document.getElementById('simModal').classList.remove('active');
+    }
+
+    function advanceSimulator() {
+      if (simIndex < simLines.length - 1) {
+        simIndex++;
+        displaySimulatorLine();
+      } else {
+        closeSimulator();
+        showToast("🏁 End of section dialogue.");
+      }
+    }
+
+    function prevSimulator() {
+      if (simIndex > 0) {
+        simIndex--;
+        displaySimulatorLine();
+      }
+    }
+
+    document.getElementById('btnSimNext').addEventListener('click', advanceSimulator);
+    document.getElementById('btnSimPrev').addEventListener('click', prevSimulator);
+
+    function displaySimulatorLine() {
+      const line = simLines[simIndex];
+      if (!line) return;
+
+      const speakerKey = line.speaker || "COLE";
+      const spk = storyData.speakers[speakerKey] || {
+        name: speakerKey,
+        tag: "TRANSMISSION",
+        color: "#00f0ff",
+        pitch: 1.0,
+        portrait: ""
+      };
+
+      const nameElem = document.getElementById('simSpeakerName');
+      nameElem.textContent = spk.name || speakerKey;
+      nameElem.style.color = spk.color || "#00f0ff";
+      document.getElementById('simSpeakerTag').textContent = spk.tag || "";
+
+      // Emotion Badge with dynamic custom emotion color
+      const emoElem = document.getElementById('simEmotionBadge');
+      emoElem.textContent = line.emotion || "NEUTRAL";
+      const emoColor = storyData.emotions[line.emotion] || spk.color || "#00f0ff";
+      emoElem.style.background = emoColor + "22";
+      emoElem.style.color = emoColor;
+      emoElem.style.border = `1px solid ${emoColor}55`;
+
+      // Portrait
+      const portraitFrame = document.getElementById('simPortraitFrame');
+      const portraitImg = document.getElementById('simPortraitImg');
+      portraitFrame.style.borderColor = spk.color || "#00f0ff";
+      portraitFrame.style.boxShadow = `0 0 16px ${spk.color || "#00f0ff"}44`;
+      
+      let portraitSrc = getWebPortrait(spk.portrait);
+      portraitImg.src = portraitSrc;
+
+      // Screen Shake
+      const simBox = document.getElementById('simBox');
+      if (line.shake) {
+        simBox.classList.remove('shake-animation');
+        void simBox.offsetWidth;
+        simBox.classList.add('shake-animation');
+      }
+
+      document.getElementById('simStepCounter').textContent = `Step ${simIndex + 1} of ${simLines.length}`;
+
+      const textElem = document.getElementById('simDialogueText');
+      textElem.innerHTML = renderBBCode(line.text || "");
+      playBeep(spk.pitch || 1.0);
+    }
+
+    // --- TOAST HELPER ---
+    let toastTimer = null;
+    function showToast(msg, isWarn = false) {
+      const toast = document.getElementById('toast');
+      const icon = document.getElementById('toastIcon');
+      const text = document.getElementById('toastMessage');
+
+      icon.textContent = isWarn ? "⚠️" : "✅";
+      text.textContent = msg;
+      toast.style.borderColor = isWarn ? "var(--amber)" : "var(--cyan)";
+
+      toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove('show');
+      }, 3500);
+    }
+  </script>
+</body>
+</html>

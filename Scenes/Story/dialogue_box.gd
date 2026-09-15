@@ -22,6 +22,9 @@ var dialogue_queue: Array = []
 var current_index: int = 0
 var is_active: bool = false
 var is_typing: bool = false
+var can_advance: bool = true
+var _panel_base_pos: Vector2 = Vector2.ZERO
+var _shake_tween: Tween = null
 var full_raw_text: String = ""
 var total_visible_chars: int = 0
 var current_char_count: int = 0
@@ -47,6 +50,32 @@ const EMOTION_COLORS = {
 
 func _ready():
 	hide()
+	call_deferred("_cache_panel_pos")
+
+func _cache_panel_pos():
+	if panel:
+		_panel_base_pos = panel.position
+
+func set_can_advance(val: bool):
+	can_advance = val
+
+func shake_panel(intensity: float = 14.0, duration: float = 0.5):
+	if not panel:
+		return
+	if _panel_base_pos == Vector2.ZERO:
+		_panel_base_pos = panel.position
+	if _shake_tween and _shake_tween.is_valid():
+		_shake_tween.kill()
+		panel.position = _panel_base_pos
+		
+	_shake_tween = create_tween()
+	var step_time = 0.035
+	var steps = int(duration / step_time)
+	for i in range(steps):
+		var decay = 1.0 - (float(i) / float(steps))
+		var offset = Vector2(randf_range(-intensity, intensity), randf_range(-intensity, intensity)) * decay
+		_shake_tween.tween_property(panel, "position", _panel_base_pos + offset, step_time)
+	_shake_tween.tween_property(panel, "position", _panel_base_pos, 0.035)
 
 func start_dialogue(lines: Array, is_auto_dismiss: bool = false):
 	if lines.is_empty():
@@ -89,7 +118,11 @@ func display_current_line():
 	p_tween.tween_property(portrait_rect, "scale", Vector2.ONE, 0.18).set_trans(Tween.TRANS_SINE)
 	
 	# Apply emotion badge & theme
-	var emotion_color = EMOTION_COLORS.get(emotion, speaker_info.color)
+	var emotion_color = speaker_info.color
+	if StoryData and "EMOTIONS" in StoryData and StoryData.EMOTIONS.has(emotion):
+		emotion_color = StoryData.EMOTIONS[emotion]
+	else:
+		emotion_color = EMOTION_COLORS.get(emotion, speaker_info.color)
 	if emotion != "":
 		emotion_badge_label.text = "[%s]" % emotion
 		emotion_badge_label.modulate = emotion_color
@@ -129,7 +162,8 @@ func display_current_line():
 	
 	# Emotional screenshake
 	if entry.get("shake", false):
-		get_tree().call_group("camera", "add_trauma", 0.35)
+		get_tree().call_group("camera", "add_trauma", 0.45)
+		shake_panel(12.0, 0.45)
 	
 	full_raw_text = entry.get("text", "")
 	content_label.text = full_raw_text
@@ -191,15 +225,17 @@ func advance_or_skip():
 		line_finished.emit()
 		if auto_dismiss:
 			auto_dismiss_timer = 2.0
-	else:
+	elif can_advance:
 		current_index += 1
 		if current_index < dialogue_queue.size():
 			display_current_line()
 		else:
 			finish_dialogue()
 
-func _input(event):
+func _unhandled_input(event):
 	if not is_active:
+		return
+	if Global.is_debug_overlay_hovered:
 		return
 	if event.is_action_pressed("skip") or (event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT):
 		advance_or_skip()
@@ -207,6 +243,7 @@ func _input(event):
 
 func finish_dialogue():
 	is_active = false
+	can_advance = true
 	var tween = create_tween()
 	tween.tween_property(self, "modulate:a", 0.0, 0.2)
 	tween.tween_callback(func():

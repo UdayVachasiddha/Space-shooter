@@ -13,6 +13,7 @@ var current_story_chapter: int = 1
 var max_unlocked_chapter: int = 1
 var story_completed: bool = false
 var is_story_mode: bool = false
+var is_debug_overlay_hovered: bool = false
 
 func _ready():
 	best_score = load_highscore()

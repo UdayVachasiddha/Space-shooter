@@ -9,31 +9,48 @@ const SPEAKERS = {
 	"COLE": {
 		"name": "CAPT. COLE VANCE",
 		"tag": "PILOT // ECHO-ZERO",
-		"color": Color(0.15, 0.88, 1.0),
+		"color": Color(0.15, 0.88, 1.00),
 		"pitch": 1.05,
 		"portrait": preload("res://Graphics/PNG/Portraits/cole_portrait.jpg")
 	},
 	"REYES": {
 		"name": "DR. SARAH REYES",
 		"tag": "CHIEF CYBERNETICS // EDF COMMAND",
-		"color": Color(1.0, 0.78, 0.28),
+		"color": Color(1.00, 0.78, 0.28),
 		"pitch": 1.25,
 		"portrait": preload("res://Graphics/PNG/Portraits/reyes_portrait.jpg")
 	},
 	"ARIA": {
 		"name": "A.R.I.A.",
 		"tag": "SUPERCOMPUTER CORE // CHEYENNE MTN",
-		"color": Color(0.85, 0.38, 1.0),
+		"color": Color(0.85, 0.38, 1.00),
 		"pitch": 1.55,
 		"portrait": preload("res://Graphics/PNG/Portraits/aria_portrait.jpg")
 	},
 	"MAYA": {
 		"name": "MAYA VANCE",
 		"tag": "CHEYENNE MOUNTAIN SHELTER // AGE 7",
-		"color": Color(0.4, 1.0, 0.65),
-		"pitch": 1.7,
+		"color": Color(0.40, 1.00, 0.65),
+		"pitch": 1.70,
 		"portrait": preload("res://Graphics/PNG/Portraits/maya_portrait.jpg")
 	}
+}
+
+const EMOTIONS = {
+	"CONFIDENT": Color(0.22, 0.74, 0.97),
+	"DETERMINED": Color(0.20, 0.83, 0.60),
+	"RESOLUTE": Color(0.06, 0.73, 0.51),
+	"PANICKED": Color(0.98, 0.57, 0.24),
+	"DESPERATE": Color(0.97, 0.44, 0.44),
+	"SHOCKED": Color(0.98, 0.80, 0.08),
+	"HEARTBROKEN": Color(0.75, 0.52, 0.99),
+	"GRIEF": Color(0.66, 0.33, 0.97),
+	"TENDER": Color(0.40, 0.91, 0.98),
+	"CALCULATING": Color(0.38, 0.65, 0.98),
+	"THINKING": Color(0.58, 0.77, 0.99),
+	"ROAR": Color(0.94, 0.27, 0.27),
+	"FLATLINE": Color(0.58, 0.64, 0.72),
+	"BROADCAST": Color(0.98, 0.57, 0.24)
 }
 
 const CHAPTERS = {
@@ -44,14 +61,25 @@ const CHAPTERS = {
 		"objective": "Survive the meteor barrage & calibrate thruster vectors",
 		"target_score": 600,
 		"intro": [
-			{"speaker": "REYES", "emotion": "DESPERATE", "text": "Cole, the alien mothership—the [color=#ff3366]Sovereign Leviathan[/color]—just blasted our Moon base! A massive storm of falling meteors and burning rock is crashing down through Earth's orbit. You are our last pilot in the sky!"},
-			{"speaker": "COLE", "emotion": "PANICKED", "text": "Look at that sky... it's pure fire. Back home in Seattle, my seven-year-old girl [color=#00e5ff]Maya[/color] would think it's just shooting stars. Sarah, if these meteors hit the underground shelter—"},
-			{"speaker": "REYES", "emotion": "TENDER", "text": "Maya is safe deep inside the mountain shelter, Cole. But the alien fleet has knocked out our orbital defense grid. We need you to punch through this falling meteor shower, reach the orbital beacon, and clear a path for Earth's counter-attack!"},
-			{"speaker": "COLE", "emotion": "DETERMINED", "text": "Targeting radar is going crazy, but I see the way through. Full throttle straight into the storm! Hang on, Maya... Daddy's coming home!"}
+			{"speaker": "REYES", "emotion": "DESPERATE", "text": "Hello, Captain Cole! As you might be aware a massive UFO also called as the alien mothership \"Sovereign Leviathan\", has destroyed our Moon base! Our teams are finding the cause of the invasion as we speak. As of now, due to the heavy destruction caused my the attack, a massive storm of falling meteors is heading towards us. If the storm continues, the Earth might become an uninhabitable planet! "},
+			{"speaker": "REYES", "emotion": "DESPERATE", "text": "You're one of our fine pilots who has been chosen for the final flight. Your skills and tactics are highly remarkable. Your mission is to reach the mothership, using your extraordinary flying talent. You are our only ray of hope, Captain. \nGood Luck!"},
+			{"speaker": "COLE", "emotion": "CONFIDENT", "text": "Roger that! Sarah, I'm ready for the fight! Prepare the spacecraft for takeoff. I shall burn them all into tiny bits of junk! These aliens have to pay for the damage that they caused to our motherland."},
+			{"speaker": "COLE", "emotion": "THINKING", "text": "Amazing..! I have never flew above and beyond the clouds. The sky seems lighted up as bright as a fire. \nHm.. I wonder what my 7 year-old daughter Maya would think... She might probably thought that they all are just shooting stars. I haven't seen her for so long. I.. i should've met her before accepting this mission."},
+			{"speaker": "ARIA", "emotion": "BROADCAST", "text": "Critical structural damage at coordinates 4, 7, 9 North by 0, 2, 1 East, near Mount Fuso..."},
+			{"speaker": "COLE", "emotion": "PANICKED", "text": "Wait! Sarah, did any meteors hit the underground shelters? Where is Maya?? This was her shelter right?"},
+			{"speaker": "REYES", "emotion": "TENDER", "text": "Calm down captain, Maya is safe, we got her out before the impact and relocated all the other survivors as well. You do not worry, right now the matter of concern is that, aliens have knocked-out our orbital line of defense. You must fly through the falling meteors, reach the mothership, and map a clear path for our counter-attack."},
+			{"speaker": "COLE", "emotion": "DETERMINED", "text": "Dr. Sarah! the radars are malfunctioning.. Yet.. I think i see a way through.\nHeading straight towards the rocks, full power!"},
+			{"speaker": "COLE", "emotion": "THINKING", "text": "I must return home safely. Hang on, Maya... Daddy will return for you sweety."}
+		],
+		"player_death": [
+			{"speaker": "ARIA", "emotion": "CALCULATING", "text": "Spacecraft connection lost..."},
+			{"speaker": "ARIA", "emotion": "CALCULATING", "text": "Re-establishing connection..."},
+			{"speaker": "ARIA", "emotion": "CALCULATING", "text": "Re-establishment Failed! Lost Connection!"}
 		],
 		"outro": [
-			{"speaker": "COLE", "emotion": "PANICKED", "shake": true, "text": "Wait—a giant asteroid! Thrusters aren't responding! SARAH, I CAN'T TURN—"},
-			{"speaker": "ARIA", "emotion": "CALCULATING", "text": "Critical kinetic impact. Cockpit breached. Signal lost... Re-calibrating neural matrix."}
+			{"speaker": "COLE", "emotion": "THINKING", "shake": true, "text": "What is that! A.. a giant asteroid heading towards me.."},
+			{"speaker": "ARIA", "emotion": "CALCULATING", "text": "WARNING: Critical Collision impact!"},
+			{"speaker": "ARIA", "emotion": "CALCULATING", "text": "Spacecraft connection lost...\nRe-establishing connection...\nRe-establishment Failed! Lost Connection!"}
 		]
 	},
 	2: {
@@ -61,18 +89,23 @@ const CHAPTERS = {
 		"objective": "Collect weapon subroutines & break the alien hunter-killer perimeter",
 		"target_score": 1000,
 		"intro": [
-			{"speaker": "COLE", "emotion": "SHOCKED", "text": "Gah! I... I couldn't breathe! The fire... that giant asteroid smashing right into my cockpit! Sarah, I just died! I felt my ship rip apart!"},
-			{"speaker": "REYES", "emotion": "TENDER", "text": "Cole, breathe! Take a deep breath! You're in your cockpit. You experienced high-G sensory blackout during engine ignition. You're okay."},
-			{"speaker": "COLE", "emotion": "PANICKED", "text": "It wasn't a blackout! I felt the metal crush my ribs! I swear I remember dying forty times in this exact sector! My head is burning with memories I never lived... Is this new neuro-helmet messing with my brain?! Am I losing my mind?!"},
-			{"speaker": "REYES", "emotion": "DESPERATE", "text": "Cole, listen to me! Alien scout fighters are dropping in behind the meteors. To help your ship survive, Command deployed [color=#00e5ff]5 experimental combat power-ups[/color] into your sector. Look for glowing tactical capsules falling through the debris!"},
-			{"speaker": "ARIA", "emotion": "CALCULATING", "text": "Tactical weapon modules online: [color=#ffd700]Rapid Fire[/color] (double shooting speed), [color=#26ff99]Spread Shot[/color] (3-way laser fan), [color=#00e5ff]Energy Shield[/color] (blocks one hit), [color=#ff3366]Singularity Bomb[/color] (screen-clearing EMP blast), and [color=#55ff88]Nano Repair[/color] (patches hull armor)."},
-			{"speaker": "COLE", "emotion": "DETERMINED", "text": "Experimental weapon pods... got it. My hands are twitching with reflexes I didn't know I had. Let's see what these upgrades can do!"}
+			{"speaker": "REYES", "emotion": "PANICKED", "text": "Captain.. Captain Cole! Wake Up!"},
+			{"speaker": "COLE", "emotion": "SHOCKED", "text": "I... I couldn't breathe!"},
+			{"speaker": "COLE", "emotion": "SHOCKED", "text": "Th.. The fire... that asteroid crash! \nWhat's.. happening here?"},
+			{"speaker": "REYES", "emotion": "TENDER", "text": "Cole, calm down!.. Take a deep breath! You're safe, the blackout and hard squeeze that you felt on your chest, was due to the collision with the meteor. You're fine. Don't worry."},
+			{"speaker": "COLE", "emotion": "PANICKED", "text": "It wasn't just a blackout! I felt the heat crushing through my nerves!"},
+			{"speaker": "COLE", "emotion": "THINKING", "text": "This.. this was not the first time.. My head.. feels dizzy a lot.. lots of memories that I never lived... Is this new neuro-helmet messing with my brain?! Am I losing my mind?!"},
+			{"speaker": "REYES", "emotion": "DESPERATE", "text": "Captain! The alien jets are headed your way, they are taking cover of the meteors. And your spacecraft health is critical. Thankfully the craft is equipped with our latest technology. You can gather the fallen items of are moon base which are headed your way and use them as an upgrade or heal for you craft. Fly close to the falling parts to acquire them, they might come handy, in dealing with those aliens! Good Luck!"},
+			{"speaker": "COLE", "emotion": "CONFIDENT", "text": "Like power-ups?? Great! Let's roast these aliens into their doom!"}
+		],
+		"player_death": [
+			{"speaker": "ARIA", "emotion": "CALCULATING", "text": "Spacecraft connection lost..."},
+			{"speaker": "ARIA", "emotion": "CALCULATING", "text": "Re-establishing connection..."},
+			{"speaker": "ARIA", "emotion": "CALCULATING", "text": "Re-establishment Failed! Lost Connection!"}
 		],
 		"outro": [
-			{"speaker": "COLE", "emotion": "SHOCKED", "text": "Those power-up modules saved my life... That [color=#ff3366]Singularity Bomb[/color] blew away the entire swarm with one shot! But Sarah... my hands fired before my eyes even saw the radar pings. It felt like involuntary muscle spasms. What is this flight suit doing to my nerves?!"},
-			{"speaker": "REYES", "emotion": "TENDER", "text": "The neuro-link helmet is designed to boost your nervous system reflexes, Cole. It reacts faster than normal human thought. You're doing incredible out there. Catch your breath... we have to push deeper into the sector."},
-			{"speaker": "ARIA", "emotion": "CALCULATING", "text": "Pilot reaction speed: 8 milliseconds. Neural model sync rate: [color=#00e5ff]42.8%[/color]. Combat modules successfully assimilated."},
-			{"speaker": "REYES", "emotion": "GRIEF", "text": "Round 42 complete. God forgive me... loading next run."}
+			{"speaker": "COLE", "emotion": "SHOCKED", "text": "My hands.. these reflexes.. I didn't know I had them all along..\nAlso.. such highly advance technology, using waste junk as power-ups, that surely saved my life... That Radio Explosive Bomb blew away the entire swarm.. in one shot! But Sarah... my hands fired before my eyes even saw the radar pings. It felt like my muscles were reacting under fraction of second..."},
+			{"speaker": "REYES", "emotion": "TENDER", "text": "The neuro-link spacesuit is designed to boost your nervous system reflexes, by ensuring proper amount of blood is flowing at a controlled rate for high awareness, as a result your senses react faster than other average elite-pilots. You're doing incredibly good. Catch your breath... we have to infiltrate deeper. Good Luck!"}
 		]
 	},
 	3: {
@@ -87,6 +120,10 @@ const CHAPTERS = {
 			{"speaker": "COLE", "emotion": "DESPERATE", "text": "My breath isn't even fogging up the glass... I can't hear my heartbeat in my helmet! Am I dying?! Did my oxygen run out?!"},
 			{"speaker": "REYES", "emotion": "GRIEF", "text": "Cole... listen to my voice! Don't look at the warning screen! Just keep flying and survive this wave. Reach the halfway mark... I promise I will explain everything once you're safe."},
 			{"speaker": "COLE", "emotion": "DETERMINED", "text": "I can barely feel the controls... but I refuse to crash. Maya needs me. I'm breaking through!"}
+		],
+		"player_death": [
+			{"speaker": "ARIA", "emotion": "CALCULATING", "text": "MODEL LOSS THRESHOLD EXCEEDED: Model parity zeroed."},
+			{"speaker": "REYES", "emotion": "DESPERATE", "text": "Rebooting neural matrix. Hold on, Cole... reloading epoch."}
 		],
 		"mid_event": [
 			{"speaker": "REYES", "emotion": "HEARTBROKEN", "text": "Cole... stop. Cut your throttle. You deserve the truth."},
@@ -120,6 +157,10 @@ const CHAPTERS = {
 			{"speaker": "COLE", "emotion": "DETERMINED", "text": "I remember every single way they tried to kill me across two thousand flights. I know every move they're going to make! Sarah, tell launch control to start fueling the real missile in Silo 04. I'm wiping out their fleet!"},
 			{"speaker": "ARIA", "emotion": "CALCULATING", "text": "Safety limits disabled. Combat simulation boosted to maximum speed."}
 		],
+		"player_death": [
+			{"speaker": "ARIA", "emotion": "CALCULATING", "text": "MODEL LOSS THRESHOLD EXCEEDED: Model parity zeroed."},
+			{"speaker": "REYES", "emotion": "DESPERATE", "text": "Rebooting neural matrix. Hold on, Cole... reloading epoch."}
+		],
 		"outro": [
 			{"speaker": "COLE", "emotion": "RESOLUTE", "text": "Their entire escort fleet is wiped out! The path to the Mothership is wide open!"},
 			{"speaker": "REYES", "emotion": "RESOLUTE", "text": "Warning: the [color=#ff3333]Sovereign Leviathan[/color] is charging its main super-laser! Earth has less than three minutes before it fires!"},
@@ -137,6 +178,10 @@ const CHAPTERS = {
 			{"speaker": "ARIA", "emotion": "CALCULATING", "text": "WARNING: Sovereign Leviathan flagship loaded. Alien super-laser charging to full power!"},
 			{"speaker": "REYES", "emotion": "DESPERATE", "text": "Aim for the glowing exhaust port under its belly armor, Cole! The real missile launch window opens in two minutes!"},
 			{"speaker": "COLE", "emotion": "RESOLUTE", "text": "Every meteor in this sky... every time I died... every memory of Maya... it all comes down to this! THIS IS FOR MAYA! FOR EVERYONE ON EARTH!"}
+		],
+		"player_death": [
+			{"speaker": "ARIA", "emotion": "CALCULATING", "text": "MODEL LOSS THRESHOLD EXCEEDED: Model parity zeroed."},
+			{"speaker": "REYES", "emotion": "DESPERATE", "text": "Rebooting neural matrix. Hold on, Cole... reloading epoch."}
 		],
 		"boss_defeat": [
 			{"speaker": "COLE", "emotion": "ROAR", "shake": true, "text": "Direct hit on their main core! Their shields are blowing apart!"},
