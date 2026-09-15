@@ -28,15 +28,13 @@ obj/
 # ==========================================================
 
 # Story Editor & Temporary Dialogue Simulation Tools
-Scenes/Story/editor_server.*
-Scenes/Story/start_editor.*
-Scenes/Story/story_debug_overlay.*
-Scenes/Story/dialogue_debug_config.*
-Scenes/Story/story_editor.*
-sync_from_mobile.bat
-*.gd.bak
-__pycache__/
-*.py[cod]
-*.html
 
-
+# Scenes/Story/editor_server.*
+# Scenes/Story/start_editor.*
+# Scenes/Story/story_debug_overlay.*
+# Scenes/Story/dialogue_debug_config.*
+# Scenes/Story/story_editor.*
+# *.gd.bak
+# __pycache__/
+# *.py[cod]
+# *.html
