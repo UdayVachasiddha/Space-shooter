@@ -8,6 +8,54 @@
 > 3. Also update `MEMORY.md` if the state of completed/pending tasks or active files has changed.
 > 4. **Never** omit updating this file after completing a code change.
 
+## [2026-09-17] - Pillar 3: Dynamic Sector & Map Biome System & Emergency Revive Bug Fix
+- **Files**:
+  - `Scenes/revive_modal.gd`
+  - `Scenes/Sectors/sector_data.gd` [NEW]
+  - `Scenes/wormhole.tscn` [NEW]
+  - `Scenes/wormhole.gd` [NEW]
+  - `Scenes/space_background.tscn`
+  - `Scenes/space_background.gd`
+  - `Global/Global.gd`
+  - `Scenes/level.gd`
+  - `Scenes/Story/story_level.gd`
+  - `Scenes/ui.tscn`
+  - `Scenes/ui.gd`
+  - `Scenes/Story/story_hud.tscn`
+  - `Scenes/Story/story_hud.gd`
+  - `Scenes/coin.gd`
+  - `Scenes/meteor.gd`
+  - `to do.md`
+  - `MEMORY.md`
+  - `CHANGES.md`
+- **Features & Enhancements**:
+  - **Bug Fix: Emergency Revive Countdown Re-Entrance Protection**:
+    - Resolved the critical bug where a secondary meteor collision during the 5.0s emergency revive slow-motion window restarted the countdown timer.
+    - Added `if is_active: return` guard to `Scenes/revive_modal.gd`.
+    - Added `is_revive_pending = true` and immediate `player.is_invulnerable = true` upon fatal damage in both `level.gd` and `story_level.gd`, preventing subsequent collisions during bullet-time from triggering damage logic.
+  - **Sector Specifications & High-Risk High-Reward Architecture (`Scenes/Sectors/sector_data.gd`)**:
+    - **Sector 1 (Orbital Debris Field / `debris`)**: Baseline 1.0x credits, 1.0x meteor speed, 5x combo cap — safe recovery haven.
+    - **Sector 2 (Cygnus Radiant Nebula / `cygnus`)**: Moderate risk, +25% credits, +15% powerups, +15% meteor speed, 6x combo cap.
+    - **Sector 3 (Solar Corona Hazard / `corona`)**: High risk, +35% credits, +20% keys, +25% meteor speed, thermal meteor color tint, 7x combo cap.
+    - **Sector 4 (Sovereign Cyber Void / `void`)**: Extreme risk, +60% credits, +40% keys, +30% meteor speed, +30% spawn density, double combo cap (up to 10x!).
+  - **Wormhole Portal Mechanics & 4 Distinct Geometric Silhouettes (`Scenes/wormhole.tscn`, `Scenes/wormhole.gd`)**:
+    - Periodically spawns every **6,000 points** in Endless Mode, drifting downward at 85 px/s to give players complete agency to enter or navigate around it.
+    - Randomly transfers player to a different sector.
+    - **Meteor Collision Immunity**: Configured `collision_layer = 16` and added explicit exclusion guards in `meteor.gd` so descending meteors and laser projectiles cannot destroy wormholes off-screen.
+    - **Wormhole Spawn Alert & Audio Cue**: Added high-pitch spatial warp audio pulse (`sfx_shieldUp.ogg`) and a prominent HUD warning banner (`show_wormhole_detected_alert`) when a portal materializes, guiding the player to the vortex.
+    - 4 distinct geometric designs:
+      1. Debris Singularity: Cold violet event horizon with 5 orbiting micro-debris asteroid rocks.
+      2. Cygnus Spiral: Electric aqua double-armed rotating spiral nebula wisps.
+      3. Solar Gate: Pulsating fiery prominence solar loops with 12 radiating heat spikes.
+      4. Cyber Matrix: Nested counter-rotating hexagonal wireframes and magenta hypercube lattice.
+    - Tactical HUD beacon displaying sector code, name, and risk/reward breakdown.
+  - **Hyperspace Warp Jump Sequence (`Scenes/space_background.gd`, `Scenes/space_background.tscn`)**:
+    - 3-phase cinematic jump: 14.0x relativistic star & wind acceleration (0.5s), whiteout warp flash and background/nebula crossfade (0.7s), and deceleration with EMP screen clearing (0.6s).
+  - **HUD Telemetry Pod & Warp Announcement Banner (`Scenes/ui.gd`, `Scenes/ui.tscn`, `story_hud.gd`, `story_hud.tscn`)**:
+    - Top-right glassmorphic sector telemetry badge displaying active sector name and risk/reward breakdown.
+    - Slide-in cinematic warp announcement banner displaying sector name, threat rating, and credit modifiers upon entering wormholes.
+    - Story mode chapters aligned with their respective sector biomes (Ch 1: Debris, Ch 2: Cygnus, Ch 3: Corona, Ch 4/5: Void).
+
 ## [2026-09-16] - Pillar 2: Starfighter Hangar Showroom, Per-Ship Hardware Upgrades & Skin Swapping
 - **Files**:
   - `Global/Global.gd`

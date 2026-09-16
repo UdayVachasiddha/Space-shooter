@@ -16,9 +16,12 @@ var explosion_scene: PackedScene = preload("res://Scenes/explosion.tscn")
 var player_death_scene: PackedScene = preload("res://Scenes/player_death_effect.tscn")
 var revive_modal_scene: PackedScene = preload("res://Scenes/revive_modal.tscn")
 var active_revive_modal: Node = null
+var wormhole_scene: PackedScene = preload("res://Scenes/wormhole.tscn")
+var last_wormhole_score: int = 0
 
 var health: int = 3
 var max_health: int = 3
+var is_revive_pending: bool = false
 var combo_count: int = 0
 var combo_timer: float = 0.0
 const COMBO_TIMEOUT: float = 1.6
@@ -26,9 +29,13 @@ const COMBO_TIMEOUT: float = 1.6
 func _ready():
 	Engine.time_scale = 1.0
 	Global.reset_run_economy()
+	last_wormhole_score = 0
 	max_health = Global.get_effective_max_health()
 	health = max_health
 	get_tree().call_group('ui', '_set_health', health)
+	Global.set_current_sector("debris")
+	if has_node("SpaceBackground"):
+		$SpaceBackground.set_sector_instant("debris")
 	if not $Music.finished.is_connected($Music.play):
 		$Music.finished.connect($Music.play)
 	$Music.play()
@@ -38,10 +45,13 @@ func _process(delta):
 		combo_timer -= delta
 		if combo_timer <= 0.0:
 			combo_count = 0
+	_check_wormhole_spawn()
 
 func _on_meteor_timer_timeout():
-	# Gradually increase spawn rate as score climbs (from 0.45s down to 0.16s)
-	$MeteorTimer.wait_time = clampf(0.45 - (Global.score * 0.00025), 0.16, 0.45)
+	var spawn_mult = Global.get_sector_spawn_multiplier()
+	# Gradually increase spawn rate as score climbs, scaled by sector density
+	var base_wait = clampf(0.45 - (Global.score * 0.00025), 0.16, 0.45)
+	$MeteorTimer.wait_time = base_wait / spawn_mult
 	
 	var meteor = meteor_scene.instantiate()
 	meteor.speed = meteor.speed + mini(int(Global.score * 0.1), 160)
@@ -57,7 +67,8 @@ func _on_enemy_timer_timeout():
 
 func register_kill(pos: Vector2, base_points: int, _kill_type: String):
 	combo_timer = COMBO_TIMEOUT
-	combo_count = mini(combo_count + 1, 5)
+	var max_combo = Global.get_sector_combo_cap()
+	combo_count = mini(combo_count + 1, max_combo)
 	
 	var awarded_points = base_points * combo_count
 	Global.score += awarded_points
@@ -86,7 +97,7 @@ func hit_stop(duration: float = 0.05):
 	Engine.time_scale = 1.0
 
 func _on_meteor_collision():
-	if $Player.is_invulnerable:
+	if is_revive_pending or $Player.is_invulnerable:
 		return
 		
 	# Check if the player has the shield active
@@ -118,6 +129,8 @@ func _on_meteor_collision():
 		$Player.play_collision_sound()
 
 func _trigger_revive_prompt():
+	is_revive_pending = true
+	$Player.is_invulnerable = true
 	if $Player.has_method("set_control_enabled"):
 		$Player.set_control_enabled(false)
 	if not active_revive_modal:
@@ -128,6 +141,7 @@ func _trigger_revive_prompt():
 	active_revive_modal.show_revive_prompt()
 
 func _on_player_revived():
+	is_revive_pending = false
 	health = max_health
 	get_tree().call_group('ui', '_set_health', health)
 	if has_node("PostProcessingOverlay"):
@@ -153,6 +167,7 @@ func _trigger_emp_screen_clear():
 			m.queue_free()
 
 func _execute_player_death():
+	is_revive_pending = false
 	Engine.time_scale = 1.0
 	if has_node("PostProcessingOverlay"):
 		$PostProcessingOverlay.set_critical_hull(false)
@@ -223,3 +238,50 @@ func _on_player_bomb_used():
 	for child in get_children():
 		if child != $Player and child != explosion and child.has_method("explode"):
 			child.explode()
+
+func _check_wormhole_spawn():
+	if get_tree().get_nodes_in_group("wormholes").size() > 0:
+		return
+	if Global.score >= 6000 and (Global.score - last_wormhole_score) >= 6000:
+		last_wormhole_score = Global.score
+		_spawn_wormhole()
+
+func _spawn_wormhole():
+	var dest_id = SectorData.get_random_other_sector(Global.current_sector_id)
+	var wh = wormhole_scene.instantiate()
+	var spawn_x = randf_range(200.0, 1080.0)
+	wh.position = Vector2(spawn_x, -50.0)
+	wh.destination_sector = dest_id
+	add_child(wh)
+	wh.setup_destination(dest_id)
+	wh.wormhole_entered.connect(_on_wormhole_entered)
+	
+	# Play spatial warp spawn audio cue
+	var alert_sfx = AudioStreamPlayer.new()
+	alert_sfx.stream = preload("res://Audio/sfx_shieldUp.ogg")
+	alert_sfx.pitch_scale = 1.5
+	alert_sfx.volume_db = 2.0
+	add_child(alert_sfx)
+	alert_sfx.play()
+	alert_sfx.finished.connect(alert_sfx.queue_free)
+	
+	# High-visibility HUD notification
+	get_tree().call_group("ui", "show_wormhole_detected_alert", dest_id)
+
+
+func _on_wormhole_entered(dest_sector_id: String):
+	trigger_camera_shake(0.95)
+	if has_node("PostProcessingOverlay"):
+		$PostProcessingOverlay.trigger_emp_shockwave($Player.global_position, 0.8)
+		
+	if has_node("SpaceBackground"):
+		$SpaceBackground.transition_to_sector(dest_sector_id)
+		
+	Global.set_current_sector(dest_sector_id)
+	
+	# Clear active meteors during hyperspace transition
+	_trigger_emp_screen_clear()
+	$Player.grant_revive_shield(3.0)
+	
+	# Display warp announcement on UI
+	get_tree().call_group("ui", "show_warp_announcement", dest_sector_id)

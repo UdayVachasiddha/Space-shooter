@@ -9,8 +9,8 @@ This living backlog tracks all game expansion pillars, feature concepts, and arc
 | Pillar | Focus Area | Status | Key Highlights |
 | :--- | :--- | :--- | :--- |
 | **Pillar 1** | **In-Game Economy & Subway Surfers Key Revive** | ✅ **COMPLETED** | Star Credits, Magnetic Vacuum Pull, 5s Bullet-Time Revive, EMP Screen Clear, 3.5s Shield, HUD Counters |
-| **Pillar 2** | **Hangar & Starfighter Arsenal (Ships & Upgrades)** | 🟡 **IN PLANNING** | 4 Playable Ship Classes, 4 Upgradable Subsystems (5 Tiers), Interactive Hangar Showroom |
-| **Pillar 3** | **Dynamic Sector & Map Biome System** | ⚪ **BACKLOG** | 4 Distinct Celestial Sectors (Nebula, Solar Corona, Cyber Void), Hyperspace Warp Transitions |
+| **Pillar 2** | **Hangar & Starfighter Arsenal (Ships & Upgrades)** | ✅ **COMPLETED** | 4 Playable Ship Classes, 4 Upgradable Subsystems (5 Tiers), Interactive Hangar Showroom |
+| **Pillar 3** | **Dynamic Sector & Map Biome System** | ✅ **COMPLETED** | 4 Distinct Celestial Sectors, 6K-Pt Wormhole Portals, 4 Geometric Silhouettes, Risk/Reward Multipliers |
 | **Pillar 4** | **Multiplayer & Online Interaction** | ⚪ **BACKLOG** | Local 2-Player Shared Screen Co-op, Asynchronous Distress Beacons, Online Room-Code P2P |
 | **Pillar 5** | **Dialogue Voiceover & Transceiver Audio** | ⚪ **BACKLOG** | Dedicated Voice Bus, Automatic BGM Ducking, Mono Ogg Vorbis Sync, A.R.I.A. Military Radio Filter |
 
@@ -91,26 +91,51 @@ Each starfighter retains its **own isolated hardware progression** (upgrading Hu
 
 ---
 
-## ⚪ Pillar 3: Dynamic Sector & Map Biome System
-*Status: Backlog*
+## ✅ Pillar 3: Dynamic Sector & Map Biome System & Revive Bug Fix
+*Status: Completed & Verified on 2026-09-17*
 
-### 1. Celestial Biomes & Environmental Hazards:
-- **Sector 1: Orbital Debris Field**:
-  - *Visuals*: Deep purple void and starfield (`darkPurple.png`).
-  - *Hazards*: Standard tumbling kinetic meteors.
-- **Sector 2: Cygnus Nebula**:
-  - *Visuals*: Radiant cyan/blue interstellar gas clouds (`blue.png` with parallax gas layers).
-  - *Mechanics*: Dense gas particles reduce laser drag; +25% Star Credit drop rate.
-- **Sector 3: Solar Corona**:
-  - *Visuals*: Deep amber/orange solar flare backdrop (`purple.png` + solar flare shader).
-  - *Mechanics*: Periodic sweeping solar flare bands cross the screen requiring vertical dodging.
-- **Sector 4: Sovereign Cyber Void**:
-  - *Visuals*: Deep space obsidian with neon holographic grid lines (`black.png` + cyber matrix shader).
-  - *Mechanics*: EMP lightning barriers and elite automated hunter-killer interceptors.
+### 1. Bug Fix: Revive Countdown Re-Entrance Protection:
+- **Root Cause**: Secondary meteor collisions occurring during the slow-motion bullet-time window were re-invoking `show_revive_prompt()`, resetting `time_left` back to 5.0 seconds.
+- **Resolution**:
+  - `revive_modal.gd`: Added strict `if is_active: return` re-entrance guard.
+  - `level.gd` & `story_level.gd`: Flagged `is_revive_pending = true` and `player.is_invulnerable = true` immediately on fatal hit to lock out damage events during slow motion.
+  - Fully verified via automated test suite.
 
-### 2. Endless Mode Warp Jumps:
-- Every 1,000 points, gameplay triggers a hyperspace warp sequence (star streaking effect + bass drop).
-- Seamlessly transitions background, ambient color grading, and enemy/hazard density.
+### 2. Celestial Biomes & Environmental Hazard Multipliers (`Scenes/Sectors/sector_data.gd`):
+- **Sector 1: Orbital Debris Field (`debris`)**:
+  - *Visuals*: Deep purple void and starfield (`darkPurple.png`, cold violet nebula `Color(0.25, 0.1, 0.4, 0.2)`).
+  - *Risk / Reward*: Low Risk // Baseline (1.0x credits, 1.0x speed, 5x combo cap) — safe haven to recover hull.
+- **Sector 2: Cygnus Radiant Nebula (`cygnus`)**:
+  - *Visuals*: Electric aqua interstellar gas clouds (`blue.png`, aqua nebula `Color(0.05, 0.5, 0.75, 0.35)`).
+  - *Risk / Reward*: Moderate Risk // +25% Credits, +15% Power-ups, +15% meteor speed, 6x combo cap.
+- **Sector 3: Solar Corona Hazard (`corona`)**:
+  - *Visuals*: Superheated plasma backdrop (`purple.png`, fiery amber nebula `Color(1.0, 0.42, 0.05, 0.4)`).
+  - *Risk / Reward*: High Risk // +35% Credits, +20% Keys, +25% meteor speed, thermal meteor tint, 7x combo cap.
+- **Sector 4: Sovereign Cyber Void (`void`)**:
+  - *Visuals*: Deep obsidian cyber void with neon violet lattice (`black.png`, cyber matrix `Color(0.35, 0.05, 0.55, 0.35)`).
+  - *Risk / Reward*: Extreme Risk // +60% Credits, +40% Keys, +30% meteor speed, +30% spawn density, double combo cap (up to 10x!).
+
+### 3. Wormhole Portal Mechanics & Distinct Geometric Silhouettes (`wormhole.tscn`, `wormhole.gd`):
+- **Spawn Cadence**: Periodically spawns every **6,000 points** in Endless Simulation.
+- **Player Agency**: Drifts downward at 85 px/s; players freely choose whether to fly into the portal to warp or navigate around it to stay in the current sector.
+- **Randomized Sector Transfer**: Transports the player to a randomly selected *different* sector (no rigid sequence).
+- **4 Completely Distinct Geometric Visual Silhouettes**:
+  1. *Sector 1 (Debris Field)*: Gravitational Asteroid Singularity with 5 orbiting micro-debris rocks revolving around a cold violet accretion disk.
+  2. *Sector 2 (Cygnus Nebula)*: Interstellar Gas Cloud with electric aqua double-armed rotating spiral nebula arms and bioluminescent wisps.
+  3. *Sector 3 (Solar Corona)*: Blazing Solar Prominence Sun-Gate with 12 pulsating solar prominence heat spikes and fiery arcs.
+  4. *Sector 4 (Cyber Void)*: Sovereign Hyper-Tesseract Matrix with nested counter-rotating hexagonal wireframes and magenta hypercube lattice.
+- **Tactical HUD Beacon**: Each portal displays an aerospace telemetry chip above it showing destination sector code, name, and risk/reward breakdown.
+
+### 4. Hyperspace Warp Sequence & Background Transition (`space_background.gd`):
+- **3-Phase Cinematic Jump**:
+  - *Phase 1 (Spool-Up 0.5s)*: Starfield and wind streaks accelerate by 14.0x.
+  - *Phase 2 (Hyperspace Jump 0.7s)*: Screen flash burst, background texture crossfade, nebula color tween, and `sfx_shieldUp.ogg` warp boom.
+  - *Phase 3 (Deceleration 0.6s)*: Smooth relativistic speed drop back to 1.0x with an EMP shockwave clearing screen meteors.
+
+### 5. In-Game HUD Telemetry & Warp Announcement Banner (`ui.tscn`, `ui.gd`, `story_hud.tscn`, `story_hud.gd`):
+- **Sector Telemetry Pod**: Top-right glassmorphic telemetry badge displaying current sector name and hazard level.
+- **Hyperspace Warp Banner**: Slide-in cinematic notification announcing target sector, threat profile, and credit multiplier upon entering wormholes.
+- **Story Mode Chapter Alignment**: Chapter 1 ➔ Debris Field, Chapter 2 ➔ Cygnus Nebula, Chapter 3 ➔ Solar Corona, Chapter 4/5 ➔ Cyber Void.
 
 ---
 

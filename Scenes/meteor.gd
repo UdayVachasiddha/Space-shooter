@@ -20,10 +20,22 @@ func _ready():
 	var random_y = rng.randi_range(-150, -50)
 	position = Vector2(random_x, random_y)
 	
-	#speed / rotation / direction
-	speed = rng.randi_range(200, 500)
+	#speed / rotation / direction with sector speed scaling
+	var speed_mult = Global.get_sector_speed_multiplier()
+	speed = int(rng.randi_range(200, 500) * speed_mult)
 	direction_x = rng.randf_range(-1, 1)
 	rotation_speed = rng.randi_range(40,100)
+	
+	# Sector-thematic meteor visual adaptation
+	var sec = Global.current_sector_id
+	if sec == "corona":
+		modulate = Color(1.25, 0.75, 0.45) # Solar baked glowing rock
+	elif sec == "void":
+		modulate = Color(0.85, 0.65, 1.25) # Cyber void crystallized obsidian
+	elif sec == "cygnus":
+		modulate = Color(0.85, 1.1, 1.25) # Radiant ionized dust
+	else:
+		modulate = Color(1.0, 1.0, 1.0)
 	
 func _process(delta):
 	var move_dir = Vector2(direction_x, 1.0).normalized()
@@ -41,6 +53,10 @@ func _on_body_entered(_body):
 		explode()
 
 func _on_area_entered(area):
+	if area.is_in_group("wormholes") or "destination_sector" in area:
+		return
+	if not (area.is_in_group("lasers") or "laser_modulate" in area or area.name.to_lower().begins_with("laser")):
+		return
 	var hit_color = Color(0.4, 1.8, 3.2)
 	if "laser_modulate" in area:
 		hit_color = area.laser_modulate
@@ -89,8 +105,9 @@ func _spawn_drops():
 		return
 		
 	var roll = randf()
-	# 2% chance for rare Quantum Key
-	if roll < 0.02:
+	# 2% chance scaled by sector key multiplier for rare Quantum Key
+	var key_mult = Global.get_sector_key_multiplier()
+	if roll < (0.02 * key_mult):
 		var key = coin_scene.instantiate()
 		key.type = key.CollectibleType.KEY
 		key.global_position = global_position

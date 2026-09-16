@@ -73,7 +73,8 @@ func collect():
 		sfx.stream = SFX_KEY
 		sfx.pitch_scale = randf_range(1.15, 1.3)
 	else:
-		Global.add_credits(1)
+		var credit_amount = int(round(1.0 * Global.get_sector_credit_multiplier()))
+		Global.add_credits(maxi(1, credit_amount))
 		sfx.stream = SFX_COIN
 		sfx.pitch_scale = randf_range(1.4, 1.8)
 		

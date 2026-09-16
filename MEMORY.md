@@ -255,12 +255,55 @@
   - `Scenes/level.gd` and `Scenes/Story/story_level.gd` scale player health with `Global.get_effective_max_health()`.
   - `Scenes/ui.gd` and `Scenes/Story/story_hud.gd` dynamically spawn and adjust armor cells for 2 to 6 HP ships.
 
+### 34. Pillar 3: Dynamic Sector & Map Biome System & Emergency Revive Bug Fix
+- [x] **Bug Fix: Emergency Revive Countdown Re-Entrance Protection**:
+  - Added strict re-entrance guard `if is_active: return` in `Scenes/revive_modal.gd`.
+  - Added `is_revive_pending = true` and immediate `player.is_invulnerable = true` upon fatal damage in `Scenes/level.gd` and `Scenes/Story/story_level.gd`, guaranteeing that secondary meteor collisions during slow motion cannot re-trigger damage logic or reset the 5.0-second countdown.
+- [x] **Sector Specifications & High-Risk High-Reward Architecture (`Scenes/Sectors/sector_data.gd`)**:
+  - Sector 1 (`debris`): Orbital Debris Field (Low Risk, 1.0x baseline credits & speed, 5x combo cap, safe recovery zone).
+  - Sector 2 (`cygnus`): Cygnus Radiant Nebula (Moderate Risk, +25% credits, +15% powerups, +15% meteor speed, 6x combo cap).
+  - Sector 3 (`corona`): Solar Corona Hazard (High Risk, +35% credits, +20% keys, +25% meteor speed, thermal meteor tint, 7x combo cap).
+  - Sector 4 (`void`): Sovereign Cyber Void (Extreme Risk, +60% credits, +40% keys, +30% meteor speed, +30% density, 10x combo cap).
+- [x] **Wormhole Portal Mechanics & 4 Distinct Geometric Silhouettes (`Scenes/wormhole.tscn`, `Scenes/wormhole.gd`)**:
+  - Spawns dynamically every 6,000 points in Endless Mode; drifts downward at 85 px/s giving the player complete agency to enter or dodge.
+  - Teleports player to a randomly selected *different* sector upon entry.
+  - 4 completely distinct silhouettes:
+    1. Debris Singularity: Cold violet event horizon with 5 orbiting micro-debris asteroid rocks.
+    2. Cygnus Spiral: Electric aqua double-armed rotating spiral nebula wisps.
+    3. Solar Gate: Pulsating fiery prominence solar loops with 12 radiating heat spikes.
+    4. Cyber Matrix: Nested counter-rotating hexagonal wireframes and magenta glitch hypercube lattice.
+  - Tactical HUD beacon chip displaying destination sector code, name, hazard level, and credit bonus.
+- [x] **Hyperspace Warp Jump Sequence (`Scenes/space_background.gd`, `Scenes/space_background.tscn`)**:
+  - 3-phase cinematic warp jump: 14.0x relativistic star & wind acceleration (0.5s), whiteout warp flash and background/nebula crossfade (0.7s), and deceleration with EMP screen clearing (0.6s).
+- [x] **HUD Telemetry Pod & Warp Announcement Banner (`Scenes/ui.gd`, `Scenes/ui.tscn`, `story_hud.gd`, `story_hud.tscn`)**:
+  - Top-right sector telemetry pod displaying active sector code and risk/reward multipliers.
+  - Slide-in cinematic warp announcement banner displaying sector name, threat rating, and credit modifiers.
+  - Story mode chapters aligned with their respective sector biomes (Ch 1: Debris, Ch 2: Cygnus, Ch 3: Corona, Ch 4/5: Void).
+
 ---
 
 ## 📂 Currently Active / Working Files
 
 | File | Purpose |
 | :--- | :--- |
+| [Scenes/Sectors/sector_data.gd](file:///d:/Ansh/Git_Repos/SpaceShooter/Space-shooter/Scenes/Sectors/sector_data.gd) | Master sector biome database with risk/reward multipliers and visual palettes |
+| [Scenes/wormhole.tscn](file:///d:/Ansh/Git_Repos/SpaceShooter/Space-shooter/Scenes/wormhole.tscn) | Thematic wormhole portal entity with 4 distinct geometric designs and HUD beacon |
+| [Scenes/wormhole.gd](file:///d:/Ansh/Git_Repos/SpaceShooter/Space-shooter/Scenes/wormhole.gd) | Procedural vector silhouettes, downward drift, collision detection, and warp signal |
+| [Scenes/space_background.gd](file:///d:/Ansh/Git_Repos/SpaceShooter/Space-shooter/Scenes/space_background.gd) | Parallax starfield with 14x hyperspace speed-scale acceleration and sector crossfading |
+| [Scenes/space_background.tscn](file:///d:/Ansh/Git_Repos/SpaceShooter/Space-shooter/Scenes/space_background.tscn) | Multi-layered parallax background with WarpFlash screen overlay |
+| [Global/Global.gd](file:///d:/Ansh/Git_Repos/SpaceShooter/Space-shooter/Global/Global.gd) | Central state, sector tracking, signals, and dynamic multiplier getters |
+| [Scenes/level.gd](file:///d:/Ansh/Git_Repos/SpaceShooter/Space-shooter/Scenes/level.gd) | Endless Mode with 6,000-point wormhole spawner, warp jump execution, and sector difficulty |
+| [Scenes/Story/story_level.gd](file:///d:/Ansh/Git_Repos/SpaceShooter/Space-shooter/Scenes/Story/story_level.gd) | Story Mode campaign initializing chapter-specific sector biomes |
+| [Scenes/ui.gd](file:///d:/Ansh/Git_Repos/SpaceShooter/Space-shooter/Scenes/ui.gd) | Arcade HUD with SectorPod telemetry and cinematic WarpBanner announcement |
+| [Scenes/ui.tscn](file:///d:/Ansh/Git_Repos/SpaceShooter/Space-shooter/Scenes/ui.tscn) | HUD canvas layer containing SectorPod and WarpBanner nodes |
+| [Scenes/Story/story_hud.gd](file:///d:/Ansh/Git_Repos/SpaceShooter/Space-shooter/Scenes/Story/story_hud.gd) | Story HUD with SectorPod telemetry display |
+| [Scenes/Story/story_hud.tscn](file:///d:/Ansh/Git_Repos/SpaceShooter/Space-shooter/Scenes/Story/story_hud.tscn) | Story HUD canvas layer containing SectorPod node |
+| [Scenes/coin.gd](file:///d:/Ansh/Git_Repos/SpaceShooter/Space-shooter/Scenes/coin.gd) | Star Credit collectible dynamically scaling drop values by sector multiplier |
+| [Scenes/meteor.gd](file:///d:/Ansh/Git_Repos/SpaceShooter/Space-shooter/Scenes/meteor.gd) | Meteor hazards dynamically scaling speed, drop chance, and color tint by sector |
+| [Scenes/revive_modal.gd](file:///d:/Ansh/Git_Repos/SpaceShooter/Space-shooter/Scenes/revive_modal.gd) | Emergency revive modal with strict re-entrance protection |
+| [to do.md](file:///d:/Ansh/Git_Repos/SpaceShooter/Space-shooter/to%20do.md) | Master roadmap tracking all 5 expansion pillars |
+| [MEMORY.md](file:///d:/Ansh/Git_Repos/SpaceShooter/Space-shooter/MEMORY.md) | Active development roadmap and milestone log |
+| [CHANGES.md](file:///d:/Ansh/Git_Repos/SpaceShooter/Space-shooter/CHANGES.md) | Complete changelog of all project edits |
 | [Scenes/hangar.tscn](file:///d:/Ansh/Git_Repos/SpaceShooter/Space-shooter/Scenes/hangar.tscn) | Starfighter Hangar showroom & per-ship modular upgrade matrix scene |
 | [Scenes/hangar.gd](file:///d:/Ansh/Git_Repos/SpaceShooter/Space-shooter/Scenes/hangar.gd) | Hangar logic, carousel navigation, skin swapping, and subsystem purchases |
 | [Global/Global.gd](file:///d:/Ansh/Git_Repos/SpaceShooter/Space-shooter/Global/Global.gd) | Central state, economy, per-ship upgrade levels, skin persistence, and effective stat calculations |

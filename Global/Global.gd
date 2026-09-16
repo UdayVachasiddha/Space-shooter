@@ -126,6 +126,10 @@ const MAX_RUN_REVIVES: int = 3
 signal credits_changed(total_credits: int, delta_amount: int)
 signal keys_changed(total_keys: int, delta_amount: int)
 
+# --- Sector & Biome System (Pillar Three) ---
+var current_sector_id: String = "debris"
+signal sector_changed(new_sector_id: String, sector_data: Dictionary)
+
 # --- Hangar & Starfighter Arsenal System ---
 const SHIPS: Dictionary = {
 	"vanguard": {
@@ -431,6 +435,31 @@ func can_revive() -> bool:
 func reset_run_economy():
 	run_credits_collected = 0
 	run_revives_used = 0
+	current_sector_id = "debris"
+
+# --- Sector System Methods ---
+func get_current_sector_data() -> Dictionary:
+	return SectorData.get_sector(current_sector_id)
+
+func get_sector_credit_multiplier() -> float:
+	return get_current_sector_data().get("credit_mult", 1.0)
+
+func get_sector_key_multiplier() -> float:
+	return get_current_sector_data().get("key_chance_mult", 1.0)
+
+func get_sector_speed_multiplier() -> float:
+	return get_current_sector_data().get("meteor_speed_mult", 1.0)
+
+func get_sector_spawn_multiplier() -> float:
+	return get_current_sector_data().get("meteor_spawn_mult", 1.0)
+
+func get_sector_combo_cap() -> int:
+	return get_current_sector_data().get("combo_cap", 5)
+
+func set_current_sector(sector_id: String):
+	current_sector_id = sector_id
+	var data = get_current_sector_data()
+	sector_changed.emit(current_sector_id, data)
 
 func save_economy():
 	config.set_value("Economy", "credits", credits)

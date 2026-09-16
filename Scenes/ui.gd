@@ -61,6 +61,13 @@ func _ensure_nodes():
 
 @onready var credit_label = get_node_or_null("EconomyPod/HBox/CreditItem/CreditValue")
 @onready var key_label = get_node_or_null("EconomyPod/HBox/KeyItem/KeyValue")
+@onready var sector_pod = get_node_or_null("SectorPod")
+@onready var sector_title_label = get_node_or_null("SectorPod/VBox/SectorTitle")
+@onready var sector_risk_label = get_node_or_null("SectorPod/VBox/SectorRisk")
+@onready var warp_banner = get_node_or_null("WarpBanner")
+@onready var warp_header_label = get_node_or_null("WarpBanner/Panel/VBox/HeaderLabel")
+@onready var warp_dest_label = get_node_or_null("WarpBanner/Panel/VBox/DestLabel")
+@onready var warp_detail_label = get_node_or_null("WarpBanner/Panel/VBox/DetailLabel")
 
 func _ready():
 	add_to_group('ui')
@@ -73,6 +80,112 @@ func _ready():
 		Global.credits_changed.connect(_on_credits_changed)
 	if not Global.keys_changed.is_connected(_on_keys_changed):
 		Global.keys_changed.connect(_on_keys_changed)
+	if not Global.sector_changed.is_connected(_on_sector_changed):
+		Global.sector_changed.connect(_on_sector_changed)
+	_update_sector_display(Global.current_sector_id, Global.get_current_sector_data())
+
+func _on_sector_changed(new_sector_id: String, sector_data: Dictionary):
+	_update_sector_display(new_sector_id, sector_data)
+
+func _update_sector_display(sector_id: String, data: Dictionary):
+	_ensure_nodes()
+	if not sector_title_label:
+		sector_title_label = get_node_or_null("SectorPod/VBox/SectorTitle")
+	if not sector_risk_label:
+		sector_risk_label = get_node_or_null("SectorPod/VBox/SectorRisk")
+		
+	if sector_title_label:
+		sector_title_label.text = "%s // %s" % [data.get("code", "SECTOR"), data.get("name", "")]
+		var col: Color = data.get("theme_color", Color.CYAN)
+		sector_title_label.modulate = col
+	if sector_risk_label:
+		sector_risk_label.text = "%s // %s" % [data.get("risk_level", ""), data.get("reward_level", "")]
+		if sector_id == "void":
+			sector_risk_label.modulate = Color(1.0, 0.4, 0.6)
+		elif sector_id == "corona":
+			sector_risk_label.modulate = Color(1.0, 0.75, 0.3)
+		elif sector_id == "cygnus":
+			sector_risk_label.modulate = Color(0.4, 1.0, 0.9)
+		else:
+			sector_risk_label.modulate = Color(0.8, 0.9, 1.0)
+
+func show_warp_announcement(dest_sector_id: String):
+	_ensure_nodes()
+	if not warp_banner:
+		warp_banner = get_node_or_null("WarpBanner")
+	if not warp_banner:
+		return
+	if not warp_header_label:
+		warp_header_label = get_node_or_null("WarpBanner/Panel/VBox/HeaderLabel")
+	if not warp_dest_label:
+		warp_dest_label = get_node_or_null("WarpBanner/Panel/VBox/DestLabel")
+	if not warp_detail_label:
+		warp_detail_label = get_node_or_null("WarpBanner/Panel/VBox/DetailLabel")
+		
+	var data = SectorData.get_sector(dest_sector_id)
+	var theme_col: Color = data.get("theme_color", Color.CYAN)
+	if warp_header_label:
+		warp_header_label.modulate = theme_col
+	if warp_dest_label:
+		warp_dest_label.text = "WARP TO: %s // %s" % [data.get("code", "SECTOR"), data.get("name", "")]
+	if warp_detail_label:
+		warp_detail_label.text = "%s  |  %s\n%s" % [
+			data.get("risk_level", ""),
+			data.get("reward_level", ""),
+			data.get("modifier_desc", "")
+		]
+	warp_banner.visible = true
+	warp_banner.modulate.a = 0.0
+	warp_banner.position.y = -60.0
+	
+	var t = create_tween()
+	t.tween_property(warp_banner, "position:y", 75.0, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	t.parallel().tween_property(warp_banner, "modulate:a", 1.0, 0.25)
+	t.tween_interval(2.2)
+	t.tween_property(warp_banner, "position:y", -60.0, 0.35).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	t.parallel().tween_property(warp_banner, "modulate:a", 0.0, 0.3)
+	t.tween_callback(func():
+		warp_banner.visible = false
+	)
+
+func show_wormhole_detected_alert(dest_sector_id: String):
+	_ensure_nodes()
+	if not warp_banner:
+		warp_banner = get_node_or_null("WarpBanner")
+	if not warp_banner:
+		return
+	if not warp_header_label:
+		warp_header_label = get_node_or_null("WarpBanner/Panel/VBox/HeaderLabel")
+	if not warp_dest_label:
+		warp_dest_label = get_node_or_null("WarpBanner/Panel/VBox/DestLabel")
+	if not warp_detail_label:
+		warp_detail_label = get_node_or_null("WarpBanner/Panel/VBox/DetailLabel")
+		
+	var data = SectorData.get_sector(dest_sector_id)
+	var theme_col: Color = data.get("theme_color", Color.CYAN)
+	if warp_header_label:
+		warp_header_label.text = "⚠️ ANOMALOUS WORMHOLE DETECTED INBOUND ⚠️"
+		warp_header_label.modulate = Color(1.0, 0.85, 0.2)
+	if warp_dest_label:
+		warp_dest_label.text = "GATEWAY: %s // %s" % [data.get("code", "SECTOR"), data.get("name", "")]
+		warp_dest_label.modulate = theme_col
+	if warp_detail_label:
+		warp_detail_label.text = "FLY INTO VORTEX TO WARP  |  STEER CLEAR TO REMAIN IN SECTOR"
+		warp_detail_label.modulate = Color(0.9, 0.95, 1.0)
+		
+	warp_banner.visible = true
+	warp_banner.modulate.a = 0.0
+	warp_banner.position.y = -60.0
+	
+	var t = create_tween()
+	t.tween_property(warp_banner, "position:y", 75.0, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	t.parallel().tween_property(warp_banner, "modulate:a", 1.0, 0.25)
+	t.tween_interval(3.2)
+	t.tween_property(warp_banner, "position:y", -60.0, 0.35).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	t.parallel().tween_property(warp_banner, "modulate:a", 0.0, 0.3)
+	t.tween_callback(func():
+		warp_banner.visible = false
+	)
 
 func _update_economy_display():
 	if not credit_label:
