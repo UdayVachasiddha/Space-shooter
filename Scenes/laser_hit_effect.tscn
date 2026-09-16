@@ -1,0 +1,24 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Scenes/laser_hit_effect.gd" id="1_tllrn"]
+
+[sub_resource type="Gradient" id="Gradient_ondla"]
+offsets = PackedFloat32Array(0, 0.4, 1)
+colors = PackedColorArray(1, 1, 1, 1, 0.8, 0.9, 1, 0.8, 0.2, 0.5, 1, 0)
+
+[node name="LaserHitEffect" type="Node2D" unique_id=2060955483]
+script = ExtResource("1_tllrn")
+
+[node name="Sparks" type="CPUParticles2D" parent="." unique_id=585311572]
+emitting = false
+amount = 14
+lifetime = 0.22
+one_shot = true
+explosiveness = 1.0
+spread = 180.0
+gravity = Vector2(0, 0)
+initial_velocity_min = 120.0
+initial_velocity_max = 280.0
+scale_amount_min = 2.0
+scale_amount_max = 3.5
+color_ramp = SubResource("Gradient_ondla")

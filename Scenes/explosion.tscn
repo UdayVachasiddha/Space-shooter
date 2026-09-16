@@ -1,0 +1,90 @@
+[gd_scene load_steps=7 format=3 uid="uid://r5plhjofl3ih"]
+
+[ext_resource type="Script" path="res://Scenes/explosion.gd" id="1_ptmse"]
+[ext_resource type="AudioStream" uid="uid://c2lbsuerfuj7" path="res://Audio/sfx_lose.ogg" id="2_boom"]
+[ext_resource type="AudioStream" uid="uid://h4dc8ll1rkkw" path="res://Audio/sfx_zap.ogg" id="3_zap"]
+
+[sub_resource type="Gradient" id="Gradient_plasma"]
+offsets = PackedFloat32Array(0, 0.18, 0.5, 0.82, 1)
+colors = PackedColorArray(1, 1, 0.95, 1, 1, 0.82, 0.25, 0.95, 1, 0.38, 0.08, 0.85, 0.85, 0.1, 0.15, 0.45, 0.2, 0.05, 0.1, 0)
+
+[sub_resource type="Gradient" id="Gradient_sparks"]
+offsets = PackedFloat32Array(0, 0.22, 0.65, 1)
+colors = PackedColorArray(1, 1, 1, 1, 0.3, 0.92, 1, 0.95, 0.12, 0.45, 1, 0.75, 0.55, 0.1, 0.85, 0)
+
+[sub_resource type="Gradient" id="Gradient_smoke"]
+offsets = PackedFloat32Array(0, 0.35, 0.75, 1)
+colors = PackedColorArray(0.35, 0.25, 0.45, 0.55, 0.2, 0.12, 0.3, 0.35, 0.1, 0.08, 0.15, 0.18, 0.05, 0.05, 0.08, 0)
+
+[node name="CanvasLayer" type="CanvasLayer"]
+layer = 10
+script = ExtResource("1_ptmse")
+
+[node name="FlashRect" type="ColorRect" parent="."]
+modulate = Color(1, 1, 1, 0)
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(1, 1, 1, 1)
+
+[node name="ShockwaveNode" type="Node2D" parent="."]
+
+[node name="ExplosionContainer" type="Node2D" parent="."]
+
+[node name="CosmicSmoke" type="CPUParticles2D" parent="ExplosionContainer"]
+emitting = false
+amount = 45
+lifetime = 1.6
+one_shot = true
+explosiveness = 0.9
+spread = 180.0
+gravity = Vector2(0, 0)
+initial_velocity_min = 40.0
+initial_velocity_max = 180.0
+scale_amount_min = 20.0
+scale_amount_max = 44.0
+color_ramp = SubResource("Gradient_smoke")
+
+[node name="Explosion" type="CPUParticles2D" parent="ExplosionContainer"]
+emitting = false
+amount = 65
+lifetime = 0.95
+one_shot = true
+explosiveness = 1.0
+spread = 180.0
+gravity = Vector2(0, 0)
+initial_velocity_min = 120.0
+initial_velocity_max = 380.0
+scale_amount_min = 14.0
+scale_amount_max = 32.0
+color_ramp = SubResource("Gradient_plasma")
+
+[node name="EmpSparks" type="CPUParticles2D" parent="ExplosionContainer"]
+emitting = false
+amount = 85
+lifetime = 1.1
+one_shot = true
+explosiveness = 1.0
+spread = 180.0
+gravity = Vector2(0, 0)
+initial_velocity_min = 280.0
+initial_velocity_max = 750.0
+scale_amount_min = 4.0
+scale_amount_max = 8.5
+color_ramp = SubResource("Gradient_sparks")
+
+[node name="AudioBoom" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("2_boom")
+volume_db = 4.0
+
+[node name="AudioZap" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("3_zap")
+volume_db = 2.0
+
+[node name="Timer" type="Timer" parent="."]
+wait_time = 2.5
+autostart = true
+
+[connection signal="timeout" from="Timer" to="." method="_on_timer_timeout"]

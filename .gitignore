@@ -1,2 +1,28 @@
 # Godot 4+ specific ignores
 .godot/
+.nomedia
+
+# Godot-specific ignores
+export.cfg
+export_credentials.cfg
+*.tmp
+
+# Imported translations (automatically generated from CSV files)
+*.translation
+
+# Mono / .NET / IDE specific ignores
+.mono/
+data_*/
+mono_crash.*.json
+bin/
+obj/
+.vs/
+*.csproj.user
+
+# ==========================================================
+# CRITICAL NOTICE FOR TEAM MEMBERS:
+# DO NOT ADD *.import OR *.uid TO GITIGNORE!
+# - *.import files contain essential texture settings and asset UIDs.
+# - *.uid files (Godot 4.4+) track script and resource identifiers.
+# Ignoring *.import or *.uid will BREAK the project on other branches/clones!
+# ==========================================================

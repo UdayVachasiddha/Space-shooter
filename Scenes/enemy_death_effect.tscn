@@ -1,0 +1,53 @@
+[gd_scene load_steps=8 format=3 uid="uid://benemydeatheffect"]
+
+[ext_resource type="Script" path="res://Scenes/enemy_death_effect.gd" id="1_script"]
+[ext_resource type="Texture2D" uid="uid://cbxasrkpj2kj4" path="res://Graphics/PNG/Parts/wingRed_0.png" id="2_wing"]
+[ext_resource type="Texture2D" uid="uid://bmt5xl01ac1y4" path="res://Graphics/PNG/Parts/turretBase_small.png" id="3_turret"]
+[ext_resource type="Texture2D" uid="uid://bgmh68k3g4xsh" path="res://Graphics/PNG/Parts/engine2.png" id="4_engine"]
+[ext_resource type="AudioStream" uid="uid://h4dc8ll1rkkw" path="res://Audio/sfx_zap.ogg" id="5_zap"]
+
+[sub_resource type="Gradient" id="Gradient_enemy_fire"]
+offsets = PackedFloat32Array(0, 0.4, 0.8, 1)
+colors = PackedColorArray(1, 0.95, 0.5, 1, 1, 0.35, 0.1, 0.9, 0.7, 0.1, 0.05, 0.6, 0.1, 0.1, 0.1, 0)
+
+[node name="EnemyDeathEffect" type="Node2D"]
+script = ExtResource("1_script")
+
+[node name="DebrisContainer" type="Node2D" parent="."]
+
+[node name="LeftWing" type="Sprite2D" parent="DebrisContainer"]
+position = Vector2(-24, 0)
+texture = ExtResource("2_wing")
+
+[node name="RightWing" type="Sprite2D" parent="DebrisContainer"]
+position = Vector2(24, 0)
+texture = ExtResource("2_wing")
+flip_h = true
+
+[node name="Turret" type="Sprite2D" parent="DebrisContainer"]
+position = Vector2(0, -12)
+texture = ExtResource("3_turret")
+
+[node name="EngineCore" type="Sprite2D" parent="DebrisContainer"]
+position = Vector2(0, 14)
+texture = ExtResource("4_engine")
+
+[node name="FireExplosion" type="CPUParticles2D" parent="."]
+emitting = false
+amount = 65
+lifetime = 0.8
+one_shot = true
+explosiveness = 1.0
+direction = Vector2(0, 0)
+spread = 180.0
+gravity = Vector2(0, 50)
+initial_velocity_min = 80.0
+initial_velocity_max = 280.0
+scale_amount_min = 4.0
+scale_amount_max = 12.0
+color_ramp = SubResource("Gradient_enemy_fire")
+
+[node name="AudioZap" type="AudioStreamPlayer2D" parent="."]
+stream = ExtResource("5_zap")
+volume_db = 1.0
+pitch_scale = 1.15

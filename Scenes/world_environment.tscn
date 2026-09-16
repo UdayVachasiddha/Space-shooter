@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[sub_resource type="Environment" id="Environment_xk6ql"]
+background_mode = 3
+glow_enabled = true
+glow_intensity = 0.85
+glow_bloom = 0.2
+
+[node name="WorldEnvironment" type="WorldEnvironment" unique_id=471128680]
+environment = SubResource("Environment_xk6ql")

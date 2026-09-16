@@ -1,0 +1,188 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://Scenes/revive_modal.gd" id="1_script"]
+[ext_resource type="AudioStream" uid="uid://b5hluvoregcnm" path="res://Audio/sfx_twoTone.ogg" id="2_sfx"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_modal"]
+content_margin_left = 28.0
+content_margin_top = 24.0
+content_margin_right = 28.0
+content_margin_bottom = 24.0
+bg_color = Color(0.04, 0.06, 0.1, 0.96)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 0.25, 0.35, 0.9)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+shadow_color = Color(1, 0.15, 0.25, 0.38)
+shadow_size = 18
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_chip"]
+content_margin_left = 12.0
+content_margin_top = 6.0
+content_margin_right = 12.0
+content_margin_bottom = 6.0
+bg_color = Color(0.07, 0.1, 0.16, 0.92)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.3, 0.6, 0.8, 0.4)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_revive_btn"]
+content_margin_left = 20.0
+content_margin_top = 12.0
+content_margin_right = 20.0
+content_margin_bottom = 12.0
+bg_color = Color(0.06, 0.18, 0.24, 0.95)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.0, 0.9, 1.0, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+shadow_color = Color(0.0, 0.9, 1.0, 0.35)
+shadow_size = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_decline_btn"]
+content_margin_left = 16.0
+content_margin_top = 8.0
+content_margin_right = 16.0
+content_margin_bottom = 8.0
+bg_color = Color(0.07, 0.08, 0.12, 0.8)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.3, 0.35, 0.45, 0.4)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[node name="ReviveModal" type="CanvasLayer"]
+layer = 100
+script = ExtResource("1_script")
+
+[node name="RootControl" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Vignette" type="ColorRect" parent="RootControl"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.12, 0.02, 0.04, 0.5)
+
+[node name="CenterContainer" type="CenterContainer" parent="RootControl"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="ModalPanel" type="PanelContainer" parent="RootControl/CenterContainer"]
+custom_minimum_size = Vector2(500, 360)
+layout_mode = 2
+pivot_offset = Vector2(250, 180)
+theme_override_styles/panel = SubResource("StyleBoxFlat_modal")
+
+[node name="VBox" type="VBoxContainer" parent="RootControl/CenterContainer/ModalPanel"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="AlertTag" type="Label" parent="RootControl/CenterContainer/ModalPanel/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.35, 0.4, 0.95)
+theme_override_font_sizes/font_size = 11
+text = "CRITICAL HULL FAILURE // QUANTUM WARP DETECTED"
+horizontal_alignment = 1
+
+[node name="Title" type="Label" parent="RootControl/CenterContainer/ModalPanel/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.92, 0.94, 1)
+theme_override_font_sizes/font_size = 20
+text = "EMERGENCY QUANTUM REVIVE"
+horizontal_alignment = 1
+
+[node name="HSeparator" type="HSeparator" parent="RootControl/CenterContainer/ModalPanel/VBox"]
+layout_mode = 2
+
+[node name="TimerRow" type="HBoxContainer" parent="RootControl/CenterContainer/ModalPanel/VBox"]
+layout_mode = 2
+alignment = 1
+
+[node name="TimerLabel" type="Label" parent="RootControl/CenterContainer/ModalPanel/VBox/TimerRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.8, 0.2, 1)
+theme_override_font_sizes/font_size = 28
+text = "5.0s"
+horizontal_alignment = 1
+
+[node name="TimerBar" type="ProgressBar" parent="RootControl/CenterContainer/ModalPanel/VBox"]
+custom_minimum_size = Vector2(0, 10)
+layout_mode = 2
+max_value = 1.0
+value = 1.0
+show_percentage = false
+
+[node name="CostLabel" type="Label" parent="RootControl/CenterContainer/ModalPanel/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.2, 0.85, 1, 1)
+theme_override_font_sizes/font_size = 15
+text = "REVIVAL WARP COST: 1 QUANTUM KEY"
+horizontal_alignment = 1
+
+[node name="InventoryChip" type="PanelContainer" parent="RootControl/CenterContainer/ModalPanel/VBox"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_chip")
+
+[node name="KeyInventoryLabel" type="Label" parent="RootControl/CenterContainer/ModalPanel/VBox/InventoryChip"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.8, 0.9, 1, 0.85)
+theme_override_font_sizes/font_size = 12
+text = "QUANTUM KEYS IN INVENTORY: 3"
+horizontal_alignment = 1
+
+[node name="ReviveBtn" type="Button" parent="RootControl/CenterContainer/ModalPanel/VBox"]
+custom_minimum_size = Vector2(0, 46)
+layout_mode = 2
+theme_override_font_sizes/font_size = 15
+theme_override_styles/normal = SubResource("StyleBoxFlat_revive_btn")
+theme_override_styles/hover = SubResource("StyleBoxFlat_revive_btn")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_revive_btn")
+text = "REVIVE SHIP [ PRESS SPACE ]"
+
+[node name="DeclineBtn" type="Button" parent="RootControl/CenterContainer/ModalPanel/VBox"]
+custom_minimum_size = Vector2(0, 36)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.7, 0.75, 0.85, 0.8)
+theme_override_font_sizes/font_size = 13
+theme_override_styles/normal = SubResource("StyleBoxFlat_decline_btn")
+theme_override_styles/hover = SubResource("StyleBoxFlat_decline_btn")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_decline_btn")
+text = "ABORT TO DEBRIEF [ ESC ]"
+
+[node name="HeartbeatSound" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("2_sfx")
+volume_db = -6.0

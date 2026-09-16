@@ -1,0 +1,20 @@
+[gd_scene format=3 uid="uid://6p7gauwt4giv"]
+
+[ext_resource type="Script" path="res://Scenes/rapid_powerup.gd" id="1_awc0a"]
+[ext_resource type="Texture2D" path="res://Graphics/PNG/Powerups/rapid_icon.png" id="2_rapid"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_vi3uh"]
+radius = 28.0
+
+[node name="rapid_powerup" type="Area2D"]
+collision_layer = 128
+script = ExtResource("1_awc0a")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+scale = Vector2(0.24, 0.24)
+texture = ExtResource("2_rapid")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("CircleShape2D_vi3uh")
+
+[connection signal="body_entered" from="." to="." method="_on_body_entered"]
