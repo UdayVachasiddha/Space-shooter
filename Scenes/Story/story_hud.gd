@@ -1,23 +1,14 @@
 extends CanvasLayer
 
 @onready var chapter_label = $TopContainer/VBoxContainer/TitleRow/ChapterTitle
-@onready var epoch_label = $TopContainer/VBoxContainer/TitleRow/EpochLabel
-@onready var bpm_label = $TopContainer/VBoxContainer/TitleRow/BpmLabel
-@onready var bpm_icon = $TopContainer/VBoxContainer/TitleRow/BpmIcon
 @onready var convergence_bar = $TopContainer/VBoxContainer/ConvergenceWrapper/ProgressBar
-@onready var convergence_label = $TopContainer/VBoxContainer/ConvergenceWrapper/ConvergenceVal
 
-@onready var canopy_reticles = $CanopyReticles
-@onready var telemetry_line = $CanopyReticles/TopRight/TelemetryLine
+@onready var bpm_pod = $BpmPod
+@onready var bpm_label = $BpmPod/HBoxContainer/BpmLabel
+@onready var bpm_icon = $BpmPod/HBoxContainer/BpmIcon
 
 @onready var pilot_status_pod = $PilotStatusPod
-@onready var status_value_label = $PilotStatusPod/VBoxContainer/Header/StatusValue
-@onready var health_container = $PilotStatusPod/VBoxContainer/HealthContainer
-@onready var health_cells: Array[Panel] = [
-	$PilotStatusPod/VBoxContainer/HealthContainer/Cell1,
-	$PilotStatusPod/VBoxContainer/HealthContainer/Cell2,
-	$PilotStatusPod/VBoxContainer/HealthContainer/Cell3
-]
+@onready var health_bar: ProgressBar = $PilotStatusPod/VBoxContainer/HealthBar
 @onready var powerup_container = $PowerupContainer
 
 @onready var top_container = $TopContainer
@@ -39,10 +30,7 @@ var critical_pulse_timer: float = 0.0
 var is_flatline: bool = false
 var current_health: int = 3
 
-var style_cell_full: StyleBoxFlat
-var style_cell_caution: StyleBoxFlat
-var style_cell_critical: StyleBoxFlat
-var style_cell_empty: StyleBoxFlat
+var style_health_fill: StyleBoxFlat
 
 func _ready():
 	add_to_group("ui")
@@ -52,50 +40,25 @@ func _ready():
 		boss_container.hide()
 
 func _init_styles():
-	style_cell_full = StyleBoxFlat.new()
-	style_cell_full.bg_color = Color(0.0, 0.92, 0.95, 0.95)
-	style_cell_full.border_color = Color(0.75, 1.0, 1.0, 0.95)
-	style_cell_full.set_border_width_all(1)
-	style_cell_full.set_corner_radius_all(3)
-
-	style_cell_caution = StyleBoxFlat.new()
-	style_cell_caution.bg_color = Color(1.0, 0.72, 0.12, 0.95)
-	style_cell_caution.border_color = Color(1.0, 0.9, 0.55, 0.95)
-	style_cell_caution.set_border_width_all(1)
-	style_cell_caution.set_corner_radius_all(3)
-
-	style_cell_critical = StyleBoxFlat.new()
-	style_cell_critical.bg_color = Color(1.0, 0.18, 0.25, 0.95)
-	style_cell_critical.border_color = Color(1.0, 0.6, 0.65, 0.95)
-	style_cell_critical.set_border_width_all(1)
-	style_cell_critical.set_corner_radius_all(3)
-
-	style_cell_empty = StyleBoxFlat.new()
-	style_cell_empty.bg_color = Color(0.06, 0.08, 0.13, 0.8)
-	style_cell_empty.border_color = Color(0.85, 0.2, 0.25, 0.45)
-	style_cell_empty.set_border_width_all(1)
-	style_cell_empty.set_corner_radius_all(3)
+	if health_bar:
+		var base_fill = health_bar.get_theme_stylebox("fill")
+		if base_fill and base_fill is StyleBoxFlat:
+			style_health_fill = base_fill.duplicate()
+		else:
+			style_health_fill = StyleBoxFlat.new()
+			style_health_fill.set_corner_radius_all(3)
+		health_bar.add_theme_stylebox_override("fill", style_health_fill)
 
 func _ensure_nodes():
 	if chapter_label == null:
 		chapter_label = get_node_or_null("TopContainer/VBoxContainer/TitleRow/ChapterTitle")
-		epoch_label = get_node_or_null("TopContainer/VBoxContainer/TitleRow/EpochLabel")
-		bpm_label = get_node_or_null("TopContainer/VBoxContainer/TitleRow/BpmLabel")
-		bpm_icon = get_node_or_null("TopContainer/VBoxContainer/TitleRow/BpmIcon")
 		convergence_bar = get_node_or_null("TopContainer/VBoxContainer/ConvergenceWrapper/ProgressBar")
-		convergence_label = get_node_or_null("TopContainer/VBoxContainer/ConvergenceWrapper/ConvergenceVal")
-		canopy_reticles = get_node_or_null("CanopyReticles")
-		telemetry_line = get_node_or_null("CanopyReticles/TopRight/TelemetryLine")
+		bpm_pod = get_node_or_null("BpmPod")
+		bpm_label = get_node_or_null("BpmPod/HBoxContainer/BpmLabel")
+		bpm_icon = get_node_or_null("BpmPod/HBoxContainer/BpmIcon")
 		
 		pilot_status_pod = get_node_or_null("PilotStatusPod")
-		status_value_label = get_node_or_null("PilotStatusPod/VBoxContainer/Header/StatusValue")
-		health_container = get_node_or_null("PilotStatusPod/VBoxContainer/HealthContainer")
-		
-		health_cells = []
-		for p in ["Cell1", "Cell2", "Cell3"]:
-			var node = get_node_or_null("PilotStatusPod/VBoxContainer/HealthContainer/" + p)
-			if node and node is Panel:
-				health_cells.append(node)
+		health_bar = get_node_or_null("PilotStatusPod/VBoxContainer/HealthBar")
 				
 		powerup_container = get_node_or_null("PowerupContainer")
 		top_container = get_node_or_null("TopContainer")
@@ -104,12 +67,10 @@ func _ensure_nodes():
 		boss_name_label = get_node_or_null("BossHealthContainer/VBoxContainer/Header/BossName")
 		boss_pct_label = get_node_or_null("BossHealthContainer/VBoxContainer/Header/BossHpPct")
 
-func setup_chapter(chapter_num: int, title: String, epoch: String):
+func setup_chapter(chapter_num: int, title: String, _epoch: String = ""):
 	_ensure_nodes()
 	if chapter_label:
 		chapter_label.text = "CH. %d: %s" % [chapter_num, title.to_upper()]
-	if epoch_label:
-		epoch_label.text = "[ %s ]" % epoch
 	
 	if chapter_num >= 4:
 		set_flatline_state(true)
@@ -148,16 +109,6 @@ func set_flatline_state(flatline: bool):
 func _process(delta):
 	mystery_time += delta
 	
-	# Atmospheric canopy reticle breathing pulse
-	if canopy_reticles:
-		var reticle_alpha = 0.4 + (sin(mystery_time * 2.2) + 1.0) * 0.15
-		canopy_reticles.modulate.a = reticle_alpha
-		
-	# Fluctuating gravitational distortion readout in top right telemetry
-	if telemetry_line:
-		var flux = 1.042 + sin(mystery_time * 1.8) * 0.038 + cos(mystery_time * 3.4) * 0.015
-		telemetry_line.text = "FREQ: 1420.405 MHz • GRAV: %.3f μG" % flux
-			
 	# Neural heartbeat coherence animation
 	if not is_flatline:
 		bpm_timer += delta
@@ -172,68 +123,45 @@ func _process(delta):
 	if current_health == 1:
 		critical_pulse_timer += delta
 		var hp_pulse = (sin(critical_pulse_timer * 8.5) + 1.0) * 0.5
-		if health_cells.size() > 0 and is_instance_valid(health_cells[0]):
-			health_cells[0].modulate = Color(1.0 + hp_pulse * 1.5, 1.0 - hp_pulse * 0.4, 1.0 - hp_pulse * 0.4, 1.0)
-		if status_value_label:
-			status_value_label.modulate = Color(1.0, 0.15 + hp_pulse * 0.45, 0.2 + hp_pulse * 0.35, 1.0)
-	elif health_cells.size() > 0 and is_instance_valid(health_cells[0]):
-		health_cells[0].modulate = Color(1.0, 1.0, 1.0, 1.0)
+		if health_bar:
+			health_bar.modulate = Color(1.0 + hp_pulse * 0.8, 1.0 - hp_pulse * 0.4, 1.0 - hp_pulse * 0.4, 1.0)
+	elif health_bar:
+		health_bar.modulate = Color(1.0, 1.0, 1.0, 1.0)
 
 func set_convergence(pct: float):
 	_ensure_nodes()
 	if convergence_bar:
 		convergence_bar.value = clampf(pct, 0.0, 100.0)
-		if convergence_label:
-			convergence_label.text = "CHRONO-CONVERGENCE: %.1f%%" % convergence_bar.value
 
 func _set_health(amount: int):
 	_ensure_nodes()
-	if not style_cell_full:
+	if not style_health_fill:
 		_init_styles()
 		
 	var prev_health = current_health
 	current_health = clampi(amount, 0, 3)
 	
-	# Update status value text & color
-	if status_value_label:
+	if health_bar:
+		var tw = create_tween()
+		tw.tween_property(health_bar, "value", float(current_health), 0.25).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	
+	if style_health_fill:
 		match current_health:
 			3:
-				status_value_label.text = "100% [OPTIMAL]"
-				status_value_label.modulate = Color(0.1, 1.0, 0.75)
+				style_health_fill.bg_color = Color(1.0, 1.0, 1.0, 0.95)
 			2:
-				status_value_label.text = "66% [CAUTION]"
-				status_value_label.modulate = Color(1.0, 0.75, 0.15)
+				style_health_fill.bg_color = Color(1.0, 0.72, 0.15, 0.95)
 			1:
-				status_value_label.text = "33% [CRITICAL]"
-				status_value_label.modulate = Color(1.0, 0.2, 0.25)
+				style_health_fill.bg_color = Color(1.0, 0.2, 0.25, 0.95)
 			_:
-				status_value_label.text = "0% [OFFLINE]"
-				status_value_label.modulate = Color(0.6, 0.2, 0.2)
+				style_health_fill.bg_color = Color(0.3, 0.1, 0.12, 0.5)
 				
-	# Apply styles to armor energy cells
-	for i in range(health_cells.size()):
-		var cell = health_cells[i]
-		if not cell:
-			continue
-		if i < current_health:
-			match current_health:
-				3:
-					cell.add_theme_stylebox_override("panel", style_cell_full)
-				2:
-					cell.add_theme_stylebox_override("panel", style_cell_caution)
-				1:
-					cell.add_theme_stylebox_override("panel", style_cell_critical)
-		else:
-			cell.add_theme_stylebox_override("panel", style_cell_empty)
-			
 	# Damage impact feedback: white flash and pod shake
 	if current_health < prev_health:
-		for i in range(mini(current_health, health_cells.size())):
-			var cell = health_cells[i]
-			if cell:
-				cell.modulate = Color(3.5, 3.5, 3.5, 1.0)
-				var tw = create_tween()
-				tw.tween_property(cell, "modulate", Color(1.0, 1.0, 1.0, 1.0), 0.18)
+		if health_bar:
+			health_bar.modulate = Color(3.0, 3.0, 3.0, 1.0)
+			var tw_flash = create_tween()
+			tw_flash.tween_property(health_bar, "modulate", Color(1.0, 1.0, 1.0, 1.0), 0.2)
 		if pilot_status_pod:
 			var orig_pos = pilot_status_pod.position
 			var tw_shake = create_tween()

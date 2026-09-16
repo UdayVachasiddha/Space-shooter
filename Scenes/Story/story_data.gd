@@ -62,7 +62,7 @@ const CHAPTERS = {
 		"target_score": 600,
 		"intro": [
 			{"speaker": "REYES", "emotion": "DESPERATE", "text": "Hello, Captain Cole! As you might be aware a massive UFO also called as the alien mothership \"Sovereign Leviathan\", has destroyed our Moon base! Our teams are finding the cause of the invasion as we speak. As of now, due to the heavy destruction caused by the attack, a massive storm of falling meteors is heading towards us. If the storm continues, the Earth might become an uninhabitable planet! "},
-			{"speaker": "REYES", "emotion": "DESPERATE", "text": "You're one of our fine pilots who has been chosen for the final flight. Your skills and tactics are highly remarkable. Your mission is to reach the mothership, using your extraordinary flying talent. You are our only ray of hope, Captain. \nGood Luck!"},
+			{"speaker": "REYES", "emotion": "DESPERATE", "text": "You're one of our fine pilots who has been chosen for the final flight. Your skills and tactics are highly remarkable. Your mission is to reach the mothership, using your extraordinary flying talent. You are our only ray of hope, Captain. Good Luck!"},
 			{"speaker": "COLE", "emotion": "CONFIDENT", "text": "Roger that! Sarah, I'm ready for the fight! Prepare the spacecraft for takeoff. I shall burn them all into tiny bits of junk! These aliens have to pay for the damage that they caused to our motherland."},
 			{"speaker": "COLE", "emotion": "THINKING", "text": "Amazing..! I have never flew above and beyond the clouds. The sky seems lighted up as bright as a fire. \nHm.. I wonder what my 7 year-old daughter Maya would think... She might probably thought that they all are just shooting stars. I haven't seen her for so long. I.. i should've met her before accepting this mission."},
 			{"speaker": "ARIA", "emotion": "BROADCAST", "text": "Critical structural damage at coordinates 4, 7, 9 North by 0, 2, 1 East, near Mount Fuso..."},
@@ -118,23 +118,23 @@ const CHAPTERS = {
 		"objective": "Fight through the vanguard blockade to the orbital midpoint",
 		"target_score": 1500,
 		"intro": [
-			{"speaker": "COLE", "emotion": "SHOCKED", "text": "Dr. Sarah, something is seriously wrong! I don't feel my hands.. its.. its like they are numb... I can't feel my breathing as well! What's happening! My breath isn't even fogging up the glass... I can't hear my heartbeat..! Am I DEAD?"},
-			{"speaker": "REYES", "emotion": "GRIEF", "text": "Cole... Listen! Don't stress out.. just keep moving and survive the wave, you must reach the halfway mark... I.. i will explain everything once you safely reach the halfway mark."},
-			{"speaker": "COLE", "emotion": "DETERMINED", "text": "I can barely feel the controls... but.. i will not crash, Maya needs me.. heading deeper, towards the halfway mark! full throttle!"}
+			{"speaker": "COLE", "emotion": "SHOCKED", "text": "Dr. Sarah, something is seriously wrong! I don't feel my hands, its.. its like they are numb. I can't feel my breathing as well! What's happening?.. My breath is not even fogging up the glass. I can't hear my heartbeat! Am I DEAD?"},
+			{"speaker": "REYES", "emotion": "GRIEF", "text": "Cole! Do not stress out, just keep moving and survive the wave, you must reach the halfway mark. I will explain everything once you safely reach the halfway mark."},
+			{"speaker": "COLE", "emotion": "DETERMINED", "text": "I.. i can barely feel the controls, but i will not crash, Maya needs me... Heading towards the halfway mark! Full throttle ahead!"}
 		],
 		"player_death": [
 			{"speaker": "ARIA", "emotion": "CALCULATING", "text": "INFO: Loss threshold exceeded. Recalibrating process begins..."}
 		],
 		"mid_event": [
-			{"speaker": "REYES", "emotion": "HEARTBROKEN", "text": "I can't!.. You.. must know the truth..."},
-			{"speaker": "COLE", "emotion": "SHOCKED", "text": "The truth... Sarah?.. are you crying?"},
+			{"speaker": "REYES", "emotion": "HEARTBROKEN", "text": "I can't... You, must know the truth."},
+			{"speaker": "COLE", "emotion": "SHOCKED", "text": "The truth? Sarah.. are you crying?"},
 			{"speaker": "COLE", "emotion": "SHOCKED", "text": "What.. The whole space and time just froze... How?"},
-			{"speaker": "REYES", "emotion": "HEARTBROKEN", "text": "Captain Cole Vance died last month during actual the battle. A giant asteroid rock hit the craft and it got blown up. We.. we were aware of this and we had made the neuro-helmet and neuro-link suit for this exact moment, but.. suit's ejection system failed due to the radiation of the Radio Explosive Bombs."},
-			{"speaker": "COLE", "emotion": "SHOCKED", "shake": true, "text": "DIED?! No... no, that's impossible! I'm right here! I remember tucking Maya into bed at home, then her hugs she gave me every time, I walked out of my craft! How can I be dead?! I have all my memories.. What are you saying, Sarah?"},
+			{"speaker": "REYES", "emotion": "HEARTBROKEN", "text": "Captain Cole Vance died last month during actual the battle. A giant asteroid hit the craft and it got blown up. We were aware of this and we had made the neuro-helmet and neuro-link suit for this exact moment, but.. suit's ejection system failed due to the radiation of the Radio Explosive Bombs."},
+			{"speaker": "COLE", "emotion": "SHOCKED", "shake": true, "text": "DIED! No.. no, that's impossible! I'm right here! I remember tucking Maya into bed at home and then.. then the hugs she gave me every time, I walked out of my craft. How.. can I be dead? I have all my memories. What are you saying, Sarah?"},
 			{"speaker": "REYES", "emotion": "GRIEF", "text": "Haaah..... The memories that you have is a result of... Protocol RRR."},
-			{"speaker": "REYES", "emotion": "GRIEF", "text": "Protocol RRR, Retrieve-Recover-Recalibrate. The neuro-helmet operates separately from the suit, hence we where successful to retrieve back you brain along with our memories, recover it back to our earth's research lab, and recalibrate it via an advance neural model training process."},
-			{"speaker": "REYES", "emotion": "GRIEF", "text": "These were the real memories of Cole. After he died we copied your brain's memories, reflexes, and thinking into our supercomputer."},
-			{"speaker": "COLE", "emotion": "CALCULATING", "text": "Why... Why turn dead into an artificial calculating tool. Why make the brain cells to suffer more after its host has completed its process."},
+			{"speaker": "REYES", "emotion": "GRIEF", "shake": true, "text": "Protocol RRR, Retrieve-Recover-Recalibrate. The neuro-helmet operates separately from the suit, hence we were successful in retrieving back you brain along with our memories, recover it back to our earth's research lab, and recalibrate it via an advance neural model training process."},
+			{"speaker": "REYES", "emotion": "GRIEF", "text": "These were the real memories of Cole. After he died we copied his memories, reflexes, and thinking into you, our super-computer."},
+			{"speaker": "COLE", "emotion": "CALCULATING", "text": "Why.. Why turn dead, into an artificial calculating tool? Why make the brain cells suffer, more after its host has completed its process."},
 			{"speaker": "REYES", "emotion": "DESPERATE", "text": "Because.. the aliens want to extract the core energy of earth, for which they are about to fire a deadly laser that would destroy the earth surface completely and expose its core, which will make it easier for energy extraction. The only way to deal with it, is to send an unmanned Silo-o4 spacecraft. One of our advance flying craft, at present operated by you. It can fly at Mac 20 speeds, which is twenty times the speed of sound."},
 			{"speaker": "REYES", "emotion": "DESPERATE", "text": "A normal human pilot would pass out instantly from the gravitational pull generate during initial engine ignition, without the neuro-link suit, helmet and our special spacecraft. "},
 			{"speaker": "COLE", "emotion": "CALCULATING", "text": "Then why ME?! Out of all other elite pilots, why bring me back?!"},
@@ -148,9 +148,9 @@ const CHAPTERS = {
 			{"speaker": "COLE", "emotion": "CALCULATING", "text": "I will continue with my mission as Captain Cole... as i can't let Maya get hurt."}
 		],
 		"outro": [
-			{"speaker": "COLE", "emotion": "CALCULATING", "text": "Btw Sarah?.... Does Maya know.. I'm dead?"},
-			{"speaker": "REYES", "emotion": "HEARTBROKEN", "text": "No... She wears your silver flight badge around her neck every day. She looks up at the sky and tells everyone.. that her dad is the guarding Earth from above. She calls you as the guardian angel of Earth."},
-			{"speaker": "COLE", "emotion": "CALCULATING", "text": "Guardian angel of Earth.. i can't let her down... It doesn't matter if i have a heart of flesh or metal. As Cole Vance i made a promise to protect my daughter. Start the next run, Sarah. Let me finish the path calculation for the flight craft."}
+			{"speaker": "COLE", "emotion": "CALCULATING", "text": "Btw Sarah... Does Maya know, I am dead?"},
+			{"speaker": "REYES", "emotion": "HEARTBROKEN", "text": "No... She wears your silver flight badge around her neck every day. She looks up at the sky and tells everyone, that her dad is the guarding Earth from above. She calls you as, the guardian angel of Earth."},
+			{"speaker": "COLE", "emotion": "CALCULATING", "text": "Guardian angel of Earth... Can't let her down, it doesn't matter if i have a heart of flesh or calculated matrix, as Cole Vance i made a promise to protect her. Start the next run, Sarah. Let me finish the path calculation for the final flight."}
 		]
 	},
 	4: {

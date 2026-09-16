@@ -11,16 +11,18 @@ content_margin_left = 32.0
 content_margin_top = 24.0
 content_margin_right = 32.0
 content_margin_bottom = 24.0
-bg_color = Color(0.06, 0.09, 0.16, 0.95)
+bg_color = Color(0.06, 0.08, 0.12, 0.95)
 border_width_left = 2
 border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
-border_color = Color(0.2, 0.7, 1, 0.7)
+border_color = Color(0.9, 0.93, 1, 0.75)
 corner_radius_top_left = 8
 corner_radius_top_right = 8
 corner_radius_bottom_right = 8
 corner_radius_bottom_left = 8
+shadow_color = Color(0, 0, 0, 0.5)
+shadow_size = 0
 
 [node name="PauseMenu" type="CanvasLayer" unique_id=1798528204]
 process_mode = 3
@@ -58,7 +60,7 @@ theme_override_constants/separation = 14
 layout_mode = 2
 theme_override_fonts/font = ExtResource("2_myy0f")
 theme_override_font_sizes/font_size = 28
-theme_override_colors/font_color = Color(0.3, 0.85, 1, 1)
+theme_override_colors/font_color = Color(1, 1, 1, 1)
 text = "SYSTEM PAUSED"
 horizontal_alignment = 1
 
@@ -66,7 +68,7 @@ horizontal_alignment = 1
 layout_mode = 2
 theme_override_fonts/font = ExtResource("3_sjs17")
 theme_override_font_sizes/font_size = 13
-theme_override_colors/font_color = Color(0.6, 0.75, 0.9, 0.8)
+theme_override_colors/font_color = Color(0.85, 0.9, 0.95, 0.8)
 text = "// ORBITAL INTERCEPTOR STANDBY //"
 horizontal_alignment = 1
 

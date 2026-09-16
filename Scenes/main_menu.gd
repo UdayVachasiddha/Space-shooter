@@ -37,10 +37,12 @@ var story_level_scene: PackedScene = preload("res://Scenes/Story/story_level.tsc
 @onready var menu_music = $MenuMusic
 
 var selected_chapter: int = 1
+var star_wars_font: FontFile = null
 
 func _ready():
 	Engine.time_scale = 1.0
 	Global.load_story_progress()
+	_load_star_wars_font()
 	
 	# Start Main Menu BGM with continuous loop fallback
 	if menu_music:
@@ -56,12 +58,22 @@ func _ready():
 	_update_fullscreen_button_text()
 	_update_highscore_display()
 	
+	# Connect hover sound to all buttons dynamically
+	_connect_button_hover_sounds(self)
+	
 	# Gentle floating animation for the title ship
 	if has_node("ShipPreview"):
 		$ShipPreview.position.x = get_viewport_rect().size.x * 0.5
 		var ship_tween = create_tween().set_loops()
 		ship_tween.tween_property($ShipPreview, "position:y", $ShipPreview.position.y - 12.0, 1.8).set_trans(Tween.TRANS_SINE)
 		ship_tween.tween_property($ShipPreview, "position:y", $ShipPreview.position.y + 12.0, 1.8).set_trans(Tween.TRANS_SINE)
+
+func _connect_button_hover_sounds(node: Node):
+	for child in node.get_children():
+		if child is Button:
+			if not child.mouse_entered.is_connected(play_hover):
+				child.mouse_entered.connect(play_hover)
+		_connect_button_hover_sounds(child)
 
 func play_hover():
 	if hover_sound:
@@ -119,23 +131,23 @@ func _select_chapter(idx: int):
 
 func _update_story_ui():
 	var data = StoryData.CHAPTERS.get(selected_chapter, StoryData.CHAPTERS[1])
-	story_ch_title.text = "CHAPTER %d: %s" % [selected_chapter, data.title]
+	story_ch_title.text = "chapter %d: %s" % [selected_chapter, data.title.to_lower()]
 	story_ch_epoch.text = "[ %s // %s ]" % [data.epoch, data.subtitle]
 	story_ch_obj.text = "MISSION OBJECTIVE:\n• %s" % data.objective
 	
 	var is_unlocked = selected_chapter <= Global.max_unlocked_chapter
 	if is_unlocked:
 		story_launch_btn.disabled = false
-		story_launch_btn.text = "⚡  LAUNCH %s" % data.epoch
+		story_launch_btn.text = "launch %s" % data.epoch.to_lower()
 		if selected_chapter < Global.max_unlocked_chapter or Global.story_completed:
 			story_ch_status.text = "STATUS: REPLAY AVAILABLE (PREVIOUSLY CONVERGED)"
 			story_ch_status.modulate = Color(0.3, 1.0, 0.5)
 		else:
 			story_ch_status.text = "STATUS: ACTIVE COMBAT VECTOR // READY FOR FLIGHT"
-			story_ch_status.modulate = Color(0.2, 0.85, 1.0)
+			story_ch_status.modulate = Color(1.0, 1.0, 1.0, 0.95)
 	else:
 		story_launch_btn.disabled = true
-		story_launch_btn.text = "🔒  EPOCH RESTRICTED"
+		story_launch_btn.text = "epoch restricted"
 		story_ch_status.text = "STATUS: LOCKED // ACHIEVE CONVERGENCE IN PREVIOUS EPOCH"
 		story_ch_status.modulate = Color(1.0, 0.4, 0.4)
 		
@@ -144,20 +156,21 @@ func _update_story_ui():
 		var btn = ch_buttons[i]
 		var ch_num = i + 1
 		var btn_unlocked = ch_num <= Global.max_unlocked_chapter
+		btn.text = "ch %d" % ch_num
 		if ch_num == selected_chapter:
-			btn.text = "▶ CH %d" % ch_num
-			btn.modulate = Color(0.3, 1.0, 1.0)
+			btn.modulate = Color(1.0, 1.0, 1.0)
 		elif btn_unlocked:
-			btn.text = "CH %d" % ch_num
 			btn.modulate = Color(1.0, 1.0, 1.0)
 		else:
-			btn.text = "🔒 %d" % ch_num
 			btn.modulate = Color(0.5, 0.5, 0.6, 0.6)
 
 func _on_launch_epoch_pressed():
 	play_click()
 	Global.is_story_mode = true
 	Global.current_story_chapter = selected_chapter
+	Global.reset_chapter_deaths(selected_chapter)
+	if selected_chapter == 1:
+		Global.prologue_seen = false
 	_transition_to_scene(story_level_scene)
 
 func _on_reset_story_pressed():
@@ -214,9 +227,9 @@ func _on_fullscreen_btn_pressed():
 
 func _update_fullscreen_button_text():
 	if Global.is_fullscreen:
-		fullscreen_btn.text = "MODE: FULLSCREEN"
+		fullscreen_btn.text = "mode: fullscreen"
 	else:
-		fullscreen_btn.text = "MODE: WINDOWED"
+		fullscreen_btn.text = "mode: windowed"
 
 # --- High Score Functionality ---
 func _update_highscore_display():
@@ -227,3 +240,68 @@ func _on_reset_score_btn_pressed():
 	Global.reset_highscore()
 	_update_highscore_display()
 	reset_confirm_label.text = "Score reset successfully!"
+
+# --- Dynamic Star Wars Font Loader ---
+func _load_star_wars_font():
+	var font_path = "res://Graphics/Bonus/Starjedi.ttf"
+	if FileAccess.file_exists(font_path):
+		var bytes = FileAccess.get_file_as_bytes(font_path)
+		if bytes != null and bytes.size() > 0:
+			star_wars_font = FontFile.new()
+			star_wars_font.data = bytes
+			_apply_star_wars_font()
+
+func _apply_star_wars_font():
+	if not star_wars_font:
+		return
+		
+	# Header title & subtitle
+	if has_node("HeaderContainer/TitleLabel"):
+		$HeaderContainer/TitleLabel.add_theme_font_override("font", star_wars_font)
+	if has_node("HeaderContainer/SubtitleLabel"):
+		$HeaderContainer/SubtitleLabel.add_theme_font_override("font", star_wars_font)
+		
+	# Main Buttons
+	if has_node("MainButtons"):
+		for btn in $MainButtons.get_children():
+			if btn is Button:
+				btn.add_theme_font_override("font", star_wars_font)
+				
+	# Modal Titles
+	var modal_titles = [
+		"StoryModal/Panel/VBoxContainer/Title",
+		"SettingsModal/Panel/VBoxContainer/Title",
+		"HighScoreModal/Panel/VBoxContainer/Title",
+		"HowToPlayModal/Panel/VBoxContainer/Title",
+		"StoryModal/Panel/VBoxContainer/BriefingPanel/MarginContainer/VBoxContainer/ChTitle",
+		"HowToPlayModal/Panel/VBoxContainer/Sec1",
+		"HowToPlayModal/Panel/VBoxContainer/Sec2",
+		"HowToPlayModal/Panel/VBoxContainer/Sec3",
+		"SettingsModal/Panel/VBoxContainer/VolumeRow/Label",
+		"SettingsModal/Panel/VBoxContainer/VolumeRow/VolumeValue",
+		"HighScoreModal/Panel/VBoxContainer/ScoreDisplay"
+	]
+	for path in modal_titles:
+		var node = get_node_or_null(path)
+		if node and node is Label:
+			node.add_theme_font_override("font", star_wars_font)
+			
+	# Modal Action & Navigation Buttons
+	var modal_btns = [
+		"StoryModal/Panel/VBoxContainer/ActionRow/LaunchBtn",
+		"StoryModal/Panel/VBoxContainer/ActionRow/ResetBtn",
+		"StoryModal/Panel/VBoxContainer/ActionRow/StoryBackBtn",
+		"SettingsModal/Panel/VBoxContainer/FullscreenBtn",
+		"SettingsModal/Panel/VBoxContainer/SettingsBackBtn",
+		"HighScoreModal/Panel/VBoxContainer/ResetScoreBtn",
+		"HighScoreModal/Panel/VBoxContainer/HighScoreBackBtn",
+		"HowToPlayModal/Panel/VBoxContainer/HowToPlayBackBtn"
+	]
+	for path in modal_btns:
+		var btn = get_node_or_null(path)
+		if btn and btn is Button:
+			btn.add_theme_font_override("font", star_wars_font)
+			
+	for btn in ch_buttons:
+		if btn and btn is Button:
+			btn.add_theme_font_override("font", star_wars_font)

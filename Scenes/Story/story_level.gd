@@ -9,6 +9,7 @@ var popup_scene: PackedScene = preload("res://Scenes/score_popup.tscn")
 var explosion_scene: PackedScene = preload("res://Scenes/explosion.tscn")
 var boss_scene: PackedScene = preload("res://Scenes/Story/boss_mothership.tscn")
 var ch1_cutscene_scene: PackedScene = preload("res://Scenes/Story/ch1_cutscene.tscn")
+var prologue_cutscene_scene: PackedScene = preload("res://Scenes/Story/prologue_cutscene.tscn")
 var player_death_scene: PackedScene = preload("res://Scenes/player_death_effect.tscn")
 
 var powerup_scenes: Array[PackedScene] = [
@@ -90,10 +91,41 @@ func _ready():
 	# Temporary Dialogue Simulation Overlay (ignored when file deleted or mode 0)
 	_setup_debug_simulation_overlay()
 	
-	# Start Intro Briefing Dialogue
+	# Check if Prologue Cutscene should play (Chapter 1 first run)
+	if chapter_index == 1 and not Global.prologue_seen:
+		_play_prologue_cutscene()
+	else:
+		_start_intro_briefing()
+
+func _play_prologue_cutscene() -> void:
+	if music and music.playing:
+		music.stop()
+	if player:
+		player.hide()
+		if player.has_method("set_control_enabled"):
+			player.set_control_enabled(false)
+	if hud:
+		hud.hide()
+		
+	var cutscene = prologue_cutscene_scene.instantiate()
+	add_child(cutscene)
+	cutscene.cutscene_finished.connect(func():
+		Global.prologue_seen = true
+		if music and not music.playing:
+			music.play()
+		if player:
+			player.show()
+		if hud:
+			hud.show()
+		_start_intro_briefing()
+	, CONNECT_ONE_SHOT)
+
+func _start_intro_briefing() -> void:
 	var intro_lines = chapter_data.get("intro", [])
 	if intro_lines.size() > 0:
-		dialogue_box.start_dialogue(intro_lines)
+		# Skip All is strictly ONLY for Chapter > 1 AND if player has died at least once in this chapter
+		var allow_skip = (chapter_index > 1) and (Global.get_chapter_deaths(chapter_index) >= 1)
+		dialogue_box.start_dialogue(intro_lines, false, allow_skip)
 		dialogue_box.dialogue_finished.connect(_on_intro_finished, CONNECT_ONE_SHOT)
 	else:
 		_start_gameplay()
@@ -171,7 +203,7 @@ func _check_chapter_completion():
 	# Play Outro Dialogue & Transition
 	var outro_lines = chapter_data.get("outro", [])
 	if outro_lines.size() > 0:
-		dialogue_box.start_dialogue(outro_lines)
+		dialogue_box.start_dialogue(outro_lines, false, false)
 		dialogue_box.dialogue_finished.connect(_advance_next_chapter, CONNECT_ONE_SHOT)
 	else:
 		_advance_next_chapter()
@@ -194,6 +226,7 @@ func _play_chapter_1_comet_cutscene():
 
 func _advance_next_chapter():
 	var next_ch = chapter_index + 1
+	Global.reset_chapter_deaths(next_ch)
 	Global.save_story_progress(next_ch, false)
 	Global.current_story_chapter = next_ch
 	
@@ -217,7 +250,7 @@ func _trigger_chapter_3_revelation():
 	
 	var mid_lines = chapter_data.get("mid_event", [])
 	if mid_lines.size() > 0:
-		dialogue_box.start_dialogue(mid_lines)
+		dialogue_box.start_dialogue(mid_lines, false, false)
 		dialogue_box.dialogue_finished.connect(func():
 			hud.set_flatline_state(true)
 			
@@ -356,6 +389,8 @@ func _handle_model_failure():
 	add_child(death_effect)
 	death_effect.play_death()
 	
+	Global.record_chapter_death(chapter_index)
+	
 	death_effect.death_finished.connect(func():
 		# Epoch Reset Sequence (read dynamically from story_data.gd)
 		var fail_lines: Array = chapter_data.get("player_death", [])
@@ -372,7 +407,7 @@ func _handle_model_failure():
 					{"speaker": "ARIA", "emotion": "CALCULATING", "text": "MODEL LOSS THRESHOLD EXCEEDED: Model parity zeroed."},
 					{"speaker": "REYES", "emotion": "DESPERATE", "text": "Rebooting neural matrix. Hold on, Cole... reloading epoch."}
 				]
-		dialogue_box.start_dialogue(fail_lines)
+		dialogue_box.start_dialogue(fail_lines, false, false)
 		dialogue_box.dialogue_finished.connect(func():
 			await glitch_overlay.flash_whiteout(0.3, 0.2, 0.4)
 			get_tree().reload_current_scene()

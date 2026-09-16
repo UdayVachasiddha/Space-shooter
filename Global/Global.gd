@@ -14,6 +14,19 @@ var max_unlocked_chapter: int = 1
 var story_completed: bool = false
 var is_story_mode: bool = false
 var is_debug_overlay_hovered: bool = false
+var prologue_seen: bool = false
+var chapter_deaths: Dictionary = {1: 0, 2: 0, 3: 0, 4: 0, 5: 0}
+
+func record_chapter_death(chapter: int) -> void:
+	if not chapter_deaths.has(chapter):
+		chapter_deaths[chapter] = 0
+	chapter_deaths[chapter] += 1
+
+func get_chapter_deaths(chapter: int) -> int:
+	return chapter_deaths.get(chapter, 0)
+
+func reset_chapter_deaths(chapter: int) -> void:
+	chapter_deaths[chapter] = 0
 
 func _ready():
 	best_score = load_highscore()
@@ -85,6 +98,8 @@ func reset_story_progress():
 	max_unlocked_chapter = 1
 	story_completed = false
 	current_story_chapter = 1
+	prologue_seen = false
+	chapter_deaths = {1: 0, 2: 0, 3: 0, 4: 0, 5: 0}
 	config.set_value("StoryData", "max_unlocked_chapter", 1)
 	config.set_value("StoryData", "story_completed", false)
 	config.save(SAVE_PATH)

@@ -162,6 +162,10 @@ func _create_slideable_ui():
 	vbox.add_child(sep2)
 	
 	# Dialogue Action Buttons
+	var btn_prologue = _make_action_btn("🌌 PROLOGUE CUTSCENE (Armada Arrival)", Color(1.0, 0.8, 0.2))
+	btn_prologue.pressed.connect(_play_prologue_cutscene)
+	vbox.add_child(btn_prologue)
+	
 	var btn_intro = _make_action_btn("🎬 START DIALOGUE (Intro)", Color(0.2, 0.9, 0.5))
 	btn_intro.pressed.connect(_play_selected_intro)
 	vbox.add_child(btn_intro)
@@ -181,6 +185,13 @@ func _create_slideable_ui():
 	var btn_midevent = _make_action_btn("⚡ MID-EVENT (Ch 3 Revelation)", Color(0.8, 0.5, 1.0))
 	btn_midevent.pressed.connect(_play_midevent)
 	vbox.add_child(btn_midevent)
+	
+	var btn_test_death = _make_action_btn("🧪 TEST: +1 Death to Ch (Unlock Skip)", Color(1.0, 0.75, 0.3))
+	btn_test_death.pressed.connect(func():
+		var ch = chapter_option.selected + 1
+		Global.record_chapter_death(ch)
+	)
+	vbox.add_child(btn_test_death)
 	
 	var btn_stop = _make_action_btn("⏹ STOP / DISMISS DIALOGUE", Color(0.8, 0.8, 0.8))
 	btn_stop.pressed.connect(_stop_dialogue)
@@ -253,13 +264,21 @@ func _get_selected_ch_data() -> Dictionary:
 		return StoryData.CHAPTERS[ch_idx]
 	return {}
 
+func _play_prologue_cutscene():
+	get_viewport().set_input_as_handled()
+	_set_drawer_open(false)
+	if story_level and is_instance_valid(story_level) and story_level.has_method("_play_prologue_cutscene"):
+		story_level._play_prologue_cutscene()
+
 func _play_selected_intro():
 	get_viewport().set_input_as_handled()
 	var dbox = _get_target_dbox()
 	var ch_data = _get_selected_ch_data()
+	var ch_idx = chapter_option.selected + 1
 	var lines = ch_data.get("intro", [])
 	if dbox and lines.size() > 0:
-		dbox.start_dialogue(lines)
+		var allow_skip = (ch_idx > 1) and (Global.get_chapter_deaths(ch_idx) >= 1)
+		dbox.start_dialogue(lines, false, allow_skip)
 
 func _play_selected_outro():
 	get_viewport().set_input_as_handled()

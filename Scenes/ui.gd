@@ -23,8 +23,8 @@ var style_cell_empty: StyleBoxFlat
 
 func _init_styles():
 	style_cell_full = StyleBoxFlat.new()
-	style_cell_full.bg_color = Color(0.0, 0.92, 0.95, 0.95)
-	style_cell_full.border_color = Color(0.75, 1.0, 1.0, 0.95)
+	style_cell_full.bg_color = Color(1.0, 1.0, 1.0, 0.95)
+	style_cell_full.border_color = Color(0.9, 0.93, 1.0, 0.95)
 	style_cell_full.set_border_width_all(1)
 	style_cell_full.set_corner_radius_all(3)
 
@@ -95,7 +95,7 @@ func _set_health(amount: int):
 		match current_health:
 			3:
 				status_value_label.text = "100% [OPTIMAL]"
-				status_value_label.modulate = Color(0.1, 1.0, 0.75)
+				status_value_label.modulate = Color(1.0, 1.0, 1.0)
 			2:
 				status_value_label.text = "66% [CAUTION]"
 				status_value_label.modulate = Color(1.0, 0.75, 0.15)
