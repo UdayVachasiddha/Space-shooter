@@ -8,6 +8,226 @@
 > 3. Also update `MEMORY.md` if the state of completed/pending tasks or active files has changed.
 > 4. **Never** omit updating this file after completing a code change.
 
+## [2026-09-17] - Pillar 3: Dynamic Sector & Map Biome System & Emergency Revive Bug Fix
+- **Files**:
+  - `Scenes/revive_modal.gd`
+  - `Scenes/Sectors/sector_data.gd` [NEW]
+  - `Scenes/wormhole.tscn` [NEW]
+  - `Scenes/wormhole.gd` [NEW]
+  - `Scenes/space_background.tscn`
+  - `Scenes/space_background.gd`
+  - `Global/Global.gd`
+  - `Scenes/level.gd`
+  - `Scenes/Story/story_level.gd`
+  - `Scenes/ui.tscn`
+  - `Scenes/ui.gd`
+  - `Scenes/Story/story_hud.tscn`
+  - `Scenes/Story/story_hud.gd`
+  - `Scenes/coin.gd`
+  - `Scenes/meteor.gd`
+  - `to do.md`
+  - `MEMORY.md`
+  - `CHANGES.md`
+- **Features & Enhancements**:
+  - **Bug Fix: Emergency Revive Countdown Re-Entrance Protection**:
+    - Resolved the critical bug where a secondary meteor collision during the 5.0s emergency revive slow-motion window restarted the countdown timer.
+    - Added `if is_active: return` guard to `Scenes/revive_modal.gd`.
+    - Added `is_revive_pending = true` and immediate `player.is_invulnerable = true` upon fatal damage in both `level.gd` and `story_level.gd`, preventing subsequent collisions during bullet-time from triggering damage logic.
+  - **Sector Specifications & High-Risk High-Reward Architecture (`Scenes/Sectors/sector_data.gd`)**:
+    - **Sector 1 (Orbital Debris Field / `debris`)**: Baseline 1.0x credits, 1.0x meteor speed, 5x combo cap — safe recovery haven.
+    - **Sector 2 (Cygnus Radiant Nebula / `cygnus`)**: Moderate risk, +25% credits, +15% powerups, +15% meteor speed, 6x combo cap.
+    - **Sector 3 (Solar Corona Hazard / `corona`)**: High risk, +35% credits, +20% keys, +25% meteor speed, thermal meteor color tint, 7x combo cap.
+    - **Sector 4 (Sovereign Cyber Void / `void`)**: Extreme risk, +60% credits, +40% keys, +30% meteor speed, +30% spawn density, double combo cap (up to 10x!).
+  - **Wormhole Portal Mechanics & 4 Distinct Geometric Silhouettes (`Scenes/wormhole.tscn`, `Scenes/wormhole.gd`)**:
+    - Periodically spawns every **6,000 points** in Endless Mode, drifting downward at 85 px/s to give players complete agency to enter or navigate around it.
+    - Randomly transfers player to a different sector.
+    - **Meteor Collision Immunity**: Configured `collision_layer = 16` and added explicit exclusion guards in `meteor.gd` so descending meteors and laser projectiles cannot destroy wormholes off-screen.
+    - **Wormhole Spawn Alert & Audio Cue**: Added high-pitch spatial warp audio pulse (`sfx_shieldUp.ogg`) and a prominent HUD warning banner (`show_wormhole_detected_alert`) when a portal materializes, guiding the player to the vortex.
+    - 4 distinct geometric designs:
+      1. Debris Singularity: Cold violet event horizon with 5 orbiting micro-debris asteroid rocks.
+      2. Cygnus Spiral: Electric aqua double-armed rotating spiral nebula wisps.
+      3. Solar Gate: Pulsating fiery prominence solar loops with 12 radiating heat spikes.
+      4. Cyber Matrix: Nested counter-rotating hexagonal wireframes and magenta hypercube lattice.
+    - Tactical HUD beacon displaying sector code, name, and risk/reward breakdown.
+  - **Hyperspace Warp Jump Sequence (`Scenes/space_background.gd`, `Scenes/space_background.tscn`)**:
+    - 3-phase cinematic jump: 14.0x relativistic star & wind acceleration (0.5s), whiteout warp flash and background/nebula crossfade (0.7s), and deceleration with EMP screen clearing (0.6s).
+  - **HUD Telemetry Pod & Warp Announcement Banner (`Scenes/ui.gd`, `Scenes/ui.tscn`, `story_hud.gd`, `story_hud.tscn`)**:
+    - Top-right glassmorphic sector telemetry badge displaying active sector name and risk/reward breakdown.
+    - Slide-in cinematic warp announcement banner displaying sector name, threat rating, and credit modifiers upon entering wormholes.
+    - Story mode chapters aligned with their respective sector biomes (Ch 1: Debris, Ch 2: Cygnus, Ch 3: Corona, Ch 4/5: Void).
+
+## [2026-09-16] - Pillar 2: Starfighter Hangar Showroom, Per-Ship Hardware Upgrades & Skin Swapping
+- **Files**:
+  - `Global/Global.gd`
+  - `Scenes/hangar.tscn` [NEW]
+  - `Scenes/hangar.gd` [NEW]
+  - `Scenes/main_menu.tscn`
+  - `Scenes/main_menu.gd`
+  - `Scenes/player.gd`
+  - `Scenes/coin.gd`
+  - `Scenes/level.gd`
+  - `Scenes/Story/story_level.gd`
+  - `Scenes/ui.gd`
+  - `Scenes/Story/story_hud.gd`
+  - `to do.md`
+  - `MEMORY.md`
+  - `CHANGES.md`
+- **Features & Enhancements**:
+  - **4 Unique Playable Starfighter Specifications (`Global.gd`)**:
+    - `vanguard` (Vanguard Mk-I): Balanced fighter (3 HP, 500 spd, 0.25s fire delay, 175px magnet). Free starter.
+    - `phantom` (Phantom Striker): Agile interceptor (2 HP, 620 spd, 0.18s fire delay, 190px magnet). Cost: 1,200 Credits.
+    - `titan` (Titan Dreadnought): Heavy battlecruiser (4 HP, 420 spd, 0.32s fire delay, 220px magnet). Cost: 2,500 Credits.
+    - `sovereign` (Sovereign Interceptor): Alien matrix craft (3 HP, 540 spd, 0.22s fire delay, 250px magnet). Cost: 4,000 Credits + 5 Keys.
+  - **Independent Per-Ship Subsystem Hardware Progression**:
+    - Each starfighter maintains its own isolated upgrade levels across 4 subsystems: `hull`, `cannons`, `thrusters`, and `magnet`.
+    - Upgrading Hull or Cannons on Vanguard does not alter stats on Phantom or Titan.
+    - 5 Tiers per subsystem: Tier 1 (Default), Tier 2 (150 Credits), Tier 3 (350 Credits), Tier 4 (750 Credits), Tier 5 (1,500 Credits - MAX).
+    - Calculated effective stat formulas: Speed (+35 px/s per tier), Fire rate (-8% cycle delay per tier down to 0.08s), Hull (+1 HP per 2 tiers), Magnet (+45 px radius per tier).
+  - **Fleet Paint Scheme Customization (Skin Swapping)**:
+    - 4 distinct paint schemes per vessel (Red, Blue, Green, Orange / Yellow).
+    - Instant live showroom swapping with border glow feedback and persistent profile saving in `user://save_data.cfg`.
+  - **Tactical Aerospace Hangar Showroom (`Scenes/hangar.tscn`, `Scenes/hangar.gd`)**:
+    - High-tech showroom featuring 2D floating turntable ship preview with smooth sine-wave hover animation.
+    - Top bar displaying live credits and keys balances with scale-bounce feedback.
+    - Left panel vessel card: `< PREV` / `NEXT >` carousel, ship class badge, lore description, interactive skin swatches, 4 real-time stat progress bars, and Commission/Deploy action button.
+    - Right panel modular retrofit matrix: 4 dedicated subsystem cards with 5-pip visual gauges (`[■][■][■][□][□]`), real-time delta previews (`Current ➔ Next`), and audio-reactive purchase buttons.
+  - **Main Menu Integration (`Scenes/main_menu.tscn`, `Scenes/main_menu.gd`)**:
+    - Added dedicated `STARFIGHTER HANGAR` button directly below `ENDLESS SIMULATION` with warm amber/gold military styling (`#F3B24D`).
+    - Main menu title screen preview dynamically loads and displays player's currently customized ship and skin.
+  - **In-Flight Gameplay Synchronization**:
+    - `Scenes/player.gd` dynamically applies equipped ship texture, speed, and fire rate in `_ready()`.
+    - `Scenes/coin.gd` dynamically initializes `magnet_radius` from `Global.get_effective_magnet_radius()`.
+    - `Scenes/level.gd` and `Scenes/Story/story_level.gd` scale player health with `Global.get_effective_max_health()`.
+    - `Scenes/ui.gd` and `Scenes/Story/story_hud.gd` dynamically spawn and adjust armor cells for 2 to 6 HP ships.
+
+## [2026-09-16] - Pillar 1: In-Game Economy (Star Credits) & Subway Surfers-Style Quantum Key Revive System
+- **Files**:
+  - `Global/Global.gd`
+  - `Scenes/coin.tscn` [NEW]
+  - `Scenes/coin.gd` [NEW]
+  - `Scenes/revive_modal.tscn` [NEW]
+  - `Scenes/revive_modal.gd` [NEW]
+  - `Scenes/meteor.gd`
+  - `Scenes/enemy.gd`
+  - `Scenes/player.gd`
+  - `Scenes/level.gd`
+  - `Scenes/Story/story_level.gd`
+  - `Scenes/ui.tscn`
+  - `Scenes/ui.gd`
+  - `Scenes/Story/story_hud.tscn`
+  - `Scenes/Story/story_hud.gd`
+  - `Scenes/control.tscn`
+  - `Scenes/control.gd`
+  - `CHANGES.md`
+  - `MEMORY.md`
+- **Features & Enhancements**:
+  - **In-Game Economy Engine & Persistence (`Global.gd`)**:
+    - Introduced dual-currency economy: **Star Credits** (droppable gold energy cores) and **Quantum Keys** (revive cores).
+    - Initialized new player profiles with a Starter Veteran Gift of **500 Star Credits + 3 Quantum Keys**.
+    - Added helper methods `add_credits()`, `spend_credits()`, `add_keys()`, `spend_keys()`, and `reset_run_economy()`.
+    - Saves and loads economy balances cleanly to `user://save_data.cfg` under the `[Economy]` section.
+  - **Collectible Coin Entity & Proximity Magnetic Pull (`Scenes/coin.tscn`, `Scenes/coin.gd`)**:
+    - Created Area2D pickup with gold star texture (`star_gold.png`) and quantum bolt texture (`powerupYellow_bolt.png`).
+    - Implemented physics pop velocity upon spawn followed by gentle downward drift.
+    - **Proximity Magnetic Attraction**: When within 175px of the player ship, coins smoothly accelerate towards the starfighter (`move_toward` up to 520px/s) for ultra-satisfying vacuum collection.
+    - Added high-tech audio chime on collection (`sfx_zap.ogg` pitched high) and smooth scale burst fade-out.
+  - **Meteor & Enemy Drop Logic (`Scenes/meteor.gd`, `Scenes/enemy.gd`)**:
+    - Meteors roll 65% drop chance for 1–3 Star Credits and a 2% rare roll for Quantum Keys.
+    - Enemy scout starfighters drop 2–5 Star Credits and 5% chance for Quantum Keys.
+  - **Subway Surfers-Style Emergency Revive Flow (`Scenes/revive_modal.tscn`, `Scenes/revive_modal.gd`)**:
+    - Taking fatal damage intercepts immediate death, entering bullet-time time dilation (`Engine.time_scale = 0.15`).
+    - Displays emergency HUD modal with a real-time 5-second countdown timer, warning vignette, and pitched heartbeat audio pulse (`sfx_twoTone.ogg`).
+    - **Cost Escalation**: 1st revive = 1 Key, 2nd revive = 2 Keys, 3rd revive = 4 Keys (capped at 3 revives per run).
+    - Reviving spends keys, triggers an EMP screen-clearing shockwave (`sfx_shieldDown.ogg` bass boom), restores hull to 100%, and grants the starfighter a 3.5-second invulnerability shield with pulsating energy ring.
+    - Pressing `SPACE` revives; pressing `ESC` or timing out aborts safely to the standard Game Over debrief.
+  - **HUD Top-Bar Economy Chips (`Scenes/ui.tscn`, `Scenes/Story/story_hud.tscn`)**:
+    - Added a sleek obsidian `EconomyPod` in the top-right corner of both Endless Simulation and Story Campaign HUDs.
+    - Displays real-time counts for Star Credits and Quantum Keys with animated scale-bounce feedback whenever items are collected.
+  - **Post-Run Debrief Earnings Tally (`Scenes/control.gd`, `Scenes/control.tscn`)**:
+    - Game Over screen now tallies `SALVAGED CREDITS: +XX` earned during the flight and displays updated total bank reserves.
+
+## [2026-09-11] - Tactical Mission Dossier, 2-Step Story Reset Confirmation, Red Exit Glow & Typography Polish
+- **Files**:
+  - `Global/Global.gd`
+  - `Scenes/Story/story_data.gd`
+  - `Scenes/main_menu.tscn`
+  - `Scenes/main_menu.gd`
+  - `CHANGES.md`
+  - `MEMORY.md`
+- **Features & Enhancements**:
+  - **Tactical Mission Dossier Visual Hierarchy Overhaul**:
+    - Replaced the previous flat text block in `StoryModal` with a high-tech modular combat briefing dossier:
+      - **Dossier Header**: Displays clean uppercase chapter tag (`CHAPTER 01 // 05`) above prominent mission title (`OPERATION: GROUNDHOG ORBIT`).
+      - **Telemetry Grid Chips**: Three glass-morphic data chips displaying `SECTOR` (e.g. `GRID 01-A // LOW EARTH ORBIT`), `THREAT` (e.g. `CLASS-1 KINETIC METEOR BARRAGE`), and `GOAL` (e.g. `600 PTS`).
+      - **Directive Card**: Inset card with a cyan `#4DD4F3` left accent bar presenting the Primary Mission Directive.
+      - **Tactical Intel & Arsenal Card**: Inset card with an amber `#FFB72B` left accent bar presenting combat intelligence, recommended weapon subroutines, and hazard advisories.
+    - Removed cluttered and redundant status tag lines (`"STATUS: REPLAY AVAILABLE..."` / `"STATUS: ACTIVE COMBAT VECTOR..."`) and bracketed epoch telemetry (`"[ EPOCH XXX // ... ]"`) per user direction.
+  - **Emoji & Symbol Strip Down**:
+    - Stripped all decorative symbols and emojis (`✦`, `◈`, `⚙`, `★`, `≡`, `✕`, `⚡`, `◀`, `▶`, `🔒`) from main menu buttons and modals.
+    - Button labels now use crisp, minimalist military aerospace typography: `STORY CAMPAIGN`, `ENDLESS SIMULATION`, `SYSTEM SETTINGS`, `RECORD ARCHIVES`, `MISSION INTEL`, `EXIT GAME`, `LAUNCH MISSION`, `RESET STORY`, `BACK`.
+  - **Exit Game Button Red Hover Glow**:
+    - Implemented a dedicated high-visibility red alert hover state for `QuitBtn`:
+      - Border: `#FF2E40` red.
+      - Glow: Crimson shadow (`Color(1.0, 0.18, 0.25, 0.45)`, `shadow_size = 9`).
+      - Inset background: Deep wine obsidian `Color(0.16, 0.04, 0.07, 0.96)`.
+      - Text hover color: Bright White with `#FF2E40` pressed feedback.
+  - **Two-Step Story Reset Safety Confirmation**:
+    - Solved the instant accidental campaign progress wipe risk when clicking `RESET STORY`.
+    - Clicking `RESET STORY` now prompts `CONFIRM RESET?` in warning red, illuminates a helper label, and starts a 3.5-second countdown timer.
+    - Clicking a second time within 3.5 seconds safely erases campaign progress and resets to Chapter 01.
+    - If the user moves away, switches chapters, closes the modal, or lets 3.5 seconds elapse without confirming, the prompt automatically cancels safely.
+  - **Kenney Future Font Removal (Glyph Distortion Fix)**:
+    - Removed `Kenney Future` from the selectable font dictionary in `Global.gd` and `main_menu.gd` because its rounded font geometry rendered the letter 'V' identically to 'U' (e.g. `COLE UANCE`, `ADUANCE`, `SOUEREIGN`).
+    - Added automatic fallback in `Global.load_settings()` to seamlessly migrate existing user configurations away from `kenney` to `agency`.
+  - **Story Data Enrichment**:
+    - Added structured metadata (`sector`, `threat`, and `intel`) across all 5 chapters in `story_data.gd` providing tactical advice regarding powerups, enemy classes, and mothership weakpoints.
+
+## [2026-09-11] - 10-Font Typography Engine, Dynamic Theme Color Selector & Obsidian Glass Button Redesign
+- **Files**:
+  - `Graphics/Fonts/` [NEW]:
+    - `agency_fb.ttf` + `.import` (Agency FB - Aerospace Tactical Starfighter HUD)
+    - `bahnschrift.ttf` + `.import` (Bahnschrift - Modern DIN Aerospace Geometric)
+    - `consolas.ttf` + `.import` (Consolas - Cybernetic A.R.I.A. Terminal Code)
+    - `century_gothic.ttf` + `.import` (Century Gothic - Deep-Space Minimalist)
+    - `impact.ttf` + `.import` (Impact - Heavy Combat Shmup Arcade)
+    - `inter.ttf` + `.import` (Inter - Clean Contemporary UI)
+    - `trebuchet_ms.ttf` + `.import` (Trebuchet MS - Humanist Military Comms)
+    - `kenney_future.ttf` + `.import` (Kenney Future - Retro 80s Polygon Vector)
+    - `garamond.ttf` + `.import` (Garamond - Literary & Existential Space Drama)
+    - `times_new_roman.ttf` + `.import` (Times New Roman - Classified Military Dossier)
+  - `Global/Global.gd`
+  - `Scenes/main_menu.tscn`
+  - `Scenes/main_menu.gd`
+  - `Scenes/pause_menu.gd`
+- **Features & Enhancements**:
+  - **Obsidian Glass Button Design & Primary Mode Accents**:
+    - Primary Game Modes feature distinct, refined signature borders with subtle glowing drop shadows:
+      - **Story Campaign (`StoryBtn`)**: Signature border `#4DD4F3` (crisp cyan) with a soft outer glow (`shadow_color = Color(0.302, 0.831, 0.953, 0.28)`, `shadow_size = 5`), expanding to an intense cyan highlight on hover.
+      - **Endless Simulation (`PlayBtn`)**: Signature border `#5EAE78` (refined emerald) with a soft outer glow (`shadow_color = Color(0.369, 0.682, 0.471, 0.28)`, `shadow_size = 5`), expanding on hover.
+    - Utility & Navigation buttons (`⚙ SYSTEM SETTINGS`, `★ RECORD ARCHIVES`, `≡ MISSION INTEL`, `✕ EXIT GAME`) share a clean, unified obsidian glass base (`Color(0.04, 0.07, 0.13, 0.88)` with subtle `Color(0.18, 0.26, 0.4, 0.45)` border), dynamically illuminating with the user's chosen Theme Accent color on hover.
+    - Standardized button dimensions (`340x48px`) across all menu items.
+    - Removed mobile emojis (`🏆`, `📖`) and replaced with tactical aerospace symbols: `✦ STORY CAMPAIGN`, `◈ ENDLESS SIMULATION`, `⚙ SYSTEM SETTINGS`, `★ RECORD ARCHIVES`, `≡ MISSION INTEL`, `✕ EXIT GAME`.
+  - **Global 10-Font Typography Engine**:
+    - Added bundled portable font assets inside `res://Graphics/Fonts/` with generated `.import` configurations, ensuring cross-platform export compatibility without requiring local OS font installations.
+    - Explicitly includes **Garamond** and **Times New Roman** alongside 8 aerospace and sci-fi typefaces.
+    - Extended `Global.gd` with `FONTS` dictionary containing IDs, display names, and theme vibes.
+    - Implemented `Global.set_global_font(font_id)` which updates `ThemeDB.fallback_font`, traverses active scene nodes via `apply_font_to_tree()`, and emits `font_changed(font, id)`.
+    - Hooked `get_tree().node_added` to dynamically inject the active font into newly spawned nodes, dialogue boxes, and HUD overlays.
+    - Added live font selector in `SettingsModal` complete with descriptive vibe subtitles and live preview sentence.
+    - Persistent font preference saved to `user://save_data.cfg` under `[Settings] font_id`.
+  - **Dynamic Theme Accent Color Customizer**:
+    - Extended `Global.gd` with 6 curated sci-fi accent themes:
+      - `Cyber Cyan` (`#00E5FF`) - Default Aerospace HUD
+      - `Solar Amber` (`#FFB300`) - Hazard & Stellar Flare
+      - `Matrix Emerald` (`#00E676`) - Bio-Scanner & Subsystems
+      - `Singularity Violet` (`#D500F9`) - Warp Anomaly Matrix
+      - `Crimson Hazard` (`#FF1744`) - Red Alert Combat Protocol
+      - `Titanium Ice` (`#E0F7FA`) - Monochrome Minimalist Terminal
+    - Added live Theme Selector OptionButton and color swatch in `SettingsModal`.
+    - Implemented `Global.set_theme_color(color_id)` and `theme_color_changed(color, id)` signal.
+    - Saved persistently to `user://save_data.cfg` under `[Settings] theme_color_id`.
+    - Main Menu and Pause Menu buttons and panel borders automatically re-tint their hover outlines and pressed states when the accent theme changes.
+
 ## [2026-09-11] - Fullscreen Display Stretch Mode Resolution & HUD UID Collision Fix
 - **Files**:
   - `project.godot`

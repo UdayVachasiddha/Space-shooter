@@ -203,27 +203,121 @@
 - [x] **Main Menu Ship Dynamic Centering**: Centered `ShipPreview` dynamically on `get_viewport_rect().size.x * 0.5` in `Scenes/main_menu.gd`.
 - [x] **Player Life Icon UID Collision Fix**: Restored `uid://cvdlr12rha0sb` for `playerLife1_red.png` in `Scenes/ui.tscn` and `Scenes/Story/story_hud.tscn`, restoring proper starfighter life icons instead of micro-portraits of Cole Vance.
 
+- [x] **Obsidian Glass Button Design & Primary Mode Accents**: Replaced mobile emojis (`🏆`, `📖`) and mismatched amateur styling with a clean obsidian glass aesthetic (`340x48px`). Primary game modes feature signature 1px borders with subtle glowing drop shadows: **Story Campaign** in `#4DD4F3` (crisp cyan) and **Endless Simulation** in `#5EAE78` (emerald green). Utility buttons illuminate in the active theme accent color on hover.
+- [x] **10-Font Typography Engine**: Bundled 10 portable `.ttf` fonts in `res://Graphics/Fonts/` including Garamond, Times New Roman, Agency FB, Bahnschrift, Consolas, Century Gothic, Impact, Inter, Trebuchet MS, and Kenney Future. All fonts load with `.import` files for universal export compatibility.
+- [x] **Dynamic Tree Font Switching & Persistence**: Updated `Global.set_global_font()` to update `ThemeDB.fallback_font`, recursively traverse active scenes with `apply_font_to_tree()`, listen on `node_added`, and persist choice to `user://save_data.cfg`.
+- [x] **Theme Accent Customizer & Live Controls**: Added 6 curated sci-fi themes (Cyber Cyan, Solar Amber, Matrix Emerald, Singularity Violet, Crimson Hazard, Titanium Ice) with live swatch preview in Settings and instant visual feedback on all button hover borders in Main Menu and Pause Menu.
+
+### 32. Tactical Mission Dossier, 2-Step Reset Safety, Red Exit Glow & Typography Polish
+- [x] **Tactical Mission Dossier Hierarchy**: Replaced flat text briefings with a structured layout featuring a Dossier Header (`CHAPTER 01 // 05` + `OPERATION: ...`), Telemetry Grid Chips (`SECTOR`, `THREAT`, `GOAL`), Directive Inset Card (cyan `#4DD4F3` accent), and Tactical Intel Inset Card (amber `#FFB72B` accent).
+- [x] **Clutter Elimination**: Stripped cluttered status tag lines (`"STATUS: REPLAY AVAILABLE..."`) and bracketed epoch telemetry (`"[ EPOCH XXX // ... ]"`).
+- [x] **Strict No-Emoji / No-Icon Cleanliness**: Removed all decorative symbols (`✦`, `◈`, `⚙`, `★`, `≡`, `✕`, `⚡`, `◀`, `▶`, `🔒`) across main buttons and modals in favor of sleek military aerospace typography.
+- [x] **Exit Game Red Alert Hover Glow**: Configured `QuitBtn` with wine-red plate, `#FF2E40` red border, and glowing crimson drop shadow (`Color(1.0, 0.18, 0.25, 0.45)`, `shadow_size = 9`).
+- [x] **Two-Step Story Reset Confirmation**: Implemented `CONFIRM RESET?` prompt with 3.5s countdown window and auto-reversion to prevent accidental campaign erasure.
+- [x] **Kenney Future Font Deprecation**: Removed Kenney Future from the font options to eliminate the 'V' rendering as 'U' letterform distortion. Added fallback to `agency` in `Global.load_settings()`.
+- [x] **Story Data Enrichment**: Added `sector`, `threat`, and `intel` metadata across all chapters in `story_data.gd`.
+
+### 33. Pillar 1: In-Game Economy & Subway Surfers-Style Quantum Key Revive System
+- [x] **In-Game Economy Engine (`Global.gd`)**: Dual currency system with Star Credits and Quantum Keys. Save persistence in `user://save_data.cfg` under `[Economy]`. Starter Veteran gift of 500 Credits + 3 Quantum Keys.
+- [x] **Collectible Coins & Proximity Magnet (`Scenes/coin.tscn`, `Scenes/coin.gd`)**: Physics pop on drop, downward drift, and vacuum-smooth magnetic attraction toward the player when within 175px. Sparkle burst and high-tech chime (`sfx_zap.ogg`).
+- [x] **Meteor & Enemy Drops (`Scenes/meteor.gd`, `Scenes/enemy.gd`)**: Meteors drop 1–3 Star Credits (65%) and rare Quantum Keys (2%). Enemy craft drop 2–5 Credits and Keys (5%).
+- [x] **Subway Surfers-Style Emergency Revive (`Scenes/revive_modal.tscn`, `Scenes/revive_modal.gd`)**: Fatal damage intercepts death with bullet-time slow motion (`time_scale = 0.15`), 5-second countdown, pitched heartbeat audio, and key cost escalation (1 -> 2 -> 4 keys, max 3 revives). Reviving triggers an EMP screen-clear shockwave (`sfx_shieldDown.ogg` bass boom), full hull restore, and 3.5s rotating invulnerability shield.
+- [x] **HUD Integration (`Scenes/ui.tscn`, `Scenes/Story/story_hud.tscn`)**: Top-right `EconomyPod` with real-time Star Credit and Quantum Key counters, featuring dynamic scale-bounce animation on pickup.
+- [x] **Post-Run Debrief Earnings Summary (`Scenes/control.tscn`, `Scenes/control.gd`)**: Game Over screen tallies credits salvaged during the flight and shows updated total bank reserves.
+
+
+---
+
+### 34. Pillar Two: Hangar & Starfighter Arsenal
+- [x] **4 Playable Starfighter Classes (`Global.gd`)**:
+  - `vanguard` (Vanguard Mk-I): Balanced fighter (3 HP, 500 spd, 0.25s fire delay, 175px magnet). Free starter.
+  - `phantom` (Phantom Striker): Agile interceptor (2 HP, 620 spd, 0.18s fire delay, 190px magnet). Cost: 1,200 Credits.
+  - `titan` (Titan Dreadnought): Heavy battlecruiser (4 HP, 420 spd, 0.32s fire delay, 220px magnet). Cost: 2,500 Credits.
+  - `sovereign` (Sovereign Interceptor): Alien reverse-engineered craft (3 HP, 540 spd, 0.22s fire delay, 250px magnet). Cost: 4,000 Credits + 5 Keys.
+- [x] **Independent Per-Starfighter Modular Subsystem Upgrades**:
+  - Upgrading Hull, Cannons, Thrusters, or Magnet is strictly isolated per ship (upgrading Vanguard does not alter Phantom).
+  - 5 Tiers per subsystem: Tier 1 (Base), Tier 2 (150 Credits), Tier 3 (350 Credits), Tier 4 (750 Credits), Tier 5 (1,500 Credits - MAX).
+  - Stat formulas: Speed (+35 px/s per tier), Fire rate (-8% cycle delay per tier down to 0.08s), Hull (+1 HP per 2 tiers), Magnet (+45 px radius per tier).
+- [x] **Fleet Paint Scheme Customization (Skin Swapping)**:
+  - 4 high-res paint schemes per ship (Red, Blue, Green, Orange / Yellow).
+  - Instant live showroom swapping with border glow feedback and persistent profile saving.
+- [x] **Interactive Hangar Showroom (`Scenes/hangar.tscn`, `Scenes/hangar.gd`)**:
+  - Full-screen high-tech aerospace showroom with floating sine-wave ship turntable.
+  - Top bar with live credits and keys balance counters.
+  - Left panel vessel card: `< PREV` / `NEXT >` carousel, class description, lore box, 4 real-time stat progress bars, and Commission/Deploy action button.
+  - Right panel modular retrofit matrix: 4 dedicated subsystem cards with 5-pip visual gauges (`[■][■][■][□][□]`), real-time delta previews (`Current ➔ Next`), and audio-reactive purchase buttons.
+- [x] **Main Menu Integration (`Scenes/main_menu.tscn`, `Scenes/main_menu.gd`)**:
+  - Added dedicated `STARFIGHTER HANGAR` button directly below `ENDLESS SIMULATION` with warm amber/gold military styling (`#F3B24D`).
+  - Title screen ship preview dynamically loads and displays player's currently customized ship and skin.
+- [x] **Full In-Flight Gameplay Integration**:
+  - `Scenes/player.gd` dynamically applies equipped ship texture, speed, and fire rate.
+  - `Scenes/coin.gd` dynamically pulls using effective magnet radius.
+  - `Scenes/level.gd` and `Scenes/Story/story_level.gd` scale player health with `Global.get_effective_max_health()`.
+  - `Scenes/ui.gd` and `Scenes/Story/story_hud.gd` dynamically spawn and adjust armor cells for 2 to 6 HP ships.
+
+### 34. Pillar 3: Dynamic Sector & Map Biome System & Emergency Revive Bug Fix
+- [x] **Bug Fix: Emergency Revive Countdown Re-Entrance Protection**:
+  - Added strict re-entrance guard `if is_active: return` in `Scenes/revive_modal.gd`.
+  - Added `is_revive_pending = true` and immediate `player.is_invulnerable = true` upon fatal damage in `Scenes/level.gd` and `Scenes/Story/story_level.gd`, guaranteeing that secondary meteor collisions during slow motion cannot re-trigger damage logic or reset the 5.0-second countdown.
+- [x] **Sector Specifications & High-Risk High-Reward Architecture (`Scenes/Sectors/sector_data.gd`)**:
+  - Sector 1 (`debris`): Orbital Debris Field (Low Risk, 1.0x baseline credits & speed, 5x combo cap, safe recovery zone).
+  - Sector 2 (`cygnus`): Cygnus Radiant Nebula (Moderate Risk, +25% credits, +15% powerups, +15% meteor speed, 6x combo cap).
+  - Sector 3 (`corona`): Solar Corona Hazard (High Risk, +35% credits, +20% keys, +25% meteor speed, thermal meteor tint, 7x combo cap).
+  - Sector 4 (`void`): Sovereign Cyber Void (Extreme Risk, +60% credits, +40% keys, +30% meteor speed, +30% density, 10x combo cap).
+- [x] **Wormhole Portal Mechanics & 4 Distinct Geometric Silhouettes (`Scenes/wormhole.tscn`, `Scenes/wormhole.gd`)**:
+  - Spawns dynamically every 6,000 points in Endless Mode; drifts downward at 85 px/s giving the player complete agency to enter or dodge.
+  - Teleports player to a randomly selected *different* sector upon entry.
+  - 4 completely distinct silhouettes:
+    1. Debris Singularity: Cold violet event horizon with 5 orbiting micro-debris asteroid rocks.
+    2. Cygnus Spiral: Electric aqua double-armed rotating spiral nebula wisps.
+    3. Solar Gate: Pulsating fiery prominence solar loops with 12 radiating heat spikes.
+    4. Cyber Matrix: Nested counter-rotating hexagonal wireframes and magenta glitch hypercube lattice.
+  - Tactical HUD beacon chip displaying destination sector code, name, hazard level, and credit bonus.
+- [x] **Hyperspace Warp Jump Sequence (`Scenes/space_background.gd`, `Scenes/space_background.tscn`)**:
+  - 3-phase cinematic warp jump: 14.0x relativistic star & wind acceleration (0.5s), whiteout warp flash and background/nebula crossfade (0.7s), and deceleration with EMP screen clearing (0.6s).
+- [x] **HUD Telemetry Pod & Warp Announcement Banner (`Scenes/ui.gd`, `Scenes/ui.tscn`, `story_hud.gd`, `story_hud.tscn`)**:
+  - Top-right sector telemetry pod displaying active sector code and risk/reward multipliers.
+  - Slide-in cinematic warp announcement banner displaying sector name, threat rating, and credit modifiers.
+  - Story mode chapters aligned with their respective sector biomes (Ch 1: Debris, Ch 2: Cygnus, Ch 3: Corona, Ch 4/5: Void).
+
 ---
 
 ## 📂 Currently Active / Working Files
 
 | File | Purpose |
 | :--- | :--- |
-| [Scenes/world_environment.tscn](file:///c:/Godot/Space%20shooter/Scenes/world_environment.tscn) | 2D HDR WorldEnvironment with calibrated Screen-blend bloom/glow |
-| [Scenes/post_processing_overlay.tscn](file:///c:/Godot/Space%20shooter/Scenes/post_processing_overlay.tscn) | Fullscreen CRT vignette, hit flash, critical hull, and EMP shockwave overlay |
-| [Scenes/post_processing.gdshader](file:///c:/Godot/Space%20shooter/Scenes/post_processing.gdshader) | Screen-space shader for vignette, scanlines, 1-HP pulse, and EMP refraction |
-| [Scenes/pause_menu.tscn](file:///c:/Godot/Space%20shooter/Scenes/pause_menu.tscn) | In-game pause modal with resume, restart, volume, and menu controls |
-| [Scenes/laser_hit_effect.tscn](file:///c:/Godot/Space%20shooter/Scenes/laser_hit_effect.tscn) | High-speed directional spark burst for projectile impacts |
-| [Scenes/player.tscn](file:///c:/Godot/Space%20shooter/Scenes/player.tscn) | Player ship with rotating dual-ring shield, break particles, and slipstreams |
-| [Scenes/level.tscn](file:///c:/Godot/Space%20shooter/Scenes/level.tscn) | Endless Mode level with normal music pitch, environment, and pause menu |
-| [Scenes/Story/story_level.tscn](file:///c:/Godot/Space%20shooter/Scenes/Story/story_level.tscn) | Story level with environment, post-processing, and pause menu |
-| [Scenes/control.tscn](file:///c:/Godot/Space%20shooter/Scenes/control.tscn) | Polished Game Over screen with animated space background and post-processing |
-| [Scenes/main_menu.tscn](file:///c:/Godot/Space%20shooter/Scenes/main_menu.tscn) | Main Menu with 2D HDR bloom and CRT vignette |
-| [README.pdf](file:///c:/Godot/Space%20shooter/README.pdf) | Publication-grade 4-page illustrated pilot manual and mission dossier |
-| [README.txt](file:///c:/Godot/Space%20shooter/README.txt) | Plain text ASCII-formatted player guide for standard text editors |
-| [README.md](file:///c:/Godot/Space%20shooter/README.md) | GitHub markdown player guide and source documentation |
-| [CHANGES.md](file:///c:/Godot/Space%20shooter/CHANGES.md) | Complete changelog of all project edits |
-| [MEMORY.md](file:///c:/Godot/Space%20shooter/MEMORY.md) | Active development roadmap and task status |
+| [Scenes/Sectors/sector_data.gd](file:///d:/Ansh/Git_Repos/SpaceShooter/Space-shooter/Scenes/Sectors/sector_data.gd) | Master sector biome database with risk/reward multipliers and visual palettes |
+| [Scenes/wormhole.tscn](file:///d:/Ansh/Git_Repos/SpaceShooter/Space-shooter/Scenes/wormhole.tscn) | Thematic wormhole portal entity with 4 distinct geometric designs and HUD beacon |
+| [Scenes/wormhole.gd](file:///d:/Ansh/Git_Repos/SpaceShooter/Space-shooter/Scenes/wormhole.gd) | Procedural vector silhouettes, downward drift, collision detection, and warp signal |
+| [Scenes/space_background.gd](file:///d:/Ansh/Git_Repos/SpaceShooter/Space-shooter/Scenes/space_background.gd) | Parallax starfield with 14x hyperspace speed-scale acceleration and sector crossfading |
+| [Scenes/space_background.tscn](file:///d:/Ansh/Git_Repos/SpaceShooter/Space-shooter/Scenes/space_background.tscn) | Multi-layered parallax background with WarpFlash screen overlay |
+| [Global/Global.gd](file:///d:/Ansh/Git_Repos/SpaceShooter/Space-shooter/Global/Global.gd) | Central state, sector tracking, signals, and dynamic multiplier getters |
+| [Scenes/level.gd](file:///d:/Ansh/Git_Repos/SpaceShooter/Space-shooter/Scenes/level.gd) | Endless Mode with 6,000-point wormhole spawner, warp jump execution, and sector difficulty |
+| [Scenes/Story/story_level.gd](file:///d:/Ansh/Git_Repos/SpaceShooter/Space-shooter/Scenes/Story/story_level.gd) | Story Mode campaign initializing chapter-specific sector biomes |
+| [Scenes/ui.gd](file:///d:/Ansh/Git_Repos/SpaceShooter/Space-shooter/Scenes/ui.gd) | Arcade HUD with SectorPod telemetry and cinematic WarpBanner announcement |
+| [Scenes/ui.tscn](file:///d:/Ansh/Git_Repos/SpaceShooter/Space-shooter/Scenes/ui.tscn) | HUD canvas layer containing SectorPod and WarpBanner nodes |
+| [Scenes/Story/story_hud.gd](file:///d:/Ansh/Git_Repos/SpaceShooter/Space-shooter/Scenes/Story/story_hud.gd) | Story HUD with SectorPod telemetry display |
+| [Scenes/Story/story_hud.tscn](file:///d:/Ansh/Git_Repos/SpaceShooter/Space-shooter/Scenes/Story/story_hud.tscn) | Story HUD canvas layer containing SectorPod node |
+| [Scenes/coin.gd](file:///d:/Ansh/Git_Repos/SpaceShooter/Space-shooter/Scenes/coin.gd) | Star Credit collectible dynamically scaling drop values by sector multiplier |
+| [Scenes/meteor.gd](file:///d:/Ansh/Git_Repos/SpaceShooter/Space-shooter/Scenes/meteor.gd) | Meteor hazards dynamically scaling speed, drop chance, and color tint by sector |
+| [Scenes/revive_modal.gd](file:///d:/Ansh/Git_Repos/SpaceShooter/Space-shooter/Scenes/revive_modal.gd) | Emergency revive modal with strict re-entrance protection |
+| [to do.md](file:///d:/Ansh/Git_Repos/SpaceShooter/Space-shooter/to%20do.md) | Master roadmap tracking all 5 expansion pillars |
+| [MEMORY.md](file:///d:/Ansh/Git_Repos/SpaceShooter/Space-shooter/MEMORY.md) | Active development roadmap and milestone log |
+| [CHANGES.md](file:///d:/Ansh/Git_Repos/SpaceShooter/Space-shooter/CHANGES.md) | Complete changelog of all project edits |
+| [Scenes/hangar.tscn](file:///d:/Ansh/Git_Repos/SpaceShooter/Space-shooter/Scenes/hangar.tscn) | Starfighter Hangar showroom & per-ship modular upgrade matrix scene |
+| [Scenes/hangar.gd](file:///d:/Ansh/Git_Repos/SpaceShooter/Space-shooter/Scenes/hangar.gd) | Hangar logic, carousel navigation, skin swapping, and subsystem purchases |
+| [Global/Global.gd](file:///d:/Ansh/Git_Repos/SpaceShooter/Space-shooter/Global/Global.gd) | Central state, economy, per-ship upgrade levels, skin persistence, and effective stat calculations |
+| [Scenes/main_menu.tscn](file:///d:/Ansh/Git_Repos/SpaceShooter/Space-shooter/Scenes/main_menu.tscn) | Main Menu featuring STARFIGHTER HANGAR entry and dynamic equipped ship preview |
+| [Scenes/main_menu.gd](file:///d:/Ansh/Git_Repos/SpaceShooter/Space-shooter/Scenes/main_menu.gd) | Menu button controllers, amber hangar button styling, and hangar scene transition |
+| [Scenes/player.gd](file:///d:/Ansh/Git_Repos/SpaceShooter/Space-shooter/Scenes/player.gd) | In-flight starfighter loading dynamic ship texture, speed, and fire rate |
+| [Scenes/coin.gd](file:///d:/Ansh/Git_Repos/SpaceShooter/Space-shooter/Scenes/coin.gd) | Star Credit collectible with dynamic magnetic pull radius |
+| [Scenes/level.gd](file:///d:/Ansh/Git_Repos/SpaceShooter/Space-shooter/Scenes/level.gd) | Endless Mode level integrating effective ship max health and revives |
+| [Scenes/Story/story_level.gd](file:///d:/Ansh/Git_Repos/SpaceShooter/Space-shooter/Scenes/Story/story_level.gd) | Story Mode level integrating effective ship max health and revives |
+| [Scenes/ui.gd](file:///d:/Ansh/Git_Repos/SpaceShooter/Space-shooter/Scenes/ui.gd) | Arcade HUD dynamically scaling health cells and percentages |
+| [Scenes/Story/story_hud.gd](file:///d:/Ansh/Git_Repos/SpaceShooter/Space-shooter/Scenes/Story/story_hud.gd) | Story HUD dynamically scaling health cells and percentages |
+| [to do.md](file:///d:/Ansh/Git_Repos/SpaceShooter/Space-shooter/to%20do.md) | Master roadmap and backlog tracking all 5 expansion pillars |
+| [MEMORY.md](file:///d:/Ansh/Git_Repos/SpaceShooter/Space-shooter/MEMORY.md) | Active development roadmap and milestone log |
+| [CHANGES.md](file:///d:/Ansh/Git_Repos/SpaceShooter/Space-shooter/CHANGES.md) | Complete changelog of all project edits |
 
 ---
 

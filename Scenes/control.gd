@@ -3,6 +3,8 @@ extends Control
 var level_scene: PackedScene = load("res://Scenes/level.tscn")
 var menu_scene: PackedScene = load("res://Scenes/main_menu.tscn")
 @onready var score_label = $CenterContainer/VBoxContainer/Label2
+@onready var credits_earned_label = $CenterContainer/VBoxContainer/CreditsEarned
+@onready var total_bank_label = $CenterContainer/VBoxContainer/TotalBank
 @onready var personal_best_label = $MarginContainer2/PersonalBest
 
 var is_new_record: bool = false
@@ -22,6 +24,12 @@ func _ready():
 		
 	personal_best_label.text = "Personal Best: " + str(Global.best_score)
 	score_label.text = "Score: 0"
+	
+	if credits_earned_label:
+		credits_earned_label.text = "SALVAGED CREDITS: +%d" % Global.run_credits_collected
+	if total_bank_label:
+		total_bank_label.text = "TOTAL STAR CREDITS: %d" % Global.credits
+
 	
 	# Smoothly count score up to final score in under 1 second (always well under 2s)
 	var anim_duration = clampf(final_score * 0.001, 0.35, 0.9)

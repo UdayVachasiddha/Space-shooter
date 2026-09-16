@@ -1,9 +1,29 @@
-[gd_scene load_steps=12 format=3 uid="uid://b1storyhud"]
+[gd_scene load_steps=15 format=3 uid="uid://b1storyhud"]
 
 [ext_resource type="Script" path="res://Scenes/Story/story_hud.gd" id="1_hud"]
 [ext_resource type="FontFile" uid="uid://f08gmc54tocy" path="res://Graphics/Bonus/kenvector_future.ttf" id="2_font"]
 [ext_resource type="Texture2D" uid="uid://cvdlr12rha0sb" path="res://Graphics/PNG/UI/playerLife1_red.png" id="4_life"]
 [ext_resource type="FontFile" uid="uid://un6s1cswag8b" path="res://Graphics/Bonus/Inter.ttf" id="3_font_inter"]
+[ext_resource type="Texture2D" uid="uid://concd8dxhpdrp" path="res://Graphics/PNG/Power-ups/star_gold.png" id="7_coin"]
+[ext_resource type="Texture2D" uid="uid://8w30wrp4rsdn" path="res://Graphics/PNG/Power-ups/powerupYellow_bolt.png" id="8_key"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_sector_pod"]
+content_margin_left = 12.0
+content_margin_top = 4.0
+content_margin_right = 12.0
+content_margin_bottom = 4.0
+bg_color = Color(0.015, 0.03, 0.07, 0.88)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.65, 0.4, 1, 0.55)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+shadow_color = Color(0, 0, 0, 0.5)
+shadow_size = 4
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_pod"]
 content_margin_left = 12.0
@@ -110,9 +130,9 @@ anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
 offset_left = -300.0
-offset_top = 10.0
+offset_top = 74.0
 offset_right = -20.0
-offset_bottom = 60.0
+offset_bottom = 124.0
 grow_horizontal = 0
 mouse_filter = 2
 theme_override_constants/separation = 1
@@ -371,6 +391,97 @@ theme_override_styles/background = SubResource("StyleBoxFlat_boss_bg")
 theme_override_styles/fill = SubResource("StyleBoxFlat_boss_fill")
 value = 100.0
 show_percentage = false
+
+[node name="EconomyPod" type="PanelContainer" parent="."]
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -226.0
+offset_top = 10.0
+offset_right = -20.0
+offset_bottom = 64.0
+grow_horizontal = 0
+theme_override_styles/panel = SubResource("StyleBoxFlat_pod")
+
+[node name="HBox" type="HBoxContainer" parent="EconomyPod"]
+layout_mode = 2
+theme_override_constants/separation = 10
+alignment = 1
+
+[node name="CreditItem" type="HBoxContainer" parent="EconomyPod/HBox"]
+layout_mode = 2
+theme_override_constants/separation = 5
+alignment = 1
+
+[node name="CreditIcon" type="TextureRect" parent="EconomyPod/HBox/CreditItem"]
+custom_minimum_size = Vector2(20, 20)
+layout_mode = 2
+size_flags_vertical = 4
+texture = ExtResource("7_coin")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="CreditValue" type="Label" parent="EconomyPod/HBox/CreditItem"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.85, 0.25, 1)
+theme_override_fonts/font = ExtResource("3_font_inter")
+theme_override_font_sizes/font_size = 13
+text = "500"
+
+[node name="VSeparator" type="VSeparator" parent="EconomyPod/HBox"]
+layout_mode = 2
+
+[node name="KeyItem" type="HBoxContainer" parent="EconomyPod/HBox"]
+layout_mode = 2
+theme_override_constants/separation = 5
+alignment = 1
+
+[node name="KeyIcon" type="TextureRect" parent="EconomyPod/HBox/KeyItem"]
+custom_minimum_size = Vector2(18, 18)
+layout_mode = 2
+size_flags_vertical = 4
+texture = ExtResource("8_key")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="KeyValue" type="Label" parent="EconomyPod/HBox/KeyItem"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.2, 0.9, 1, 1)
+theme_override_fonts/font = ExtResource("3_font_inter")
+theme_override_font_sizes/font_size = 13
+text = "3"
+
+[node name="SectorPod" type="PanelContainer" parent="."]
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -270.0
+offset_top = 70.0
+offset_right = -20.0
+offset_bottom = 114.0
+grow_horizontal = 0
+theme_override_styles/panel = SubResource("StyleBoxFlat_sector_pod")
+
+[node name="VBox" type="VBoxContainer" parent="SectorPod"]
+layout_mode = 2
+theme_override_constants/separation = 1
+alignment = 1
+
+[node name="SectorTitle" type="Label" parent="SectorPod/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.65, 0.4, 1, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 11
+text = "SECTOR 01 // DEBRIS"
+horizontal_alignment = 2
+
+[node name="SectorRisk" type="Label" parent="SectorPod/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.8, 0.9, 1, 0.8)
+theme_override_fonts/font = ExtResource("3_font_inter")
+theme_override_font_sizes/font_size = 9
+text = "LOW RISK // 1.0x SALVAGE"
+horizontal_alignment = 2
 
 [node name="PowerupContainer" type="VBoxContainer" parent="."]
 offset_left = 20.0

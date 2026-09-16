@@ -8,6 +8,7 @@ var rapid_fire_rate = 0.1
 var has_rapid_fire = false
 var has_spread_fire = false
 var can_control: bool = true
+var is_invulnerable: bool = false
 
 var sfx_shield_up: AudioStream = preload("res://Audio/sfx_shieldUp.ogg")
 var sfx_powerup: AudioStream = preload("res://Audio/sfx_twoTone.ogg")
@@ -20,6 +21,14 @@ signal bomb_used
 # Called when the node enters the scene tree for the first time.
 func _ready():
 	add_to_group("player")
+	# Apply equipped vessel texture, effective speed, and fire rate
+	var tex_path = Global.get_equipped_ship_texture()
+	if has_node("PlayerImage") and ResourceLoader.exists(tex_path):
+		$PlayerImage.texture = load(tex_path)
+	speed = int(Global.get_effective_speed())
+	default_fire_rate = Global.get_effective_fire_rate()
+	if has_node("LaserTimer"):
+		$LaserTimer.wait_time = default_fire_rate
 
 func set_control_enabled(enabled: bool) -> void:
 	can_control = enabled
@@ -228,3 +237,21 @@ func _on_rapid_fire_timer_timeout():
 
 func _on_spread_timer_timeout():
 	has_spread_fire = false
+
+func grant_revive_shield(duration: float = 3.5):
+	is_invulnerable = true
+	activate_shield()
+	show()
+	set_physics_process(true)
+	set_control_enabled(true)
+	
+	# Shimmer blink effect during invulnerability
+	if has_node("PlayerImage"):
+		var blink_tween = create_tween().set_loops(int(duration * 4))
+		blink_tween.tween_property($PlayerImage, "modulate:a", 0.35, 0.12)
+		blink_tween.tween_property($PlayerImage, "modulate:a", 1.0, 0.12)
+	
+	await get_tree().create_timer(duration).timeout
+	is_invulnerable = false
+	if has_node("PlayerImage"):
+		$PlayerImage.modulate.a = 1.0
