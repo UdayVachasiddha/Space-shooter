@@ -5,23 +5,31 @@
 [ext_resource type="AudioStream" uid="uid://bumon1vdajkqu" path="res://Audio/sfx_laser2.ogg" id="3_ss6wh"]
 [ext_resource type="AudioStream" uid="uid://d2xbajprqd2hf" path="res://Audio/sfx_shieldDown.ogg" id="4_lalrp"]
 [ext_resource type="Texture2D" uid="uid://dcltcms7ijif0" path="res://Graphics/PNG/Effects/shield3.png" id="5_ue4d8"]
+[ext_resource type="Texture2D" uid="uid://dtwyu7mg7pf0y" path="res://Graphics/PNG/Effects/speed.png" id="6_speed"]
+[ext_resource type="Texture2D" uid="uid://b0kr733wryss" path="res://Graphics/PNG/Effects/shield1.png" id="7_shield1"]
+[ext_resource type="Texture2D" path="res://Graphics/PNG/Effects/exhaust_particle.png" id="9_exhaust"]
 
-[sub_resource type="Gradient" id="Gradient_eddtu"]
+[sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_add"]
+blend_mode = 1
 
-[sub_resource type="GradientTexture1D" id="GradientTexture1D_f8cna"]
-gradient = SubResource("Gradient_eddtu")
+[sub_resource type="Curve" id="Curve_thrust_scale"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0.2), 0.0, 0.0, 0, 0]
 
-[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_l3yfy"]
-emission_shape = 1
-emission_sphere_radius = 0.01
-particle_flag_disable_z = true
-gravity = Vector3(0, 100, 0)
-orbit_velocity_min = 0.0
-orbit_velocity_max = 0.0
-scale_min = 8.0
-scale_max = 15.0
-color = Color(0.937255, 0.733333, 0, 1)
-color_ramp = SubResource("GradientTexture1D_f8cna")
+[sub_resource type="Gradient" id="Gradient_thrust_plume"]
+offsets = PackedFloat32Array(0, 0.18, 0.45, 0.78, 1)
+colors = PackedColorArray(2, 2, 2, 1, 1, 0.85, 0.3, 0.95, 1, 0.45, 0.05, 0.8, 0.8, 0.12, 0.04, 0.35, 0.1, 0.02, 0.02, 0)
+
+[sub_resource type="Gradient" id="Gradient_sparks"]
+offsets = PackedFloat32Array(0, 0.6, 1)
+colors = PackedColorArray(2.5, 2.2, 1.2, 1, 1, 0.6, 0.1, 0.85, 0.4, 0.1, 0, 0)
+
+[sub_resource type="Gradient" id="Gradient_shield_break"]
+offsets = PackedFloat32Array(0, 0.5, 1)
+colors = PackedColorArray(1, 1, 1, 1, 0.4, 0.85, 1, 0.8, 0.1, 0.4, 1, 0)
+
+[sub_resource type="Gradient" id="Gradient_wind"]
+offsets = PackedFloat32Array(0, 0.2, 0.7, 1)
+colors = PackedColorArray(0.85, 0.95, 1, 0.65, 0.5, 0.85, 1, 0.45, 0.2, 0.6, 1, 0.2, 0.1, 0.2, 0.8, 0)
 
 [node name="Player" type="CharacterBody2D"]
 position = Vector2(2, -7)
@@ -50,15 +58,96 @@ stream = ExtResource("4_lalrp")
 
 [node name="PowerupSound" type="AudioStreamPlayer2D" parent="."]
 
-[node name="GPUParticles2D" type="GPUParticles2D" parent="."]
-position = Vector2(-2, 42)
-process_material = SubResource("ParticleProcessMaterial_l3yfy")
-lifetime = 0.4
+[node name="BoosterContainer" type="Node2D" parent="."]
+position = Vector2(-2, 38)
+
+[node name="ThrusterPlume" type="CPUParticles2D" parent="BoosterContainer"]
+material = SubResource("CanvasItemMaterial_add")
+amount = 32
+lifetime = 0.28
+preprocess = 0.1
+texture = ExtResource("9_exhaust")
+direction = Vector2(0, 1)
+spread = 6.0
+gravity = Vector2(0, 0)
+initial_velocity_min = 280.0
+initial_velocity_max = 540.0
+scale_amount_min = 0.22
+scale_amount_max = 0.48
+scale_amount_curve = SubResource("Curve_thrust_scale")
+color_ramp = SubResource("Gradient_thrust_plume")
+
+[node name="ThrusterSparks" type="CPUParticles2D" parent="BoosterContainer"]
+material = SubResource("CanvasItemMaterial_add")
+amount = 14
+lifetime = 0.22
+texture = ExtResource("9_exhaust")
+direction = Vector2(0, 1)
+spread = 14.0
+gravity = Vector2(0, 0)
+initial_velocity_min = 380.0
+initial_velocity_max = 720.0
+scale_amount_min = 0.08
+scale_amount_max = 0.18
+color_ramp = SubResource("Gradient_sparks")
+
+[node name="NozzleGlow" type="Sprite2D" parent="BoosterContainer"]
+scale = Vector2(0.35, 0.35)
+texture = ExtResource("9_exhaust")
+modulate = Color(2.5, 2, 1.2, 0.95)
 
 [node name="ShieldSprite" type="Sprite2D" parent="."]
 visible = false
+modulate = Color(0.8, 1.8, 3, 0.8)
 scale = Vector2(1.2, 1.2)
 texture = ExtResource("5_ue4d8")
+
+[node name="ShieldInner" type="Sprite2D" parent="ShieldSprite"]
+modulate = Color(1.2, 2.2, 3.5, 0.55)
+scale = Vector2(0.85, 0.85)
+texture = ExtResource("7_shield1")
+
+[node name="ShieldBreakParticles" type="CPUParticles2D" parent="."]
+emitting = false
+amount = 22
+lifetime = 0.35
+one_shot = true
+explosiveness = 1.0
+spread = 180.0
+gravity = Vector2(0, 0)
+initial_velocity_min = 160.0
+initial_velocity_max = 340.0
+scale_amount_min = 2.5
+scale_amount_max = 5.0
+color_ramp = SubResource("Gradient_shield_break")
+
+[node name="WindLeft" type="CPUParticles2D" parent="."]
+position = Vector2(-38, 14)
+amount = 10
+lifetime = 0.24
+texture = ExtResource("6_speed")
+direction = Vector2(0, 1)
+spread = 2.0
+gravity = Vector2(0, 0)
+initial_velocity_min = 280.0
+initial_velocity_max = 540.0
+scale_amount_min = 0.35
+scale_amount_max = 0.6
+color_ramp = SubResource("Gradient_wind")
+
+[node name="WindRight" type="CPUParticles2D" parent="."]
+position = Vector2(34, 14)
+amount = 10
+lifetime = 0.24
+texture = ExtResource("6_speed")
+direction = Vector2(0, 1)
+spread = 2.0
+gravity = Vector2(0, 0)
+initial_velocity_min = 280.0
+initial_velocity_max = 540.0
+scale_amount_min = 0.35
+scale_amount_max = 0.6
+color_ramp = SubResource("Gradient_wind")
 
 [node name="RapidFireTimer" type="Timer" parent="."]
 wait_time = 5.0

@@ -1,0 +1,33 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://Scenes/Story/glitch_overlay.gd" id="1_glitch"]
+[ext_resource type="Shader" path="res://Scenes/Story/glitch.gdshader" id="2_shader"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_overlay"]
+shader = ExtResource("2_shader")
+shader_parameter/glitch_intensity = 0.0
+shader_parameter/scanline_intensity = 0.15
+shader_parameter/matrix_mode = false
+
+[node name="GlitchOverlay" type="CanvasLayer"]
+layer = 10
+script = ExtResource("1_glitch")
+
+[node name="ColorRect" type="ColorRect" parent="."]
+material = SubResource("ShaderMaterial_overlay")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="WhiteoutRect" type="ColorRect" parent="."]
+modulate = Color(1, 1, 1, 0)
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(1, 1, 1, 1)

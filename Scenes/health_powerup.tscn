@@ -1,28 +1,20 @@
-[gd_scene load_steps=5 format=3 uid="uid://c12jo5rfgn585"]
+[gd_scene format=3 uid="uid://c12jo5rfgn585"]
 
 [ext_resource type="Script" path="res://Scenes/health_powerup.gd" id="1_7gw7a"]
-[ext_resource type="Texture2D" uid="uid://dtxv4atnf8g8c" path="res://Graphics/PNG/Power-ups/powerupGreen.png" id="2_hdmpx"]
-[ext_resource type="Texture2D" uid="uid://cmd5koshyy0t5" path="res://Graphics/PNG/Power-ups/pill_green.png" id="2_kdow7"]
+[ext_resource type="Texture2D" path="res://Graphics/PNG/Powerups/repair_icon.png" id="2_repair"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_s0mc3"]
-radius = 13.5133
+radius = 28.0
 
 [node name="Node2D" type="Area2D"]
-scale = Vector2(2.2, 1.92)
 collision_layer = 32
 script = ExtResource("1_7gw7a")
 
 [node name="Sprite2D" type="Sprite2D" parent="."]
-scale = Vector2(0.9153, 1.37151)
-texture = ExtResource("2_kdow7")
+scale = Vector2(0.24, 0.24)
+texture = ExtResource("2_repair")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
-scale = Vector2(1.61529, 1.88015)
 shape = SubResource("CircleShape2D_s0mc3")
-
-[node name="ContainerSprite" type="Sprite2D" parent="."]
-modulate = Color(0.792157, 1, 0.796078, 0.392157)
-scale = Vector2(1.16054, 1.21536)
-texture = ExtResource("2_hdmpx")
 
 [connection signal="body_entered" from="." to="." method="_on_body_entered"]

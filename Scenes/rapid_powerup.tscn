@@ -1,31 +1,20 @@
-[gd_scene load_steps=5 format=3 uid="uid://6p7gauwt4giv"]
+[gd_scene format=3 uid="uid://6p7gauwt4giv"]
 
-[ext_resource type="Texture2D" uid="uid://bpp150tcmf4da" path="res://Assets/Rapid fire.png" id="1_63tqo"]
 [ext_resource type="Script" path="res://Scenes/rapid_powerup.gd" id="1_awc0a"]
-[ext_resource type="Texture2D" uid="uid://jj5ueuqh3b7p" path="res://Graphics/PNG/Power-ups/powerupRed.png" id="2_mmftg"]
+[ext_resource type="Texture2D" path="res://Graphics/PNG/Powerups/rapid_icon.png" id="2_rapid"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_vi3uh"]
+radius = 28.0
 
 [node name="rapid_powerup" type="Area2D"]
-position = Vector2(-1, -1)
-scale = Vector2(2.02047, 1.99131)
 collision_layer = 128
 script = ExtResource("1_awc0a")
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
-position = Vector2(4, -1)
-scale = Vector2(3.24, 2.44)
-shape = SubResource("CircleShape2D_vi3uh")
-
 [node name="Sprite2D" type="Sprite2D" parent="."]
-position = Vector2(6, -2)
-scale = Vector2(0.108, 0.12)
-texture = ExtResource("1_63tqo")
+scale = Vector2(0.24, 0.24)
+texture = ExtResource("2_rapid")
 
-[node name="ContainerSprite" type="Sprite2D" parent="."]
-modulate = Color(1, 1, 1, 0.392157)
-position = Vector2(6, -1)
-scale = Vector2(1.64706, 1.27273)
-texture = ExtResource("2_mmftg")
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("CircleShape2D_vi3uh")
 
 [connection signal="body_entered" from="." to="." method="_on_body_entered"]

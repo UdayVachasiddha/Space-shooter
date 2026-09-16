@@ -6,6 +6,10 @@
 [ext_resource type="PackedScene" uid="uid://6k2t8yyhpvx8" path="res://Scenes/ui.tscn" id="4_116mo"]
 [ext_resource type="AudioStream" uid="uid://c5153yog7fuqa" path="res://Audio/chiphead64 - endgame.mp3" id="5_awuru"]
 [ext_resource type="Script" path="res://Scenes/camera.gd" id="6_cam01"]
+[ext_resource type="PackedScene" path="res://Scenes/space_background.tscn" id="7_spacebg"]
+[ext_resource type="PackedScene" path="res://Scenes/world_environment.tscn" id="8_worldenv"]
+[ext_resource type="PackedScene" path="res://Scenes/post_processing_overlay.tscn" id="9_postproc"]
+[ext_resource type="PackedScene" path="res://Scenes/pause_menu.tscn" id="10_pause"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_wiwxt"]
 size = Vector2(399, 731.5)
@@ -23,10 +27,7 @@ script = ExtResource("1_lc84d")
 position = Vector2(640, 360)
 script = ExtResource("6_cam01")
 
-[node name="BG" type="Sprite2D" parent="."]
-position = Vector2(640, 361)
-scale = Vector2(5.00551, 2.82286)
-texture = ExtResource("1_nokut")
+[node name="SpaceBackground" parent="." instance=ExtResource("7_spacebg")]
 
 [node name="Player" parent="." instance=ExtResource("1_jaes0")]
 position = Vector2(761, 485)
@@ -72,11 +73,15 @@ position = Vector2(1, 0)
 
 [node name="UI" parent="." instance=ExtResource("4_116mo")]
 
-[node name="Music" type="AudioStreamPlayer2D" parent="."]
+[node name="Music" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("5_awuru")
-volume_db = -22.419
-pitch_scale = 4.08
-panning_strength = 0.92
+volume_db = -12.0
+
+[node name="WorldEnvironment" parent="." instance=ExtResource("8_worldenv")]
+
+[node name="PostProcessingOverlay" parent="." instance=ExtResource("9_postproc")]
+
+[node name="PauseMenu" parent="." instance=ExtResource("10_pause")]
 
 [node name="PowerupTimer" type="Timer" parent="."]
 wait_time = 7.5

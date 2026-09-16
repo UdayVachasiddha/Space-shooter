@@ -4,6 +4,9 @@
 [ext_resource type="Script" path="res://Scenes/control.gd" id="1_ut3du"]
 [ext_resource type="FontFile" uid="uid://c4a3fvdx0stwj" path="res://Graphics/Bonus/kenvector_future_thin.ttf" id="2_xgtib"]
 [ext_resource type="AudioStream" uid="uid://c2lbsuerfuj7" path="res://Audio/sfx_lose.ogg" id="4_7ui66"]
+[ext_resource type="PackedScene" path="res://Scenes/space_background.tscn" id="5_spacebg"]
+[ext_resource type="PackedScene" path="res://Scenes/world_environment.tscn" id="6_worldenv"]
+[ext_resource type="PackedScene" path="res://Scenes/post_processing_overlay.tscn" id="7_postproc"]
 
 [node name="GameOver" type="Control"]
 layout_mode = 3
@@ -14,6 +17,12 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_ut3du")
 
+[node name="WorldEnvironment" parent="." instance=ExtResource("6_worldenv")]
+
+[node name="SpaceBackground" parent="." instance=ExtResource("5_spacebg")]
+
+[node name="PostProcessingOverlay" parent="." instance=ExtResource("7_postproc")]
+
 [node name="ColorRect" type="ColorRect" parent="."]
 layout_mode = 1
 anchors_preset = 15
@@ -21,7 +30,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0.576471, 0.388235, 1, 0.403922)
+color = Color(0.04, 0.02, 0.08, 0.65)
 
 [node name="CenterContainer" type="CenterContainer" parent="."]
 layout_mode = 1
@@ -51,7 +60,23 @@ text = "Game Over"
 layout_mode = 2
 theme_override_fonts/font = ExtResource("1_siems")
 theme_override_font_sizes/font_size = 35
-text = "              Score:"
+text = "Score: 0"
+horizontal_alignment = 1
+
+[node name="CreditsEarned" type="Label" parent="CenterContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.85, 0.25, 1)
+theme_override_font_sizes/font_size = 18
+text = "SALVAGED CREDITS: +0"
+horizontal_alignment = 1
+
+[node name="TotalBank" type="Label" parent="CenterContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.7, 0.85, 1, 0.8)
+theme_override_font_sizes/font_size = 14
+text = "TOTAL STAR CREDITS: 500"
+horizontal_alignment = 1
+
 
 [node name="MarginContainer" type="MarginContainer" parent="."]
 layout_mode = 1
@@ -86,9 +111,9 @@ theme_override_font_sizes/font_size = 18
 text = "[M] MAIN MENU"
 horizontal_alignment = 1
 
-[node name="GameOver" type="AudioStreamPlayer2D" parent="."]
+[node name="GameOver" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("4_7ui66")
-volume_db = 9.369
+volume_db = 0.0
 
 [node name="MarginContainer2" type="MarginContainer" parent="."]
 layout_mode = 1

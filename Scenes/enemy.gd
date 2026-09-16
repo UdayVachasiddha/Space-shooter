@@ -9,6 +9,7 @@ var time_passed: float = 0.0
 var can_collide: bool = true
 
 var laser_scene: PackedScene = preload("res://Scenes/enemy_laser.tscn")
+var death_effect_scene: PackedScene = preload("res://Scenes/enemy_death_effect.tscn")
 
 func _ready():
 	var rng = RandomNumberGenerator.new()
@@ -45,6 +46,15 @@ func _on_shoot_timer_timeout():
 func _on_area_entered(area):
 	if not can_collide:
 		return
+	var hit_color = Color(0.4, 1.8, 3.2)
+	if "laser_modulate" in area:
+		hit_color = area.laser_modulate
+	var hit_scene = preload("res://Scenes/laser_hit_effect.tscn")
+	var spark = hit_scene.instantiate()
+	spark.global_position = area.global_position
+	get_parent().add_child(spark)
+	spark.setup(hit_color, Vector2.DOWN)
+	
 	area.queue_free()
 	explode()
 
@@ -69,14 +79,31 @@ func explode():
 	if level and level.has_method("register_kill"):
 		level.register_kill(global_position, 100, "ENEMY")
 	
-	$ExplosionSound.pitch_scale = randf_range(0.85, 1.15)
-	$ExplosionSound.play()
-	$Sprite2D.hide()
+	# Spawn dynamic destroyed ship debris animation
+	var effect = death_effect_scene.instantiate()
+	effect.global_position = global_position
+	get_parent().add_child(effect)
 	
-	if has_node("DebrisParticles"):
-		$DebrisParticles.emitting = true
-		
-	get_tree().call_group("camera", "add_trauma", 0.3)
-	
-	await get_tree().create_timer(0.5).timeout
+	_spawn_drops()
 	queue_free()
+
+func _spawn_drops():
+	var level = get_tree().current_scene
+	if not level:
+		return
+	var coin_scene = load("res://Scenes/coin.tscn")
+	if not coin_scene:
+		return
+	var roll = randf()
+	if roll < 0.05:
+		var key = coin_scene.instantiate()
+		key.type = key.CollectibleType.KEY
+		key.global_position = global_position
+		level.call_deferred("add_child", key)
+	var count = randi_range(2, 5)
+	for i in range(count):
+		var coin = coin_scene.instantiate()
+		coin.type = coin.CollectibleType.COIN
+		coin.global_position = global_position + Vector2(randf_range(-18.0, 18.0), randf_range(-18.0, 18.0))
+		level.call_deferred("add_child", coin)
+
