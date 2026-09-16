@@ -40,7 +40,7 @@ func set_control_enabled(enabled: bool) -> void:
 # Called every frame. 'delta' is the elapsed time since the previous frame.
 func _process(_delta):
 	var direction = Vector2.ZERO
-	if can_control:
+	if can_control and not Global.is_debug_overlay_hovered:
 		direction = Input.get_vector("Left", "Right", "Up", "Down")
 	velocity = speed * direction
 	move_and_slide()
@@ -138,7 +138,7 @@ func _process(_delta):
 		$ShieldSprite.scale = Vector2(breath, breath)
 	
 	# Shoot input 
-	if can_control and Input.is_action_pressed("shoot") and $LaserTimer.is_stopped():
+	if can_control and not Global.is_debug_overlay_hovered and Input.is_action_pressed("shoot") and $LaserTimer.is_stopped():
 		# 1. Default laser color is HDR cyan/blue glow
 		var current_color = Color(0.4, 1.8, 3.2) 
 		

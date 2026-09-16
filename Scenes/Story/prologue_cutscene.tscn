@@ -1,0 +1,340 @@
+[gd_scene load_steps=15 format=3 uid="uid://prologuecutscenescn"]
+
+[ext_resource type="Script" path="res://Scenes/Story/prologue_cutscene.gd" id="1_cutscene"]
+[ext_resource type="Texture2D" uid="uid://l3uutq4lwb7o" path="res://Graphics/Backgrounds/darkPurple.png" id="2_space_bg"]
+[ext_resource type="Texture2D" uid="uid://cnx8fy0fcw7xx" path="res://Graphics/PNG/Enemies/enemyBlack3.png" id="3_mothership_hull"]
+[ext_resource type="Texture2D" uid="uid://bgipnrqafnkcc" path="res://Graphics/PNG/Parts/wingRed_3.png" id="4_wing"]
+[ext_resource type="Texture2D" uid="uid://dcltcms7ijif0" path="res://Graphics/PNG/Effects/shield3.png" id="5_core"]
+[ext_resource type="Texture2D" uid="uid://cfqchv53366o7" path="res://Graphics/PNG/Enemies/enemyRed1.png" id="6_jet1"]
+[ext_resource type="Texture2D" uid="uid://dtl265m53g5c6" path="res://Graphics/PNG/Enemies/enemyRed2.png" id="7_jet2"]
+[ext_resource type="FontFile" uid="uid://f08gmc54tocy" path="res://Graphics/Bonus/kenvector_future.ttf" id="8_font_title"]
+[ext_resource type="FontFile" uid="uid://un6s1cswag8b" path="res://Graphics/Bonus/Inter.ttf" id="9_font_inter"]
+[ext_resource type="AudioStream" uid="uid://bj1x7j2u4gpx5" path="res://Audio/space_ambient_theme.wav" id="10_bgm"]
+[ext_resource type="AudioStream" uid="uid://h4dc8ll1rkkw" path="res://Audio/sfx_zap.ogg" id="11_warp"]
+[ext_resource type="AudioStream" uid="uid://c2lbsuerfuj7" path="res://Audio/sfx_lose.ogg" id="12_rumble"]
+[ext_resource type="AudioStream" uid="uid://b5hluvoregcnm" path="res://Audio/sfx_twoTone.ogg" id="13_alarm"]
+
+[sub_resource type="Gradient" id="Gradient_plume"]
+offsets = PackedFloat32Array(0, 0.2, 0.6, 1)
+colors = PackedColorArray(1, 0.9, 0.5, 1, 1, 0.4, 0.1, 0.9, 0.8, 0.1, 0.2, 0.6, 0, 0, 0, 0)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_warning"]
+bg_color = Color(0.02, 0.03, 0.06, 0.92)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 0.28, 0.22, 0.85)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+shadow_color = Color(0, 0, 0, 0.8)
+shadow_size = 12
+content_margin_left = 22.0
+content_margin_top = 10.0
+content_margin_right = 22.0
+content_margin_bottom = 10.0
+
+[node name="PrologueCutscene" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_cutscene")
+
+[node name="SolidBG" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.015, 0.02, 0.04, 1)
+
+[node name="SpaceBG" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("2_space_bg")
+stretch_mode = 1
+
+[node name="StarsFar" type="CPUParticles2D" parent="."]
+position = Vector2(640, -10)
+amount = 60
+lifetime = 6.0
+preprocess = 4.0
+emission_shape = 3
+emission_rect_extents = Vector2(640, 1)
+direction = Vector2(0, 1)
+spread = 0.0
+gravity = Vector2(0, 0)
+initial_velocity_min = 25.0
+initial_velocity_max = 50.0
+scale_amount_min = 1.0
+scale_amount_max = 2.0
+color = Color(0.7, 0.85, 1, 0.6)
+
+[node name="StarsNear" type="CPUParticles2D" parent="."]
+position = Vector2(640, -10)
+amount = 35
+lifetime = 3.5
+preprocess = 3.0
+emission_shape = 3
+emission_rect_extents = Vector2(640, 1)
+direction = Vector2(0, 1)
+spread = 0.0
+gravity = Vector2(0, 0)
+initial_velocity_min = 70.0
+initial_velocity_max = 140.0
+scale_amount_min = 2.0
+scale_amount_max = 3.5
+color = Color(1, 0.95, 0.8, 0.85)
+
+[node name="EarthContainer" type="Node2D" parent="."]
+position = Vector2(640, 720)
+
+[node name="EarthAtmosphere" type="Polygon2D" parent="EarthContainer"]
+color = Color(0.1, 0.6, 0.95, 0.35)
+polygon = PackedVector2Array(-640, 0, -640, -90, -420, -115, -200, -135, 0, -145, 200, -135, 420, -115, 640, -90, 640, 0)
+
+[node name="EarthCurve" type="Polygon2D" parent="EarthContainer"]
+color = Color(0.06, 0.22, 0.45, 0.95)
+polygon = PackedVector2Array(-640, 0, -640, -75, -420, -100, -200, -120, 0, -130, 200, -120, 420, -100, 640, -75, 640, 0)
+
+[node name="EarthContinents" type="Polygon2D" parent="EarthContainer"]
+color = Color(0.12, 0.4, 0.3, 0.85)
+polygon = PackedVector2Array(-380, -95, -310, -108, -250, -98, -210, -114, -140, -112, -80, -90, -120, -60, -260, -55, -350, -70)
+
+[node name="EarthContinents2" type="Polygon2D" parent="EarthContainer"]
+color = Color(0.12, 0.4, 0.3, 0.85)
+polygon = PackedVector2Array(40, -118, 120, -122, 190, -110, 260, -95, 290, -75, 210, -65, 140, -75, 70, -85)
+
+[node name="EarthHalo" type="Polygon2D" parent="EarthContainer"]
+color = Color(0.2, 0.8, 1, 0.2)
+polygon = PackedVector2Array(-640, -90, -420, -115, -200, -135, 0, -145, 200, -135, 420, -115, 640, -90, 640, -105, 420, -130, 200, -150, 0, -160, -200, -150, -420, -130, -640, -105)
+
+[node name="WarpRing" type="Sprite2D" parent="."]
+visible = false
+modulate = Color(0.2, 0.8, 1, 0.8)
+position = Vector2(640, 160)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("5_core")
+
+[node name="Mothership" type="Node2D" parent="."]
+position = Vector2(640, -140)
+scale = Vector2(1.2, 1.2)
+
+[node name="LeftWing" type="Sprite2D" parent="Mothership"]
+position = Vector2(-75, -6)
+scale = Vector2(1.2, 1.2)
+texture = ExtResource("4_wing")
+
+[node name="RightWing" type="Sprite2D" parent="Mothership"]
+position = Vector2(75, -6)
+scale = Vector2(-1.2, 1.2)
+texture = ExtResource("4_wing")
+
+[node name="Hull" type="Sprite2D" parent="Mothership"]
+position = Vector2(0, 4)
+scale = Vector2(1.5, 1.3)
+texture = ExtResource("3_mothership_hull")
+
+[node name="ThermalCore" type="Sprite2D" parent="Mothership"]
+modulate = Color(1.2, 0.3, 0.3, 0.95)
+position = Vector2(0, 16)
+scale = Vector2(0.65, 0.65)
+texture = ExtResource("5_core")
+
+[node name="EnginePlumeLeft" type="CPUParticles2D" parent="Mothership"]
+position = Vector2(-42, -26)
+amount = 30
+lifetime = 0.4
+direction = Vector2(0, -1)
+spread = 15.0
+gravity = Vector2(0, 0)
+initial_velocity_min = 80.0
+initial_velocity_max = 160.0
+scale_amount_min = 4.0
+scale_amount_max = 10.0
+color_ramp = SubResource("Gradient_plume")
+
+[node name="EnginePlumeRight" type="CPUParticles2D" parent="Mothership"]
+position = Vector2(42, -26)
+amount = 30
+lifetime = 0.4
+direction = Vector2(0, -1)
+spread = 15.0
+gravity = Vector2(0, 0)
+initial_velocity_min = 80.0
+initial_velocity_max = 160.0
+scale_amount_min = 4.0
+scale_amount_max = 10.0
+color_ramp = SubResource("Gradient_plume")
+
+[node name="AlienJets" type="Node2D" parent="."]
+
+[node name="JetLeft1" type="Sprite2D" parent="AlienJets"]
+position = Vector2(300, -220)
+scale = Vector2(0.6, 0.6)
+texture = ExtResource("6_jet1")
+
+[node name="Plume" type="CPUParticles2D" parent="AlienJets/JetLeft1"]
+position = Vector2(0, -24)
+amount = 16
+lifetime = 0.25
+direction = Vector2(0, -1)
+spread = 12.0
+gravity = Vector2(0, 0)
+initial_velocity_min = 60.0
+initial_velocity_max = 120.0
+scale_amount_min = 3.0
+scale_amount_max = 6.0
+color_ramp = SubResource("Gradient_plume")
+
+[node name="JetRight1" type="Sprite2D" parent="AlienJets"]
+position = Vector2(980, -220)
+scale = Vector2(0.6, 0.6)
+texture = ExtResource("6_jet1")
+
+[node name="Plume" type="CPUParticles2D" parent="AlienJets/JetRight1"]
+position = Vector2(0, -24)
+amount = 16
+lifetime = 0.25
+direction = Vector2(0, -1)
+spread = 12.0
+gravity = Vector2(0, 0)
+initial_velocity_min = 60.0
+initial_velocity_max = 120.0
+scale_amount_min = 3.0
+scale_amount_max = 6.0
+color_ramp = SubResource("Gradient_plume")
+
+[node name="JetLeft2" type="Sprite2D" parent="AlienJets"]
+position = Vector2(160, -260)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("7_jet2")
+
+[node name="Plume" type="CPUParticles2D" parent="AlienJets/JetLeft2"]
+position = Vector2(0, -24)
+amount = 14
+lifetime = 0.25
+direction = Vector2(0, -1)
+spread = 12.0
+gravity = Vector2(0, 0)
+initial_velocity_min = 50.0
+initial_velocity_max = 110.0
+scale_amount_min = 2.5
+scale_amount_max = 5.0
+color_ramp = SubResource("Gradient_plume")
+
+[node name="JetRight2" type="Sprite2D" parent="AlienJets"]
+position = Vector2(1120, -260)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("7_jet2")
+
+[node name="Plume" type="CPUParticles2D" parent="AlienJets/JetRight2"]
+position = Vector2(0, -24)
+amount = 14
+lifetime = 0.25
+direction = Vector2(0, -1)
+spread = 12.0
+gravity = Vector2(0, 0)
+initial_velocity_min = 50.0
+initial_velocity_max = 110.0
+scale_amount_min = 2.5
+scale_amount_max = 5.0
+color_ramp = SubResource("Gradient_plume")
+
+[node name="HUD" type="CanvasLayer" parent="."]
+layer = 15
+
+[node name="LetterboxTop" type="ColorRect" parent="HUD"]
+anchors_preset = 10
+anchor_right = 1.0
+offset_bottom = 54.0
+grow_horizontal = 2
+color = Color(0, 0, 0, 1)
+
+[node name="LetterboxBottom" type="ColorRect" parent="HUD"]
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -54.0
+grow_horizontal = 2
+grow_vertical = 0
+color = Color(0, 0, 0, 1)
+
+[node name="WarningPanel" type="PanelContainer" parent="HUD"]
+modulate = Color(1, 1, 1, 0)
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -460.0
+offset_top = 70.0
+offset_right = 460.0
+offset_bottom = 116.0
+grow_horizontal = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_warning")
+
+[node name="WarningTitle" type="Label" parent="HUD/WarningPanel"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.28, 0.22, 1)
+theme_override_fonts/font = ExtResource("8_font_title")
+theme_override_font_sizes/font_size = 17
+text = "⚠ ORBITAL DEFENCE ALERT: UNIDENTIFIED OBJECT DETECTED ⚠"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="SkipPrompt" type="Label" parent="HUD"]
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -280.0
+offset_top = -42.0
+offset_right = -20.0
+offset_bottom = -16.0
+grow_horizontal = 0
+grow_vertical = 0
+theme_override_colors/font_color = Color(1, 1, 1, 0.85)
+theme_override_fonts/font = ExtResource("8_font_title")
+theme_override_font_sizes/font_size = 12
+text = "[SPACE / CLICK] SKIP ▶"
+horizontal_alignment = 2
+
+[node name="FadeOverlay" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0, 0, 0, 1)
+
+[node name="BGM" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("10_bgm")
+volume_db = -10.0
+
+[node name="AudioWarp" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("11_warp")
+volume_db = 2.0
+pitch_scale = 0.55
+
+[node name="AudioRumble" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("12_rumble")
+volume_db = 4.0
+pitch_scale = 0.7
+
+[node name="AudioAlarm" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("13_alarm")
+volume_db = -6.0
+pitch_scale = 1.4

@@ -27,6 +27,8 @@ func _process(delta):
 	if is_moving_comet and comet.visible:
 		comet.rotation += delta * 4.5
 
+const StoryData = preload("res://Scenes/Story/story_data.gd")
+
 func play_cutscene(target_player: CharacterBody2D, dialogue_box: Control, glitch_overlay: CanvasLayer):
 	player = target_player
 	
@@ -39,7 +41,7 @@ func play_cutscene(target_player: CharacterBody2D, dialogue_box: Control, glitch
 		
 		# Center the ship smoothly
 		var ship_center_tween = create_tween()
-		ship_center_tween.tween_property(player, "position", Vector2(640, 560), 0.6).set_trans(Tween.TRANS_SINE)
+		ship_center_tween.tween_property(player, "position", Vector2(640, 560), 0.5).set_trans(Tween.TRANS_SINE)
 		
 		# Engine failure & sparks
 		thruster_sparks.global_position = player.global_position + Vector2(0, 24)
@@ -58,15 +60,41 @@ func play_cutscene(target_player: CharacterBody2D, dialogue_box: Control, glitch
 		
 	get_tree().call_group("camera", "add_trauma", 0.3)
 	
-	# 3. Cole's panic dialogue line
-	var cole_lines = [
-		{"speaker": "COLE", "emotion": "PANICKED", "shake": true, "text": "Wait—a rogue asteroid! Thrusters aren't responding! SARAH, I CAN'T TURN—"}
-	]
-	dialogue_box.start_dialogue(cole_lines)
+	# 3. Retrieve Chapter 1 outro dialogue dynamically from StoryData
+	var ch1_outro = []
+	if StoryData and "CHAPTERS" in StoryData and StoryData.CHAPTERS.has(1):
+		ch1_outro = StoryData.CHAPTERS[1].get("outro", [])
 	
-	# 4. Spawn the blazing rogue comet from top-right
-	await get_tree().create_timer(0.4).timeout
-	comet.global_position = Vector2(880, -220)
+	var cole_line = {
+		"speaker": "COLE",
+		"emotion": "THINKING",
+		"shake": true,
+		"text": "What is that! A.. a giant asteroid heading towards me.."
+	}
+	var aria_lines = []
+	
+	if ch1_outro.size() > 0:
+		cole_line = ch1_outro[0].duplicate()
+		cole_line["shake"] = true
+		aria_lines = ch1_outro.slice(1)
+	
+	if aria_lines.is_empty():
+		aria_lines = [
+			{"speaker": "ARIA", "emotion": "CALCULATING", "shake": true, "text": "WARNING: Critical Collision impact!"},
+			{"speaker": "ARIA", "emotion": "CALCULATING", "text": "Spacecraft connection lost...\nRe-establishing connection...\nRe-establishment Failed! Lost Connection!"}
+		]
+	
+	# Lock advance until the asteroid hits so dialogue stays in sync
+	if dialogue_box.has_method("set_can_advance"):
+		dialogue_box.set_can_advance(false)
+	elif "can_advance" in dialogue_box:
+		dialogue_box.can_advance = false
+		
+	dialogue_box.start_dialogue([cole_line])
+	
+	# 4. Spawn the blazing rogue asteroid from top-right
+	await get_tree().create_timer(0.2).timeout
+	comet.global_position = Vector2(920, -200)
 	comet.show()
 	comet_tail.emitting = true
 	is_moving_comet = true
@@ -74,20 +102,22 @@ func play_cutscene(target_player: CharacterBody2D, dialogue_box: Control, glitch
 	# Target the exact player location
 	var target_pos = player.global_position if player else Vector2(640, 560)
 	
-	# Accelerating kinetic plunge towards Cole's cockpit
+	# Accelerating plunge towards Cole's cockpit: impacts right as Cole states his line
 	comet_tween = create_tween()
-	comet_tween.tween_property(comet, "global_position", target_pos, 2.2).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	comet_tween.tween_property(comet, "global_position", target_pos, 1.8).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	
-	# Mid-flight rumble and ship shaking
-	await get_tree().create_timer(1.2).timeout
-	get_tree().call_group("camera", "add_trauma", 0.5)
+	# Mid-flight rumble
+	await get_tree().create_timer(0.9).timeout
+	get_tree().call_group("camera", "add_trauma", 0.4)
+	if dialogue_box and dialogue_box.has_method("shake_panel"):
+		dialogue_box.shake_panel(6.0, 0.25)
 	if player:
 		var ship_struggle = create_tween()
-		ship_struggle.tween_property(player, "rotation", -0.15, 0.1)
-		ship_struggle.tween_property(player, "rotation", 0.15, 0.1)
-		ship_struggle.tween_property(player, "rotation", 0.0, 0.1)
+		ship_struggle.tween_property(player, "rotation", -0.15, 0.08)
+		ship_struggle.tween_property(player, "rotation", 0.15, 0.08)
+		ship_struggle.tween_property(player, "rotation", 0.0, 0.08)
 		
-	# Wait for comet to reach the ship
+	# Wait for asteroid to impact Cole's ship - THE EXACT MOMENT OF IMPACT!
 	await comet_tween.finished
 	
 	# 5. CATASTROPHIC IMPACT
@@ -102,36 +132,40 @@ func play_cutscene(target_player: CharacterBody2D, dialogue_box: Control, glitch
 		add_child(death_fx)
 		death_fx.play_death()
 		
-	# Violent camera trauma, screen shake & audio
+	# Violent screen shake & dialogue box shake AT THE TIME THE ASTEROID HITS!
 	get_tree().call_group("camera", "add_trauma", 1.0)
+	if dialogue_box and dialogue_box.has_method("shake_panel"):
+		dialogue_box.shake_panel(22.0, 0.8)
+		
 	if audio_zap:
 		audio_zap.play()
 	if audio_crash:
 		audio_crash.play()
 		
-	# Fireball and debris particles
+	# Fireball and debris explosion particles
 	impact_explosion.global_position = target_pos
 	impact_explosion.restart()
 	
 	# Screen glitch breakdown
 	if glitch_overlay:
-		glitch_overlay.flash_glitch(1.0, 0.8)
+		glitch_overlay.flash_glitch(1.0, 0.9)
 		
 	# Hide warning
 	warning_label.hide()
 	
-	# Close Cole's dialogue line if still open
-	dialogue_box.hide()
-	
-	# 6. A.R.I.A. terminal intervention over the smoking wreckage
+	# Allow advance again
+	if dialogue_box.has_method("set_can_advance"):
+		dialogue_box.set_can_advance(true)
+	elif "can_advance" in dialogue_box:
+		dialogue_box.can_advance = true
+		
+	# Brief dramatic pause over smoking wreckage before ARIA dialogues appear
 	await get_tree().create_timer(0.8).timeout
 	
-	var aria_lines = [
-		{"speaker": "ARIA", "emotion": "CALCULATING", "text": "Fatal kinetic impact. Carrier signal dropped. Neural state stored. Rewinding epoch to 042."}
-	]
+	# 6. ARIA DIALOGUES APPEAR!
 	dialogue_box.start_dialogue(aria_lines)
 	
 	await dialogue_box.dialogue_finished
 	
-	# 7. Signal cutscene complete
+	# 7. Signal cutscene complete -> transitions to Epoch 042 / Chapter 2
 	cutscene_finished.emit()

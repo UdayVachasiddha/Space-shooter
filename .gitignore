@@ -26,3 +26,15 @@ obj/
 # - *.uid files (Godot 4.4+) track script and resource identifiers.
 # Ignoring *.import or *.uid will BREAK the project on other branches/clones!
 # ==========================================================
+
+# Story Editor & Temporary Dialogue Simulation Tools
+
+Scenes/Story/editor_server.*
+Scenes/Story/start_editor.*
+Scenes/Story/story_debug_overlay.*
+Scenes/Story/dialogue_debug_config.*
+Scenes/Story/story_editor.*
+*.gd.bak
+__pycache__/
+*.py[cod]
+*.html

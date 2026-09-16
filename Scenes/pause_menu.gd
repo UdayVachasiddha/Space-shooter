@@ -47,6 +47,51 @@ func _ready():
 		volume_slider.value = cur_vol * 100.0
 		if volume_label:
 			volume_label.text = str(int(volume_slider.value)) + "%"
+			
+	_setup_button_theme()
+
+func _setup_button_theme():
+	var sw_font: Font = null
+	if FileAccess.file_exists("res://Graphics/Bonus/Starjedi.ttf"):
+		var f = FontFile.new()
+		f.data = FileAccess.get_file_as_bytes("res://Graphics/Bonus/Starjedi.ttf")
+		sw_font = f
+
+	var title_lbl = get_node_or_null("Control/CenterContainer/PanelContainer/VBoxContainer/@Label@2")
+	if title_lbl and sw_font:
+		title_lbl.add_theme_font_override("font", sw_font)
+
+	var normal_sb = StyleBoxFlat.new()
+	normal_sb.bg_color = Color(0.06, 0.08, 0.12, 0.85)
+	normal_sb.border_color = Color(0.9, 0.93, 1.0, 0.75)
+	normal_sb.set_border_width_all(2)
+	normal_sb.set_corner_radius_all(6)
+	normal_sb.content_margin_left = 16
+	normal_sb.content_margin_right = 16
+	normal_sb.content_margin_top = 8
+	normal_sb.content_margin_bottom = 8
+	normal_sb.shadow_size = 0
+
+	var hover_sb = normal_sb.duplicate()
+	hover_sb.bg_color = Color(0.15, 0.18, 0.25, 0.92)
+	hover_sb.border_color = Color(1.0, 1.0, 1.0, 1.0)
+	hover_sb.shadow_size = 0
+
+	var pressed_sb = normal_sb.duplicate()
+	pressed_sb.bg_color = Color(0.2, 0.24, 0.32, 0.95)
+	pressed_sb.border_color = Color(1.0, 1.0, 1.0, 1.0)
+	pressed_sb.shadow_size = 0
+
+	for btn in [resume_btn, restart_btn, menu_btn]:
+		if btn:
+			btn.add_theme_stylebox_override("normal", normal_sb)
+			btn.add_theme_stylebox_override("hover", hover_sb)
+			btn.add_theme_stylebox_override("pressed", pressed_sb)
+			btn.add_theme_color_override("font_color", Color(1, 1, 1, 1))
+			btn.add_theme_color_override("font_hover_color", Color(1, 1, 1, 1))
+			btn.add_theme_color_override("font_pressed_color", Color(1, 1, 1, 1))
+			if sw_font:
+				btn.add_theme_font_override("font", sw_font)
 
 	_update_theme_styles()
 	if g and g.has_signal("theme_color_changed"):
