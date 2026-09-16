@@ -1025,7 +1025,88 @@
     ::-webkit-scrollbar-track { background: var(--bg-dark); }
     ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 4px; }
     ::-webkit-scrollbar-thumb:hover { background: #334155; }
+  
+    /* MOBILE RESPONSIVE ENHANCEMENTS */
+    @media (max-width: 768px) {
+      .header-container {
+        padding: 10px 14px;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 12px;
+      }
+      .header-brand {
+        justify-content: space-between;
+      }
+      .header-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      .header-actions .btn, .header-actions .toggle-wrap {
+        flex: 1 1 calc(50% - 8px);
+        min-height: 42px;
+        justify-content: center;
+        font-size: 12px;
+      }
+      .app-container {
+        padding: 12px 8px;
+        gap: 14px;
+      }
+      .chapter-bar {
+        padding: 6px;
+        -webkit-overflow-scrolling: touch;
+      }
+      .chapter-tab {
+        padding: 8px 12px;
+        font-size: 12px;
+        white-space: nowrap;
+      }
+      .section-tabs-bar {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+      }
+      .section-tab {
+        padding: 8px 12px;
+        font-size: 12px;
+        white-space: nowrap;
+      }
+      .line-card {
+        padding: 12px;
+      }
+      .line-header {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+      }
+      .line-speaker-wrap {
+        flex-wrap: wrap;
+        width: 100%;
+      }
+      .line-actions {
+        justify-content: flex-end;
+        width: 100%;
+        border-top: 1px solid var(--border-color);
+        padding-top: 8px;
+      }
+      .line-actions .btn-icon {
+        width: 38px;
+        height: 38px;
+        font-size: 16px;
+      }
+      .modal-dialog {
+        max-width: 95vw;
+        max-height: 90vh;
+      }
+      .sim-dialogue-box {
+        width: 95vw !important;
+        margin: 0 auto;
+      }
+      .card-meta {
+        padding: 14px;
+      }
+    }
   </style>
+
 </head>
 <body>
 
@@ -1068,6 +1149,10 @@
 
       <button id="btnLinkFile" class="btn btn-secondary" title="Connect directly to story_data.gd via browser File System API">
         🔗 Link Local File
+      </button>
+
+            <button id="btnCloudSync" class="btn btn-primary" style="background:linear-gradient(135deg, #0284c7, #06b6d4); font-weight:700;" title="Cloud Sync via GitHub (Edit on mobile with laptop off)">
+        ☁️ Mobile / Cloud Sync
       </button>
 
       <button id="btnSave" class="btn btn-primary" title="Save changes directly to story_data.gd (Ctrl+S)">
@@ -1350,13 +1435,14 @@
 
   <!-- INITIAL DATA INJECTION -->
   <script id="initialDataScript" type="application/json">
-{"speakers": {"COLE": {"name": "CAPT. COLE VANCE", "tag": "PILOT // ECHO-ZERO", "color": "#26e0ff", "pitch": 1.05, "portrait": "res://Graphics/PNG/Portraits/cole_portrait.jpg"}, "REYES": {"name": "DR. SARAH REYES", "tag": "CHIEF CYBERNETICS // EDF COMMAND", "color": "#ffc747", "pitch": 1.25, "portrait": "res://Graphics/PNG/Portraits/reyes_portrait.jpg"}, "ARIA": {"name": "A.R.I.A.", "tag": "SUPERCOMPUTER CORE // CHEYENNE MTN", "color": "#d961ff", "pitch": 1.55, "portrait": "res://Graphics/PNG/Portraits/aria_portrait.jpg"}, "MAYA": {"name": "MAYA VANCE", "tag": "CHEYENNE MOUNTAIN SHELTER // AGE 7", "color": "#66ffa6", "pitch": 1.7, "portrait": "res://Graphics/PNG/Portraits/maya_portrait.jpg"}}, "emotions": {"CONFIDENT": "#38bdf7", "DETERMINED": "#33d499", "RESOLUTE": "#0fba82", "PANICKED": "#fa913d", "DESPERATE": "#f77070", "SHOCKED": "#facc14", "HEARTBROKEN": "#bf85fc", "GRIEF": "#a854f7", "TENDER": "#66e8fa", "CALCULATING": "#61a6fa", "THINKING": "#94c4fc", "ROAR": "#f04545", "FLATLINE": "#94a3b8", "BROADCAST": "#fa913d"}, "chapters": {"1": {"title": "GROUNDHOG ORBIT", "epoch": "EPOCH 001", "subtitle": "The Maiden Flight", "objective": "Survive the meteor barrage & calibrate thruster vectors", "target_score": 600, "intro": [{"speaker": "REYES", "emotion": "DESPERATE", "text": "Hello, Captain Cole! As you might be aware a massive UFO also called as the alien mothership \"Sovereign Leviathan\", has destroyed our Moon base! Our teams are finding the cause of the invasion as we speak. As of now, due to the heavy destruction caused my the attack, a massive storm of falling meteors is heading towards us. If the storm continues, the Earth might become an uninhabitable planet! "}, {"speaker": "REYES", "emotion": "DESPERATE", "text": "You're one of our fine pilots who has been chosen for the final flight. Your skills and tactics are highly remarkable. Your mission is to reach the mothership, using your extraordinary flying talent. You are our only ray of hope, Captain. 
+{"speakers": {"COLE": {"name": "CAPT. COLE VANCE", "tag": "PILOT // ECHO-ZERO", "color": "#26e0ff", "pitch": 1.05, "portrait": "res://Graphics/PNG/Portraits/cole_portrait.jpg"}, "REYES": {"name": "DR. SARAH REYES", "tag": "CHIEF CYBERNETICS // EDF COMMAND", "color": "#ffc747", "pitch": 1.25, "portrait": "res://Graphics/PNG/Portraits/reyes_portrait.jpg"}, "ARIA": {"name": "A.R.I.A.", "tag": "SUPERCOMPUTER CORE // CHEYENNE MTN", "color": "#d961ff", "pitch": 1.55, "portrait": "res://Graphics/PNG/Portraits/aria_portrait.jpg"}, "MAYA": {"name": "MAYA VANCE", "tag": "CHEYENNE MOUNTAIN SHELTER // AGE 7", "color": "#66ffa6", "pitch": 1.7, "portrait": "res://Graphics/PNG/Portraits/maya_portrait.jpg"}}, "emotions": {"CONFIDENT": "#38bdf7", "DETERMINED": "#33d499", "RESOLUTE": "#0fba82", "PANICKED": "#fa913d", "DESPERATE": "#f77070", "SHOCKED": "#facc14", "HEARTBROKEN": "#bf85fc", "GRIEF": "#a854f7", "TENDER": "#66e8fa", "CALCULATING": "#61a6fa", "THINKING": "#94c4fc", "ROAR": "#f04545", "FLATLINE": "#94a3b8", "BROADCAST": "#fa913d"}, "chapters": {"1": {"title": "GROUNDHOG ORBIT", "epoch": "EPOCH 001", "subtitle": "The Maiden Flight", "objective": "Survive the meteor barrage & calibrate thruster vectors", "target_score": 600, "intro": [{"speaker": "REYES", "emotion": "DESPERATE", "text": "Hello, Captain Cole! As you might be aware a massive UFO also called as the alien mothership \"Sovereign Leviathan\", has destroyed our Moon base! Our teams are finding the cause of the invasion as we speak. As of now, due to the heavy destruction caused by the attack, a massive storm of falling meteors is heading towards us. If the storm continues, the Earth might become an uninhabitable planet! "}, {"speaker": "REYES", "emotion": "DESPERATE", "text": "You're one of our fine pilots who has been chosen for the final flight. Your skills and tactics are highly remarkable. Your mission is to reach the mothership, using your extraordinary flying talent. You are our only ray of hope, Captain. 
 Good Luck!"}, {"speaker": "COLE", "emotion": "CONFIDENT", "text": "Roger that! Sarah, I'm ready for the fight! Prepare the spacecraft for takeoff. I shall burn them all into tiny bits of junk! These aliens have to pay for the damage that they caused to our motherland."}, {"speaker": "COLE", "emotion": "THINKING", "text": "Amazing..! I have never flew above and beyond the clouds. The sky seems lighted up as bright as a fire. 
 Hm.. I wonder what my 7 year-old daughter Maya would think... She might probably thought that they all are just shooting stars. I haven't seen her for so long. I.. i should've met her before accepting this mission."}, {"speaker": "ARIA", "emotion": "BROADCAST", "text": "Critical structural damage at coordinates 4, 7, 9 North by 0, 2, 1 East, near Mount Fuso..."}, {"speaker": "COLE", "emotion": "PANICKED", "text": "Wait! Sarah, did any meteors hit the underground shelters? Where is Maya?? This was her shelter right?"}, {"speaker": "REYES", "emotion": "TENDER", "text": "Calm down captain, Maya is safe, we got her out before the impact and relocated all the other survivors as well. You do not worry, right now the matter of concern is that, aliens have knocked-out our orbital line of defense. You must fly through the falling meteors, reach the mothership, and map a clear path for our counter-attack."}, {"speaker": "COLE", "emotion": "DETERMINED", "text": "Dr. Sarah! the radars are malfunctioning.. Yet.. I think i see a way through.
-Heading straight towards the rocks, full power!"}, {"speaker": "COLE", "emotion": "THINKING", "text": "I must return home safely. Hang on, Maya... Daddy will return for you sweety."}], "outro": [{"speaker": "COLE", "emotion": "THINKING", "text": "What is that! A.. a giant asteroid heading towards me.."}, {"speaker": "ARIA", "emotion": "CALCULATING", "shake": true, "text": "WARNING: Thrusters have failed! Critical Collision impact!"}, {"speaker": "ARIA", "emotion": "CALCULATING", "text": "Spacecraft connection lost...
-Trying...
+Heading straight towards the rocks, full power!"}, {"speaker": "COLE", "emotion": "THINKING", "text": "I must return home safely. Hang on, Maya... Daddy will return for you sweety."}], "player_death": [{"speaker": "ARIA", "emotion": "CALCULATING", "text": "Spacecraft connection lost..."}, {"speaker": "ARIA", "emotion": "CALCULATING", "text": "Re-establishing connection..."}, {"speaker": "ARIA", "emotion": "CALCULATING", "text": "Re-establishment Failed! Lost Connection!"}], "outro": [{"speaker": "COLE", "emotion": "THINKING", "shake": true, "text": "What is that! A.. a giant asteroid heading towards me.."}, {"speaker": "ARIA", "emotion": "CALCULATING", "text": "WARNING: Critical Collision impact!"}, {"speaker": "ARIA", "emotion": "CALCULATING", "text": "Spacecraft connection lost...
 Re-establishing connection...
-Re-establishment Failed! Lost Connection!"}], "player_death": [{"speaker": "ARIA", "emotion": "CALCULATING", "text": "CRITICAL HULL INTEGRITY LOST. SIGNAL CARRIER DROPPED."}, {"speaker": "REYES", "emotion": "DESPERATE", "text": "Cole?! Cole, respond! Medical telemetry is dropping... emergency neuro-link reboot!"}]}, "2": {"title": "PHANTOM TRAJECTORIES", "epoch": "EPOCH 042", "subtitle": "The Glitched Déjà Vu", "objective": "Collect weapon subroutines & break the alien hunter-killer perimeter", "target_score": 1000, "intro": [{"speaker": "REYES", "emotion": "DETERMINED", "text": ""}, {"speaker": "COLE", "emotion": "SHOCKED", "text": "I... I couldn't breathe!"}, {"speaker": "COLE", "emotion": "SHOCKED", "text": "Th.. The fire... that asteroid crash! What's.. happening here?"}, {"speaker": "REYES", "emotion": "TENDER", "text": "Captian Cole, calm down!.. Take a deep breath! You're safe in your cockpit."}, {"speaker": "REYES", "emotion": "TENDER", "text": "The blackout and hard squeeze that you felt on your chest, was the gravity pulling you during engine ignition. You're fine. Don't worry."}, {"speaker": "COLE", "emotion": "PANICKED", "text": "It wasn't just a blackout! I felt the heat crushing through my nerves! And this.. was not the first time!"}, {"speaker": "COLE", "emotion": "THINKING", "text": "My head.. feels dizzy. A lot.. lots of memories that I never lived... Is this new neuro-helmet messing with my brain?! Am I losing my mind?!"}, {"speaker": "REYES", "emotion": "DESPERATE", "text": "Cole, listen to me! Alien jets are headed your way, they are taking cover of the meteors. Thankfully you craft has an amazing power to gather items and use them, fly close to the falling parts from our moon base, they might come handy, when dealing with the alien jets.!"}, {"speaker": "COLE", "emotion": "DETERMINED", "text": "Like power-ups.. fantastic! Let's fry some aliens to their doom. My hands.. these reflexes.. I didn't know I had them all along."}], "outro": [{"speaker": "COLE", "emotion": "SHOCKED", "text": "These craft designer must surely get a raise! this technology of power-up modules saved my life... That [color=#ff3366]Singularity Bomb[/color] blew away the entire swarm with one shot! But Sarah... my hands fired before my eyes even saw the radar pings. It felt like involuntary muscle spasms. What is this flight suit doing to my nerves?!"}, {"speaker": "REYES", "emotion": "TENDER", "text": "The neuro-link helmet is designed to boost your nervous system reflexes, Cole. It reacts faster than normal human thought. You're doing incredible out there. Catch your breath... we have to push deeper into the sector."}], "player_death": [{"speaker": "ARIA", "emotion": "CALCULATING", "text": "CRITICAL HULL INTEGRITY LOST. SIGNAL CARRIER DROPPED."}, {"speaker": "REYES", "emotion": "DESPERATE", "text": "Cole?! Cole, respond! Medical telemetry is dropping... emergency neuro-link reboot!"}]}, "3": {"title": "THE FLATLINE REVELATION", "epoch": "EPOCH 210", "subtitle": "The Unbroken Truth", "objective": "Fight through the vanguard blockade to the orbital midpoint", "target_score": 1500, "intro": [{"speaker": "COLE", "emotion": "SHOCKED", "text": "Sarah, something is seriously wrong with my ship! My hands are numb as ice... I can't feel my chest breathing! Look at my cockpit screen—all the life-support numbers are showing error codes!"}, {"speaker": "ARIA", "emotion": "CALCULATING", "text": "Life-support sensor alert: No biological pulse detected. Heart rate: zero. Pilot breathing: offline."}, {"speaker": "COLE", "emotion": "DESPERATE", "text": "My breath isn't even fogging up the glass... I can't hear my heartbeat in my helmet! Am I dying?! Did my oxygen run out?!"}, {"speaker": "REYES", "emotion": "GRIEF", "text": "Cole... listen to my voice! Don't look at the warning screen! Just keep flying and survive this wave. Reach the halfway mark... I promise I will explain everything once you're safe."}, {"speaker": "COLE", "emotion": "DETERMINED", "text": "I can barely feel the controls... but I refuse to crash. Maya needs me. I'm breaking through!"}], "mid_event": [{"speaker": "REYES", "emotion": "HEARTBROKEN", "text": "Cole... stop. Cut your throttle. You deserve the truth."}, {"speaker": "COLE", "emotion": "PANICKED", "text": "Sarah? Why did the whole sky just freeze? Where did the alien ships go? Wait... why are you crying?!"}, {"speaker": "REYES", "emotion": "HEARTBROKEN", "text": "Captain Cole Vance died six months ago during the battle over London. Your fighter jet was blown up defending the city. We couldn't save your body..."}, {"speaker": "COLE", "emotion": "SHOCKED", "shake": true, "text": "No... no, that's impossible! I'm right here! I remember tucking [color=#00e5ff]Maya[/color] into bed! I remember her hugging me before I walked out to my jet! How can I be dead?!"}, {"speaker": "REYES", "emotion": "GRIEF", "text": "Those were his real memories, Cole. Before you died, we copied your brain's memories and reflexes into our supercomputer. You are an AI copy of Cole... [color=#00e5ff]Model Echo-Zero[/color]."}, {"speaker": "COLE", "emotion": "HEARTBROKEN", "text": "Why, Sarah?! Why turn a dead man into computer code?! Why make me suffer like this?!"}, {"speaker": "REYES", "emotion": "DESPERATE", "text": "Because the alien Mothership is about to fire a world-destroying laser! Earth's only weapon is an unmanned missile in Silo 04 flying at twenty times the speed of sound—[color=#ffd700]Mach 20[/color]! A human pilot would pass out instantly from the crushing G-forces. But regular robot autopilots freeze up in the chaos of falling meteors. We needed a pilot's human bravery and gut instinct running at computer speed!"}, {"speaker": "COLE", "emotion": "HEARTBROKEN", "text": "Then why ME?! Out of all the ace pilots on Earth, why bring back my ghost?!"}, {"speaker": "REYES", "emotion": "GRIEF", "text": "We tried twelve other top fighter pilots, Cole. Every single one went crazy and shut down after dying twenty times in the simulator. You were the ONLY pilot whose mind refused to break—even after two thousand deaths! Because you weren't flying for medals or glory... you were fighting to get home to your little girl [color=#00e5ff]Maya[/color]. Your love for your daughter was the only thing in the universe strong enough to never give up."}, {"speaker": "COLE", "emotion": "GRIEF", "text": "...Two thousand deaths. Dying over and over again... just to realize Maya is sitting in that bunker waiting for a dad who is already gone."}, {"speaker": "REYES", "emotion": "TENDER", "text": "The real Cole gave his life saving millions. But his love inside you is the only thing keeping Maya alive right now. Once your simulated flight is 100% perfected, we will upload your mind directly into the real missile in Silo 04. You will steer the weapon that saves humanity. Please, Cole... Maya needs her guardian angel."}, {"speaker": "COLE", "emotion": "HEARTBROKEN", "text": "Her guardian angel... God, Sarah, it hurts. Knowing I'll never get to hug her again... it hurts worse than dying."}], "outro": [{"speaker": "COLE", "emotion": "TENDER", "text": "Sarah... does Maya know I'm dead?"}, {"speaker": "REYES", "emotion": "TENDER", "text": "No. She wears your silver flight badge around her neck every day. She looks up at the sky and tells everyone her daddy is the guardian angel of Earth."}, {"speaker": "COLE", "emotion": "RESOLUTE", "text": "Then I won't let her down. It doesn't matter if my heart is flesh or computer code. Cole Vance made a promise to protect his daughter. If I'm his echo, I'm keeping that promise. Start the next run, Sarah. Let's finish the flight that saves our little girl."}], "player_death": [{"speaker": "ARIA", "emotion": "CALCULATING", "text": "MODEL LOSS THRESHOLD EXCEEDED: Model parity zeroed."}, {"speaker": "REYES", "emotion": "DESPERATE", "text": "Rebooting neural matrix. Hold on, Cole... reloading epoch."}]}, "4": {"title": "THE SOVEREIGN PERIMETER", "epoch": "EPOCH 950", "subtitle": "The Awakened Will", "objective": "Shatter the automated dreadnought vanguard surrounding the Mothership", "target_score": 2000, "intro": [{"speaker": "COLE", "emotion": "RESOLUTE", "text": "Cheyenne Command, systems are green. All five combat power-ups—shields, spread blasters, singularity bombs, and nanite repairs—are locked into my ship. The alien Mothership has deployed its entire war fleet to protect its main cannon."}, {"speaker": "REYES", "emotion": "RESOLUTE", "text": "Flight training is at [color=#00e5ff]98.4%[/color]! You are dodging and reacting millions of times faster than their targeting computers. You're flying circles around them, Cole!"}, {"speaker": "COLE", "emotion": "DETERMINED", "text": "I remember every single way they tried to kill me across two thousand flights. I know every move they're going to make! Sarah, tell launch control to start fueling the real missile in Silo 04. I'm wiping out their fleet!"}, {"speaker": "ARIA", "emotion": "CALCULATING", "text": "Safety limits disabled. Combat simulation boosted to maximum speed."}], "outro": [{"speaker": "COLE", "emotion": "RESOLUTE", "text": "Their entire escort fleet is wiped out! The path to the Mothership is wide open!"}, {"speaker": "REYES", "emotion": "RESOLUTE", "text": "Warning: the [color=#ff3333]Sovereign Leviathan[/color] is charging its main super-laser! Earth has less than three minutes before it fires!"}, {"speaker": "COLE", "emotion": "RESOLUTE", "text": "The real missile is waiting on the launch pad. Load the Mothership boss simulation, Reyes. Let's finish this fight once and for all."}, {"speaker": "REYES", "emotion": "RESOLUTE", "text": "Loading the Sovereign Leviathan boss fight. Cole... this is the run that decides the fate of our world."}], "player_death": [{"speaker": "ARIA", "emotion": "CALCULATING", "text": "MODEL LOSS THRESHOLD EXCEEDED: Model parity zeroed."}, {"speaker": "REYES", "emotion": "DESPERATE", "text": "Rebooting neural matrix. Hold on, Cole... reloading epoch."}]}, "5": {"title": "THE CONVERGENCE VECTOR", "epoch": "EPOCH 1000", "subtitle": "Showdown with the Sovereign Dreadnought", "objective": "Destroy the Sovereign Leviathan simulation & export the winning vector to the real world", "target_score": 3500, "intro": [{"speaker": "ARIA", "emotion": "CALCULATING", "text": "WARNING: Sovereign Leviathan flagship loaded. Alien super-laser charging to full power!"}, {"speaker": "REYES", "emotion": "DESPERATE", "text": "Aim for the glowing exhaust port under its belly armor, Cole! The real missile launch window opens in two minutes!"}, {"speaker": "COLE", "emotion": "RESOLUTE", "text": "Every meteor in this sky... every time I died... every memory of Maya... it all comes down to this! THIS IS FOR MAYA! FOR EVERYONE ON EARTH!"}], "boss_defeat": [{"speaker": "COLE", "emotion": "ROAR", "shake": true, "text": "Direct hit on their main core! Their shields are blowing apart!"}, {"speaker": "ARIA", "emotion": "CALCULATING", "text": "Simulation 100% complete! [color=#00e5ff]99.999%[/color] accuracy reached. The winning flight path is locked into the missile."}, {"speaker": "REYES", "emotion": "HEARTBROKEN", "text": "Cole... you did it! The simulator is closing. We're uploading your mind to the real [color=#ffd700]Mach-20 missile[/color] in Silo 04 right now!"}, {"speaker": "COLE", "emotion": "RESOLUTE", "text": "The cockpit... the stars... it's all turning into golden light. Sarah... tell the launch crew I'm ready. Let me fly for my little girl."}], "player_death": [{"speaker": "ARIA", "emotion": "CALCULATING", "text": "MODEL LOSS THRESHOLD EXCEEDED: Model parity zeroed."}, {"speaker": "REYES", "emotion": "DESPERATE", "text": "Rebooting neural matrix. Hold on, Cole... reloading epoch."}]}}, "raw": "extends Node
+Re-establishment Failed! Lost Connection!"}]}, "2": {"title": "PHANTOM TRAJECTORIES", "epoch": "EPOCH 042", "subtitle": "The Glitched Déjà Vu", "objective": "Collect weapon subroutines & break the alien hunter-killer perimeter", "target_score": 1000, "intro": [{"speaker": "REYES", "emotion": "PANICKED", "text": "Captain.. Captain Cole! Wake Up!"}, {"speaker": "COLE", "emotion": "SHOCKED", "text": "I... I couldn't breathe!"}, {"speaker": "COLE", "emotion": "SHOCKED", "text": "Th.. The fire... that asteroid crash! 
+What's.. happening here?"}, {"speaker": "REYES", "emotion": "TENDER", "text": "Cole, calm down!.. Take a deep breath! You're safe, the blackout and hard squeeze that you felt on your chest, was due to the collision with the meteor. You're fine. Don't worry."}, {"speaker": "COLE", "emotion": "PANICKED", "text": "It wasn't just a blackout! I felt the heat crushing through my nerves!"}, {"speaker": "COLE", "emotion": "THINKING", "text": "This.. this was not the first time.. My head.. feels dizzy a lot.. lots of memories that I never lived... Is this new neuro-helmet messing with my brain?! Am I losing my mind?!"}, {"speaker": "REYES", "emotion": "DESPERATE", "text": "Captain! The alien jets are headed your way, they are taking cover of the meteors. And your spacecraft health is critical. Thankfully the craft is equipped with our latest technology. You can gather the fallen items of our moon base which are headed your way and use them as an upgrade or heal for you craft. Fly close to the falling parts to acquire them, they might come handy, in dealing with those aliens! Good Luck!"}, {"speaker": "COLE", "emotion": "CONFIDENT", "text": "Like power-ups?? Great! Let's roast these aliens into their doom!"}], "player_death": [{"speaker": "ARIA", "emotion": "CALCULATING", "text": "Spacecraft connection lost..."}, {"speaker": "ARIA", "emotion": "CALCULATING", "text": "Re-establishing connection..."}, {"speaker": "ARIA", "emotion": "CALCULATING", "text": "Re-establishment Failed! Lost Connection!"}], "outro": [{"speaker": "COLE", "emotion": "SHOCKED", "text": "My hands.. these reflexes.. I didn't know I had them all along..
+Also.. such highly advance technology, using waste junk as power-ups, that surely saved my life... That Radio Explosive Bomb blew away the entire swarm.. in one shot! But Sarah... my hands fired before my eyes even saw the radar pings. It felt like my muscles were reacting under fraction of second..."}, {"speaker": "REYES", "emotion": "TENDER", "text": "The neuro-link spacesuit is designed to boost your nervous system reflexes, by ensuring proper amount of blood is flowing at a controlled rate for high awareness, as a result your senses react faster than other average elite-pilots. You're doing incredibly good. Catch your breath... we have to infiltrate deeper. Good Luck!"}]}, "3": {"title": "THE FLATLINE REVELATION", "epoch": "EPOCH 210", "subtitle": "The Unbroken Truth", "objective": "Fight through the vanguard blockade to the orbital midpoint", "target_score": 1500, "intro": [{"speaker": "COLE", "emotion": "SHOCKED", "text": "Dr. Sarah, something is seriously wrong! I don't feel my hands.. its.. its like they are numb... I can't feel my breathing as well! What's happening! My breath isn't even fogging up the glass... I can't hear my heartbeat..! Am I DEAD?"}, {"speaker": "REYES", "emotion": "GRIEF", "text": "Cole... Listen! Don't stress out.. just keep moving and survive the wave, you must reach the halfway mark... I.. i will explain everything once you safely reach the halfway mark."}, {"speaker": "COLE", "emotion": "DETERMINED", "text": "I can barely feel the controls... but.. i will not crash, Maya needs me.. I'm going deeper, towards the halfway mark!"}], "player_death": [{"speaker": "ARIA", "emotion": "CALCULATING", "text": "MODEL LOSS THRESHOLD EXCEEDED: Model parity zeroed. Rebooting to simulation.."}], "mid_event": [{"speaker": "REYES", "emotion": "HEARTBROKEN", "text": "Cole stop!.. You deserve to know the truth..."}, {"speaker": "COLE", "emotion": "PANICKED", "text": "Sarah?.. The whole space and time just freeze? HOW? Wait... why are you crying?!"}, {"speaker": "REYES", "emotion": "HEARTBROKEN", "text": "Captain Cole Vance died last month during the battle over London. Your fighter jet was blown up defending the city. We couldn't save your body..."}, {"speaker": "COLE", "emotion": "SHOCKED", "shake": true, "text": "No... no, that's impossible! I'm right here! I remember tucking [color=#00e5ff]Maya[/color] into bed! I remember her hugging me before I walked out to my jet! How can I be dead?!"}, {"speaker": "REYES", "emotion": "GRIEF", "text": "Those were his real memories, Cole. Before you died, we copied your brain's memories and reflexes into our supercomputer. You are an AI copy of Cole... [color=#00e5ff]Model Echo-Zero[/color]."}, {"speaker": "COLE", "emotion": "HEARTBROKEN", "text": "Why, Sarah?! Why turn a dead man into computer code?! Why make me suffer like this?!"}, {"speaker": "REYES", "emotion": "DESPERATE", "text": "Because the alien Mothership is about to fire a world-destroying laser! Earth's only weapon is an unmanned missile in Silo 04 flying at twenty times the speed of sound—[color=#ffd700]Mach 20[/color]! A human pilot would pass out instantly from the crushing G-forces. But regular robot autopilots freeze up in the chaos of falling meteors. We needed a pilot's human bravery and gut instinct running at computer speed!"}, {"speaker": "COLE", "emotion": "HEARTBROKEN", "text": "Then why ME?! Out of all the ace pilots on Earth, why bring back my ghost?!"}, {"speaker": "REYES", "emotion": "GRIEF", "text": "We tried twelve other top fighter pilots, Cole. Every single one went crazy and shut down after dying twenty times in the simulator. You were the ONLY pilot whose mind refused to break—even after two thousand deaths! Because you weren't flying for medals or glory... you were fighting to get home to your little girl [color=#00e5ff]Maya[/color]. Your love for your daughter was the only thing in the universe strong enough to never give up."}, {"speaker": "COLE", "emotion": "GRIEF", "text": "...Two thousand deaths. Dying over and over again... just to realize Maya is sitting in that bunker waiting for a dad who is already gone."}, {"speaker": "REYES", "emotion": "TENDER", "text": "The real Cole gave his life saving millions. But his love inside you is the only thing keeping Maya alive right now. Once your simulated flight is 100% perfected, we will upload your mind directly into the real missile in Silo 04. You will steer the weapon that saves humanity. Please, Cole... Maya needs her guardian angel."}, {"speaker": "COLE", "emotion": "HEARTBROKEN", "text": "Her guardian angel... God, Sarah, it hurts. Knowing I'll never get to hug her again... it hurts worse than dying."}], "outro": [{"speaker": "COLE", "emotion": "CALCULATING", "text": "Sarah.... does Maya know... that I'm dead?"}, {"speaker": "REYES", "emotion": "HEARTBROKEN", "text": "No... She wears your silver flight badge around her neck every day. She looks up at the sky and tells everyone her daddy is the guardian angel of Earth."}, {"speaker": "COLE", "emotion": "RESOLUTE", "text": "Then I won't let her down. It doesn't matter if my heart is flesh or computer code. Cole Vance made a promise to protect his daughter. If I'm his echo, I'm keeping that promise. Start the next run, Sarah. Let's finish the flight that saves our little girl."}]}, "4": {"title": "THE SOVEREIGN PERIMETER", "epoch": "EPOCH 950", "subtitle": "The Awakened Will", "objective": "Shatter the automated dreadnought vanguard surrounding the Mothership", "target_score": 2000, "intro": [{"speaker": "COLE", "emotion": "RESOLUTE", "text": "Cheyenne Command, systems are green. All five combat power-ups—shields, spread blasters, singularity bombs, and nanite repairs—are locked into my ship. The alien Mothership has deployed its entire war fleet to protect its main cannon."}, {"speaker": "REYES", "emotion": "RESOLUTE", "text": "Flight training is at [color=#00e5ff]98.4%[/color]! You are dodging and reacting millions of times faster than their targeting computers. You're flying circles around them, Cole!"}, {"speaker": "COLE", "emotion": "DETERMINED", "text": "I remember every single way they tried to kill me across two thousand flights. I know every move they're going to make! Sarah, tell launch control to start fueling the real missile in Silo 04. I'm wiping out their fleet!"}, {"speaker": "ARIA", "emotion": "CALCULATING", "text": "Safety limits disabled. Combat simulation boosted to maximum speed."}], "player_death": [{"speaker": "ARIA", "emotion": "CALCULATING", "text": "MODEL LOSS THRESHOLD EXCEEDED: Model parity zeroed."}, {"speaker": "REYES", "emotion": "DESPERATE", "text": "Rebooting neural matrix. Hold on, Cole... reloading epoch."}], "outro": [{"speaker": "COLE", "emotion": "RESOLUTE", "text": "Their entire escort fleet is wiped out! The path to the Mothership is wide open!"}, {"speaker": "REYES", "emotion": "RESOLUTE", "text": "Warning: the [color=#ff3333]Sovereign Leviathan[/color] is charging its main super-laser! Earth has less than three minutes before it fires!"}, {"speaker": "COLE", "emotion": "RESOLUTE", "text": "The real missile is waiting on the launch pad. Load the Mothership boss simulation, Reyes. Let's finish this fight once and for all."}, {"speaker": "REYES", "emotion": "RESOLUTE", "text": "Loading the Sovereign Leviathan boss fight. Cole... this is the run that decides the fate of our world."}]}, "5": {"title": "THE CONVERGENCE VECTOR", "epoch": "EPOCH 1000", "subtitle": "Showdown with the Sovereign Dreadnought", "objective": "Destroy the Sovereign Leviathan simulation & export the winning vector to the real world", "target_score": 3500, "intro": [{"speaker": "ARIA", "emotion": "CALCULATING", "text": "WARNING: Sovereign Leviathan flagship loaded. Alien super-laser charging to full power!"}, {"speaker": "REYES", "emotion": "DESPERATE", "text": "Aim for the glowing exhaust port under its belly armor, Cole! The real missile launch window opens in two minutes!"}, {"speaker": "COLE", "emotion": "RESOLUTE", "text": "Every meteor in this sky... every time I died... every memory of Maya... it all comes down to this! THIS IS FOR MAYA! FOR EVERYONE ON EARTH!"}], "player_death": [{"speaker": "ARIA", "emotion": "CALCULATING", "text": "MODEL LOSS THRESHOLD EXCEEDED: Model parity zeroed."}, {"speaker": "REYES", "emotion": "DESPERATE", "text": "Rebooting neural matrix. Hold on, Cole... reloading epoch."}], "boss_defeat": [{"speaker": "COLE", "emotion": "ROAR", "shake": true, "text": "Direct hit on their main core! Their shields are blowing apart!"}, {"speaker": "ARIA", "emotion": "CALCULATING", "text": "Simulation 100% complete! [color=#00e5ff]99.999%[/color] accuracy reached. The winning flight path is locked into the missile."}, {"speaker": "REYES", "emotion": "HEARTBROKEN", "text": "Cole... you did it! The simulator is closing. We're uploading your mind to the real [color=#ffd700]Mach-20 missile[/color] in Silo 04 right now!"}, {"speaker": "COLE", "emotion": "RESOLUTE", "text": "The cockpit... the stars... it's all turning into golden light. Sarah... tell the launch crew I'm ready. Let me fly for my little girl."}]}}, "raw": "extends Node
 
 # PROTOCOL: ECHO-ZERO Narrative Database
 # Character-driven, emotional sci-fi campaign with portraits and rich BBCode formatting.
@@ -1367,43 +1453,43 @@ const SPEAKERS = {
 	\"COLE\": {
 		\"name\": \"CAPT. COLE VANCE\",
 		\"tag\": \"PILOT // ECHO-ZERO\",
-		\"color\": Color(0.15, 0.88, 1.0),
+		\"color\": Color(0.15, 0.88, 1.00),
 		\"pitch\": 1.05,
 		\"portrait\": preload(\"res://Graphics/PNG/Portraits/cole_portrait.jpg\")
 	},
 	\"REYES\": {
 		\"name\": \"DR. SARAH REYES\",
 		\"tag\": \"CHIEF CYBERNETICS // EDF COMMAND\",
-		\"color\": Color(1.0, 0.78, 0.28),
+		\"color\": Color(1.00, 0.78, 0.28),
 		\"pitch\": 1.25,
 		\"portrait\": preload(\"res://Graphics/PNG/Portraits/reyes_portrait.jpg\")
 	},
 	\"ARIA\": {
 		\"name\": \"A.R.I.A.\",
 		\"tag\": \"SUPERCOMPUTER CORE // CHEYENNE MTN\",
-		\"color\": Color(0.85, 0.38, 1.0),
+		\"color\": Color(0.85, 0.38, 1.00),
 		\"pitch\": 1.55,
 		\"portrait\": preload(\"res://Graphics/PNG/Portraits/aria_portrait.jpg\")
 	},
 	\"MAYA\": {
 		\"name\": \"MAYA VANCE\",
 		\"tag\": \"CHEYENNE MOUNTAIN SHELTER // AGE 7\",
-		\"color\": Color(0.4, 1.0, 0.65),
-		\"pitch\": 1.7,
+		\"color\": Color(0.40, 1.00, 0.65),
+		\"pitch\": 1.70,
 		\"portrait\": preload(\"res://Graphics/PNG/Portraits/maya_portrait.jpg\")
 	}
 }
 
 const EMOTIONS = {
 	\"CONFIDENT\": Color(0.22, 0.74, 0.97),
-	\"DETERMINED\": Color(0.2, 0.83, 0.6),
+	\"DETERMINED\": Color(0.20, 0.83, 0.60),
 	\"RESOLUTE\": Color(0.06, 0.73, 0.51),
 	\"PANICKED\": Color(0.98, 0.57, 0.24),
 	\"DESPERATE\": Color(0.97, 0.44, 0.44),
-	\"SHOCKED\": Color(0.98, 0.8, 0.08),
+	\"SHOCKED\": Color(0.98, 0.80, 0.08),
 	\"HEARTBROKEN\": Color(0.75, 0.52, 0.99),
 	\"GRIEF\": Color(0.66, 0.33, 0.97),
-	\"TENDER\": Color(0.4, 0.91, 0.98),
+	\"TENDER\": Color(0.40, 0.91, 0.98),
 	\"CALCULATING\": Color(0.38, 0.65, 0.98),
 	\"THINKING\": Color(0.58, 0.77, 0.99),
 	\"ROAR\": Color(0.94, 0.27, 0.27),
@@ -1419,7 +1505,7 @@ const CHAPTERS = {
 		\"objective\": \"Survive the meteor barrage & calibrate thruster vectors\",
 		\"target_score\": 600,
 		\"intro\": [
-			{\"speaker\": \"REYES\", \"emotion\": \"DESPERATE\", \"text\": \"Hello, Captain Cole! As you might be aware a massive UFO also called as the alien mothership \\"Sovereign Leviathan\\", has destroyed our Moon base! Our teams are finding the cause of the invasion as we speak. As of now, due to the heavy destruction caused my the attack, a massive storm of falling meteors is heading towards us. If the storm continues, the Earth might become an uninhabitable planet! \"},
+			{\"speaker\": \"REYES\", \"emotion\": \"DESPERATE\", \"text\": \"Hello, Captain Cole! As you might be aware a massive UFO also called as the alien mothership \\"Sovereign Leviathan\\", has destroyed our Moon base! Our teams are finding the cause of the invasion as we speak. As of now, due to the heavy destruction caused by the attack, a massive storm of falling meteors is heading towards us. If the storm continues, the Earth might become an uninhabitable planet! \"},
 			{\"speaker\": \"REYES\", \"emotion\": \"DESPERATE\", \"text\": \"You're one of our fine pilots who has been chosen for the final flight. Your skills and tactics are highly remarkable. Your mission is to reach the mothership, using your extraordinary flying talent. You are our only ray of hope, Captain. \nGood Luck!\"},
 			{\"speaker\": \"COLE\", \"emotion\": \"CONFIDENT\", \"text\": \"Roger that! Sarah, I'm ready for the fight! Prepare the spacecraft for takeoff. I shall burn them all into tiny bits of junk! These aliens have to pay for the damage that they caused to our motherland.\"},
 			{\"speaker\": \"COLE\", \"emotion\": \"THINKING\", \"text\": \"Amazing..! I have never flew above and beyond the clouds. The sky seems lighted up as bright as a fire. \nHm.. I wonder what my 7 year-old daughter Maya would think... She might probably thought that they all are just shooting stars. I haven't seen her for so long. I.. i should've met her before accepting this mission.\"},
@@ -1429,14 +1515,15 @@ const CHAPTERS = {
 			{\"speaker\": \"COLE\", \"emotion\": \"DETERMINED\", \"text\": \"Dr. Sarah! the radars are malfunctioning.. Yet.. I think i see a way through.\nHeading straight towards the rocks, full power!\"},
 			{\"speaker\": \"COLE\", \"emotion\": \"THINKING\", \"text\": \"I must return home safely. Hang on, Maya... Daddy will return for you sweety.\"}
 		],
-		\"outro\": [
-			{\"speaker\": \"COLE\", \"emotion\": \"THINKING\", \"text\": \"What is that! A.. a giant asteroid heading towards me..\"},
-			{\"speaker\": \"ARIA\", \"emotion\": \"CALCULATING\", \"shake\": true, \"text\": \"WARNING: Thrusters have failed! Critical Collision impact!\"},
-			{\"speaker\": \"ARIA\", \"emotion\": \"CALCULATING\", \"text\": \"Spacecraft connection lost...\nTrying...\nRe-establishing connection...\nRe-establishment Failed! Lost Connection!\"}
-		],
 		\"player_death\": [
-			{\"speaker\": \"ARIA\", \"emotion\": \"CALCULATING\", \"text\": \"CRITICAL HULL INTEGRITY LOST. SIGNAL CARRIER DROPPED.\"},
-			{\"speaker\": \"REYES\", \"emotion\": \"DESPERATE\", \"text\": \"Cole?! Cole, respond! Medical telemetry is dropping... emergency neuro-link reboot!\"}
+			{\"speaker\": \"ARIA\", \"emotion\": \"CALCULATING\", \"text\": \"Spacecraft connection lost...\"},
+			{\"speaker\": \"ARIA\", \"emotion\": \"CALCULATING\", \"text\": \"Re-establishing connection...\"},
+			{\"speaker\": \"ARIA\", \"emotion\": \"CALCULATING\", \"text\": \"Re-establishment Failed! Lost Connection!\"}
+		],
+		\"outro\": [
+			{\"speaker\": \"COLE\", \"emotion\": \"THINKING\", \"shake\": true, \"text\": \"What is that! A.. a giant asteroid heading towards me..\"},
+			{\"speaker\": \"ARIA\", \"emotion\": \"CALCULATING\", \"text\": \"WARNING: Critical Collision impact!\"},
+			{\"speaker\": \"ARIA\", \"emotion\": \"CALCULATING\", \"text\": \"Spacecraft connection lost...\nRe-establishing connection...\nRe-establishment Failed! Lost Connection!\"}
 		]
 	},
 	2: {
@@ -1446,23 +1533,23 @@ const CHAPTERS = {
 		\"objective\": \"Collect weapon subroutines & break the alien hunter-killer perimeter\",
 		\"target_score\": 1000,
 		\"intro\": [
-			{\"speaker\": \"REYES\", \"emotion\": \"DETERMINED\", \"text\": \"\"},
+			{\"speaker\": \"REYES\", \"emotion\": \"PANICKED\", \"text\": \"Captain.. Captain Cole! Wake Up!\"},
 			{\"speaker\": \"COLE\", \"emotion\": \"SHOCKED\", \"text\": \"I... I couldn't breathe!\"},
-			{\"speaker\": \"COLE\", \"emotion\": \"SHOCKED\", \"text\": \"Th.. The fire... that asteroid crash! What's.. happening here?\"},
-			{\"speaker\": \"REYES\", \"emotion\": \"TENDER\", \"text\": \"Captian Cole, calm down!.. Take a deep breath! You're safe in your cockpit.\"},
-			{\"speaker\": \"REYES\", \"emotion\": \"TENDER\", \"text\": \"The blackout and hard squeeze that you felt on your chest, was the gravity pulling you during engine ignition. You're fine. Don't worry.\"},
-			{\"speaker\": \"COLE\", \"emotion\": \"PANICKED\", \"text\": \"It wasn't just a blackout! I felt the heat crushing through my nerves! And this.. was not the first time!\"},
-			{\"speaker\": \"COLE\", \"emotion\": \"THINKING\", \"text\": \"My head.. feels dizzy. A lot.. lots of memories that I never lived... Is this new neuro-helmet messing with my brain?! Am I losing my mind?!\"},
-			{\"speaker\": \"REYES\", \"emotion\": \"DESPERATE\", \"text\": \"Cole, listen to me! Alien jets are headed your way, they are taking cover of the meteors. Thankfully you craft has an amazing power to gather items and use them, fly close to the falling parts from our moon base, they might come handy, when dealing with the alien jets.!\"},
-			{\"speaker\": \"COLE\", \"emotion\": \"DETERMINED\", \"text\": \"Like power-ups.. fantastic! Let's fry some aliens to their doom. My hands.. these reflexes.. I didn't know I had them all along.\"}
-		],
-		\"outro\": [
-			{\"speaker\": \"COLE\", \"emotion\": \"SHOCKED\", \"text\": \"These craft designer must surely get a raise! this technology of power-up modules saved my life... That [color=#ff3366]Singularity Bomb[/color] blew away the entire swarm with one shot! But Sarah... my hands fired before my eyes even saw the radar pings. It felt like involuntary muscle spasms. What is this flight suit doing to my nerves?!\"},
-			{\"speaker\": \"REYES\", \"emotion\": \"TENDER\", \"text\": \"The neuro-link helmet is designed to boost your nervous system reflexes, Cole. It reacts faster than normal human thought. You're doing incredible out there. Catch your breath... we have to push deeper into the sector.\"}
+			{\"speaker\": \"COLE\", \"emotion\": \"SHOCKED\", \"text\": \"Th.. The fire... that asteroid crash! \nWhat's.. happening here?\"},
+			{\"speaker\": \"REYES\", \"emotion\": \"TENDER\", \"text\": \"Cole, calm down!.. Take a deep breath! You're safe, the blackout and hard squeeze that you felt on your chest, was due to the collision with the meteor. You're fine. Don't worry.\"},
+			{\"speaker\": \"COLE\", \"emotion\": \"PANICKED\", \"text\": \"It wasn't just a blackout! I felt the heat crushing through my nerves!\"},
+			{\"speaker\": \"COLE\", \"emotion\": \"THINKING\", \"text\": \"This.. this was not the first time.. My head.. feels dizzy a lot.. lots of memories that I never lived... Is this new neuro-helmet messing with my brain?! Am I losing my mind?!\"},
+			{\"speaker\": \"REYES\", \"emotion\": \"DESPERATE\", \"text\": \"Captain! The alien jets are headed your way, they are taking cover of the meteors. And your spacecraft health is critical. Thankfully the craft is equipped with our latest technology. You can gather the fallen items of our moon base which are headed your way and use them as an upgrade or heal for you craft. Fly close to the falling parts to acquire them, they might come handy, in dealing with those aliens! Good Luck!\"},
+			{\"speaker\": \"COLE\", \"emotion\": \"CONFIDENT\", \"text\": \"Like power-ups?? Great! Let's roast these aliens into their doom!\"}
 		],
 		\"player_death\": [
-			{\"speaker\": \"ARIA\", \"emotion\": \"CALCULATING\", \"text\": \"CRITICAL HULL INTEGRITY LOST. SIGNAL CARRIER DROPPED.\"},
-			{\"speaker\": \"REYES\", \"emotion\": \"DESPERATE\", \"text\": \"Cole?! Cole, respond! Medical telemetry is dropping... emergency neuro-link reboot!\"}
+			{\"speaker\": \"ARIA\", \"emotion\": \"CALCULATING\", \"text\": \"Spacecraft connection lost...\"},
+			{\"speaker\": \"ARIA\", \"emotion\": \"CALCULATING\", \"text\": \"Re-establishing connection...\"},
+			{\"speaker\": \"ARIA\", \"emotion\": \"CALCULATING\", \"text\": \"Re-establishment Failed! Lost Connection!\"}
+		],
+		\"outro\": [
+			{\"speaker\": \"COLE\", \"emotion\": \"SHOCKED\", \"text\": \"My hands.. these reflexes.. I didn't know I had them all along..\nAlso.. such highly advance technology, using waste junk as power-ups, that surely saved my life... That Radio Explosive Bomb blew away the entire swarm.. in one shot! But Sarah... my hands fired before my eyes even saw the radar pings. It felt like my muscles were reacting under fraction of second...\"},
+			{\"speaker\": \"REYES\", \"emotion\": \"TENDER\", \"text\": \"The neuro-link spacesuit is designed to boost your nervous system reflexes, by ensuring proper amount of blood is flowing at a controlled rate for high awareness, as a result your senses react faster than other average elite-pilots. You're doing incredibly good. Catch your breath... we have to infiltrate deeper. Good Luck!\"}
 		]
 	},
 	3: {
@@ -1472,16 +1559,17 @@ const CHAPTERS = {
 		\"objective\": \"Fight through the vanguard blockade to the orbital midpoint\",
 		\"target_score\": 1500,
 		\"intro\": [
-			{\"speaker\": \"COLE\", \"emotion\": \"SHOCKED\", \"text\": \"Sarah, something is seriously wrong with my ship! My hands are numb as ice... I can't feel my chest breathing! Look at my cockpit screen—all the life-support numbers are showing error codes!\"},
-			{\"speaker\": \"ARIA\", \"emotion\": \"CALCULATING\", \"text\": \"Life-support sensor alert: No biological pulse detected. Heart rate: zero. Pilot breathing: offline.\"},
-			{\"speaker\": \"COLE\", \"emotion\": \"DESPERATE\", \"text\": \"My breath isn't even fogging up the glass... I can't hear my heartbeat in my helmet! Am I dying?! Did my oxygen run out?!\"},
-			{\"speaker\": \"REYES\", \"emotion\": \"GRIEF\", \"text\": \"Cole... listen to my voice! Don't look at the warning screen! Just keep flying and survive this wave. Reach the halfway mark... I promise I will explain everything once you're safe.\"},
-			{\"speaker\": \"COLE\", \"emotion\": \"DETERMINED\", \"text\": \"I can barely feel the controls... but I refuse to crash. Maya needs me. I'm breaking through!\"}
+			{\"speaker\": \"COLE\", \"emotion\": \"SHOCKED\", \"text\": \"Dr. Sarah, something is seriously wrong! I don't feel my hands.. its.. its like they are numb... I can't feel my breathing as well! What's happening! My breath isn't even fogging up the glass... I can't hear my heartbeat..! Am I DEAD?\"},
+			{\"speaker\": \"REYES\", \"emotion\": \"GRIEF\", \"text\": \"Cole... Listen! Don't stress out.. just keep moving and survive the wave, you must reach the halfway mark... I.. i will explain everything once you safely reach the halfway mark.\"},
+			{\"speaker\": \"COLE\", \"emotion\": \"DETERMINED\", \"text\": \"I can barely feel the controls... but.. i will not crash, Maya needs me.. I'm going deeper, towards the halfway mark!\"}
+		],
+		\"player_death\": [
+			{\"speaker\": \"ARIA\", \"emotion\": \"CALCULATING\", \"text\": \"MODEL LOSS THRESHOLD EXCEEDED: Model parity zeroed. Rebooting to simulation..\"}
 		],
 		\"mid_event\": [
-			{\"speaker\": \"REYES\", \"emotion\": \"HEARTBROKEN\", \"text\": \"Cole... stop. Cut your throttle. You deserve the truth.\"},
-			{\"speaker\": \"COLE\", \"emotion\": \"PANICKED\", \"text\": \"Sarah? Why did the whole sky just freeze? Where did the alien ships go? Wait... why are you crying?!\"},
-			{\"speaker\": \"REYES\", \"emotion\": \"HEARTBROKEN\", \"text\": \"Captain Cole Vance died six months ago during the battle over London. Your fighter jet was blown up defending the city. We couldn't save your body...\"},
+			{\"speaker\": \"REYES\", \"emotion\": \"HEARTBROKEN\", \"text\": \"Cole stop!.. You deserve to know the truth...\"},
+			{\"speaker\": \"COLE\", \"emotion\": \"PANICKED\", \"text\": \"Sarah?.. The whole space and time just freeze? HOW? Wait... why are you crying?!\"},
+			{\"speaker\": \"REYES\", \"emotion\": \"HEARTBROKEN\", \"text\": \"Captain Cole Vance died last month during the battle over London. Your fighter jet was blown up defending the city. We couldn't save your body...\"},
 			{\"speaker\": \"COLE\", \"emotion\": \"SHOCKED\", \"shake\": true, \"text\": \"No... no, that's impossible! I'm right here! I remember tucking [color=#00e5ff]Maya[/color] into bed! I remember her hugging me before I walked out to my jet! How can I be dead?!\"},
 			{\"speaker\": \"REYES\", \"emotion\": \"GRIEF\", \"text\": \"Those were his real memories, Cole. Before you died, we copied your brain's memories and reflexes into our supercomputer. You are an AI copy of Cole... [color=#00e5ff]Model Echo-Zero[/color].\"},
 			{\"speaker\": \"COLE\", \"emotion\": \"HEARTBROKEN\", \"text\": \"Why, Sarah?! Why turn a dead man into computer code?! Why make me suffer like this?!\"},
@@ -1493,13 +1581,9 @@ const CHAPTERS = {
 			{\"speaker\": \"COLE\", \"emotion\": \"HEARTBROKEN\", \"text\": \"Her guardian angel... God, Sarah, it hurts. Knowing I'll never get to hug her again... it hurts worse than dying.\"}
 		],
 		\"outro\": [
-			{\"speaker\": \"COLE\", \"emotion\": \"TENDER\", \"text\": \"Sarah... does Maya know I'm dead?\"},
-			{\"speaker\": \"REYES\", \"emotion\": \"TENDER\", \"text\": \"No. She wears your silver flight badge around her neck every day. She looks up at the sky and tells everyone her daddy is the guardian angel of Earth.\"},
+			{\"speaker\": \"COLE\", \"emotion\": \"CALCULATING\", \"text\": \"Sarah.... does Maya know... that I'm dead?\"},
+			{\"speaker\": \"REYES\", \"emotion\": \"HEARTBROKEN\", \"text\": \"No... She wears your silver flight badge around her neck every day. She looks up at the sky and tells everyone her daddy is the guardian angel of Earth.\"},
 			{\"speaker\": \"COLE\", \"emotion\": \"RESOLUTE\", \"text\": \"Then I won't let her down. It doesn't matter if my heart is flesh or computer code. Cole Vance made a promise to protect his daughter. If I'm his echo, I'm keeping that promise. Start the next run, Sarah. Let's finish the flight that saves our little girl.\"}
-		],
-		\"player_death\": [
-			{\"speaker\": \"ARIA\", \"emotion\": \"CALCULATING\", \"text\": \"MODEL LOSS THRESHOLD EXCEEDED: Model parity zeroed.\"},
-			{\"speaker\": \"REYES\", \"emotion\": \"DESPERATE\", \"text\": \"Rebooting neural matrix. Hold on, Cole... reloading epoch.\"}
 		]
 	},
 	4: {
@@ -1514,15 +1598,15 @@ const CHAPTERS = {
 			{\"speaker\": \"COLE\", \"emotion\": \"DETERMINED\", \"text\": \"I remember every single way they tried to kill me across two thousand flights. I know every move they're going to make! Sarah, tell launch control to start fueling the real missile in Silo 04. I'm wiping out their fleet!\"},
 			{\"speaker\": \"ARIA\", \"emotion\": \"CALCULATING\", \"text\": \"Safety limits disabled. Combat simulation boosted to maximum speed.\"}
 		],
+		\"player_death\": [
+			{\"speaker\": \"ARIA\", \"emotion\": \"CALCULATING\", \"text\": \"MODEL LOSS THRESHOLD EXCEEDED: Model parity zeroed.\"},
+			{\"speaker\": \"REYES\", \"emotion\": \"DESPERATE\", \"text\": \"Rebooting neural matrix. Hold on, Cole... reloading epoch.\"}
+		],
 		\"outro\": [
 			{\"speaker\": \"COLE\", \"emotion\": \"RESOLUTE\", \"text\": \"Their entire escort fleet is wiped out! The path to the Mothership is wide open!\"},
 			{\"speaker\": \"REYES\", \"emotion\": \"RESOLUTE\", \"text\": \"Warning: the [color=#ff3333]Sovereign Leviathan[/color] is charging its main super-laser! Earth has less than three minutes before it fires!\"},
 			{\"speaker\": \"COLE\", \"emotion\": \"RESOLUTE\", \"text\": \"The real missile is waiting on the launch pad. Load the Mothership boss simulation, Reyes. Let's finish this fight once and for all.\"},
 			{\"speaker\": \"REYES\", \"emotion\": \"RESOLUTE\", \"text\": \"Loading the Sovereign Leviathan boss fight. Cole... this is the run that decides the fate of our world.\"}
-		],
-		\"player_death\": [
-			{\"speaker\": \"ARIA\", \"emotion\": \"CALCULATING\", \"text\": \"MODEL LOSS THRESHOLD EXCEEDED: Model parity zeroed.\"},
-			{\"speaker\": \"REYES\", \"emotion\": \"DESPERATE\", \"text\": \"Rebooting neural matrix. Hold on, Cole... reloading epoch.\"}
 		]
 	},
 	5: {
@@ -1536,15 +1620,15 @@ const CHAPTERS = {
 			{\"speaker\": \"REYES\", \"emotion\": \"DESPERATE\", \"text\": \"Aim for the glowing exhaust port under its belly armor, Cole! The real missile launch window opens in two minutes!\"},
 			{\"speaker\": \"COLE\", \"emotion\": \"RESOLUTE\", \"text\": \"Every meteor in this sky... every time I died... every memory of Maya... it all comes down to this! THIS IS FOR MAYA! FOR EVERYONE ON EARTH!\"}
 		],
+		\"player_death\": [
+			{\"speaker\": \"ARIA\", \"emotion\": \"CALCULATING\", \"text\": \"MODEL LOSS THRESHOLD EXCEEDED: Model parity zeroed.\"},
+			{\"speaker\": \"REYES\", \"emotion\": \"DESPERATE\", \"text\": \"Rebooting neural matrix. Hold on, Cole... reloading epoch.\"}
+		],
 		\"boss_defeat\": [
 			{\"speaker\": \"COLE\", \"emotion\": \"ROAR\", \"shake\": true, \"text\": \"Direct hit on their main core! Their shields are blowing apart!\"},
 			{\"speaker\": \"ARIA\", \"emotion\": \"CALCULATING\", \"text\": \"Simulation 100% complete! [color=#00e5ff]99.999%[/color] accuracy reached. The winning flight path is locked into the missile.\"},
 			{\"speaker\": \"REYES\", \"emotion\": \"HEARTBROKEN\", \"text\": \"Cole... you did it! The simulator is closing. We're uploading your mind to the real [color=#ffd700]Mach-20 missile[/color] in Silo 04 right now!\"},
 			{\"speaker\": \"COLE\", \"emotion\": \"RESOLUTE\", \"text\": \"The cockpit... the stars... it's all turning into golden light. Sarah... tell the launch crew I'm ready. Let me fly for my little girl.\"}
-		],
-		\"player_death\": [
-			{\"speaker\": \"ARIA\", \"emotion\": \"CALCULATING\", \"text\": \"MODEL LOSS THRESHOLD EXCEEDED: Model parity zeroed.\"},
-			{\"speaker\": \"REYES\", \"emotion\": \"DESPERATE\", \"text\": \"Rebooting neural matrix. Hold on, Cole... reloading epoch.\"}
 		]
 	}
 }
@@ -1685,6 +1769,7 @@ const CHAPTERS = {
       setupGlobalListeners();
       setupCharacterManagerListeners();
       setupEmotionManagerListeners();
+      initCloudSync();
     });
 
     function updateCounts() {
@@ -1827,6 +1912,13 @@ const CHAPTERS = {
         }
       }
 
+      // 3.5. If GitHub token is configured, auto-push to GitHub!
+      const ghToken = localStorage.getItem('story_editor_gh_token');
+      if (ghToken) {
+        await pushToGitHub();
+        return;
+      }
+
       // 4. Fallback download
       downloadGDScript(gdscript);
       dot.className = "status-dot online";
@@ -1837,6 +1929,7 @@ const CHAPTERS = {
 
     function markUnsaved() {
       hasUnsavedChanges = true;
+      saveOfflineDraft();
       const dot = document.getElementById('statusDot');
       const text = document.getElementById('statusText');
       dot.className = "status-dot unsaved";
@@ -2833,5 +2926,348 @@ const CHAPTERS = {
       }, 3500);
     }
   </script>
+
+  <!-- CLOUD SYNC MODAL -->
+  <div class="modal-backdrop" id="cloudModal">
+    <div class="modal-dialog" style="max-width: 540px;">
+      <div class="modal-header">
+        <div class="modal-title">☁️ Mobile & Cloud Sync (Zero Laptop Power)</div>
+        <button class="modal-close" id="btnCloseCloudModal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size:13px; color:var(--text-muted); line-height:1.5; margin-bottom:12px;">
+          Edit this dialogue script on your phone through web while your laptop is <strong>shut down (zero power)</strong>. You can save directly to GitHub, or download the updated <code style="color:var(--cyan);">story_data.gd</code> file!
+        </p>
+
+        <div class="form-group">
+          <label class="form-label">GitHub Personal Access Token (PAT)</label>
+          <input type="password" id="ghTokenInput" class="form-control" placeholder="ghp_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx">
+          <div style="font-size:11px; color:var(--text-dim); margin-top:4px;">
+            Needs <strong>repo</strong> scope. Stored in your phone browser's local memory only.
+          </div>
+        </div>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+          <div class="form-group">
+            <label class="form-label">Repository</label>
+            <input type="text" id="ghRepoInput" class="form-control" value="UdayVachasiddha/Space-shooter">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Branch</label>
+            <input type="text" id="ghBranchInput" class="form-control" value="NKL---Dialogues">
+          </div>
+        </div>
+
+        <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:14px;">
+          <button id="btnGhPull" class="btn btn-secondary" style="flex:1; min-height:44px;">
+            ⬇️ Pull from GitHub
+          </button>
+          <button id="btnGhPush" class="btn btn-primary" style="flex:1; min-height:44px; background:linear-gradient(135deg, #0284c7, #06b6d4);">
+            💾 Save & Push to GitHub
+          </button>
+        </div>
+
+        <div id="ghSyncStatus" style="font-size:12px; font-family:'JetBrains Mono', monospace; padding:8px; border-radius:6px; background:rgba(0,0,0,0.3); border:1px solid var(--border-color); margin-top:10px; display:none;">
+        </div>
+
+        <hr style="border:0; border-top:1px solid var(--border-color); margin:16px 0;">
+
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap;">
+          <div>
+            <div style="font-size:13px; font-weight:600; color:var(--text-main);">Direct File Download</div>
+            <div style="font-size:11px; color:var(--text-dim);">Save updated story_data.gd directly to your phone</div>
+          </div>
+          <button id="btnDownloadGdModal" class="btn btn-secondary" style="min-height:40px;">
+            📥 Download .gd File
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+
+    // --- GITHUB CLOUD SYNC & OFFLINE ENGINE ---
+    let currentGhSha = null;
+
+    function initCloudSync() {
+      const savedToken = localStorage.getItem('story_editor_gh_token') || '';
+      const savedRepo = localStorage.getItem('story_editor_gh_repo') || 'UdayVachasiddha/Space-shooter';
+      const savedBranch = localStorage.getItem('story_editor_gh_branch') || 'NKL---Dialogues';
+
+      const tokenInput = document.getElementById('ghTokenInput');
+      const repoInput = document.getElementById('ghRepoInput');
+      const branchInput = document.getElementById('ghBranchInput');
+
+      if (tokenInput) tokenInput.value = savedToken;
+      if (repoInput) repoInput.value = savedRepo;
+      if (branchInput) branchInput.value = savedBranch;
+
+      const btnCloud = document.getElementById('btnCloudSync');
+      const modal = document.getElementById('cloudModal');
+      const btnClose = document.getElementById('btnCloseCloudModal');
+
+      if (btnCloud && modal) {
+        btnCloud.addEventListener('click', () => {
+          modal.classList.add('active');
+        });
+      }
+      if (btnClose && modal) {
+        btnClose.addEventListener('click', () => {
+          modal.classList.remove('active');
+        });
+      }
+
+      const btnPull = document.getElementById('btnGhPull');
+      if (btnPull) btnPull.addEventListener('click', pullFromGitHub);
+
+      const btnPush = document.getElementById('btnGhPush');
+      if (btnPush) btnPush.addEventListener('click', pushToGitHub);
+
+      const btnDownloadModal = document.getElementById('btnDownloadGdModal');
+      if (btnDownloadModal) {
+        btnDownloadModal.addEventListener('click', () => {
+          downloadGDScript(generateGDScript());
+          showToast("💾 Downloaded story_data.gd to device!");
+        });
+      }
+
+      // Check offline draft
+      checkOfflineDraft();
+    }
+
+    function checkOfflineDraft() {
+      try {
+        const draft = localStorage.getItem('story_editor_offline_draft');
+        if (draft && !isConnectedToServer) {
+          const parsed = JSON.parse(draft);
+          if (parsed && parsed.chapters && Object.keys(parsed.chapters).length > 0) {
+            storyData.speakers = parsed.speakers || storyData.speakers;
+            storyData.emotions = parsed.emotions || storyData.emotions;
+            storyData.chapters = parsed.chapters || storyData.chapters;
+            updateCounts();
+            renderChapterTabs();
+            loadCurrentChapter();
+            renderCharacterRoster();
+            renderEmotionCloud();
+            showToast("📱 Restored saved draft from mobile storage!");
+          }
+        }
+      } catch (e) {
+        console.warn("Could not load draft from localStorage:", e);
+      }
+    }
+
+    function saveOfflineDraft() {
+      try {
+        localStorage.setItem('story_editor_offline_draft', JSON.stringify({
+          speakers: storyData.speakers,
+          emotions: storyData.emotions,
+          chapters: storyData.chapters
+        }));
+      } catch (e) {}
+    }
+
+    async function pullFromGitHub() {
+      const token = document.getElementById('ghTokenInput').value.trim();
+      const repo = document.getElementById('ghRepoInput').value.trim();
+      const branch = document.getElementById('ghBranchInput').value.trim();
+      const statusBox = document.getElementById('ghSyncStatus');
+
+      if (!token) {
+        showToast("⚠️ Please enter your GitHub Token first!", true);
+        return;
+      }
+
+      localStorage.setItem('story_editor_gh_token', token);
+      localStorage.setItem('story_editor_gh_repo', repo);
+      localStorage.setItem('story_editor_gh_branch', branch);
+
+      statusBox.style.display = "block";
+      statusBox.style.color = "var(--cyan)";
+      statusBox.textContent = "⏳ Fetching story_data.gd from GitHub API...";
+
+      try {
+        const url = `https://api.github.com/repos/${repo}/contents/Scenes/Story/story_data.gd?ref=${encodeURIComponent(branch)}`;
+        const res = await fetch(url, {
+          headers: {
+            'Authorization': `Bearer ${token}`,
+            'Accept': 'application/vnd.github.v3+json'
+          }
+        });
+
+        if (!res.ok) {
+          const err = await res.json();
+          throw new Error(err.message || ("HTTP " + res.status));
+        }
+
+        const fileData = await res.json();
+        currentGhSha = fileData.sha;
+        const decodedContent = decodeURIComponent(escape(atob(fileData.content.replace(/\n/g, ''))));
+
+        const parsed = parseGDScriptContent(decodedContent);
+        if (parsed.chapters && Object.keys(parsed.chapters).length > 0) {
+          storyData.speakers = parsed.speakers;
+          storyData.emotions = parsed.emotions;
+          storyData.chapters = parsed.chapters;
+          updateCounts();
+          renderChapterTabs();
+          loadCurrentChapter();
+          renderCharacterRoster();
+          renderEmotionCloud();
+          saveOfflineDraft();
+
+          statusBox.style.color = "var(--mint)";
+          statusBox.textContent = `✅ Pulled latest from GitHub! SHA: ${currentGhSha.substring(0, 7)}`;
+          showToast("✅ Successfully loaded latest story from GitHub!");
+        } else {
+          throw new Error("Could not parse CHAPTERS in downloaded GDScript");
+        }
+      } catch (err) {
+        statusBox.style.color = "var(--coral)";
+        statusBox.textContent = "❌ GitHub Pull Failed: " + err.message;
+        showToast("❌ " + err.message, true);
+      }
+    }
+
+    async function pushToGitHub() {
+      const token = document.getElementById('ghTokenInput').value.trim();
+      const repo = document.getElementById('ghRepoInput').value.trim();
+      const branch = document.getElementById('ghBranchInput').value.trim();
+      const statusBox = document.getElementById('ghSyncStatus');
+
+      if (!token) {
+        showToast("⚠️ Please enter your GitHub Token first!", true);
+        return;
+      }
+
+      localStorage.setItem('story_editor_gh_token', token);
+      localStorage.setItem('story_editor_gh_repo', repo);
+      localStorage.setItem('story_editor_gh_branch', branch);
+
+      statusBox.style.display = "block";
+      statusBox.style.color = "var(--cyan)";
+      statusBox.textContent = "⏳ Preparing commit for GitHub...";
+
+      try {
+        const url = `https://api.github.com/repos/${repo}/contents/Scenes/Story/story_data.gd`;
+        
+        if (!currentGhSha) {
+          statusBox.textContent = "⏳ Checking current file SHA on GitHub...";
+          const getRes = await fetch(`${url}?ref=${encodeURIComponent(branch)}`, {
+            headers: {
+              'Authorization': `Bearer ${token}`,
+              'Accept': 'application/vnd.github.v3+json'
+            }
+          });
+          if (getRes.ok) {
+            const getData = await getRes.json();
+            currentGhSha = getData.sha;
+          }
+        }
+
+        const gdscript = generateGDScript();
+        const base64Content = btoa(unescape(encodeURIComponent(gdscript)));
+
+        statusBox.textContent = "⏳ Committing to branch " + branch + "...";
+        const putRes = await fetch(url, {
+          method: 'PUT',
+          headers: {
+            'Authorization': `Bearer ${token}`,
+            'Content-Type': 'application/json',
+            'Accept': 'application/vnd.github.v3+json'
+          },
+          body: JSON.stringify({
+            message: "Update story_data.gd via Web Mobile Editor",
+            content: base64Content,
+            sha: currentGhSha,
+            branch: branch
+          })
+        });
+
+        if (!putRes.ok) {
+          const err = await putRes.json();
+          throw new Error(err.message || ("HTTP " + putRes.status));
+        }
+
+        const result = await putRes.json();
+        currentGhSha = result.content ? result.content.sha : null;
+        hasUnsavedChanges = false;
+        document.getElementById('statusDot').className = "status-dot online";
+        document.getElementById('statusText').textContent = "Pushed to GitHub (" + branch + ")";
+
+        statusBox.style.color = "var(--mint)";
+        statusBox.textContent = `🚀 Committed & Pushed to GitHub! Commit: ${result.commit.sha.substring(0, 7)}`;
+        showToast("🚀 Successfully committed & pushed to GitHub!");
+      } catch (err) {
+        statusBox.style.color = "var(--coral)";
+        statusBox.textContent = "❌ GitHub Push Failed: " + err.message;
+        showToast("❌ " + err.message, true);
+      }
+    }
+
+    function parseGDScriptContent(content) {
+      const speakers = {};
+      const spkMatch = content.match(new RegExp('const SPEAKERS\\s*=\\s*(\\{[\\s\\S]*?\\n\\})'));
+      if (spkMatch) {
+        const block = spkMatch[1];
+        const spkRegex = new RegExp('"([A-Za-z0-9_]+)"\\s*:\\s*\\{([^}]+)\\}', 'g');
+        let m;
+        while ((m = spkRegex.exec(block)) !== null) {
+          const key = m[1];
+          const body = m[2];
+          const nameM = body.match(new RegExp('"name"\\s*:\\s*"([^"]*)"'));
+          const tagM = body.match(new RegExp('"tag"\\s*:\\s*"([^"]*)"'));
+          const pitchM = body.match(new RegExp('"pitch"\\s*:\\s*([0-9.]+)'));
+          const colorM = body.match(new RegExp('Color\\s*\\(\\s*([0-9.]+)\\s*,\\s*([0-9.]+)\\s*,\\s*([0-9.]+)'));
+          const portraitM = body.match(new RegExp('preload\\s*\\(\\s*"([^"]*)"\\s*\\)'));
+          let hexColor = "#26e0ff";
+          if (colorM) {
+            const r = Math.round(parseFloat(colorM[1]) * 255);
+            const g = Math.round(parseFloat(colorM[2]) * 255);
+            const b = Math.round(parseFloat(colorM[3]) * 255);
+            hexColor = "#" + [r, g, b].map(x => x.toString(16).padStart(2, '0')).join('');
+          }
+          speakers[key] = {
+            name: nameM ? nameM[1] : key,
+            tag: tagM ? tagM[1] : "",
+            color: hexColor,
+            pitch: pitchM ? parseFloat(pitchM[1]) : 1.0,
+            portrait: portraitM ? portraitM[1] : ""
+          };
+        }
+      }
+
+      const emotions = {};
+      const emoMatch = content.match(new RegExp('const EMOTIONS\\s*=\\s*(\\{[\\s\\S]*?\\n\\})'));
+      if (emoMatch) {
+        const block = emoMatch[1];
+        const emoRegex = new RegExp('"([A-Za-z0-9_]+)"\\s*:\\s*Color\\s*\\(\\s*([0-9.]+)\\s*,\\s*([0-9.]+)\\s*,\\s*([0-9.]+)', 'g');
+        let em;
+        while ((em = emoRegex.exec(block)) !== null) {
+          const k = em[1];
+          const r = Math.round(parseFloat(em[2]) * 255);
+          const g = Math.round(parseFloat(em[3]) * 255);
+          const b = Math.round(parseFloat(em[4]) * 255);
+          emotions[k] = "#" + [r, g, b].map(x => x.toString(16).padStart(2, '0')).join('');
+        }
+      }
+
+      const chapMatch = content.match(new RegExp('const CHAPTERS\\s*=\\s*(\\{[\\s\\S]*\\})'));
+      let chapters = {};
+      if (chapMatch) {
+        let raw = chapMatch[1];
+        raw = raw.replace(/(\d+):/g, '"$1":');
+        raw = raw.replace(/,\s*([\}\]])/g, '$1');
+        try {
+          chapters = JSON.parse(raw);
+        } catch (e) {
+          console.error("JSON parse failed for chapters:", e);
+        }
+      }
+      return { speakers, emotions, chapters };
+    }
+
+</script>
 </body>
 </html>
