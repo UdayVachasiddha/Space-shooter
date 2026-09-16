@@ -209,16 +209,16 @@ func _play_act_2_real_world():
 	fade_in.tween_property(real_life_panel, "modulate:a", 1.0, 0.6)
 	
 	comms_box.start_dialogue([
-		{"speaker": "REYES", "emotion": "TENDER", "text": "Upload verified! The hypersonic missile guidance computer has synchronized with your memories, Cole. Can you hear me?"},
-		{"speaker": "COLE", "emotion": "RESOLUTE", "text": "I can hear you loud and clear, Sarah. The freezing mountain wind against the missile hull... no simulation lag. It's real."},
-		{"speaker": "REYES", "emotion": "HEARTBROKEN", "text": "The Sovereign Leviathan is ninety seconds from firing its super-laser. Silo 04 holds the only weapon Earth has left. Once the engines ignite... there's no eject button, Cole."},
+		{"speaker": "REYES", "emotion": "TENDER", "text": "Upload complete! Your mind is synced with the missile's guidance system, Cole. Can you hear me?"},
+		{"speaker": "COLE", "emotion": "RESOLUTE", "text": "I hear you loud and clear, Sarah. The freezing mountain wind against the missile hull... no simulation lag. It's real."},
+		{"speaker": "REYES", "emotion": "HEARTBROKEN", "text": "The Sovereign Leviathan is ninety seconds from firing its laser into Earth's core. Silo 04 is the only weapon Earth has left. Once the engines ignite... there's no eject button, Cole."},
 		{"speaker": "MAYA", "emotion": "TENDER", "text": "Dad? Are you up there in the sky? Dr. Sarah said you were flying a starship to protect us."},
 		{"speaker": "COLE", "emotion": "HEARTBROKEN", "text": "Maya... my sweet girl. Daddy's right here on the launch rail. I can see the mountain right above your shelter."},
 		{"speaker": "MAYA", "emotion": "TENDER", "text": "I'm holding your silver wings, Daddy. Everyone down here is praying. Will you come home when the fireworks stop?"},
 		{"speaker": "COLE", "emotion": "TENDER", "text": "I'll always be with you, Maya. Every single time you look up at the stars at night... that's me, watching over you. Promise me you'll grow up brave and happy."},
 		{"speaker": "MAYA", "emotion": "TENDER", "text": "I promise, Daddy. I love you to the moon and back."},
-		{"speaker": "COLE", "emotion": "RESOLUTE", "text": "I love you to the stars, baby girl. Dr. Reyes... release the rail clamps. Arm the kinetic core."},
-		{"speaker": "REYES", "emotion": "RESOLUTE", "text": "Rail locks disengaged! Mach-20 hypersonic ignition in 3... 2... 1... Godspeed, Captain Vance. Save our world!"}
+		{"speaker": "COLE", "emotion": "RESOLUTE", "text": "I love you to the stars, baby girl. Sarah... release the launch clamps. Arm the missile."},
+		{"speaker": "REYES", "emotion": "RESOLUTE", "text": "Launch clamps released! Mach-20 ignition in 3... 2... 1... Godspeed, Captain Vance. Save our world!"}
 	])
 	
 	comms_box.dialogue_finished.connect(func():
@@ -513,9 +513,9 @@ func _play_act_4_dawn_epilogue():
 	fade_in.tween_property(epilogue_panel, "modulate:a", 1.0, 1.2)
 	
 	epilogue_comms.start_dialogue([
-		{"speaker": "REYES", "emotion": "TENDER", "text": "Cheyenne Command to all continental sectors... The Sovereign Leviathan is completely destroyed. The alien fleet has scattered. The meteor storm has ceased. The sky is clear."},
+		{"speaker": "REYES", "emotion": "TENDER", "text": "Cheyenne Command to all sectors... The Sovereign Leviathan is destroyed. The alien fleet is retreating, and the meteor storm has stopped. The sky is clear."},
 		{"speaker": "MAYA", "emotion": "TENDER", "text": "Look, Dr. Sarah... the clouds are turning gold. The shooting stars... My daddy saved the world."},
-		{"speaker": "REYES", "emotion": "TENDER", "text": "Yes he did, Maya. Your father was the bravest pilot humanity will ever know. His love saved us all."},
+		{"speaker": "REYES", "emotion": "TENDER", "text": "Yes he did, Maya. Your father was the bravest pilot in the world. His love saved us all."},
 		{"speaker": "MAYA", "emotion": "TENDER", "text": "I'll always look up at the stars, Daddy. Goodnight."}
 	])
 	

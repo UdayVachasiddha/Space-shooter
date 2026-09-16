@@ -69,7 +69,7 @@ func play_cutscene(target_player: CharacterBody2D, dialogue_box: Control, glitch
 		"speaker": "COLE",
 		"emotion": "THINKING",
 		"shake": true,
-		"text": "What is that! A.. a giant asteroid heading towards me.."
+		"text": "Wait—what is that?! An asteroid in my blind spot... NO! MAYA—!"
 	}
 	var aria_lines = []
 	
@@ -80,8 +80,8 @@ func play_cutscene(target_player: CharacterBody2D, dialogue_box: Control, glitch
 	
 	if aria_lines.is_empty():
 		aria_lines = [
-			{"speaker": "ARIA", "emotion": "CALCULATING", "shake": true, "text": "WARNING: Critical Collision impact!"},
-			{"speaker": "ARIA", "emotion": "CALCULATING", "text": "Spacecraft connection lost...\nRe-establishing connection...\nRe-establishment Failed! Lost Connection!"}
+			{"speaker": "ARIA", "emotion": "CALCULATING", "shake": true, "text": "WARNING: Direct collision impact!"},
+			{"speaker": "ARIA", "emotion": "CALCULATING", "text": "Critical hull breach! Cockpit integrity compromised!\nLife support failing... Power grid offline.\nSignal carrier lost. Transponder dropped...\nAll communication lost... [STATIC]"}
 		]
 	
 	# Lock advance until the asteroid hits so dialogue stays in sync

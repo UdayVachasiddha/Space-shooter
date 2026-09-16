@@ -117,7 +117,7 @@ func display_current_line():
 	var p_tween = create_tween()
 	p_tween.tween_property(portrait_rect, "scale", Vector2.ONE, 0.18).set_trans(Tween.TRANS_SINE)
 	
-	# Apply emotion badge & theme
+	# Apply emotion badge & theme`
 	var emotion_color = speaker_info.color
 	if StoryData and "EMOTIONS" in StoryData and StoryData.EMOTIONS.has(emotion):
 		emotion_color = StoryData.EMOTIONS[emotion]

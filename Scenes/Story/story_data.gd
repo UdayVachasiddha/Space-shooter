@@ -58,144 +58,141 @@ const CHAPTERS = {
 		"title": "GROUNDHOG ORBIT",
 		"epoch": "EPOCH 001",
 		"subtitle": "The Maiden Flight",
-		"objective": "Survive the meteor barrage & calibrate thruster vectors",
+		"objective": "Survive the meteor storm & clear a path for the counter-attack",
 		"target_score": 600,
 		"intro": [
-			{"speaker": "REYES", "emotion": "DESPERATE", "text": "Hello, Captain Cole! As you might be aware a massive UFO also called as the alien mothership \"Sovereign Leviathan\", has destroyed our Moon base! Our teams are finding the cause of the invasion as we speak. As of now, due to the heavy destruction caused by the attack, a massive storm of falling meteors is heading towards us. If the storm continues, the Earth might become an uninhabitable planet! "},
-			{"speaker": "REYES", "emotion": "DESPERATE", "text": "You're one of our fine pilots who has been chosen for the final flight. Your skills and tactics are highly remarkable. Your mission is to reach the mothership, using your extraordinary flying talent. You are our only ray of hope, Captain. \nGood Luck!"},
-			{"speaker": "COLE", "emotion": "CONFIDENT", "text": "Roger that! Sarah, I'm ready for the fight! Prepare the spacecraft for takeoff. I shall burn them all into tiny bits of junk! These aliens have to pay for the damage that they caused to our motherland."},
-			{"speaker": "COLE", "emotion": "THINKING", "text": "Amazing..! I have never flew above and beyond the clouds. The sky seems lighted up as bright as a fire. \nHm.. I wonder what my 7 year-old daughter Maya would think... She might probably thought that they all are just shooting stars. I haven't seen her for so long. I.. i should've met her before accepting this mission."},
-			{"speaker": "ARIA", "emotion": "BROADCAST", "text": "Critical structural damage at coordinates 4, 7, 9 North by 0, 2, 1 East, near Mount Fuso..."},
-			{"speaker": "COLE", "emotion": "PANICKED", "text": "Wait! Sarah, did any meteors hit the underground shelters? Where is Maya?? This was her shelter right?"},
-			{"speaker": "REYES", "emotion": "TENDER", "text": "Calm down captain, Maya is safe, we got her out before the impact and relocated all the other survivors as well. You do not worry, right now the matter of concern is that, aliens have knocked-out our orbital line of defense. You must fly through the falling meteors, reach the mothership, and map a clear path for our counter-attack."},
-			{"speaker": "COLE", "emotion": "DETERMINED", "text": "Dr. Sarah! the radars are malfunctioning.. Yet.. I think i see a way through.\nHeading straight towards the rocks, full power!"},
-			{"speaker": "COLE", "emotion": "THINKING", "text": "I must return home safely. Hang on, Maya... Daddy will return for you sweety."}
+			{"speaker": "REYES", "emotion": "DESPERATE", "text": "Captain Cole, can you hear me? Our Moon base is gone. An alien mothership—the 'Sovereign Leviathan'—just blasted the Moon apart! The explosion triggered a massive rain of meteors heading straight for Earth. If that storm hits the ground, it's game over for humanity."},
+			{"speaker": "REYES", "emotion": "DESPERATE", "text": "Cole, you are our best fighter pilot, and this is our last chance. We've given your ship all the fuel we have left. Your mission is to fly through the falling meteors, get close to that mothership, and find a clear path for our main attack. Everything depends on you."},
+			{"speaker": "COLE", "emotion": "CONFIDENT", "text": "Understood, Sarah. Engines are ready and systems are locked in. If these aliens think they can destroy our Moon and take Earth without a fight, they picked the wrong planet. Launching now!"},
+			{"speaker": "COLE", "emotion": "THINKING", "text": "Breaking through the clouds... God, look at the sky. Burning fire and falling rocks everywhere. Maya... I wonder if she's looking up from her bunker right now. Knowing my little girl, she probably thinks these are just shooting stars to make a wish on. I haven't seen her since the war started. I should've hugged her one last time before getting into this ship."},
+			{"speaker": "ARIA", "emotion": "BROADCAST", "text": "ALERT: Meteor impact detected near Sector 4. Heavy tremors registered at Cheyenne Mountain underground shelters."},
+			{"speaker": "COLE", "emotion": "PANICKED", "text": "Wait—Sarah! Cheyenne Mountain?! That's where Maya is hiding! Did the meteors hit her shelter?!"},
+			{"speaker": "REYES", "emotion": "TENDER", "text": "Cole, calm down! Maya is safe! The underground blast doors held, and she is completely unhurt, I promise you! But you have to stay focused. Our space defenses are wiped out. Meteors are tearing the sky apart. Dodge the rocks, get to that mothership, and clear a path!"},
+			{"speaker": "COLE", "emotion": "DETERMINED", "text": "Understood! The radar is glitching out, but I can see an opening through the rocks. Throttle to full power. I'm going in!"},
+			{"speaker": "COLE", "emotion": "THINKING", "text": "I'm coming home, Maya. No matter what burns in this sky... Daddy is coming home to you, sweetie."}
 		],
 		"player_death": [
-			{"speaker": "ARIA", "emotion": "CALCULATING", "text": "Spacecraft connection lost..."},
-			{"speaker": "ARIA", "emotion": "CALCULATING", "text": "Re-establishing connection..."},
-			{"speaker": "ARIA", "emotion": "CALCULATING", "text": "Re-establishment Failed! Lost Connection!"}
+			{"speaker": "ARIA", "emotion": "CALCULATING", "text": "WARNING: Critical hull breach! Life support failing!"},
+			{"speaker": "REYES", "emotion": "DESPERATE", "text": "Cole! Pull up, pull up! Cole, answer me!"},
+			{"speaker": "ARIA", "emotion": "CALCULATING", "text": "Signal carrier lost. Attempting emergency reboot..."}
 		],
 		"outro": [
-			{"speaker": "COLE", "emotion": "THINKING", "shake": true, "text": "What is that? Is that a giant asteroid!.. heading towards me!.."},
-			{"speaker": "ARIA", "emotion": "CALCULATING", "text": "WARNING: Critical Collision impact! "},
-			{"speaker": "ARIA", "emotion": "CALCULATING", "text": "Spacecraft connection lost..."},
-			{"speaker": "ARIA", "emotion": "CALCULATING", "text": "Re-establishing connection..."},
-			{"speaker": "ARIA", "emotion": "CALCULATING", "text": "Re-establishment Failed! Lost Connection!"},
-			{"speaker": "ARIA", "emotion": "CALCULATING", "text": "Initiating... Protocol RRR"}
+			{"speaker": "COLE", "emotion": "THINKING", "shake": true, "text": "Wait—what is that?! An asteroid in my blind spot... NO! MAYA—!"},
+			{"speaker": "ARIA", "emotion": "CALCULATING", "text": "WARNING: Direct collision impact!"},
+			{"speaker": "ARIA", "emotion": "CALCULATING", "text": "Critical hull breach! Cockpit integrity compromised!"},
+			{"speaker": "ARIA", "emotion": "CALCULATING", "text": "Life support failing... Power grid offline."},
+			{"speaker": "ARIA", "emotion": "CALCULATING", "text": "Signal carrier lost. Transponder dropped..."},
+			{"speaker": "ARIA", "emotion": "CALCULATING", "text": "All communication lost... [STATIC]"}
 		]
 	},
 	2: {
 		"title": "PHANTOM TRAJECTORIES",
 		"epoch": "EPOCH 042",
 		"subtitle": "The Glitched Déjà Vu",
-		"objective": "Collect weapon subroutines & break the alien hunter-killer perimeter",
+		"objective": "Collect supply pods & break through the alien fighter screen",
 		"target_score": 1000,
 		"intro": [
-			{"speaker": "REYES", "emotion": "PANICKED", "text": "Captain.. Captain Cole! Wake Up!"},
-			{"speaker": "COLE", "emotion": "SHOCKED", "text": "I... I couldn't breathe!"},
-			{"speaker": "COLE", "emotion": "SHOCKED", "text": "Th.. The fire... that asteroid crash! \nWhat's.. happening here?"},
-			{"speaker": "REYES", "emotion": "TENDER", "text": "Cole, calm down!.. Take a deep breath! You're safe, the blackout and hard squeeze that you felt on your chest, was due to the collision with the meteor. You're fine. Don't worry."},
-			{"speaker": "COLE", "emotion": "PANICKED", "text": "It wasn't just a blackout! I felt the heat crushing through my nerves!"},
-			{"speaker": "COLE", "emotion": "THINKING", "text": "This.. this was not the first time.. My head.. feels dizzy a lot.. lots of memories that I never lived... Is this new neuro-helmet messing with my brain?.. Am I losing my mind?!"},
-			{"speaker": "REYES", "emotion": "DESPERATE", "text": "Captain! The alien jets are headed your way, they are taking cover of the meteors. And your spacecraft health is critical. Thankfully the craft is equipped with our latest technology. You can gather the fallen items of our moon base which are headed your way and use them as an upgrade or heal for you craft. Fly close to the falling parts to acquire them, they might come handy, in dealing with those aliens! Good Luck!"},
-			{"speaker": "COLE", "emotion": "CONFIDENT", "text": "Like power-ups?? Great! Let's roast these aliens into their doom!"}
+			{"speaker": "REYES", "emotion": "PANICKED", "text": "Cole?! Cole, wake up! Can you hear me? Say something!"},
+			{"speaker": "COLE", "emotion": "SHOCKED", "text": "*Gasp*... I... I couldn't breathe!"},
+			{"speaker": "COLE", "emotion": "SHOCKED", "text": "The fire... that asteroid crushed right into my cockpit! I saw the metal tear open... Am I alive?!"},
+			{"speaker": "REYES", "emotion": "TENDER", "text": "Cole! Calm down, take a deep breath! Settle down! You took a brutal hit, but your suit's emergency shields kept you alive. You blacked out from the shockwave. You're okay, Cole. You're safe."},
+			{"speaker": "COLE", "emotion": "PANICKED", "text": "My chest feels completely hollow, Sarah... I swear I felt the fire burn straight through my heart. It felt like I died out there."},
+			{"speaker": "COLE", "emotion": "THINKING", "text": "(Why does my body feel so numb? My head is spinning with weird memories... like I've flown this exact route before. Did that blast mess with my head? No... I just have to survive and get back to Maya.)"},
+			{"speaker": "REYES", "emotion": "DESPERATE", "text": "Cole, listen to me! Alien fighters are swarming your position. They're using the meteor storm to hide, and your ship is badly damaged. But floating supply pods from our Moon base are drifting nearby. Fly close to collect them—they will repair your hull and upgrade your weapons with spread shots, shields, and bombs. You need that firepower to survive!"},
+			{"speaker": "COLE", "emotion": "CONFIDENT", "text": "Supply pods... Got it! If these alien monsters think they can stop me from getting back to my daughter, they're dead wrong! Engaging thrusters!"}
 		],
 		"player_death": [
-			{"speaker": "ARIA", "emotion": "CALCULATING", "text": "Spacecraft connection lost..."},
-			{"speaker": "ARIA", "emotion": "CALCULATING", "text": "Re-establishing connection..."},
-			{"speaker": "ARIA", "emotion": "CALCULATING", "text": "Re-establishment Failed! Lost Connection!"}
+			{"speaker": "ARIA", "emotion": "CALCULATING", "text": "WARNING: Severe impact detected! Shields collapsed!"},
+			{"speaker": "REYES", "emotion": "DESPERATE", "text": "Cole! Stay with me! Medical pulse emergency... Cole, wake up!"}
 		],
 		"outro": [
-			{"speaker": "COLE", "emotion": "SHOCKED", "text": "My hands.. these reflexes.. I didn't know I had them all along..\nAlso.. such highly advance technology, using waste junk as power-ups, that surely saved my life... That Radio Explosive Bomb blew away the entire swarm.. in one shot! But Sarah... my hands fired before my eyes even saw the radar pings. It felt like my muscles were reacting under fraction of second..."},
-			{"speaker": "REYES", "emotion": "TENDER", "text": "The neuro-link spacesuit is designed to boost your nervous system reflexes, by ensuring proper amount of blood is flowing at a controlled rate for high awareness, as a result your senses react faster than other average elite-pilots. You're doing incredibly good. Catch your breath... we have to infiltrate deeper. Good Luck!"}
+			{"speaker": "COLE", "emotion": "SHOCKED", "text": "My reflexes... Sarah, something feels so strange. I was shooting those enemy ships before they even showed up on my radar. It felt like muscle memory... like I've dodged those exact lasers a hundred times before. How did I move that fast?"},
+			{"speaker": "REYES", "emotion": "TENDER", "text": "That's your training and your adrenaline, Cole. Your instincts are kicking in faster than ever. You're flying better than anyone in history. Catch your breath... we have to push deeper into their lines."}
 		]
 	},
 	3: {
 		"title": "THE FLATLINE REVELATION",
 		"epoch": "EPOCH 210",
 		"subtitle": "The Unbroken Truth",
-		"objective": "Fight through the vanguard blockade to the orbital midpoint",
+		"objective": "Fight through the blockade to reach the halfway point",
 		"target_score": 1500,
 		"intro": [
-			{"speaker": "COLE", "emotion": "SHOCKED", "text": "Dr. Sarah, something is seriously wrong! I don't feel my hands.. its.. its like they are numb... I can't feel my breathing as well! What's happening! My breath isn't even fogging up the glass... I can't hear my heartbeat..! Am I DEAD?"},
-			{"speaker": "REYES", "emotion": "GRIEF", "text": "Cole... Listen! Don't stress out.. just keep moving and survive the wave, you must reach the halfway mark... I.. i will explain everything once you safely reach the halfway mark."},
-			{"speaker": "COLE", "emotion": "DETERMINED", "text": "I can barely feel the controls... but.. i will not crash, Maya needs me.. heading deeper, towards the halfway mark! full throttle!"}
+			{"speaker": "COLE", "emotion": "SHOCKED", "text": "Sarah, something is terrifyingly wrong with me! My hands... I can't feel the controls. I can't feel myself breathing. My breath isn't even fogging up the helmet glass... and my health monitor says zero pulse! Zero heartbeat! Sarah, why can't I hear my own heart?!"},
+			{"speaker": "REYES", "emotion": "GRIEF", "text": "Cole... please, stop looking at the monitors! Just look ahead and survive this wave. You have to reach the halfway point. I... I can't keep lying to you. Reach the halfway mark, and I will explain everything."},
+			{"speaker": "COLE", "emotion": "DETERMINED", "text": "I can't feel my own heartbeat, but I can still feel Maya's hugs. I'm not giving up on my daughter. Heading to the halfway mark—full throttle!"}
 		],
 		"player_death": [
-			{"speaker": "ARIA", "emotion": "CALCULATING", "text": "INFO: Loss threshold exceeded. Recalibrating process begins..."}
+			{"speaker": "ARIA", "emotion": "CALCULATING", "text": "Simulation failed. Recalibrating neural model..."}
 		],
 		"mid_event": [
-			{"speaker": "REYES", "emotion": "HEARTBROKEN", "text": "I can't!.. You.. must know the truth..."},
-			{"speaker": "COLE", "emotion": "SHOCKED", "text": "The truth... Sarah?.. are you crying?"},
-			{"speaker": "COLE", "emotion": "SHOCKED", "text": "What.. The whole space and time just froze... How?"},
-			{"speaker": "REYES", "emotion": "HEARTBROKEN", "text": "Captain Cole Vance died last month during actual the battle. A giant asteroid rock hit the craft and it got blown up. We.. we were aware of this and we had made the neuro-helmet and neuro-link suit for this exact moment, but.. suit's ejection system failed due to the radiation of the Radio Explosive Bombs."},
-			{"speaker": "COLE", "emotion": "SHOCKED", "shake": true, "text": "DIED?! No... no, that's impossible! I'm right here! I remember tucking Maya into bed at home, then her hugs she gave me every time, I walked out of my craft! How can I be dead?! I have all my memories.. What are you saying, Sarah?"},
-			{"speaker": "REYES", "emotion": "GRIEF", "text": "Haaah..... The memories that you have is a result of... Protocol RRR."},
-			{"speaker": "REYES", "emotion": "GRIEF", "text": "Protocol RRR, Retrieve-Recover-Recalibrate. The neuro-helmet operates separately from the suit, hence we where successful to retrieve back you brain along with our memories, recover it back to our earth's research lab, and recalibrate it via an advance neural model training process."},
-			{"speaker": "REYES", "emotion": "GRIEF", "text": "These were the real memories of Cole. After he died we copied your brain's memories, reflexes, and thinking into our supercomputer."},
-			{"speaker": "COLE", "emotion": "CALCULATING", "text": "Why... Why turn dead into an artificial calculating tool. Why make the brain cells to suffer more after its host has completed its process."},
-			{"speaker": "REYES", "emotion": "DESPERATE", "text": "Because.. the aliens want to extract the core energy of earth, for which they are about to fire a deadly laser that would destroy the earth surface completely and expose its core, which will make it easier for energy extraction. The only way to deal with it, is to send an unmanned Silo-o4 spacecraft. One of our advance flying craft, at present operated by you. It can fly at Mac 20 speeds, which is twenty times the speed of sound."},
-			{"speaker": "REYES", "emotion": "DESPERATE", "text": "A normal human pilot would pass out instantly from the gravitational pull generate during initial engine ignition, without the neuro-link suit, helmet and our special spacecraft. "},
-			{"speaker": "COLE", "emotion": "CALCULATING", "text": "Then why ME?! Out of all other elite pilots, why bring me back?!"},
-			{"speaker": "REYES", "emotion": "GRIEF", "text": "We tried twelve other of our top fighter pilots, but.. Cole was the only pilot skilled to operate Silo-o4. Training another pilot with that level of skills is a huge.. and time taking task.. The other twelve of them went wrong, failed and shut down after dying few times in the simulation. You were the ONLY pilot whose mind refused to break even after many series of deaths!"},
-			{"speaker": "REYES", "emotion": "GRIEF", "text": "Cause... you were not flying for medals or glory... but for your little girl Maya. Your love for your daughter was the only thing in the universe strong enough for you to never give up and keep going, even after multiple failure."},
-			{"speaker": "COLE", "emotion": "CALCULATING", "text": "...So much for dying over and over again... just to realize Maya is sitting in the bunker waiting for her dad... who will never return."},
-			{"speaker": "REYES", "emotion": "TENDER", "text": "Cole gave his life to save are generation, his love for Maya is the only thing keeping keep you alive. Once your simulated flight is perfect, we will combine you with the flight system of Silo-o4."},
-			{"speaker": "COLE", "emotion": "CALCULATING", "text": "But... i.. i don'i get it. Why did you reveal me the truth? You could have not tell me."},
-			{"speaker": "REYES", "emotion": "HEARTBROKEN", "text": "The reason i told you the truth.. cause.. now i know how much, Captain Cole must have struggle to keep going even after having grief, in is heart that he may not see his daughter if he failed. And seeing it for many time i could not control my self, to say the truth."},
-			{"speaker": "COLE", "emotion": "CALCULATING", "text": "So i am just a bot been trained to save humanity... it hurts, knowing I'll never get to hug Maya again... this is worse than dying."},
-			{"speaker": "COLE", "emotion": "CALCULATING", "text": "I will continue with my mission as Captain Cole... as i can't let Maya get hurt."}
+			{"speaker": "REYES", "emotion": "HEARTBROKEN", "text": "A.R.I.A.... pause the simulation. That's enough... Cole, I'm so sorry."},
+			{"speaker": "COLE", "emotion": "SHOCKED", "text": "Wait... the meteors stopped moving. The stars are frozen. Sarah... why did the whole world just freeze? Why are you crying?"},
+			{"speaker": "REYES", "emotion": "HEARTBROKEN", "text": "Cole... you didn't survive that asteroid in your first flight. You died out there in space."},
+			{"speaker": "COLE", "emotion": "SHOCKED", "shake": true, "text": "What?! DIED?! No... that's impossible! I'm right here! I can talk, I can feel! I remember tucking Maya into bed before taking off! How can I be dead?!"},
+			{"speaker": "REYES", "emotion": "GRIEF", "text": "When that asteroid crushed your cockpit, you were killed instantly. But your neuro-helmet had an emergency scanner. In your final seconds, it absorbed your brain waves, your memories, your instincts... and beamed them back to Cheyenne Mountain."},
+			{"speaker": "REYES", "emotion": "GRIEF", "text": "You're not flying in space, Cole. You're inside our supercomputer, A.R.I.A. You are an AI copy of Captain Cole Vance."},
+			{"speaker": "COLE", "emotion": "CALCULATING", "text": "An AI copy...?! I'm just a ghost inside a computer?! Why would you do this to me?! Why wake me up just to make me die in space over and over?!"},
+			{"speaker": "REYES", "emotion": "DESPERATE", "text": "Because the alien mothership is charging a giant laser to drill straight into Earth's core! In less than twenty-four hours, Earth will be destroyed. No regular pilot can get close to it. Our only hope is a super-fast missile waiting in Cheyenne Mountain's Silo 04."},
+			{"speaker": "REYES", "emotion": "DESPERATE", "text": "That missile flies at Mach 20—twenty times the speed of sound. At that speed, the pressure would crush a living human body into paste. And we can't steer it by remote control because of alien jamming. We needed a pilot's mind inside the missile itself."},
+			{"speaker": "COLE", "emotion": "CALCULATING", "text": "Then why ME?! Out of all the fighter pilots on Earth, why bring back my ghost?!"},
+			{"speaker": "REYES", "emotion": "GRIEF", "text": "We tried copying twelve other top pilots, Cole! Every single one went insane and their minds shut down after dying a couple of times in the simulation. But not you. You have died two hundred and ten times in this simulation... and you never stopped fighting."},
+			{"speaker": "REYES", "emotion": "GRIEF", "text": "Do you know why? Because you weren't fighting for medals or military pride. You were fighting for Maya. Your love for your little girl was the one thing in the universe so strong that even death couldn't break it."},
+			{"speaker": "COLE", "emotion": "HEARTBROKEN", "text": "Two hundred and ten deaths... All this time, I thought I was fighting to fly back home... but Maya is sitting in that bunker, waiting for a father who is already dead. God... this hurts worse than dying."},
+			{"speaker": "REYES", "emotion": "TENDER", "text": "Cole, your real body died saving us. But your mind is the only reason Maya still has a world to wake up in tomorrow. When this simulation reaches 100% accuracy, we will upload your mind into the real missile for the final strike."},
+			{"speaker": "COLE", "emotion": "HEARTBROKEN", "text": "Why did you tell me, Sarah? If I'm just an algorithm, you could have just kept using me until the end."},
+			{"speaker": "REYES", "emotion": "HEARTBROKEN", "text": "Because watching you suffer through two hundred deaths was tearing me apart! You're not just code to me, Cole. You were my friend... and you deserve to know who you are and why you're making this sacrifice."},
+			{"speaker": "COLE", "emotion": "CALCULATING", "text": "Maya is only seven years old... She's all alone in that dark shelter holding my badge. If I have to become a missile to keep that monster away from my baby girl... then unfreeze this simulation, Sarah. Let's finish the flight."},
+			{"speaker": "REYES", "emotion": "RESOLUTE", "text": "Unfreezing simulation. Go get them, Cole."}
 		],
 		"outro": [
-			{"speaker": "COLE", "emotion": "CALCULATING", "text": "Btw Sarah?.... Does Maya know.. I'm dead?"},
-			{"speaker": "REYES", "emotion": "HEARTBROKEN", "text": "No... She wears your silver flight badge around her neck every day. She looks up at the sky and tells everyone.. that her dad is the guarding Earth from above. She calls you as the guardian angel of Earth."},
-			{"speaker": "COLE", "emotion": "CALCULATING", "text": "Guardian angel of Earth.. i can't let her down... It doesn't matter if i have a heart of flesh or metal. As Cole Vance i made a promise to protect my daughter. Start the next run, Sarah. Let me finish the path calculation for the flight craft."}
+			{"speaker": "COLE", "emotion": "CALCULATING", "text": "Sarah... does Maya know? Does she know her dad never made it back?"},
+			{"speaker": "REYES", "emotion": "HEARTBROKEN", "text": "No. She wears your silver pilot wings around her neck every single day. She looks up at the sky and tells everyone that her daddy is up there guarding Earth like an angel."},
+			{"speaker": "COLE", "emotion": "TENDER", "text": "Guarding Earth... Then I won't let her down. Ghost or human, a father keeps his promises. Start Epoch 211, Sarah. Let's finish this."}
 		]
 	},
 	4: {
 		"title": "THE SOVEREIGN PERIMETER",
 		"epoch": "EPOCH 950",
 		"subtitle": "The Awakened Will",
-		"objective": "Shatter the automated dreadnought vanguard surrounding the Mothership",
+		"objective": "Destroy the alien fleet surrounding the Mothership",
 		"target_score": 2000,
 		"intro": [
-			{"speaker": "REYES", "emotion": "RESOLUTE", "text": "Flight training is at 98.4%! You are dodging and reacting millions of times faster than their targeting computers. Great work, Cole!"},
-			{"speaker": "COLE", "emotion": "CALCULATING", "text": "I remember every single way they tried to kill me across all my runs. I know every move they're going to make! Sarah, inform command control to start with the loading of the real missile in Silo-o4. I will wipe out their fleets.. even before they can blink!"},
-			{"speaker": "ARIA", "emotion": "CALCULATING", "text": "WARNING: Safety limits has been disabled! Combat simulation at full speed!"}
+			{"speaker": "REYES", "emotion": "RESOLUTE", "text": "The flight simulation is at 98.4%! Cole, your reflexes are dodging their attacks before the alien computers can even target you!"},
+			{"speaker": "COLE", "emotion": "CALCULATING", "text": "I remember every single way they killed me in the last nine hundred runs. I know their moves before they even make them! Sarah, tell Silo 04 to fuel the real missile. I'm tearing their fleet apart!"},
+			{"speaker": "ARIA", "emotion": "CALCULATING", "text": "WARNING: Safety limits disabled. Neural processing running at maximum capacity."}
 		],
 		"player_death": [
-			{"speaker": "ARIA", "emotion": "CALCULATING", "text": "INFO: Loss threshold exceeded. Recalibrating process begins..."}
+			{"speaker": "ARIA", "emotion": "CALCULATING", "text": "Simulation failed. Resetting simulation..."}
 		],
 		"outro": [
-			{"speaker": "COLE", "emotion": "RESOLUTE", "text": "Their entire fleet line-ups has been wiped out! The path to the Mothership is wide open!"},
-			{"speaker": "ARIA", "emotion": "BROADCAST", "text": "Warning: The Sovereign Leviathan is charging its main super-laser! Earth has less than three minutes before it fires!"},
-			{"speaker": "REYES", "emotion": "RESOLUTE", "text": "Request to Load the Sovereign Leviathan boss fight. Cole... this is it.. the last run that decides the fate of our world. I believe in you!"},
-			{"speaker": "ARIA", "emotion": "BROADCAST", "text": "Loading the Sovereign Leviathan boss fight..."}
+			{"speaker": "COLE", "emotion": "RESOLUTE", "text": "Their defense fleet is wiped out! The path to the mothership is wide open!"},
+			{"speaker": "ARIA", "emotion": "BROADCAST", "text": "WARNING: The Sovereign Leviathan is charging its planet-breaker laser! Earth will be hit in three minutes!"},
+			{"speaker": "REYES", "emotion": "RESOLUTE", "text": "A.R.I.A., load the mothership simulation! Cole... this is it. One thousand runs of sacrifice come down to this final fight. Bring that monster down!"},
+			{"speaker": "ARIA", "emotion": "BROADCAST", "text": "Loading final simulation: Flagship Sovereign Leviathan."}
 		]
 	},
 	5: {
 		"title": "THE CONVERGENCE VECTOR",
 		"epoch": "EPOCH 1000",
 		"subtitle": "Showdown with the Sovereign Dreadnought",
-		"objective": "Destroy the Sovereign Leviathan simulation & export the winning vector to the real world",
+		"objective": "Destroy the Sovereign Leviathan simulation & launch the real missile",
 		"target_score": 3500,
 		"intro": [
-			{"speaker": "ARIA", "emotion": "BROADCAST", "text": "WARNING: Sovereign Leviathan flagship loaded. Super-laser charging..."},
-			{"speaker": "REYES", "emotion": "DESPERATE", "text": "Aim for the glowing exhaust port under the mothership, Cole! The missile launch window opens in two minutes!"},
-			{"speaker": "COLE", "emotion": "CALCULATING", "text": "For every meteor in this sky... every time I died... for every memory with Maya... it all comes down to this! THIS IS FOR MAYA! FOR EVERYONE ON EARTH!"}
+			{"speaker": "ARIA", "emotion": "BROADCAST", "text": "WARNING: Sovereign Leviathan engaged. Giant laser at 85% charge."},
+			{"speaker": "REYES", "emotion": "DESPERATE", "text": "Cole, target the glowing exhaust port under the mothership! The real missile launches in two minutes! Break through their shields!"},
+			{"speaker": "COLE", "emotion": "CALCULATING", "text": "For every time I died in this dark... for every second I lost with my daughter... THIS IS FOR MAYA! I'm taking this ship down!"}
 		],
 		"player_death": [
-			{"speaker": "ARIA", "emotion": "CALCULATING", "text": "INFO: Loss threshold exceeded. Recalibrating process begins..."}
+			{"speaker": "ARIA", "emotion": "CALCULATING", "text": "Simulation failed. Resetting simulation..."}
 		],
 		"boss_defeat": [
 			{"speaker": "COLE", "emotion": "CALCULATING", "shake": true, "text": "Direct hit on their main core! Their shields are blowing apart!"},
-			{"speaker": "ARIA", "emotion": "CALCULATING", "text": "Simulation Completed: 100%"},
-			{"speaker": "ARIA", "emotion": "CALCULATING", "text": "99.95% accuracy reached, flight path is ready to load."},
-			{"speaker": "REYES", "emotion": "GRIEF", "text": "Fantastic work! Cole... you did it! The simulator is closing.. We're uploading the flight path to the real Mach-20 missile in Silo-o4.."},
-			{"speaker": "COLE", "emotion": "HEARTBROKEN", "text": "I am grateful that my mind still serves to save mankind... Sarah.. take very good care of Maya. I LOVED HER!....."},
-			{"speaker": "REYES", "emotion": "HEARTBROKEN", "text": "COLE!..."},
-			{"speaker": "ARIA", "emotion": "CALCULATING", "text": "The simulation was successful... Loading path logic..."}
+			{"speaker": "ARIA", "emotion": "CALCULATING", "text": "Simulation Complete: 100%. Accuracy: 99.99%."},
+			{"speaker": "ARIA", "emotion": "CALCULATING", "text": "Flight path locked. Transferring Cole's mind to the real Silo 04 missile."},
+			{"speaker": "REYES", "emotion": "GRIEF", "text": "Cole... you did it! One thousand runs of sacrifice... you conquered the impossible! The real missile in Silo 04 is powering up. We're uploading your mind to the guidance system right now..."},
+			{"speaker": "COLE", "emotion": "HEARTBROKEN", "text": "My job in this computer is done. Sarah... promise me you'll take care of Maya. Tell her Daddy loved her with all his heart. Tell her to watch the stars tonight."},
+			{"speaker": "REYES", "emotion": "HEARTBROKEN", "text": "I swear it on my life, Cole. Thank you... for saving us all."},
+			{"speaker": "ARIA", "emotion": "CALCULATING", "text": "Simulation ended. Mind transfer complete. Switching to real-world launch."}
 		]
 	}
 }
