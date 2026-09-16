@@ -93,6 +93,11 @@ func _setup_button_theme():
 			if sw_font:
 				btn.add_theme_font_override("font", sw_font)
 
+	_update_theme_styles()
+	if g and g.has_signal("theme_color_changed"):
+		if not g.theme_color_changed.is_connected(_on_theme_color_changed):
+			g.theme_color_changed.connect(_on_theme_color_changed)
+
 func _input(event):
 	if event.is_action_pressed("ui_cancel") or (event is InputEventKey and event.pressed and not event.echo and (event.keycode == KEY_ESCAPE or event.keycode == KEY_P)):
 		var cur_scene = get_tree().current_scene
@@ -149,3 +154,82 @@ func play_sound(player: AudioStreamPlayer, pitch: float = 1.0):
 	if player:
 		player.pitch_scale = pitch
 		player.play()
+
+func _on_theme_color_changed(_new_col: Color, _id: String):
+	_update_theme_styles()
+
+func _update_theme_styles():
+	var g = _get_global()
+	var theme_color = Color(0.0, 0.9, 1.0)
+	if g and g.has_method("get_current_theme_color"):
+		theme_color = g.get_current_theme_color()
+
+	# Normal style: clean obsidian glass base
+	var normal_style = StyleBoxFlat.new()
+	normal_style.bg_color = Color(0.04, 0.07, 0.13, 0.88)
+	normal_style.border_width_left = 1
+	normal_style.border_width_top = 1
+	normal_style.border_width_right = 1
+	normal_style.border_width_bottom = 1
+	normal_style.border_color = Color(0.18, 0.26, 0.4, 0.45)
+	normal_style.corner_radius_top_left = 6
+	normal_style.corner_radius_top_right = 6
+	normal_style.corner_radius_bottom_right = 6
+	normal_style.corner_radius_bottom_left = 6
+	normal_style.content_margin_left = 16
+	normal_style.content_margin_right = 16
+	normal_style.content_margin_top = 8
+	normal_style.content_margin_bottom = 8
+
+	# Hover style: minimal theme color border
+	var hover_style = StyleBoxFlat.new()
+	hover_style.bg_color = Color(0.07, 0.13, 0.23, 0.95)
+	hover_style.border_width_left = 1
+	hover_style.border_width_top = 1
+	hover_style.border_width_right = 1
+	hover_style.border_width_bottom = 1
+	hover_style.border_color = theme_color
+	hover_style.corner_radius_top_left = 6
+	hover_style.corner_radius_top_right = 6
+	hover_style.corner_radius_bottom_right = 6
+	hover_style.corner_radius_bottom_left = 6
+	hover_style.content_margin_left = 16
+	hover_style.content_margin_right = 16
+	hover_style.content_margin_top = 8
+	hover_style.content_margin_bottom = 8
+	hover_style.shadow_color = Color(theme_color.r, theme_color.g, theme_color.b, 0.3)
+	hover_style.shadow_size = 6
+
+	# Pressed style
+	var pressed_style = StyleBoxFlat.new()
+	pressed_style.bg_color = Color(0.05, 0.09, 0.17, 0.98)
+	pressed_style.border_width_left = 2
+	pressed_style.border_width_top = 2
+	pressed_style.border_width_right = 2
+	pressed_style.border_width_bottom = 2
+	pressed_style.border_color = theme_color
+	pressed_style.corner_radius_top_left = 6
+	pressed_style.corner_radius_top_right = 6
+	pressed_style.corner_radius_bottom_right = 6
+	pressed_style.corner_radius_bottom_left = 6
+	pressed_style.content_margin_left = 16
+	pressed_style.content_margin_right = 16
+	pressed_style.content_margin_top = 8
+	pressed_style.content_margin_bottom = 8
+
+	for btn in [resume_btn, restart_btn, menu_btn]:
+		if btn:
+			btn.add_theme_stylebox_override("normal", normal_style)
+			btn.add_theme_stylebox_override("hover", hover_style)
+			btn.add_theme_stylebox_override("pressed", pressed_style)
+			btn.add_theme_stylebox_override("focus", hover_style)
+			btn.add_theme_color_override("font_color", Color(0.88, 0.94, 1.0, 0.95))
+			btn.add_theme_color_override("font_hover_color", Color.WHITE)
+			btn.add_theme_color_override("font_pressed_color", theme_color)
+
+	if panel:
+		var panel_style = panel.get_theme_stylebox("panel")
+		if panel_style and panel_style is StyleBoxFlat:
+			var new_panel = panel_style.duplicate() as StyleBoxFlat
+			new_panel.border_color = Color(theme_color.r, theme_color.g, theme_color.b, 0.7)
+			panel.add_theme_stylebox_override("panel", new_panel)

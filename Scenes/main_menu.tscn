@@ -93,6 +93,54 @@ corner_radius_top_right = 8
 corner_radius_bottom_right = 8
 corner_radius_bottom_left = 8
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_directive_card"]
+content_margin_left = 16.0
+content_margin_top = 10.0
+content_margin_right = 16.0
+content_margin_bottom = 10.0
+bg_color = Color(0.04, 0.08, 0.15, 0.85)
+border_width_left = 3
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.302, 0.831, 0.953, 0.8)
+corner_radius_top_left = 4
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_intel_card"]
+content_margin_left = 16.0
+content_margin_top = 10.0
+content_margin_right = 16.0
+content_margin_bottom = 10.0
+bg_color = Color(0.06, 0.08, 0.12, 0.85)
+border_width_left = 3
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(1, 0.72, 0.1, 0.8)
+corner_radius_top_left = 4
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_telemetry_chip"]
+content_margin_left = 12.0
+content_margin_top = 6.0
+content_margin_right = 12.0
+content_margin_bottom = 6.0
+bg_color = Color(0.03, 0.06, 0.11, 0.9)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.2, 0.35, 0.55, 0.5)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
 [node name="MainMenu" type="Control" unique_id=460368775]
 layout_mode = 3
 anchors_preset = 15
@@ -131,7 +179,7 @@ scale_amount_max = 3.5
 color = Color(0.8, 0.85, 1, 0.7)
 
 [node name="ShipPreview" type="Sprite2D" parent="." unique_id=479072843]
-position = Vector2(640, 215)
+position = Vector2(640, 192)
 scale = Vector2(1.15, 1.15)
 texture = ExtResource("5_ship_tex")
 
@@ -141,9 +189,9 @@ anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5
 offset_left = -400.0
-offset_top = 45.0
+offset_top = 35.0
 offset_right = 400.0
-offset_bottom = 155.0
+offset_bottom = 145.0
 grow_horizontal = 2
 theme_override_constants/separation = 8
 
@@ -174,12 +222,12 @@ anchor_top = 1.0
 anchor_right = 0.5
 anchor_bottom = 1.0
 offset_left = -170.0
-offset_top = -480.0
+offset_top = -460.0
 offset_right = 170.0
-offset_bottom = -30.0
+offset_bottom = -20.0
 grow_horizontal = 2
 grow_vertical = 0
-theme_override_constants/separation = 12
+theme_override_constants/separation = 10
 
 [node name="StoryBtn" type="Button" parent="MainButtons" unique_id=538962491]
 custom_minimum_size = Vector2(340, 54)
@@ -388,38 +436,109 @@ layout_mode = 2
 
 [node name="VBoxContainer" type="VBoxContainer" parent="StoryModal/Panel/VBoxContainer/BriefingPanel/MarginContainer" unique_id=1937951757]
 layout_mode = 2
-theme_override_constants/separation = 8
+theme_override_constants/separation = 10
 
-[node name="ChTitle" type="Label" parent="StoryModal/Panel/VBoxContainer/BriefingPanel/MarginContainer/VBoxContainer" unique_id=1303642116]
+[node name="DossierHeader" type="VBoxContainer" parent="StoryModal/Panel/VBoxContainer/BriefingPanel/MarginContainer/VBoxContainer"]
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_fonts/font = ExtResource("3_font")
 theme_override_font_sizes/font_size = 17
 text = "chapter 1: the maiden flight"
 
-[node name="ChEpoch" type="Label" parent="StoryModal/Panel/VBoxContainer/BriefingPanel/MarginContainer/VBoxContainer" unique_id=769566788]
+[node name="TelemetryRow" type="HBoxContainer" parent="StoryModal/Panel/VBoxContainer/BriefingPanel/MarginContainer/VBoxContainer"]
 layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.85, 0.3, 0.9)
-theme_override_fonts/font = ExtResource("8_font_inter")
-theme_override_font_sizes/font_size = 13
-text = "[ EPOCH 001 // The Simulated Void ]"
+theme_override_constants/separation = 8
 
-[node name="ChObjective" type="Label" parent="StoryModal/Panel/VBoxContainer/BriefingPanel/MarginContainer/VBoxContainer" unique_id=294583168]
-custom_minimum_size = Vector2(0, 60)
+[node name="SectorChip" type="PanelContainer" parent="StoryModal/Panel/VBoxContainer/BriefingPanel/MarginContainer/VBoxContainer/TelemetryRow"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.88, 0.94, 1, 0.95)
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_telemetry_chip")
+
+[node name="SectorLabel" type="Label" parent="StoryModal/Panel/VBoxContainer/BriefingPanel/MarginContainer/VBoxContainer/TelemetryRow/SectorChip" unique_id=769566789]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.75, 0.88, 1, 0.9)
 theme_override_fonts/font = ExtResource("8_font_inter")
-theme_override_font_sizes/font_size = 15
-text = "MISSION OBJECTIVE:
-• Dodge kinetic hazards and calibrate flight vectors"
+theme_override_font_sizes/font_size = 11
+text = "SECTOR: GRID 01-A"
+clip_text = true
+
+[node name="ThreatChip" type="PanelContainer" parent="StoryModal/Panel/VBoxContainer/BriefingPanel/MarginContainer/VBoxContainer/TelemetryRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_telemetry_chip")
+
+[node name="ThreatLabel" type="Label" parent="StoryModal/Panel/VBoxContainer/BriefingPanel/MarginContainer/VBoxContainer/TelemetryRow/ThreatChip" unique_id=769566790]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.5, 0.4, 0.95)
+theme_override_fonts/font = ExtResource("8_font_inter")
+theme_override_font_sizes/font_size = 11
+text = "THREAT: CLASS-1 BARRAGE"
+clip_text = true
+
+[node name="ScoreChip" type="PanelContainer" parent="StoryModal/Panel/VBoxContainer/BriefingPanel/MarginContainer/VBoxContainer/TelemetryRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_telemetry_chip")
+
+[node name="ScoreLabel" type="Label" parent="StoryModal/Panel/VBoxContainer/BriefingPanel/MarginContainer/VBoxContainer/TelemetryRow/ScoreChip" unique_id=769566791]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.3, 1, 0.6, 0.95)
+theme_override_fonts/font = ExtResource("8_font_inter")
+theme_override_font_sizes/font_size = 11
+text = "GOAL: 600 PTS"
+clip_text = true
+
+[node name="DirectiveCard" type="PanelContainer" parent="StoryModal/Panel/VBoxContainer/BriefingPanel/MarginContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_directive_card")
+
+[node name="Margin" type="MarginContainer" parent="StoryModal/Panel/VBoxContainer/BriefingPanel/MarginContainer/VBoxContainer/DirectiveCard"]
+layout_mode = 2
+
+[node name="DirectiveVBox" type="VBoxContainer" parent="StoryModal/Panel/VBoxContainer/BriefingPanel/MarginContainer/VBoxContainer/DirectiveCard/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="DirectiveHeader" type="Label" parent="StoryModal/Panel/VBoxContainer/BriefingPanel/MarginContainer/VBoxContainer/DirectiveCard/Margin/DirectiveVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.302, 0.831, 0.953, 1)
+theme_override_fonts/font = ExtResource("8_font_inter")
+theme_override_font_sizes/font_size = 11
+text = "PRIMARY MISSION DIRECTIVE"
+
+[node name="ChObjective" type="Label" parent="StoryModal/Panel/VBoxContainer/BriefingPanel/MarginContainer/VBoxContainer/DirectiveCard/Margin/DirectiveVBox" unique_id=294583168]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.92, 0.96, 1, 1)
+theme_override_fonts/font = ExtResource("8_font_inter")
+theme_override_font_sizes/font_size = 14
+text = "Survive the meteor barrage & calibrate thruster vectors"
 autowrap_mode = 3
 
-[node name="ChStatus" type="Label" parent="StoryModal/Panel/VBoxContainer/BriefingPanel/MarginContainer/VBoxContainer" unique_id=2131691755]
+[node name="IntelCard" type="PanelContainer" parent="StoryModal/Panel/VBoxContainer/BriefingPanel/MarginContainer/VBoxContainer"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.3, 1, 0.5, 1)
-theme_override_fonts/font = ExtResource("3_font")
-theme_override_font_sizes/font_size = 12
-text = "STATUS: ACTIVE COMBAT VECTOR // READY FOR FLIGHT"
+theme_override_styles/panel = SubResource("StyleBoxFlat_intel_card")
+
+[node name="Margin" type="MarginContainer" parent="StoryModal/Panel/VBoxContainer/BriefingPanel/MarginContainer/VBoxContainer/IntelCard"]
+layout_mode = 2
+
+[node name="IntelVBox" type="VBoxContainer" parent="StoryModal/Panel/VBoxContainer/BriefingPanel/MarginContainer/VBoxContainer/IntelCard/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="IntelHeader" type="Label" parent="StoryModal/Panel/VBoxContainer/BriefingPanel/MarginContainer/VBoxContainer/IntelCard/Margin/IntelVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.72, 0.1, 1)
+theme_override_fonts/font = ExtResource("8_font_inter")
+theme_override_font_sizes/font_size = 11
+text = "TACTICAL INTEL & RECOMMENDED ARSENAL"
+
+[node name="ChIntel" type="Label" parent="StoryModal/Panel/VBoxContainer/BriefingPanel/MarginContainer/VBoxContainer/IntelCard/Margin/IntelVBox" unique_id=2131691756]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.85, 0.9, 0.95, 0.9)
+theme_override_fonts/font = ExtResource("8_font_inter")
+theme_override_font_sizes/font_size = 13
+text = "Focus on thruster evasion and kinetic deflection. Hostile combat craft offline."
+autowrap_mode = 3
 
 [node name="ResetLabel" type="Label" parent="StoryModal/Panel/VBoxContainer" unique_id=1863347729]
 custom_minimum_size = Vector2(0, 18)
@@ -484,24 +603,24 @@ grow_vertical = 2
 color = Color(0.015, 0.025, 0.05, 0.88)
 
 [node name="Panel" type="PanelContainer" parent="SettingsModal" unique_id=1837992131]
-custom_minimum_size = Vector2(460, 320)
+custom_minimum_size = Vector2(520, 480)
 layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -230.0
-offset_top = -160.0
-offset_right = 230.0
-offset_bottom = 160.0
+offset_left = -260.0
+offset_top = -240.0
+offset_right = 260.0
+offset_bottom = 240.0
 grow_horizontal = 2
 grow_vertical = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_modal")
 
 [node name="VBoxContainer" type="VBoxContainer" parent="SettingsModal/Panel" unique_id=1498679448]
 layout_mode = 2
-theme_override_constants/separation = 20
+theme_override_constants/separation = 14
 
 [node name="Title" type="Label" parent="SettingsModal/Panel/VBoxContainer" unique_id=1827420526]
 layout_mode = 2
@@ -510,6 +629,64 @@ theme_override_fonts/font = ExtResource("3_font")
 theme_override_font_sizes/font_size = 24
 text = "system settings"
 horizontal_alignment = 1
+
+[node name="FontRow" type="VBoxContainer" parent="SettingsModal/Panel/VBoxContainer" unique_id=1102938475]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="FontHeader" type="HBoxContainer" parent="SettingsModal/Panel/VBoxContainer/FontRow"]
+layout_mode = 2
+
+[node name="FontLabel" type="Label" parent="SettingsModal/Panel/VBoxContainer/FontRow/FontHeader"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_fonts/font = ExtResource("4_font_thin")
+theme_override_font_sizes/font_size = 14
+text = "INTERFACE TYPOGRAPHY"
+
+[node name="FontVibeLabel" type="Label" parent="SettingsModal/Panel/VBoxContainer/FontRow/FontHeader" unique_id=987123456]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.3, 0.8, 1, 0.85)
+theme_override_fonts/font = ExtResource("4_font_thin")
+theme_override_font_sizes/font_size = 12
+text = "[ Tactical Aerospace ]"
+
+[node name="FontOptionBtn" type="OptionButton" parent="SettingsModal/Panel/VBoxContainer/FontRow" unique_id=1982736450]
+custom_minimum_size = Vector2(0, 38)
+layout_mode = 2
+
+[node name="FontPreviewPanel" type="PanelContainer" parent="SettingsModal/Panel/VBoxContainer/FontRow"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_briefing")
+
+[node name="FontPreviewLabel" type="Label" parent="SettingsModal/Panel/VBoxContainer/FontRow/FontPreviewPanel" unique_id=876543219]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.85, 0.95, 1, 0.95)
+theme_override_font_sizes/font_size = 13
+text = "COLE VANCE // 100% CONVERGENCE [MACH-20]"
+horizontal_alignment = 1
+
+[node name="ThemeRow" type="HBoxContainer" parent="SettingsModal/Panel/VBoxContainer" unique_id=1627384950]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="ThemeLabel" type="Label" parent="SettingsModal/Panel/VBoxContainer/ThemeRow"]
+custom_minimum_size = Vector2(160, 0)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("4_font_thin")
+theme_override_font_sizes/font_size = 14
+text = "ACCENT THEME"
+
+[node name="ThemeOptionBtn" type="OptionButton" parent="SettingsModal/Panel/VBoxContainer/ThemeRow" unique_id=1472583690]
+layout_mode = 2
+size_flags_horizontal = 3
+custom_minimum_size = Vector2(0, 38)
+
+[node name="ThemeSwatch" type="ColorRect" parent="SettingsModal/Panel/VBoxContainer/ThemeRow" unique_id=1239874561]
+custom_minimum_size = Vector2(34, 34)
+layout_mode = 2
+size_flags_vertical = 4
+color = Color(0, 0.9, 1, 1)
 
 [node name="VolumeRow" type="HBoxContainer" parent="SettingsModal/Panel/VBoxContainer" unique_id=852765115]
 layout_mode = 2
@@ -540,7 +717,7 @@ text = "80%"
 horizontal_alignment = 2
 
 [node name="FullscreenBtn" type="Button" parent="SettingsModal/Panel/VBoxContainer" unique_id=1221797767]
-custom_minimum_size = Vector2(0, 44)
+custom_minimum_size = Vector2(0, 40)
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
@@ -553,7 +730,7 @@ theme_override_styles/pressed = SubResource("StyleBoxFlat_btn_pressed")
 text = "mode: windowed"
 
 [node name="SettingsBackBtn" type="Button" parent="SettingsModal/Panel/VBoxContainer" unique_id=743082089]
-custom_minimum_size = Vector2(0, 44)
+custom_minimum_size = Vector2(0, 40)
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
@@ -766,6 +943,7 @@ bus = &"Master"
 
 [connection signal="pressed" from="MainButtons/StoryBtn" to="." method="_on_story_btn_pressed"]
 [connection signal="pressed" from="MainButtons/PlayBtn" to="." method="_on_play_btn_pressed"]
+[connection signal="pressed" from="MainButtons/HangarBtn" to="." method="_on_hangar_btn_pressed"]
 [connection signal="pressed" from="MainButtons/SettingsBtn" to="." method="_on_settings_btn_pressed"]
 [connection signal="pressed" from="MainButtons/HighScoreBtn" to="." method="_on_highscore_btn_pressed"]
 [connection signal="pressed" from="MainButtons/HowToPlayBtn" to="." method="_on_howtoplay_btn_pressed"]

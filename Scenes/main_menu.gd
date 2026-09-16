@@ -4,6 +4,7 @@ const StoryData = preload("res://Scenes/Story/story_data.gd")
 
 var level_scene: PackedScene = preload("res://Scenes/level.tscn")
 var story_level_scene: PackedScene = preload("res://Scenes/Story/story_level.tscn")
+var hangar_scene: PackedScene = preload("res://Scenes/hangar.tscn")
 
 @onready var main_buttons = $MainButtons
 @onready var story_modal = $StoryModal
@@ -18,11 +19,15 @@ var story_level_scene: PackedScene = preload("res://Scenes/Story/story_level.tsc
 @onready var reset_confirm_label = $HighScoreModal/Panel/VBoxContainer/ResetConfirmLabel
 
 # Story Modal nodes
-@onready var story_ch_title = $StoryModal/Panel/VBoxContainer/BriefingPanel/MarginContainer/VBoxContainer/ChTitle
-@onready var story_ch_epoch = $StoryModal/Panel/VBoxContainer/BriefingPanel/MarginContainer/VBoxContainer/ChEpoch
-@onready var story_ch_obj = $StoryModal/Panel/VBoxContainer/BriefingPanel/MarginContainer/VBoxContainer/ChObjective
-@onready var story_ch_status = $StoryModal/Panel/VBoxContainer/BriefingPanel/MarginContainer/VBoxContainer/ChStatus
+@onready var story_ch_tag = $StoryModal/Panel/VBoxContainer/BriefingPanel/MarginContainer/VBoxContainer/DossierHeader/ChNumberBadge
+@onready var story_ch_title = $StoryModal/Panel/VBoxContainer/BriefingPanel/MarginContainer/VBoxContainer/DossierHeader/ChTitle
+@onready var story_ch_sector = $StoryModal/Panel/VBoxContainer/BriefingPanel/MarginContainer/VBoxContainer/TelemetryRow/SectorChip/SectorLabel
+@onready var story_ch_threat = $StoryModal/Panel/VBoxContainer/BriefingPanel/MarginContainer/VBoxContainer/TelemetryRow/ThreatChip/ThreatLabel
+@onready var story_ch_target = $StoryModal/Panel/VBoxContainer/BriefingPanel/MarginContainer/VBoxContainer/TelemetryRow/ScoreChip/ScoreLabel
+@onready var story_ch_obj = $StoryModal/Panel/VBoxContainer/BriefingPanel/MarginContainer/VBoxContainer/DirectiveCard/Margin/DirectiveVBox/ChObjective
+@onready var story_ch_intel = $StoryModal/Panel/VBoxContainer/BriefingPanel/MarginContainer/VBoxContainer/IntelCard/Margin/IntelVBox/ChIntel
 @onready var story_launch_btn = $StoryModal/Panel/VBoxContainer/ActionRow/LaunchBtn
+@onready var story_reset_btn = $StoryModal/Panel/VBoxContainer/ActionRow/ResetBtn
 @onready var story_reset_label = $StoryModal/Panel/VBoxContainer/ResetLabel
 @onready var ch_buttons = [
 	$StoryModal/Panel/VBoxContainer/ChapterList/Ch1Btn,
@@ -31,6 +36,13 @@ var story_level_scene: PackedScene = preload("res://Scenes/Story/story_level.tsc
 	$StoryModal/Panel/VBoxContainer/ChapterList/Ch4Btn,
 	$StoryModal/Panel/VBoxContainer/ChapterList/Ch5Btn
 ]
+
+# Settings Modal nodes
+@onready var font_option_btn = $SettingsModal/Panel/VBoxContainer/FontRow/FontOptionBtn
+@onready var font_vibe_label = $SettingsModal/Panel/VBoxContainer/FontRow/FontHeader/FontVibeLabel
+@onready var font_preview_label = $SettingsModal/Panel/VBoxContainer/FontRow/FontPreviewPanel/FontPreviewLabel
+@onready var theme_option_btn = $SettingsModal/Panel/VBoxContainer/ThemeRow/ThemeOptionBtn
+@onready var theme_swatch = $SettingsModal/Panel/VBoxContainer/ThemeRow/ThemeSwatch
 
 @onready var hover_sound = $HoverSound
 @onready var click_sound = $ClickSound
@@ -63,6 +75,9 @@ func _ready():
 	
 	# Gentle floating animation for the title ship
 	if has_node("ShipPreview"):
+		var equipped_tex = Global.get_equipped_ship_texture()
+		if ResourceLoader.exists(equipped_tex):
+			$ShipPreview.texture = load(equipped_tex)
 		$ShipPreview.position.x = get_viewport_rect().size.x * 0.5
 		var ship_tween = create_tween().set_loops()
 		ship_tween.tween_property($ShipPreview, "position:y", $ShipPreview.position.y - 12.0, 1.8).set_trans(Tween.TRANS_SINE)
@@ -92,9 +107,16 @@ func _transition_to_scene(scene: PackedScene):
 		await fade.finished
 	get_tree().change_scene_to_packed(scene)
 
+func _process(delta):
+	if reset_confirm_pending:
+		reset_confirm_timer -= delta
+		if reset_confirm_timer <= 0.0:
+			_cancel_reset_confirmation()
+
 # --- Main Buttons ---
 func _on_story_btn_pressed():
 	play_click()
+	_cancel_reset_confirmation()
 	story_reset_label.text = ""
 	selected_chapter = clampi(Global.max_unlocked_chapter, 1, 5)
 	_update_story_ui()
@@ -104,6 +126,10 @@ func _on_play_btn_pressed():
 	play_click()
 	Global.is_story_mode = false
 	_transition_to_scene(level_scene)
+
+func _on_hangar_btn_pressed():
+	play_click()
+	_transition_to_scene(hangar_scene)
 
 func _on_settings_btn_pressed():
 	play_click()
@@ -126,6 +152,7 @@ func _on_quit_btn_pressed():
 # --- Story Modal Functionality ---
 func _select_chapter(idx: int):
 	play_click()
+	_cancel_reset_confirmation()
 	selected_chapter = idx
 	_update_story_ui()
 
@@ -151,7 +178,7 @@ func _update_story_ui():
 		story_ch_status.text = "STATUS: LOCKED // ACHIEVE CONVERGENCE IN PREVIOUS EPOCH"
 		story_ch_status.modulate = Color(1.0, 0.4, 0.4)
 		
-	# Update chapter button visuals
+	# Update chapter button visuals (clean text, no emojis/icons)
 	for i in range(ch_buttons.size()):
 		var btn = ch_buttons[i]
 		var ch_num = i + 1
@@ -175,12 +202,34 @@ func _on_launch_epoch_pressed():
 
 func _on_reset_story_pressed():
 	play_click()
-	Global.reset_story_progress()
-	selected_chapter = 1
-	_update_story_ui()
-	story_reset_label.text = "Story progress reset to Epoch 001."
+	if not reset_confirm_pending:
+		reset_confirm_pending = true
+		reset_confirm_timer = 3.5
+		story_reset_btn.text = "CONFIRM RESET?"
+		story_reset_btn.add_theme_color_override("font_color", Color(1.0, 0.25, 0.25))
+		story_reset_label.text = "Click again within 3 seconds to erase story progress."
+		story_reset_label.modulate = Color(1.0, 0.75, 0.2)
+	else:
+		reset_confirm_pending = false
+		Global.reset_story_progress()
+		selected_chapter = 1
+		_update_story_ui()
+		story_reset_btn.text = "RESET STORY"
+		story_reset_btn.remove_theme_color_override("font_color")
+		story_reset_label.text = "Story progress reset to Chapter 01."
+		story_reset_label.modulate = Color(0.4, 0.95, 0.5)
+
+func _cancel_reset_confirmation():
+	if reset_confirm_pending:
+		reset_confirm_pending = false
+		if story_reset_btn:
+			story_reset_btn.text = "RESET STORY"
+			story_reset_btn.remove_theme_color_override("font_color")
+		if story_reset_label:
+			story_reset_label.text = ""
 
 func _on_story_back_pressed():
+	_cancel_reset_confirmation()
 	_close_modal(story_modal)
 
 func _on_ch1_pressed(): _select_chapter(1)

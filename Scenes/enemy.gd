@@ -84,4 +84,26 @@ func explode():
 	effect.global_position = global_position
 	get_parent().add_child(effect)
 	
+	_spawn_drops()
 	queue_free()
+
+func _spawn_drops():
+	var level = get_tree().current_scene
+	if not level:
+		return
+	var coin_scene = load("res://Scenes/coin.tscn")
+	if not coin_scene:
+		return
+	var roll = randf()
+	if roll < 0.05:
+		var key = coin_scene.instantiate()
+		key.type = key.CollectibleType.KEY
+		key.global_position = global_position
+		level.call_deferred("add_child", key)
+	var count = randi_range(2, 5)
+	for i in range(count):
+		var coin = coin_scene.instantiate()
+		coin.type = coin.CollectibleType.COIN
+		coin.global_position = global_position + Vector2(randf_range(-18.0, 18.0), randf_range(-18.0, 18.0))
+		level.call_deferred("add_child", coin)
+

@@ -38,6 +38,68 @@ func _ready():
 	_ensure_nodes()
 	if boss_container:
 		boss_container.hide()
+	_update_economy_display()
+	if not Global.credits_changed.is_connected(_on_credits_changed):
+		Global.credits_changed.connect(_on_credits_changed)
+	if not Global.keys_changed.is_connected(_on_keys_changed):
+		Global.keys_changed.connect(_on_keys_changed)
+	if not Global.sector_changed.is_connected(_on_sector_changed):
+		Global.sector_changed.connect(_on_sector_changed)
+	_update_sector_display(Global.current_sector_id, Global.get_current_sector_data())
+
+func _on_sector_changed(new_sector_id: String, sector_data: Dictionary):
+	_update_sector_display(new_sector_id, sector_data)
+
+func _update_sector_display(sector_id: String, data: Dictionary):
+	_ensure_nodes()
+	if not sector_title_label:
+		sector_title_label = get_node_or_null("SectorPod/VBox/SectorTitle")
+	if not sector_risk_label:
+		sector_risk_label = get_node_or_null("SectorPod/VBox/SectorRisk")
+		
+	if sector_title_label:
+		sector_title_label.text = "%s // %s" % [data.get("code", "SECTOR"), data.get("name", "")]
+		var col: Color = data.get("theme_color", Color.CYAN)
+		sector_title_label.modulate = col
+	if sector_risk_label:
+		sector_risk_label.text = "%s // %s" % [data.get("risk_level", ""), data.get("reward_level", "")]
+		if sector_id == "void":
+			sector_risk_label.modulate = Color(1.0, 0.4, 0.6)
+		elif sector_id == "corona":
+			sector_risk_label.modulate = Color(1.0, 0.75, 0.3)
+		elif sector_id == "cygnus":
+			sector_risk_label.modulate = Color(0.4, 1.0, 0.9)
+		else:
+			sector_risk_label.modulate = Color(0.8, 0.9, 1.0)
+
+func _update_economy_display():
+	if not credit_label:
+		credit_label = get_node_or_null("EconomyPod/HBox/CreditItem/CreditValue")
+	if not key_label:
+		key_label = get_node_or_null("EconomyPod/HBox/KeyItem/KeyValue")
+	if credit_label:
+		credit_label.text = str(Global.credits)
+	if key_label:
+		key_label.text = str(Global.keys)
+
+func _on_credits_changed(total: int, _delta: int):
+	if not credit_label:
+		credit_label = get_node_or_null("EconomyPod/HBox/CreditItem/CreditValue")
+	if credit_label:
+		credit_label.text = str(total)
+		var t = create_tween()
+		t.tween_property(credit_label, "scale", Vector2(1.25, 1.25), 0.08)
+		t.tween_property(credit_label, "scale", Vector2.ONE, 0.12)
+
+func _on_keys_changed(total: int, _delta: int):
+	if not key_label:
+		key_label = get_node_or_null("EconomyPod/HBox/KeyItem/KeyValue")
+	if key_label:
+		key_label.text = str(total)
+		var t = create_tween()
+		t.tween_property(key_label, "scale", Vector2(1.3, 1.3), 0.1)
+		t.tween_property(key_label, "scale", Vector2.ONE, 0.15)
+
 
 func _init_styles():
 	if health_bar:
@@ -138,8 +200,9 @@ func _set_health(amount: int):
 	if not style_health_fill:
 		_init_styles()
 		
+	var max_hp = Global.get_effective_max_health()
 	var prev_health = current_health
-	current_health = clampi(amount, 0, 3)
+	current_health = clampi(amount, 0, max_hp)
 	
 	if health_bar:
 		var tw = create_tween()

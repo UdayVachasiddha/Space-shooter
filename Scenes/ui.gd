@@ -59,12 +59,162 @@ func _ensure_nodes():
 				health_cells.append(node)
 		powerup_container = get_node_or_null("PowerupContainer")
 
+@onready var credit_label = get_node_or_null("EconomyPod/HBox/CreditItem/CreditValue")
+@onready var key_label = get_node_or_null("EconomyPod/HBox/KeyItem/KeyValue")
+@onready var sector_pod = get_node_or_null("SectorPod")
+@onready var sector_title_label = get_node_or_null("SectorPod/VBox/SectorTitle")
+@onready var sector_risk_label = get_node_or_null("SectorPod/VBox/SectorRisk")
+@onready var warp_banner = get_node_or_null("WarpBanner")
+@onready var warp_header_label = get_node_or_null("WarpBanner/Panel/VBox/HeaderLabel")
+@onready var warp_dest_label = get_node_or_null("WarpBanner/Panel/VBox/DestLabel")
+@onready var warp_detail_label = get_node_or_null("WarpBanner/Panel/VBox/DetailLabel")
+
 func _ready():
 	add_to_group('ui')
 	_init_styles()
 	_ensure_nodes()
 	Global.score = 0
 	_update_score(Global.score)
+	_update_economy_display()
+	if not Global.credits_changed.is_connected(_on_credits_changed):
+		Global.credits_changed.connect(_on_credits_changed)
+	if not Global.keys_changed.is_connected(_on_keys_changed):
+		Global.keys_changed.connect(_on_keys_changed)
+	if not Global.sector_changed.is_connected(_on_sector_changed):
+		Global.sector_changed.connect(_on_sector_changed)
+	_update_sector_display(Global.current_sector_id, Global.get_current_sector_data())
+
+func _on_sector_changed(new_sector_id: String, sector_data: Dictionary):
+	_update_sector_display(new_sector_id, sector_data)
+
+func _update_sector_display(sector_id: String, data: Dictionary):
+	_ensure_nodes()
+	if not sector_title_label:
+		sector_title_label = get_node_or_null("SectorPod/VBox/SectorTitle")
+	if not sector_risk_label:
+		sector_risk_label = get_node_or_null("SectorPod/VBox/SectorRisk")
+		
+	if sector_title_label:
+		sector_title_label.text = "%s // %s" % [data.get("code", "SECTOR"), data.get("name", "")]
+		var col: Color = data.get("theme_color", Color.CYAN)
+		sector_title_label.modulate = col
+	if sector_risk_label:
+		sector_risk_label.text = "%s // %s" % [data.get("risk_level", ""), data.get("reward_level", "")]
+		if sector_id == "void":
+			sector_risk_label.modulate = Color(1.0, 0.4, 0.6)
+		elif sector_id == "corona":
+			sector_risk_label.modulate = Color(1.0, 0.75, 0.3)
+		elif sector_id == "cygnus":
+			sector_risk_label.modulate = Color(0.4, 1.0, 0.9)
+		else:
+			sector_risk_label.modulate = Color(0.8, 0.9, 1.0)
+
+func show_warp_announcement(dest_sector_id: String):
+	_ensure_nodes()
+	if not warp_banner:
+		warp_banner = get_node_or_null("WarpBanner")
+	if not warp_banner:
+		return
+	if not warp_header_label:
+		warp_header_label = get_node_or_null("WarpBanner/Panel/VBox/HeaderLabel")
+	if not warp_dest_label:
+		warp_dest_label = get_node_or_null("WarpBanner/Panel/VBox/DestLabel")
+	if not warp_detail_label:
+		warp_detail_label = get_node_or_null("WarpBanner/Panel/VBox/DetailLabel")
+		
+	var data = SectorData.get_sector(dest_sector_id)
+	var theme_col: Color = data.get("theme_color", Color.CYAN)
+	if warp_header_label:
+		warp_header_label.modulate = theme_col
+	if warp_dest_label:
+		warp_dest_label.text = "WARP TO: %s // %s" % [data.get("code", "SECTOR"), data.get("name", "")]
+	if warp_detail_label:
+		warp_detail_label.text = "%s  |  %s\n%s" % [
+			data.get("risk_level", ""),
+			data.get("reward_level", ""),
+			data.get("modifier_desc", "")
+		]
+	warp_banner.visible = true
+	warp_banner.modulate.a = 0.0
+	warp_banner.position.y = -60.0
+	
+	var t = create_tween()
+	t.tween_property(warp_banner, "position:y", 75.0, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	t.parallel().tween_property(warp_banner, "modulate:a", 1.0, 0.25)
+	t.tween_interval(2.2)
+	t.tween_property(warp_banner, "position:y", -60.0, 0.35).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	t.parallel().tween_property(warp_banner, "modulate:a", 0.0, 0.3)
+	t.tween_callback(func():
+		warp_banner.visible = false
+	)
+
+func show_wormhole_detected_alert(dest_sector_id: String):
+	_ensure_nodes()
+	if not warp_banner:
+		warp_banner = get_node_or_null("WarpBanner")
+	if not warp_banner:
+		return
+	if not warp_header_label:
+		warp_header_label = get_node_or_null("WarpBanner/Panel/VBox/HeaderLabel")
+	if not warp_dest_label:
+		warp_dest_label = get_node_or_null("WarpBanner/Panel/VBox/DestLabel")
+	if not warp_detail_label:
+		warp_detail_label = get_node_or_null("WarpBanner/Panel/VBox/DetailLabel")
+		
+	var data = SectorData.get_sector(dest_sector_id)
+	var theme_col: Color = data.get("theme_color", Color.CYAN)
+	if warp_header_label:
+		warp_header_label.text = "⚠️ ANOMALOUS WORMHOLE DETECTED INBOUND ⚠️"
+		warp_header_label.modulate = Color(1.0, 0.85, 0.2)
+	if warp_dest_label:
+		warp_dest_label.text = "GATEWAY: %s // %s" % [data.get("code", "SECTOR"), data.get("name", "")]
+		warp_dest_label.modulate = theme_col
+	if warp_detail_label:
+		warp_detail_label.text = "FLY INTO VORTEX TO WARP  |  STEER CLEAR TO REMAIN IN SECTOR"
+		warp_detail_label.modulate = Color(0.9, 0.95, 1.0)
+		
+	warp_banner.visible = true
+	warp_banner.modulate.a = 0.0
+	warp_banner.position.y = -60.0
+	
+	var t = create_tween()
+	t.tween_property(warp_banner, "position:y", 75.0, 0.35).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	t.parallel().tween_property(warp_banner, "modulate:a", 1.0, 0.25)
+	t.tween_interval(3.2)
+	t.tween_property(warp_banner, "position:y", -60.0, 0.35).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	t.parallel().tween_property(warp_banner, "modulate:a", 0.0, 0.3)
+	t.tween_callback(func():
+		warp_banner.visible = false
+	)
+
+func _update_economy_display():
+	if not credit_label:
+		credit_label = get_node_or_null("EconomyPod/HBox/CreditItem/CreditValue")
+	if not key_label:
+		key_label = get_node_or_null("EconomyPod/HBox/KeyItem/KeyValue")
+	if credit_label:
+		credit_label.text = str(Global.credits)
+	if key_label:
+		key_label.text = str(Global.keys)
+
+func _on_credits_changed(total: int, _delta: int):
+	if not credit_label:
+		credit_label = get_node_or_null("EconomyPod/HBox/CreditItem/CreditValue")
+	if credit_label:
+		credit_label.text = str(total)
+		var t = create_tween()
+		t.tween_property(credit_label, "scale", Vector2(1.25, 1.25), 0.08)
+		t.tween_property(credit_label, "scale", Vector2.ONE, 0.12)
+
+func _on_keys_changed(total: int, _delta: int):
+	if not key_label:
+		key_label = get_node_or_null("EconomyPod/HBox/KeyItem/KeyValue")
+	if key_label:
+		key_label.text = str(total)
+		var t = create_tween()
+		t.tween_property(key_label, "scale", Vector2(1.3, 1.3), 0.1)
+		t.tween_property(key_label, "scale", Vector2.ONE, 0.15)
+
 
 func _process(delta):
 	mystery_time += delta
@@ -88,9 +238,29 @@ func _set_health(amount: int):
 	if not style_cell_full:
 		_init_styles()
 		
+	var max_hp = Global.get_effective_max_health()
 	var prev_health = current_health
-	current_health = clampi(amount, 0, 3)
+	current_health = clampi(amount, 0, max_hp)
 	
+	# Dynamically ensure the container has max_hp cells
+	var container = get_node_or_null("PilotStatusPod/VBoxContainer/HealthContainer")
+	if container:
+		health_cells.clear()
+		for child in container.get_children():
+			if child is Panel:
+				health_cells.append(child)
+		
+		while health_cells.size() < max_hp:
+			var new_cell = Panel.new()
+			new_cell.custom_minimum_size = Vector2(0, 8)
+			new_cell.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			container.add_child(new_cell)
+			health_cells.append(new_cell)
+			
+		for i in range(health_cells.size()):
+			health_cells[i].visible = (i < max_hp)
+
+	var pct = int(round(float(current_health) / float(max_hp) * 100.0)) if max_hp > 0 else 0
 	if status_value_label:
 		match current_health:
 			3:
@@ -106,28 +276,27 @@ func _set_health(amount: int):
 				status_value_label.text = "0% [OFFLINE]"
 				status_value_label.modulate = Color(0.6, 0.2, 0.2)
 				
-	for i in range(health_cells.size()):
+	for i in range(mini(max_hp, health_cells.size())):
 		var cell = health_cells[i]
-		if not cell:
+		if not cell or not cell.visible:
 			continue
 		if i < current_health:
-			match current_health:
-				3:
-					cell.add_theme_stylebox_override("panel", style_cell_full)
-				2:
-					cell.add_theme_stylebox_override("panel", style_cell_caution)
-				1:
-					cell.add_theme_stylebox_override("panel", style_cell_critical)
+			if current_health == 1:
+				cell.add_theme_stylebox_override("panel", style_cell_critical)
+			elif pct <= 50:
+				cell.add_theme_stylebox_override("panel", style_cell_caution)
+			else:
+				cell.add_theme_stylebox_override("panel", style_cell_full)
 		else:
 			cell.add_theme_stylebox_override("panel", style_cell_empty)
 			
 	if current_health < prev_health:
 		for i in range(mini(current_health, health_cells.size())):
 			var cell = health_cells[i]
-			if cell:
+			if cell and cell.visible:
 				cell.modulate = Color(3.5, 3.5, 3.5, 1.0)
-				var tw = create_tween()
-				tw.tween_property(cell, "modulate", Color(1.0, 1.0, 1.0, 1.0), 0.18)
+				var t = create_tween()
+				t.tween_property(cell, "modulate", Color.WHITE, 0.25)
 		if pilot_status_pod:
 			var orig_pos = pilot_status_pod.position
 			var tw_shake = create_tween()
