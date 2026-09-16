@@ -8,6 +8,50 @@
 > 3. Also update `MEMORY.md` if the state of completed/pending tasks or active files has changed.
 > 4. **Never** omit updating this file after completing a code change.
 
+## [2026-09-16] - Pillar 2: Starfighter Hangar Showroom, Per-Ship Hardware Upgrades & Skin Swapping
+- **Files**:
+  - `Global/Global.gd`
+  - `Scenes/hangar.tscn` [NEW]
+  - `Scenes/hangar.gd` [NEW]
+  - `Scenes/main_menu.tscn`
+  - `Scenes/main_menu.gd`
+  - `Scenes/player.gd`
+  - `Scenes/coin.gd`
+  - `Scenes/level.gd`
+  - `Scenes/Story/story_level.gd`
+  - `Scenes/ui.gd`
+  - `Scenes/Story/story_hud.gd`
+  - `to do.md`
+  - `MEMORY.md`
+  - `CHANGES.md`
+- **Features & Enhancements**:
+  - **4 Unique Playable Starfighter Specifications (`Global.gd`)**:
+    - `vanguard` (Vanguard Mk-I): Balanced fighter (3 HP, 500 spd, 0.25s fire delay, 175px magnet). Free starter.
+    - `phantom` (Phantom Striker): Agile interceptor (2 HP, 620 spd, 0.18s fire delay, 190px magnet). Cost: 1,200 Credits.
+    - `titan` (Titan Dreadnought): Heavy battlecruiser (4 HP, 420 spd, 0.32s fire delay, 220px magnet). Cost: 2,500 Credits.
+    - `sovereign` (Sovereign Interceptor): Alien matrix craft (3 HP, 540 spd, 0.22s fire delay, 250px magnet). Cost: 4,000 Credits + 5 Keys.
+  - **Independent Per-Ship Subsystem Hardware Progression**:
+    - Each starfighter maintains its own isolated upgrade levels across 4 subsystems: `hull`, `cannons`, `thrusters`, and `magnet`.
+    - Upgrading Hull or Cannons on Vanguard does not alter stats on Phantom or Titan.
+    - 5 Tiers per subsystem: Tier 1 (Default), Tier 2 (150 Credits), Tier 3 (350 Credits), Tier 4 (750 Credits), Tier 5 (1,500 Credits - MAX).
+    - Calculated effective stat formulas: Speed (+35 px/s per tier), Fire rate (-8% cycle delay per tier down to 0.08s), Hull (+1 HP per 2 tiers), Magnet (+45 px radius per tier).
+  - **Fleet Paint Scheme Customization (Skin Swapping)**:
+    - 4 distinct paint schemes per vessel (Red, Blue, Green, Orange / Yellow).
+    - Instant live showroom swapping with border glow feedback and persistent profile saving in `user://save_data.cfg`.
+  - **Tactical Aerospace Hangar Showroom (`Scenes/hangar.tscn`, `Scenes/hangar.gd`)**:
+    - High-tech showroom featuring 2D floating turntable ship preview with smooth sine-wave hover animation.
+    - Top bar displaying live credits and keys balances with scale-bounce feedback.
+    - Left panel vessel card: `< PREV` / `NEXT >` carousel, ship class badge, lore description, interactive skin swatches, 4 real-time stat progress bars, and Commission/Deploy action button.
+    - Right panel modular retrofit matrix: 4 dedicated subsystem cards with 5-pip visual gauges (`[■][■][■][□][□]`), real-time delta previews (`Current ➔ Next`), and audio-reactive purchase buttons.
+  - **Main Menu Integration (`Scenes/main_menu.tscn`, `Scenes/main_menu.gd`)**:
+    - Added dedicated `STARFIGHTER HANGAR` button directly below `ENDLESS SIMULATION` with warm amber/gold military styling (`#F3B24D`).
+    - Main menu title screen preview dynamically loads and displays player's currently customized ship and skin.
+  - **In-Flight Gameplay Synchronization**:
+    - `Scenes/player.gd` dynamically applies equipped ship texture, speed, and fire rate in `_ready()`.
+    - `Scenes/coin.gd` dynamically initializes `magnet_radius` from `Global.get_effective_magnet_radius()`.
+    - `Scenes/level.gd` and `Scenes/Story/story_level.gd` scale player health with `Global.get_effective_max_health()`.
+    - `Scenes/ui.gd` and `Scenes/Story/story_hud.gd` dynamically spawn and adjust armor cells for 2 to 6 HP ships.
+
 ## [2026-09-16] - Pillar 1: In-Game Economy (Star Credits) & Subway Surfers-Style Quantum Key Revive System
 - **Files**:
   - `Global/Global.gd`

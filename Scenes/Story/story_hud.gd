@@ -228,49 +228,65 @@ func _set_health(amount: int):
 	if not style_cell_full:
 		_init_styles()
 		
+	var max_hp = Global.get_effective_max_health()
 	var prev_health = current_health
-	current_health = clampi(amount, 0, 3)
+	current_health = clampi(amount, 0, max_hp)
 	
-	# Update status value text & color
-	if status_value_label:
-		match current_health:
-			3:
-				status_value_label.text = "100% [OPTIMAL]"
-				status_value_label.modulate = Color(0.1, 1.0, 0.75)
-			2:
-				status_value_label.text = "66% [CAUTION]"
-				status_value_label.modulate = Color(1.0, 0.75, 0.15)
-			1:
-				status_value_label.text = "33% [CRITICAL]"
-				status_value_label.modulate = Color(1.0, 0.2, 0.25)
-			_:
-				status_value_label.text = "0% [OFFLINE]"
-				status_value_label.modulate = Color(0.6, 0.2, 0.2)
+	if health_container:
+		health_cells.clear()
+		for child in health_container.get_children():
+			if child is Panel:
+				health_cells.append(child)
 				
-	# Apply styles to armor energy cells
-	for i in range(health_cells.size()):
+		while health_cells.size() < max_hp:
+			var new_cell = Panel.new()
+			new_cell.custom_minimum_size = Vector2(0, 8)
+			new_cell.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			health_container.add_child(new_cell)
+			health_cells.append(new_cell)
+			
+		for i in range(health_cells.size()):
+			health_cells[i].visible = (i < max_hp)
+
+	var pct = int(round(float(current_health) / float(max_hp) * 100.0)) if max_hp > 0 else 0
+	if status_value_label:
+		if current_health <= 0:
+			status_value_label.text = "0% [OFFLINE]"
+			status_value_label.modulate = Color(0.6, 0.2, 0.2)
+		elif current_health == 1:
+			status_value_label.text = "%d%% [CRITICAL]" % pct
+			status_value_label.modulate = Color(1.0, 0.2, 0.25)
+		elif pct <= 50:
+			status_value_label.text = "%d%% [CAUTION]" % pct
+			status_value_label.modulate = Color(1.0, 0.75, 0.15)
+		elif pct < 100:
+			status_value_label.text = "%d%% [OPERATIONAL]" % pct
+			status_value_label.modulate = Color(0.3, 0.85, 1.0)
+		else:
+			status_value_label.text = "100% [OPTIMAL]"
+			status_value_label.modulate = Color(0.1, 1.0, 0.75)
+				
+	for i in range(mini(max_hp, health_cells.size())):
 		var cell = health_cells[i]
-		if not cell:
+		if not cell or not cell.visible:
 			continue
 		if i < current_health:
-			match current_health:
-				3:
-					cell.add_theme_stylebox_override("panel", style_cell_full)
-				2:
-					cell.add_theme_stylebox_override("panel", style_cell_caution)
-				1:
-					cell.add_theme_stylebox_override("panel", style_cell_critical)
+			if current_health == 1:
+				cell.add_theme_stylebox_override("panel", style_cell_critical)
+			elif pct <= 50:
+				cell.add_theme_stylebox_override("panel", style_cell_caution)
+			else:
+				cell.add_theme_stylebox_override("panel", style_cell_full)
 		else:
 			cell.add_theme_stylebox_override("panel", style_cell_empty)
 			
-	# Damage impact feedback: white flash and pod shake
 	if current_health < prev_health:
 		for i in range(mini(current_health, health_cells.size())):
 			var cell = health_cells[i]
-			if cell:
+			if cell and cell.visible:
 				cell.modulate = Color(3.5, 3.5, 3.5, 1.0)
 				var tw = create_tween()
-				tw.tween_property(cell, "modulate", Color(1.0, 1.0, 1.0, 1.0), 0.18)
+				tw.tween_property(cell, "modulate", Color.WHITE, 0.18)
 		if pilot_status_pod:
 			var orig_pos = pilot_status_pod.position
 			var tw_shake = create_tween()

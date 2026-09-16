@@ -21,6 +21,14 @@ signal bomb_used
 # Called when the node enters the scene tree for the first time.
 func _ready():
 	add_to_group("player")
+	# Apply equipped vessel texture, effective speed, and fire rate
+	var tex_path = Global.get_equipped_ship_texture()
+	if has_node("PlayerImage") and ResourceLoader.exists(tex_path):
+		$PlayerImage.texture = load(tex_path)
+	speed = int(Global.get_effective_speed())
+	default_fire_rate = Global.get_effective_fire_rate()
+	if has_node("LaserTimer"):
+		$LaserTimer.wait_time = default_fire_rate
 
 func set_control_enabled(enabled: bool) -> void:
 	can_control = enabled

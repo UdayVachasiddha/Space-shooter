@@ -4,6 +4,7 @@ const StoryData = preload("res://Scenes/Story/story_data.gd")
 
 var level_scene: PackedScene = preload("res://Scenes/level.tscn")
 var story_level_scene: PackedScene = preload("res://Scenes/Story/story_level.tscn")
+var hangar_scene: PackedScene = preload("res://Scenes/hangar.tscn")
 
 @onready var main_buttons = $MainButtons
 @onready var story_modal = $StoryModal
@@ -88,8 +89,11 @@ func _ready():
 	)
 	Global.font_changed.connect(func(font, font_id): _on_global_font_changed(font, font_id))
 	
-	# Gentle floating animation for the title ship
+	# Gentle floating animation for the title ship (using player's active customized vessel)
 	if has_node("ShipPreview"):
+		var equipped_tex = Global.get_equipped_ship_texture()
+		if ResourceLoader.exists(equipped_tex):
+			$ShipPreview.texture = load(equipped_tex)
 		$ShipPreview.position.x = get_viewport_rect().size.x * 0.5
 		var ship_tween = create_tween().set_loops()
 		ship_tween.tween_property($ShipPreview, "position:y", $ShipPreview.position.y - 12.0, 1.8).set_trans(Tween.TRANS_SINE)
@@ -131,6 +135,10 @@ func _on_play_btn_pressed():
 	play_click()
 	Global.is_story_mode = false
 	_transition_to_scene(level_scene)
+
+func _on_hangar_btn_pressed():
+	play_click()
+	_transition_to_scene(hangar_scene)
 
 func _on_settings_btn_pressed():
 	play_click()
@@ -525,6 +533,60 @@ func _update_button_theme_styles():
 	endless_pressed.content_margin_top = 10
 	endless_pressed.content_margin_bottom = 10
 
+	# --- Starfighter Hangar Button (#F3B24D with warm amber glow) ---
+	var hangar_color = Color("f3b24d")
+	var hangar_normal = StyleBoxFlat.new()
+	hangar_normal.bg_color = Color(0.12, 0.09, 0.04, 0.90)
+	hangar_normal.border_width_left = 1
+	hangar_normal.border_width_top = 1
+	hangar_normal.border_width_right = 1
+	hangar_normal.border_width_bottom = 1
+	hangar_normal.border_color = hangar_color
+	hangar_normal.corner_radius_top_left = 6
+	hangar_normal.corner_radius_top_right = 6
+	hangar_normal.corner_radius_bottom_right = 6
+	hangar_normal.corner_radius_bottom_left = 6
+	hangar_normal.content_margin_left = 20
+	hangar_normal.content_margin_right = 20
+	hangar_normal.content_margin_top = 10
+	hangar_normal.content_margin_bottom = 10
+	hangar_normal.shadow_color = Color(hangar_color.r, hangar_color.g, hangar_color.b, 0.28)
+	hangar_normal.shadow_size = 5
+
+	var hangar_hover = StyleBoxFlat.new()
+	hangar_hover.bg_color = Color(0.2, 0.14, 0.05, 0.96)
+	hangar_hover.border_width_left = 2
+	hangar_hover.border_width_top = 2
+	hangar_hover.border_width_right = 2
+	hangar_hover.border_width_bottom = 2
+	hangar_hover.border_color = hangar_color
+	hangar_hover.corner_radius_top_left = 6
+	hangar_hover.corner_radius_top_right = 6
+	hangar_hover.corner_radius_bottom_right = 6
+	hangar_hover.corner_radius_bottom_left = 6
+	hangar_hover.content_margin_left = 20
+	hangar_hover.content_margin_right = 20
+	hangar_hover.content_margin_top = 10
+	hangar_hover.content_margin_bottom = 10
+	hangar_hover.shadow_color = Color(hangar_color.r, hangar_color.g, hangar_color.b, 0.5)
+	hangar_hover.shadow_size = 9
+
+	var hangar_pressed = StyleBoxFlat.new()
+	hangar_pressed.bg_color = Color(0.1, 0.07, 0.02, 0.98)
+	hangar_pressed.border_width_left = 2
+	hangar_pressed.border_width_top = 2
+	hangar_pressed.border_width_right = 2
+	hangar_pressed.border_width_bottom = 2
+	hangar_pressed.border_color = Color.WHITE
+	hangar_pressed.corner_radius_top_left = 6
+	hangar_pressed.corner_radius_top_right = 6
+	hangar_pressed.corner_radius_bottom_right = 6
+	hangar_pressed.corner_radius_bottom_left = 6
+	hangar_pressed.content_margin_left = 20
+	hangar_pressed.content_margin_right = 20
+	hangar_pressed.content_margin_top = 10
+	hangar_pressed.content_margin_bottom = 10
+
 	# --- Exit Game Button (#FF2E40 red border glow on hover/focus) ---
 	var quit_color = Color("ff2e40")
 	var quit_hover = StyleBoxFlat.new()
@@ -580,6 +642,14 @@ func _update_button_theme_styles():
 					btn.add_theme_color_override("font_color", Color(0.92, 1.0, 0.94, 1.0))
 					btn.add_theme_color_override("font_hover_color", Color.WHITE)
 					btn.add_theme_color_override("font_pressed_color", endless_color)
+				elif btn.name == "HangarBtn":
+					btn.add_theme_stylebox_override("normal", hangar_normal)
+					btn.add_theme_stylebox_override("hover", hangar_hover)
+					btn.add_theme_stylebox_override("pressed", hangar_pressed)
+					btn.add_theme_stylebox_override("focus", hangar_hover)
+					btn.add_theme_color_override("font_color", Color(1.0, 0.94, 0.85, 1.0))
+					btn.add_theme_color_override("font_hover_color", Color.WHITE)
+					btn.add_theme_color_override("font_pressed_color", hangar_color)
 				elif btn.name == "QuitBtn":
 					btn.add_theme_stylebox_override("normal", normal_style)
 					btn.add_theme_stylebox_override("hover", quit_hover)

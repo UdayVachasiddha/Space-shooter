@@ -24,6 +24,7 @@ var powerup_scenes: Array[PackedScene] = [
 var chapter_index: int = 1
 var chapter_data: Dictionary = {}
 var health: int = 3
+var max_health: int = 3
 var convergence_pct: float = 0.0
 var target_score: int = 300
 var current_chapter_score: int = 0
@@ -66,6 +67,8 @@ func _ready():
 	is_broadcasting_queue = false
 	
 	hud.setup_chapter(chapter_index, chapter_data.title, chapter_data.epoch)
+	max_health = Global.get_effective_max_health()
+	health = max_health
 	hud._set_health(health)
 	
 	if music:
@@ -335,7 +338,7 @@ func _trigger_revive_prompt():
 	active_revive_modal.show_revive_prompt()
 
 func _on_player_revived():
-	health = 3
+	health = max_health
 	hud._set_health(health)
 	if has_node("PostProcessingOverlay"):
 		$PostProcessingOverlay.set_critical_hull(false)
@@ -447,7 +450,7 @@ func _on_powerup_timer_timeout():
 	powerup.position = Vector2(rng.randi_range(50, width - 50), -25)
 
 func _on_player_health_collected():
-	if health < 3:
+	if health < max_health:
 		health += 1
 		hud._set_health(health)
 		if health > 1 and has_node("PostProcessingOverlay"):

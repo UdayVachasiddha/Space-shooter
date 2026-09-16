@@ -228,25 +228,53 @@
 
 ---
 
+### 34. Pillar Two: Hangar & Starfighter Arsenal
+- [x] **4 Playable Starfighter Classes (`Global.gd`)**:
+  - `vanguard` (Vanguard Mk-I): Balanced fighter (3 HP, 500 spd, 0.25s fire delay, 175px magnet). Free starter.
+  - `phantom` (Phantom Striker): Agile interceptor (2 HP, 620 spd, 0.18s fire delay, 190px magnet). Cost: 1,200 Credits.
+  - `titan` (Titan Dreadnought): Heavy battlecruiser (4 HP, 420 spd, 0.32s fire delay, 220px magnet). Cost: 2,500 Credits.
+  - `sovereign` (Sovereign Interceptor): Alien reverse-engineered craft (3 HP, 540 spd, 0.22s fire delay, 250px magnet). Cost: 4,000 Credits + 5 Keys.
+- [x] **Independent Per-Starfighter Modular Subsystem Upgrades**:
+  - Upgrading Hull, Cannons, Thrusters, or Magnet is strictly isolated per ship (upgrading Vanguard does not alter Phantom).
+  - 5 Tiers per subsystem: Tier 1 (Base), Tier 2 (150 Credits), Tier 3 (350 Credits), Tier 4 (750 Credits), Tier 5 (1,500 Credits - MAX).
+  - Stat formulas: Speed (+35 px/s per tier), Fire rate (-8% cycle delay per tier down to 0.08s), Hull (+1 HP per 2 tiers), Magnet (+45 px radius per tier).
+- [x] **Fleet Paint Scheme Customization (Skin Swapping)**:
+  - 4 high-res paint schemes per ship (Red, Blue, Green, Orange / Yellow).
+  - Instant live showroom swapping with border glow feedback and persistent profile saving.
+- [x] **Interactive Hangar Showroom (`Scenes/hangar.tscn`, `Scenes/hangar.gd`)**:
+  - Full-screen high-tech aerospace showroom with floating sine-wave ship turntable.
+  - Top bar with live credits and keys balance counters.
+  - Left panel vessel card: `< PREV` / `NEXT >` carousel, class description, lore box, 4 real-time stat progress bars, and Commission/Deploy action button.
+  - Right panel modular retrofit matrix: 4 dedicated subsystem cards with 5-pip visual gauges (`[■][■][■][□][□]`), real-time delta previews (`Current ➔ Next`), and audio-reactive purchase buttons.
+- [x] **Main Menu Integration (`Scenes/main_menu.tscn`, `Scenes/main_menu.gd`)**:
+  - Added dedicated `STARFIGHTER HANGAR` button directly below `ENDLESS SIMULATION` with warm amber/gold military styling (`#F3B24D`).
+  - Title screen ship preview dynamically loads and displays player's currently customized ship and skin.
+- [x] **Full In-Flight Gameplay Integration**:
+  - `Scenes/player.gd` dynamically applies equipped ship texture, speed, and fire rate.
+  - `Scenes/coin.gd` dynamically pulls using effective magnet radius.
+  - `Scenes/level.gd` and `Scenes/Story/story_level.gd` scale player health with `Global.get_effective_max_health()`.
+  - `Scenes/ui.gd` and `Scenes/Story/story_hud.gd` dynamically spawn and adjust armor cells for 2 to 6 HP ships.
+
+---
+
 ## 📂 Currently Active / Working Files
 
 | File | Purpose |
 | :--- | :--- |
-| [Scenes/world_environment.tscn](file:///c:/Godot/Space%20shooter/Scenes/world_environment.tscn) | 2D HDR WorldEnvironment with calibrated Screen-blend bloom/glow |
-| [Scenes/post_processing_overlay.tscn](file:///c:/Godot/Space%20shooter/Scenes/post_processing_overlay.tscn) | Fullscreen CRT vignette, hit flash, critical hull, and EMP shockwave overlay |
-| [Scenes/post_processing.gdshader](file:///c:/Godot/Space%20shooter/Scenes/post_processing.gdshader) | Screen-space shader for vignette, scanlines, 1-HP pulse, and EMP refraction |
-| [Scenes/pause_menu.tscn](file:///c:/Godot/Space%20shooter/Scenes/pause_menu.tscn) | In-game pause modal with resume, restart, volume, and menu controls |
-| [Scenes/laser_hit_effect.tscn](file:///c:/Godot/Space%20shooter/Scenes/laser_hit_effect.tscn) | High-speed directional spark burst for projectile impacts |
-| [Scenes/player.tscn](file:///c:/Godot/Space%20shooter/Scenes/player.tscn) | Player ship with rotating dual-ring shield, break particles, and slipstreams |
-| [Scenes/level.tscn](file:///c:/Godot/Space%20shooter/Scenes/level.tscn) | Endless Mode level with normal music pitch, environment, and pause menu |
-| [Scenes/Story/story_level.tscn](file:///c:/Godot/Space%20shooter/Scenes/Story/story_level.tscn) | Story level with environment, post-processing, and pause menu |
-| [Scenes/control.tscn](file:///c:/Godot/Space%20shooter/Scenes/control.tscn) | Polished Game Over screen with animated space background and post-processing |
-| [Scenes/main_menu.tscn](file:///c:/Godot/Space%20shooter/Scenes/main_menu.tscn) | Main Menu with 2D HDR bloom and CRT vignette |
-| [README.pdf](file:///c:/Godot/Space%20shooter/README.pdf) | Publication-grade 4-page illustrated pilot manual and mission dossier |
-| [README.txt](file:///c:/Godot/Space%20shooter/README.txt) | Plain text ASCII-formatted player guide for standard text editors |
-| [README.md](file:///c:/Godot/Space%20shooter/README.md) | GitHub markdown player guide and source documentation |
-| [CHANGES.md](file:///c:/Godot/Space%20shooter/CHANGES.md) | Complete changelog of all project edits |
-| [MEMORY.md](file:///c:/Godot/Space%20shooter/MEMORY.md) | Active development roadmap and task status |
+| [Scenes/hangar.tscn](file:///d:/Ansh/Git_Repos/SpaceShooter/Space-shooter/Scenes/hangar.tscn) | Starfighter Hangar showroom & per-ship modular upgrade matrix scene |
+| [Scenes/hangar.gd](file:///d:/Ansh/Git_Repos/SpaceShooter/Space-shooter/Scenes/hangar.gd) | Hangar logic, carousel navigation, skin swapping, and subsystem purchases |
+| [Global/Global.gd](file:///d:/Ansh/Git_Repos/SpaceShooter/Space-shooter/Global/Global.gd) | Central state, economy, per-ship upgrade levels, skin persistence, and effective stat calculations |
+| [Scenes/main_menu.tscn](file:///d:/Ansh/Git_Repos/SpaceShooter/Space-shooter/Scenes/main_menu.tscn) | Main Menu featuring STARFIGHTER HANGAR entry and dynamic equipped ship preview |
+| [Scenes/main_menu.gd](file:///d:/Ansh/Git_Repos/SpaceShooter/Space-shooter/Scenes/main_menu.gd) | Menu button controllers, amber hangar button styling, and hangar scene transition |
+| [Scenes/player.gd](file:///d:/Ansh/Git_Repos/SpaceShooter/Space-shooter/Scenes/player.gd) | In-flight starfighter loading dynamic ship texture, speed, and fire rate |
+| [Scenes/coin.gd](file:///d:/Ansh/Git_Repos/SpaceShooter/Space-shooter/Scenes/coin.gd) | Star Credit collectible with dynamic magnetic pull radius |
+| [Scenes/level.gd](file:///d:/Ansh/Git_Repos/SpaceShooter/Space-shooter/Scenes/level.gd) | Endless Mode level integrating effective ship max health and revives |
+| [Scenes/Story/story_level.gd](file:///d:/Ansh/Git_Repos/SpaceShooter/Space-shooter/Scenes/Story/story_level.gd) | Story Mode level integrating effective ship max health and revives |
+| [Scenes/ui.gd](file:///d:/Ansh/Git_Repos/SpaceShooter/Space-shooter/Scenes/ui.gd) | Arcade HUD dynamically scaling health cells and percentages |
+| [Scenes/Story/story_hud.gd](file:///d:/Ansh/Git_Repos/SpaceShooter/Space-shooter/Scenes/Story/story_hud.gd) | Story HUD dynamically scaling health cells and percentages |
+| [to do.md](file:///d:/Ansh/Git_Repos/SpaceShooter/Space-shooter/to%20do.md) | Master roadmap and backlog tracking all 5 expansion pillars |
+| [MEMORY.md](file:///d:/Ansh/Git_Repos/SpaceShooter/Space-shooter/MEMORY.md) | Active development roadmap and milestone log |
+| [CHANGES.md](file:///d:/Ansh/Git_Repos/SpaceShooter/Space-shooter/CHANGES.md) | Complete changelog of all project edits |
 
 ---
 

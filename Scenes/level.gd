@@ -18,6 +18,7 @@ var revive_modal_scene: PackedScene = preload("res://Scenes/revive_modal.tscn")
 var active_revive_modal: Node = null
 
 var health: int = 3
+var max_health: int = 3
 var combo_count: int = 0
 var combo_timer: float = 0.0
 const COMBO_TIMEOUT: float = 1.6
@@ -25,6 +26,8 @@ const COMBO_TIMEOUT: float = 1.6
 func _ready():
 	Engine.time_scale = 1.0
 	Global.reset_run_economy()
+	max_health = Global.get_effective_max_health()
+	health = max_health
 	get_tree().call_group('ui', '_set_health', health)
 	if not $Music.finished.is_connected($Music.play):
 		$Music.finished.connect($Music.play)
@@ -125,7 +128,7 @@ func _trigger_revive_prompt():
 	active_revive_modal.show_revive_prompt()
 
 func _on_player_revived():
-	health = 3
+	health = max_health
 	get_tree().call_group('ui', '_set_health', health)
 	if has_node("PostProcessingOverlay"):
 		$PostProcessingOverlay.set_critical_hull(false)
@@ -188,7 +191,7 @@ func _on_powerup_timer_timeout():
 	powerup.position = Vector2(random_x, -25)
 	
 func _on_player_health_collected():
-	if health < 3:
+	if health < max_health:
 		health += 1
 		get_tree().call_group('ui', '_set_health', health)
 		if health > 1 and has_node("PostProcessingOverlay"):

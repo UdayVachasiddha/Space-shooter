@@ -43,51 +43,51 @@ This living backlog tracks all game expansion pillars, feature concepts, and arc
 
 ---
 
-## 🟡 Pillar 2: Hangar & Starfighter Arsenal (Ship Purchase & Subsystem Upgrades)
-*Status: Ready for Implementation*
+## ✅ Pillar 2: Hangar & Starfighter Arsenal (Ship Purchase & Subsystem Upgrades)
+*Status: Completed & Verified on 2026-09-16*
 
 ### 1. Starfighter Hangar Roster (4 Unique Playable Ships):
-- **Vanguard Mk-I** (`playerShip1_red` - Default Starfighter):
+- **Vanguard Mk-I** (`playerShip1_*.png` - Default Starfighter):
   - *Profile*: Balanced standard chassis.
   - *Base Stats*: 3 HP, 500 Speed, 0.25s Fire Rate, 175px Magnet Radius.
+  - *Skins*: Red, Blue, Green, Orange.
   - *Cost*: Unlocked by default (Free).
-- **Phantom Striker** (`playerShip2_blue` - Agile Interceptor):
+- **Phantom Striker** (`playerShip2_*.png` - Agile Interceptor):
   - *Profile*: High-speed glass cannon with rapid dual forward blasters.
   - *Base Stats*: 2 HP, 620 Speed (+24%), 0.18s Fire Rate (+28%), 190px Magnet Radius.
-  - *Special*: Built-in thruster slipstream dash.
+  - *Skins*: Blue, Red, Green, Orange.
   - *Cost*: 1,200 Star Credits.
-- **Titan Dreadnought** (`playerShip3_red` - Heavy Battlecruiser):
+- **Titan Dreadnought** (`playerShip3_*.png` - Heavy Battlecruiser):
   - *Profile*: Heavy armored warship built for kinetic brawling.
   - *Base Stats*: 4 HP (+33%), 420 Speed (-16%), 0.32s Fire Rate, 220px Magnet Radius.
-  - *Special*: Built-in Kinetic Deflector (absorbs 1 extra meteor impact before losing hull).
+  - *Skins*: Red, Blue, Green, Orange.
   - *Cost*: 2,500 Star Credits.
-- **Sovereign Interceptor** (`ufoBlue` - Alien Matrix Starfighter):
-  - *Profile*: Experimental reverse-engineered Sovereign craft.
+- **Sovereign Interceptor** (`ufo*.png` - Alien Matrix Starfighter):
+  - *Profile*: Experimental reverse-engineered Sovereign craft with wide collection aura.
   - *Base Stats*: 3 HP, 540 Speed, 0.22s Fire Rate, 250px Magnet Radius.
-  - *Special*: Passive shield regeneration every 45 seconds during flight.
+  - *Skins*: Blue, Red, Green, Yellow.
   - *Cost*: 4,000 Star Credits + 5 Quantum Keys.
 
-### 2. Modular Subsystem Upgrades (4 Subsystems, 5 Tiers Each):
-Each ship can upgrade its modular hardware using Star Credits:
-- **Hull Armor Plating** (Tiers 1–5):
-  - Increases total damage tolerance / bonus shield durability.
-  - *Cost*: 150 / 300 / 600 / 1200 / 2500 Credits.
-- **Overclocked Cannons** (Tiers 1–5):
-  - Increases base rate of fire and projectile velocity.
-  - *Cost*: 150 / 300 / 600 / 1200 / 2500 Credits.
-- **Ion Thrusters** (Tiers 1–5):
-  - Increases horizontal and vertical flight speed and bank agility.
-  - *Cost*: 120 / 250 / 500 / 1000 / 2000 Credits.
-- **Magneto-Collector** (Tiers 1–5):
-  - Expands magnetic vacuum suction radius from 175px up to 350px.
-  - *Cost*: 100 / 200 / 400 / 800 / 1600 Credits.
+### 2. Independent Per-Ship Subsystem Hardware Upgrades:
+Each starfighter retains its **own isolated hardware progression** (upgrading Hull or Cannons on Vanguard does not boost Phantom):
+- **Hull Armor Plating** (`hull`): Boosts maximum ship HP (with dynamically scaling HUD health bars and cells).
+- **Overclocked Cannons** (`cannons`): Reduces weapon cycle delay (-8% per tier down to 0.08s).
+- **Ion Thrusters** (`thrusters`): Increases impulse flight velocity (+35 px/s per tier).
+- **Magneto-Collector** (`magnet`): Expands magnetic vacuum suction radius (+45 px per tier).
+- **Tier Escalation Costs**:
+  - Tier 1: Installed by default.
+  - Tier 2: 150 Star Credits.
+  - Tier 3: 350 Star Credits.
+  - Tier 4: 750 Star Credits.
+  - Tier 5 (MAX): 1,500 Star Credits.
 
-### 3. Interactive Hangar UI (`Scenes/hangar.tscn`):
-- Accessible directly from Main Menu (`HANGAR / ARMORY`).
-- **Interactive Ship Turntable**: Large preview of selected starfighter with dynamic engine plume particles and banking tilt.
-- **Stat Comparison Radar / Bars**: Clear visualization of Speed, Armor, Fire Rate, and Magnet Radius.
-- **Buy & Equip Buttons**: Instant purchase validation, sound effects, and equipped ship indicator.
-- **Upgrade Grid Cards**: 4 cards showing current tier pips (`[■][■][■][□][□]`), next tier stat gains, and price buttons.
+### 3. Interactive Hangar Showroom (`Scenes/hangar.tscn`, `Scenes/hangar.gd`):
+- **Main Menu Integration**: Dedicated `STARFIGHTER HANGAR` button with amber/gold styling (`#F3B24D`) positioned directly below `ENDLESS SIMULATION`.
+- **Interactive Turntable Showroom**: Smooth floating sine-wave preview of active starfighter with class badges, lore descriptions, and dynamic statistics progress bars.
+- **Instant Skin Swapping**: Interactive color swatches for each starfighter with immediate preview updates and persistent storage.
+- **Modular Upgrade Matrix**: 4 dedicated upgrade cards with real-time stat delta previews (`Current ➔ Next`), 5-pip visual gauges, and sound-effect-backed purchasing.
+- **Fleet Persistence**: Auto-saves and loads `[Hangar]` data in `user://save_data.cfg`.
+- **Dynamic In-Flight & Menu Integration**: Main menu title ship, in-flight player ship, and coin magnets dynamically synchronize with equipped ship and hardware tier stats.
 
 ---
 

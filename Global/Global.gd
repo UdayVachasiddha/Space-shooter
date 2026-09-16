@@ -445,3 +445,144 @@ func load_economy():
 	else:
 		credits = 500
 		keys = 3
+
+# --- Hangar & Starfighter Arsenal Engine ---
+func unlock_ship(ship_id: String) -> bool:
+	if not SHIPS.has(ship_id):
+		return false
+	if unlocked_ships.has(ship_id):
+		return true
+	var spec = SHIPS[ship_id]
+	var credit_cost = spec.get("cost_credits", 0)
+	var key_cost = spec.get("cost_keys", 0)
+	
+	if credits >= credit_cost and keys >= key_cost:
+		spend_credits(credit_cost)
+		spend_keys(key_cost)
+		unlocked_ships.append(ship_id)
+		if not ship_upgrades.has(ship_id):
+			ship_upgrades[ship_id] = {"hull": 1, "cannons": 1, "thrusters": 1, "magnet": 1}
+		save_hangar()
+		return true
+	return false
+
+func equip_ship(ship_id: String) -> bool:
+	if not SHIPS.has(ship_id):
+		return false
+	if not unlocked_ships.has(ship_id):
+		return false
+	equipped_ship = ship_id
+	save_hangar()
+	ship_equipped.emit(ship_id)
+	return true
+
+func set_ship_skin(ship_id: String, skin_id: String):
+	if not SHIPS.has(ship_id):
+		return
+	var spec = SHIPS[ship_id]
+	if spec.skins.has(skin_id):
+		equipped_skins[ship_id] = skin_id
+		save_hangar()
+		ship_skin_changed.emit(ship_id, skin_id)
+
+func get_ship_skin(ship_id: String) -> String:
+	return equipped_skins.get(ship_id, "red")
+
+func get_ship_texture(ship_id: String) -> String:
+	if not SHIPS.has(ship_id):
+		return "res://Graphics/PNG/playerShip1_red.png"
+	var spec = SHIPS[ship_id]
+	var skin_id = get_ship_skin(ship_id)
+	return spec.skins.get(skin_id, spec.skins.values()[0])
+
+func get_equipped_ship_texture() -> String:
+	return get_ship_texture(equipped_ship)
+
+func get_ship_subsystem_level(ship_id: String, subsystem: String) -> int:
+	if not ship_upgrades.has(ship_id):
+		ship_upgrades[ship_id] = {"hull": 1, "cannons": 1, "thrusters": 1, "magnet": 1}
+	return ship_upgrades[ship_id].get(subsystem, 1)
+
+func get_subsystem_cost(current_level: int) -> int:
+	if current_level >= 5:
+		return -1
+	return SUBSYSTEM_COSTS[current_level]
+
+func upgrade_ship_subsystem(ship_id: String, subsystem: String) -> bool:
+	if not SHIPS.has(ship_id):
+		return false
+	var cur_lvl = get_ship_subsystem_level(ship_id, subsystem)
+	if cur_lvl >= 5:
+		return false
+	var cost = get_subsystem_cost(cur_lvl)
+	if cost <= 0 or spend_credits(cost):
+		ship_upgrades[ship_id][subsystem] = cur_lvl + 1
+		save_hangar()
+		ship_subsystem_upgraded.emit(ship_id, subsystem, cur_lvl + 1)
+		return true
+	return false
+
+func get_effective_speed(ship_id: String = "") -> float:
+	var sid = ship_id if ship_id != "" else equipped_ship
+	var base_spd = SHIPS.get(sid, SHIPS["vanguard"]).base_speed
+	var lvl = get_ship_subsystem_level(sid, "thrusters")
+	return base_spd + ((lvl - 1) * 35.0)
+
+func get_effective_fire_rate(ship_id: String = "") -> float:
+	var sid = ship_id if ship_id != "" else equipped_ship
+	var base_fr = SHIPS.get(sid, SHIPS["vanguard"]).base_fire_rate
+	var lvl = get_ship_subsystem_level(sid, "cannons")
+	return maxf(base_fr * (1.0 - ((lvl - 1) * 0.08)), 0.08)
+
+func get_effective_max_health(ship_id: String = "") -> int:
+	var sid = ship_id if ship_id != "" else equipped_ship
+	var base_hp = SHIPS.get(sid, SHIPS["vanguard"]).base_health
+	var lvl = get_ship_subsystem_level(sid, "hull")
+	var bonus_hp = int((lvl - 1) / 2)
+	return base_hp + bonus_hp
+
+func get_effective_magnet_radius(ship_id: String = "") -> float:
+	var sid = ship_id if ship_id != "" else equipped_ship
+	var base_mag = SHIPS.get(sid, SHIPS["vanguard"]).base_magnet
+	var lvl = get_ship_subsystem_level(sid, "magnet")
+	return base_mag + ((lvl - 1) * 45.0)
+
+func save_hangar():
+	config.set_value("Hangar", "equipped_ship", equipped_ship)
+	config.set_value("Hangar", "unlocked_ships", unlocked_ships)
+	config.set_value("Hangar", "equipped_skins", equipped_skins)
+	config.set_value("Hangar", "ship_upgrades", ship_upgrades)
+	config.save(SAVE_PATH)
+
+func load_hangar():
+	var err = config.load(SAVE_PATH)
+	if err == OK:
+		equipped_ship = config.get_value("Hangar", "equipped_ship", "vanguard")
+		unlocked_ships = config.get_value("Hangar", "unlocked_ships", ["vanguard"])
+		equipped_skins = config.get_value("Hangar", "equipped_skins", {
+			"vanguard": "red",
+			"phantom": "blue",
+			"titan": "red",
+			"sovereign": "blue"
+		})
+		ship_upgrades = config.get_value("Hangar", "ship_upgrades", {
+			"vanguard": {"hull": 1, "cannons": 1, "thrusters": 1, "magnet": 1},
+			"phantom": {"hull": 1, "cannons": 1, "thrusters": 1, "magnet": 1},
+			"titan": {"hull": 1, "cannons": 1, "thrusters": 1, "magnet": 1},
+			"sovereign": {"hull": 1, "cannons": 1, "thrusters": 1, "magnet": 1}
+		})
+	else:
+		equipped_ship = "vanguard"
+		unlocked_ships = ["vanguard"]
+		equipped_skins = {
+			"vanguard": "red",
+			"phantom": "blue",
+			"titan": "red",
+			"sovereign": "blue"
+		}
+		ship_upgrades = {
+			"vanguard": {"hull": 1, "cannons": 1, "thrusters": 1, "magnet": 1},
+			"phantom": {"hull": 1, "cannons": 1, "thrusters": 1, "magnet": 1},
+			"titan": {"hull": 1, "cannons": 1, "thrusters": 1, "magnet": 1},
+			"sovereign": {"hull": 1, "cannons": 1, "thrusters": 1, "magnet": 1}
+		}

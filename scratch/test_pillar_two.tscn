@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://btestp2sceneuid"]
+
+[ext_resource type="Script" path="res://scratch/test_pillar_two.gd" id="1_test_script"]
+
+[node name="TestPillarTwo" type="Node"]
+script = ExtResource("1_test_script")

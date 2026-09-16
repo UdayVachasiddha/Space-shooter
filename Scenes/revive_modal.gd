@@ -26,6 +26,8 @@ func _ready():
 	decline_btn.pressed.connect(_on_decline_pressed)
 
 func show_revive_prompt():
+	if is_active:
+		return
 	is_active = true
 	time_left = MAX_TIME
 	heartbeat_timer = 0.0

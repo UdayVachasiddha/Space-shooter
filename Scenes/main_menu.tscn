@@ -201,7 +201,7 @@ scale_amount_max = 3.5
 color = Color(0.8, 0.85, 1, 0.7)
 
 [node name="ShipPreview" type="Sprite2D" parent="." unique_id=479072843]
-position = Vector2(640, 215)
+position = Vector2(640, 192)
 scale = Vector2(1.15, 1.15)
 texture = ExtResource("5_ship_tex")
 
@@ -211,9 +211,9 @@ anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5
 offset_left = -400.0
-offset_top = 45.0
+offset_top = 35.0
 offset_right = 400.0
-offset_bottom = 155.0
+offset_bottom = 145.0
 grow_horizontal = 2
 theme_override_constants/separation = 8
 
@@ -244,63 +244,72 @@ anchor_top = 1.0
 anchor_right = 0.5
 anchor_bottom = 1.0
 offset_left = -170.0
-offset_top = -480.0
+offset_top = -460.0
 offset_right = 170.0
-offset_bottom = -30.0
+offset_bottom = -20.0
 grow_horizontal = 2
 grow_vertical = 0
-theme_override_constants/separation = 12
+theme_override_constants/separation = 10
 
 [node name="StoryBtn" type="Button" parent="MainButtons" unique_id=538962491]
-custom_minimum_size = Vector2(340, 48)
+custom_minimum_size = Vector2(340, 44)
 layout_mode = 2
 theme_override_fonts/font = ExtResource("3_font")
-theme_override_font_sizes/font_size = 17
+theme_override_font_sizes/font_size = 16
 theme_override_styles/normal = SubResource("StyleBoxFlat_story_normal")
 theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
 text = "STORY CAMPAIGN"
 
 [node name="PlayBtn" type="Button" parent="MainButtons" unique_id=1215961955]
-custom_minimum_size = Vector2(340, 48)
+custom_minimum_size = Vector2(340, 44)
 layout_mode = 2
 theme_override_fonts/font = ExtResource("3_font")
-theme_override_font_sizes/font_size = 17
+theme_override_font_sizes/font_size = 16
 theme_override_styles/normal = SubResource("StyleBoxFlat_play_normal")
 theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
 text = "ENDLESS SIMULATION"
 
-[node name="SettingsBtn" type="Button" parent="MainButtons" unique_id=213619895]
-custom_minimum_size = Vector2(340, 48)
+[node name="HangarBtn" type="Button" parent="MainButtons" unique_id=987123456]
+custom_minimum_size = Vector2(340, 44)
 layout_mode = 2
 theme_override_fonts/font = ExtResource("3_font")
-theme_override_font_sizes/font_size = 17
+theme_override_font_sizes/font_size = 16
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+text = "STARFIGHTER HANGAR"
+
+[node name="SettingsBtn" type="Button" parent="MainButtons" unique_id=213619895]
+custom_minimum_size = Vector2(340, 44)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("3_font")
+theme_override_font_sizes/font_size = 16
 theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
 theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
 text = "SYSTEM SETTINGS"
 
 [node name="HighScoreBtn" type="Button" parent="MainButtons" unique_id=135745033]
-custom_minimum_size = Vector2(340, 48)
+custom_minimum_size = Vector2(340, 44)
 layout_mode = 2
 theme_override_fonts/font = ExtResource("3_font")
-theme_override_font_sizes/font_size = 17
+theme_override_font_sizes/font_size = 16
 theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
 theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
 text = "RECORD ARCHIVES"
 
 [node name="HowToPlayBtn" type="Button" parent="MainButtons" unique_id=687593005]
-custom_minimum_size = Vector2(340, 48)
+custom_minimum_size = Vector2(340, 44)
 layout_mode = 2
 theme_override_fonts/font = ExtResource("3_font")
-theme_override_font_sizes/font_size = 17
+theme_override_font_sizes/font_size = 16
 theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
 theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
 text = "MISSION INTEL"
 
 [node name="QuitBtn" type="Button" parent="MainButtons" unique_id=361961368]
-custom_minimum_size = Vector2(340, 48)
+custom_minimum_size = Vector2(340, 44)
 layout_mode = 2
 theme_override_fonts/font = ExtResource("3_font")
-theme_override_font_sizes/font_size = 17
+theme_override_font_sizes/font_size = 16
 theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
 theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
 text = "EXIT GAME"
@@ -897,6 +906,7 @@ bus = &"Master"
 
 [connection signal="pressed" from="MainButtons/StoryBtn" to="." method="_on_story_btn_pressed"]
 [connection signal="pressed" from="MainButtons/PlayBtn" to="." method="_on_play_btn_pressed"]
+[connection signal="pressed" from="MainButtons/HangarBtn" to="." method="_on_hangar_btn_pressed"]
 [connection signal="pressed" from="MainButtons/SettingsBtn" to="." method="_on_settings_btn_pressed"]
 [connection signal="pressed" from="MainButtons/HighScoreBtn" to="." method="_on_highscore_btn_pressed"]
 [connection signal="pressed" from="MainButtons/HowToPlayBtn" to="." method="_on_howtoplay_btn_pressed"]
