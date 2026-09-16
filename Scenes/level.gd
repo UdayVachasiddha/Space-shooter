@@ -14,6 +14,8 @@ var powerup_scenes: Array[PackedScene] = [
 	]
 var explosion_scene: PackedScene = preload("res://Scenes/explosion.tscn")
 var player_death_scene: PackedScene = preload("res://Scenes/player_death_effect.tscn")
+var revive_modal_scene: PackedScene = preload("res://Scenes/revive_modal.tscn")
+var active_revive_modal: Node = null
 
 var health: int = 3
 var combo_count: int = 0
@@ -22,6 +24,7 @@ const COMBO_TIMEOUT: float = 1.6
 
 func _ready():
 	Engine.time_scale = 1.0
+	Global.reset_run_economy()
 	get_tree().call_group('ui', '_set_health', health)
 	if not $Music.finished.is_connected($Music.play):
 		$Music.finished.connect($Music.play)
@@ -80,6 +83,9 @@ func hit_stop(duration: float = 0.05):
 	Engine.time_scale = 1.0
 
 func _on_meteor_collision():
+	if $Player.is_invulnerable:
+		return
+		
 	# Check if the player has the shield active
 	if $Player.has_shield:
 		# Break the shield, but don't touch the health!
@@ -99,25 +105,66 @@ func _on_meteor_collision():
 				$PostProcessingOverlay.set_critical_hull(true)
 		
 		if health <= 0:
-			Engine.time_scale = 1.0
-			if has_node("PostProcessingOverlay"):
-				$PostProcessingOverlay.set_critical_hull(false)
-			if $Player.has_method("set_control_enabled"):
-				$Player.set_control_enabled(false)
-			$Player.set_physics_process(false)
-			$Player.hide()
-			
-			var death_effect = player_death_scene.instantiate()
-			death_effect.global_position = $Player.global_position
-			add_child(death_effect)
-			death_effect.play_death()
-			death_effect.death_finished.connect(func():
-				get_tree().change_scene_to_file.call_deferred("res://Scenes/control.tscn")
-			, CONNECT_ONE_SHOT)
+			if Global.can_revive():
+				_trigger_revive_prompt()
+				return
+			_execute_player_death()
 			return
 		
 		hit_stop(0.06)
 		$Player.play_collision_sound()
+
+func _trigger_revive_prompt():
+	if $Player.has_method("set_control_enabled"):
+		$Player.set_control_enabled(false)
+	if not active_revive_modal:
+		active_revive_modal = revive_modal_scene.instantiate()
+		add_child(active_revive_modal)
+		active_revive_modal.revive_confirmed.connect(_on_player_revived)
+		active_revive_modal.revive_declined.connect(_execute_player_death)
+	active_revive_modal.show_revive_prompt()
+
+func _on_player_revived():
+	health = 3
+	get_tree().call_group('ui', '_set_health', health)
+	if has_node("PostProcessingOverlay"):
+		$PostProcessingOverlay.set_critical_hull(false)
+		$PostProcessingOverlay.trigger_hit_flash(0.8, 0.3)
+	_trigger_emp_screen_clear()
+	$Player.grant_revive_shield(3.5)
+
+func _trigger_emp_screen_clear():
+	trigger_camera_shake(0.85)
+	var boom = AudioStreamPlayer.new()
+	boom.stream = preload("res://Audio/sfx_shieldDown.ogg")
+	boom.pitch_scale = 0.65
+	boom.volume_db = 4.0
+	add_child(boom)
+	boom.play()
+	boom.finished.connect(boom.queue_free)
+	
+	for m in $Meteors.get_children():
+		if m.has_method("explode"):
+			m.explode()
+		else:
+			m.queue_free()
+
+func _execute_player_death():
+	Engine.time_scale = 1.0
+	if has_node("PostProcessingOverlay"):
+		$PostProcessingOverlay.set_critical_hull(false)
+	if $Player.has_method("set_control_enabled"):
+		$Player.set_control_enabled(false)
+	$Player.set_physics_process(false)
+	$Player.hide()
+	
+	var death_effect = player_death_scene.instantiate()
+	death_effect.global_position = $Player.global_position
+	add_child(death_effect)
+	death_effect.play_death()
+	death_effect.death_finished.connect(func():
+		get_tree().change_scene_to_file.call_deferred("res://Scenes/control.tscn")
+	, CONNECT_ONE_SHOT)
 
 func _on_player_laser(pos, custom_color = Color(1, 1, 1), dir = Vector2.UP):
 	var laser = laser_scene.instantiate()

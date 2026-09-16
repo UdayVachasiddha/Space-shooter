@@ -8,6 +8,7 @@ var rapid_fire_rate = 0.1
 var has_rapid_fire = false
 var has_spread_fire = false
 var can_control: bool = true
+var is_invulnerable: bool = false
 
 var sfx_shield_up: AudioStream = preload("res://Audio/sfx_shieldUp.ogg")
 var sfx_powerup: AudioStream = preload("res://Audio/sfx_twoTone.ogg")
@@ -228,3 +229,21 @@ func _on_rapid_fire_timer_timeout():
 
 func _on_spread_timer_timeout():
 	has_spread_fire = false
+
+func grant_revive_shield(duration: float = 3.5):
+	is_invulnerable = true
+	activate_shield()
+	show()
+	set_physics_process(true)
+	set_control_enabled(true)
+	
+	# Shimmer blink effect during invulnerability
+	if has_node("PlayerImage"):
+		var blink_tween = create_tween().set_loops(int(duration * 4))
+		blink_tween.tween_property($PlayerImage, "modulate:a", 0.35, 0.12)
+		blink_tween.tween_property($PlayerImage, "modulate:a", 1.0, 0.12)
+	
+	await get_tree().create_timer(duration).timeout
+	is_invulnerable = false
+	if has_node("PlayerImage"):
+		$PlayerImage.modulate.a = 1.0

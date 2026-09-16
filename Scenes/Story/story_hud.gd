@@ -39,6 +39,9 @@ var critical_pulse_timer: float = 0.0
 var is_flatline: bool = false
 var current_health: int = 3
 
+@onready var credit_label = get_node_or_null("EconomyPod/HBox/CreditItem/CreditValue")
+@onready var key_label = get_node_or_null("EconomyPod/HBox/KeyItem/KeyValue")
+
 var style_cell_full: StyleBoxFlat
 var style_cell_caution: StyleBoxFlat
 var style_cell_critical: StyleBoxFlat
@@ -50,6 +53,40 @@ func _ready():
 	_ensure_nodes()
 	if boss_container:
 		boss_container.hide()
+	_update_economy_display()
+	if not Global.credits_changed.is_connected(_on_credits_changed):
+		Global.credits_changed.connect(_on_credits_changed)
+	if not Global.keys_changed.is_connected(_on_keys_changed):
+		Global.keys_changed.connect(_on_keys_changed)
+
+func _update_economy_display():
+	if not credit_label:
+		credit_label = get_node_or_null("EconomyPod/HBox/CreditItem/CreditValue")
+	if not key_label:
+		key_label = get_node_or_null("EconomyPod/HBox/KeyItem/KeyValue")
+	if credit_label:
+		credit_label.text = str(Global.credits)
+	if key_label:
+		key_label.text = str(Global.keys)
+
+func _on_credits_changed(total: int, _delta: int):
+	if not credit_label:
+		credit_label = get_node_or_null("EconomyPod/HBox/CreditItem/CreditValue")
+	if credit_label:
+		credit_label.text = str(total)
+		var t = create_tween()
+		t.tween_property(credit_label, "scale", Vector2(1.25, 1.25), 0.08)
+		t.tween_property(credit_label, "scale", Vector2.ONE, 0.12)
+
+func _on_keys_changed(total: int, _delta: int):
+	if not key_label:
+		key_label = get_node_or_null("EconomyPod/HBox/KeyItem/KeyValue")
+	if key_label:
+		key_label.text = str(total)
+		var t = create_tween()
+		t.tween_property(key_label, "scale", Vector2(1.3, 1.3), 0.1)
+		t.tween_property(key_label, "scale", Vector2.ONE, 0.15)
+
 
 func _init_styles():
 	style_cell_full = StyleBoxFlat.new()

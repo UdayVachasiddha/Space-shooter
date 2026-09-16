@@ -73,5 +73,34 @@ func explode():
 	# Camera shake punch on each meteor explosion
 	get_tree().call_group("camera", "add_trauma", 0.18)
 	
+	# Drop Star Credits and rare Quantum Keys
+	_spawn_drops()
+	
 	await get_tree().create_timer(0.5).timeout
 	queue_free()
+
+func _spawn_drops():
+	var level = get_tree().current_scene
+	if not level:
+		return
+		
+	var coin_scene = load("res://Scenes/coin.tscn")
+	if not coin_scene:
+		return
+		
+	var roll = randf()
+	# 2% chance for rare Quantum Key
+	if roll < 0.02:
+		var key = coin_scene.instantiate()
+		key.type = key.CollectibleType.KEY
+		key.global_position = global_position
+		level.call_deferred("add_child", key)
+		
+	# 65% chance for 1 to 3 Star Credits
+	if roll < 0.65:
+		var count = randi_range(1, 3)
+		for i in range(count):
+			var coin = coin_scene.instantiate()
+			coin.type = coin.CollectibleType.COIN
+			coin.global_position = global_position + Vector2(randf_range(-16.0, 16.0), randf_range(-16.0, 16.0))
+			level.call_deferred("add_child", coin)

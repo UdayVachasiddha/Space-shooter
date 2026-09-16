@@ -217,6 +217,15 @@
 - [x] **Kenney Future Font Deprecation**: Removed Kenney Future from the font options to eliminate the 'V' rendering as 'U' letterform distortion. Added fallback to `agency` in `Global.load_settings()`.
 - [x] **Story Data Enrichment**: Added `sector`, `threat`, and `intel` metadata across all chapters in `story_data.gd`.
 
+### 33. Pillar 1: In-Game Economy & Subway Surfers-Style Quantum Key Revive System
+- [x] **In-Game Economy Engine (`Global.gd`)**: Dual currency system with Star Credits and Quantum Keys. Save persistence in `user://save_data.cfg` under `[Economy]`. Starter Veteran gift of 500 Credits + 3 Quantum Keys.
+- [x] **Collectible Coins & Proximity Magnet (`Scenes/coin.tscn`, `Scenes/coin.gd`)**: Physics pop on drop, downward drift, and vacuum-smooth magnetic attraction toward the player when within 175px. Sparkle burst and high-tech chime (`sfx_zap.ogg`).
+- [x] **Meteor & Enemy Drops (`Scenes/meteor.gd`, `Scenes/enemy.gd`)**: Meteors drop 1–3 Star Credits (65%) and rare Quantum Keys (2%). Enemy craft drop 2–5 Credits and Keys (5%).
+- [x] **Subway Surfers-Style Emergency Revive (`Scenes/revive_modal.tscn`, `Scenes/revive_modal.gd`)**: Fatal damage intercepts death with bullet-time slow motion (`time_scale = 0.15`), 5-second countdown, pitched heartbeat audio, and key cost escalation (1 -> 2 -> 4 keys, max 3 revives). Reviving triggers an EMP screen-clear shockwave (`sfx_shieldDown.ogg` bass boom), full hull restore, and 3.5s rotating invulnerability shield.
+- [x] **HUD Integration (`Scenes/ui.tscn`, `Scenes/Story/story_hud.tscn`)**: Top-right `EconomyPod` with real-time Star Credit and Quantum Key counters, featuring dynamic scale-bounce animation on pickup.
+- [x] **Post-Run Debrief Earnings Summary (`Scenes/control.tscn`, `Scenes/control.gd`)**: Game Over screen tallies credits salvaged during the flight and shows updated total bank reserves.
+
+
 ---
 
 ## 📂 Currently Active / Working Files

@@ -10,6 +10,8 @@ var explosion_scene: PackedScene = preload("res://Scenes/explosion.tscn")
 var boss_scene: PackedScene = preload("res://Scenes/Story/boss_mothership.tscn")
 var ch1_cutscene_scene: PackedScene = preload("res://Scenes/Story/ch1_cutscene.tscn")
 var player_death_scene: PackedScene = preload("res://Scenes/player_death_effect.tscn")
+var revive_modal_scene: PackedScene = preload("res://Scenes/revive_modal.tscn")
+var active_revive_modal: Node = null
 
 var powerup_scenes: Array[PackedScene] = [
 	preload("res://Scenes/powerup.tscn"),
@@ -53,6 +55,7 @@ const COMBO_TIMEOUT: float = 1.6
 
 func _ready():
 	Engine.time_scale = 1.0
+	Global.reset_run_economy()
 	Global.is_story_mode = true
 	chapter_index = clampi(Global.current_story_chapter, 1, 5)
 	chapter_data = StoryData.CHAPTERS.get(chapter_index, StoryData.CHAPTERS[1])
@@ -287,6 +290,9 @@ func hit_stop(duration: float = 0.05):
 	Engine.time_scale = 1.0
 
 func _on_meteor_collision():
+	if player.is_invulnerable:
+		return
+		
 	if player.has_shield:
 		player.break_shield()
 		trigger_camera_shake(0.35)
@@ -309,11 +315,52 @@ func _on_meteor_collision():
 			glitch_overlay.flash_glitch(0.8, 0.3)
 			
 		if health <= 0:
+			if Global.can_revive():
+				_trigger_revive_prompt()
+				return
 			_handle_model_failure()
 			return
 			
 		hit_stop(0.06)
 		player.play_collision_sound()
+
+func _trigger_revive_prompt():
+	if player and player.has_method("set_control_enabled"):
+		player.set_control_enabled(false)
+	if not active_revive_modal:
+		active_revive_modal = revive_modal_scene.instantiate()
+		add_child(active_revive_modal)
+		active_revive_modal.revive_confirmed.connect(_on_player_revived)
+		active_revive_modal.revive_declined.connect(_handle_model_failure)
+	active_revive_modal.show_revive_prompt()
+
+func _on_player_revived():
+	health = 3
+	hud._set_health(health)
+	if has_node("PostProcessingOverlay"):
+		$PostProcessingOverlay.set_critical_hull(false)
+		$PostProcessingOverlay.trigger_hit_flash(0.8, 0.3)
+	_trigger_emp_screen_clear()
+	player.grant_revive_shield(3.5)
+
+func _trigger_emp_screen_clear():
+	trigger_camera_shake(0.85)
+	var boom = AudioStreamPlayer.new()
+	boom.stream = preload("res://Audio/sfx_shieldDown.ogg")
+	boom.pitch_scale = 0.65
+	boom.volume_db = 4.0
+	add_child(boom)
+	boom.play()
+	boom.finished.connect(boom.queue_free)
+	
+	for m in $Meteors.get_children():
+		if m.has_method("explode"):
+			m.explode()
+		else:
+			m.queue_free()
+	for enemy in get_tree().get_nodes_in_group("enemies"):
+		if enemy.has_method("explode"):
+			enemy.explode()
 
 func _handle_model_failure():
 	if has_node("PostProcessingOverlay"):

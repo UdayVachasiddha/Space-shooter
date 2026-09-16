@@ -116,10 +116,119 @@ var max_unlocked_chapter: int = 1
 var story_completed: bool = false
 var is_story_mode: bool = false
 
+# --- Economy & Subway Surfers Revive System ---
+var credits: int = 500
+var keys: int = 3
+var run_credits_collected: int = 0
+var run_revives_used: int = 0
+const MAX_RUN_REVIVES: int = 3
+
+signal credits_changed(total_credits: int, delta_amount: int)
+signal keys_changed(total_keys: int, delta_amount: int)
+
+# --- Hangar & Starfighter Arsenal System ---
+const SHIPS: Dictionary = {
+	"vanguard": {
+		"id": "vanguard",
+		"name": "VANGUARD MK-I",
+		"class": "BALANCED STARFIGHTER",
+		"cost_credits": 0,
+		"cost_keys": 0,
+		"base_health": 3,
+		"base_speed": 500.0,
+		"base_fire_rate": 0.25,
+		"base_magnet": 175.0,
+		"ability": "Balanced thrusters and calibrated energy deflectors.",
+		"skins": {
+			"red": "res://Graphics/PNG/playerShip1_red.png",
+			"blue": "res://Graphics/PNG/playerShip1_blue.png",
+			"green": "res://Graphics/PNG/playerShip1_green.png",
+			"orange": "res://Graphics/PNG/playerShip1_orange.png"
+		}
+	},
+	"phantom": {
+		"id": "phantom",
+		"name": "PHANTOM STRIKER",
+		"class": "AGILE INTERCEPTOR",
+		"cost_credits": 1200,
+		"cost_keys": 0,
+		"base_health": 2,
+		"base_speed": 620.0,
+		"base_fire_rate": 0.18,
+		"base_magnet": 190.0,
+		"ability": "+24% Velocity & Rapid Twin Blasters. Fragile hull.",
+		"skins": {
+			"blue": "res://Graphics/PNG/playerShip2_blue.png",
+			"red": "res://Graphics/PNG/playerShip2_red.png",
+			"green": "res://Graphics/PNG/playerShip2_green.png",
+			"orange": "res://Graphics/PNG/playerShip2_orange.png"
+		}
+	},
+	"titan": {
+		"id": "titan",
+		"name": "TITAN DREADNOUGHT",
+		"class": "HEAVY BATTLECRUISER",
+		"cost_credits": 2500,
+		"cost_keys": 0,
+		"base_health": 4,
+		"base_speed": 420.0,
+		"base_fire_rate": 0.32,
+		"base_magnet": 220.0,
+		"ability": "+33% Hull Integrity & Heavy Plating Deflection.",
+		"skins": {
+			"red": "res://Graphics/PNG/playerShip3_red.png",
+			"blue": "res://Graphics/PNG/playerShip3_blue.png",
+			"green": "res://Graphics/PNG/playerShip3_green.png",
+			"orange": "res://Graphics/PNG/playerShip3_orange.png"
+		}
+	},
+	"sovereign": {
+		"id": "sovereign",
+		"name": "SOVEREIGN INTERCEPTOR",
+		"class": "ALIEN MATRIX CRAFT",
+		"cost_credits": 4000,
+		"cost_keys": 5,
+		"base_health": 3,
+		"base_speed": 540.0,
+		"base_fire_rate": 0.22,
+		"base_magnet": 250.0,
+		"ability": "Alien reverse-engineered matrix with wide collection aura.",
+		"skins": {
+			"blue": "res://Graphics/PNG/ufoBlue.png",
+			"red": "res://Graphics/PNG/ufoRed.png",
+			"green": "res://Graphics/PNG/ufoGreen.png",
+			"yellow": "res://Graphics/PNG/ufoYellow.png"
+		}
+	}
+}
+
+const SUBSYSTEM_COSTS: Array[int] = [0, 150, 350, 750, 1500]
+
+var equipped_ship: String = "vanguard"
+var equipped_skins: Dictionary = {
+	"vanguard": "red",
+	"phantom": "blue",
+	"titan": "red",
+	"sovereign": "blue"
+}
+var unlocked_ships: Array = ["vanguard"]
+var ship_upgrades: Dictionary = {
+	"vanguard": {"hull": 1, "cannons": 1, "thrusters": 1, "magnet": 1},
+	"phantom": {"hull": 1, "cannons": 1, "thrusters": 1, "magnet": 1},
+	"titan": {"hull": 1, "cannons": 1, "thrusters": 1, "magnet": 1},
+	"sovereign": {"hull": 1, "cannons": 1, "thrusters": 1, "magnet": 1}
+}
+
+signal ship_equipped(ship_id: String)
+signal ship_skin_changed(ship_id: String, skin_id: String)
+signal ship_subsystem_upgraded(ship_id: String, subsystem: String, new_level: int)
+
 func _ready():
 	best_score = load_highscore()
 	load_settings()
 	load_story_progress()
+	load_economy()
+	load_hangar()
 	apply_settings()
 	
 	# Hook node additions so any dynamically instantiated UI inherits current font
@@ -275,3 +384,64 @@ func reset_story_progress():
 	config.set_value("StoryData", "max_unlocked_chapter", 1)
 	config.set_value("StoryData", "story_completed", false)
 	config.save(SAVE_PATH)
+
+# --- Economy System & Key Revive Methods ---
+func add_credits(amount: int):
+	if amount <= 0:
+		return
+	credits += amount
+	run_credits_collected += amount
+	save_economy()
+	credits_changed.emit(credits, amount)
+
+func spend_credits(amount: int) -> bool:
+	if amount <= 0:
+		return true
+	if credits >= amount:
+		credits -= amount
+		save_economy()
+		credits_changed.emit(credits, -amount)
+		return true
+	return false
+
+func add_keys(amount: int):
+	if amount <= 0:
+		return
+	keys += amount
+	save_economy()
+	keys_changed.emit(keys, amount)
+
+func spend_keys(amount: int) -> bool:
+	if amount <= 0:
+		return true
+	if keys >= amount:
+		keys -= amount
+		save_economy()
+		keys_changed.emit(keys, -amount)
+		return true
+	return false
+
+func get_next_revive_cost() -> int:
+	# Escalation: 1st revive = 1 key, 2nd = 2 keys, 3rd = 4 keys
+	return int(pow(2, run_revives_used))
+
+func can_revive() -> bool:
+	return run_revives_used < MAX_RUN_REVIVES and keys >= get_next_revive_cost()
+
+func reset_run_economy():
+	run_credits_collected = 0
+	run_revives_used = 0
+
+func save_economy():
+	config.set_value("Economy", "credits", credits)
+	config.set_value("Economy", "keys", keys)
+	config.save(SAVE_PATH)
+
+func load_economy():
+	var err = config.load(SAVE_PATH)
+	if err == OK:
+		credits = config.get_value("Economy", "credits", 500)
+		keys = config.get_value("Economy", "keys", 3)
+	else:
+		credits = 500
+		keys = 3

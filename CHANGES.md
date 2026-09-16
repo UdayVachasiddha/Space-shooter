@@ -8,6 +8,52 @@
 > 3. Also update `MEMORY.md` if the state of completed/pending tasks or active files has changed.
 > 4. **Never** omit updating this file after completing a code change.
 
+## [2026-09-16] - Pillar 1: In-Game Economy (Star Credits) & Subway Surfers-Style Quantum Key Revive System
+- **Files**:
+  - `Global/Global.gd`
+  - `Scenes/coin.tscn` [NEW]
+  - `Scenes/coin.gd` [NEW]
+  - `Scenes/revive_modal.tscn` [NEW]
+  - `Scenes/revive_modal.gd` [NEW]
+  - `Scenes/meteor.gd`
+  - `Scenes/enemy.gd`
+  - `Scenes/player.gd`
+  - `Scenes/level.gd`
+  - `Scenes/Story/story_level.gd`
+  - `Scenes/ui.tscn`
+  - `Scenes/ui.gd`
+  - `Scenes/Story/story_hud.tscn`
+  - `Scenes/Story/story_hud.gd`
+  - `Scenes/control.tscn`
+  - `Scenes/control.gd`
+  - `CHANGES.md`
+  - `MEMORY.md`
+- **Features & Enhancements**:
+  - **In-Game Economy Engine & Persistence (`Global.gd`)**:
+    - Introduced dual-currency economy: **Star Credits** (droppable gold energy cores) and **Quantum Keys** (revive cores).
+    - Initialized new player profiles with a Starter Veteran Gift of **500 Star Credits + 3 Quantum Keys**.
+    - Added helper methods `add_credits()`, `spend_credits()`, `add_keys()`, `spend_keys()`, and `reset_run_economy()`.
+    - Saves and loads economy balances cleanly to `user://save_data.cfg` under the `[Economy]` section.
+  - **Collectible Coin Entity & Proximity Magnetic Pull (`Scenes/coin.tscn`, `Scenes/coin.gd`)**:
+    - Created Area2D pickup with gold star texture (`star_gold.png`) and quantum bolt texture (`powerupYellow_bolt.png`).
+    - Implemented physics pop velocity upon spawn followed by gentle downward drift.
+    - **Proximity Magnetic Attraction**: When within 175px of the player ship, coins smoothly accelerate towards the starfighter (`move_toward` up to 520px/s) for ultra-satisfying vacuum collection.
+    - Added high-tech audio chime on collection (`sfx_zap.ogg` pitched high) and smooth scale burst fade-out.
+  - **Meteor & Enemy Drop Logic (`Scenes/meteor.gd`, `Scenes/enemy.gd`)**:
+    - Meteors roll 65% drop chance for 1–3 Star Credits and a 2% rare roll for Quantum Keys.
+    - Enemy scout starfighters drop 2–5 Star Credits and 5% chance for Quantum Keys.
+  - **Subway Surfers-Style Emergency Revive Flow (`Scenes/revive_modal.tscn`, `Scenes/revive_modal.gd`)**:
+    - Taking fatal damage intercepts immediate death, entering bullet-time time dilation (`Engine.time_scale = 0.15`).
+    - Displays emergency HUD modal with a real-time 5-second countdown timer, warning vignette, and pitched heartbeat audio pulse (`sfx_twoTone.ogg`).
+    - **Cost Escalation**: 1st revive = 1 Key, 2nd revive = 2 Keys, 3rd revive = 4 Keys (capped at 3 revives per run).
+    - Reviving spends keys, triggers an EMP screen-clearing shockwave (`sfx_shieldDown.ogg` bass boom), restores hull to 100%, and grants the starfighter a 3.5-second invulnerability shield with pulsating energy ring.
+    - Pressing `SPACE` revives; pressing `ESC` or timing out aborts safely to the standard Game Over debrief.
+  - **HUD Top-Bar Economy Chips (`Scenes/ui.tscn`, `Scenes/Story/story_hud.tscn`)**:
+    - Added a sleek obsidian `EconomyPod` in the top-right corner of both Endless Simulation and Story Campaign HUDs.
+    - Displays real-time counts for Star Credits and Quantum Keys with animated scale-bounce feedback whenever items are collected.
+  - **Post-Run Debrief Earnings Tally (`Scenes/control.gd`, `Scenes/control.tscn`)**:
+    - Game Over screen now tallies `SALVAGED CREDITS: +XX` earned during the flight and displays updated total bank reserves.
+
 ## [2026-09-11] - Tactical Mission Dossier, 2-Step Story Reset Confirmation, Red Exit Glow & Typography Polish
 - **Files**:
   - `Global/Global.gd`
