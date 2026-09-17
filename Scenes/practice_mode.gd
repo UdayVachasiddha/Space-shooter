@@ -49,6 +49,10 @@ var stage_targets_required: int = 3
 var shield_test_spawned: bool = false
 var shield_test_completed: bool = false
 var powerup_collected_flag: bool = false
+var is_stage_transitioning: bool = false
+var stage_initial_credits: int = 0
+var powerup_respawn_timer: float = 0.0
+var state_generation: int = 0
 
 # Evaluation Goals (Stage 9)
 var goal_kills_count: int = 0
@@ -62,6 +66,12 @@ const GOAL_BOMB_TARGET: int = 1
 
 var goal_combo_highest: int = 0
 const GOAL_COMBO_TARGET: int = 3
+
+# Flags to trigger audio feedback on individual goal completion
+var goal1_notified: bool = false
+var goal2_notified: bool = false
+var goal3_notified: bool = false
+var goal4_notified: bool = false
 
 var eval_spawn_timer: float = 0.0
 var eval_powerup_timer: float = 0.0
@@ -137,6 +147,8 @@ func _ready():
 		player.laser.connect(_on_player_laser)
 		player.bomb_used.connect(_on_player_bomb_used)
 		player.health_collected.connect(_on_player_health_collected)
+		if player.has_signal("powerup_collected"):
+			player.powerup_collected.connect(_on_player_powerup_collected)
 		
 	_setup_ui_styles()
 	_enter_state(TutorialState.FLIGHT_CALIBRATION)
@@ -209,8 +221,22 @@ func _setup_ui_styles():
 	if grad_replay_btn:
 		grad_replay_btn.pressed.connect(_on_grad_replay_pressed)
 
+func _get_active_target_count() -> int:
+	var count = 0
+	for c in targets_node.get_children():
+		if is_instance_valid(c) and not c.is_queued_for_deletion() and not c.get("is_dead"):
+			count += 1
+	return count
+
+func _get_active_powerup_count() -> int:
+	var count = 0
+	for c in powerups_node.get_children():
+		if is_instance_valid(c) and not c.is_queued_for_deletion():
+			count += 1
+	return count
+
 func _process(delta: float):
-	# Safe hull maintenance during flight academy (never let the player die)
+	# Safe hull maintenance during flight academy (player cannot die)
 	if current_state != TutorialState.GRADUATION:
 		if player_health < 40.0:
 			player_health = minf(player_health + delta * 15.0, Global.get_effective_max_health())
@@ -232,69 +258,173 @@ func _process(delta: float):
 				var pct = clampf(calibration_flight_time / REQUIRED_FLIGHT_TIME, 0.0, 1.0)
 				instructor_progress_bar.value = pct * 100.0
 				instructor_progress_label.text = "%d%% CALIBRATED" % int(pct * 100.0)
-				if calibration_flight_time >= REQUIRED_FLIGHT_TIME:
+				if calibration_flight_time >= REQUIRED_FLIGHT_TIME and not is_stage_transitioning:
+					is_stage_transitioning = true
 					play_sfx(sfx_success, 1.2)
+					instructor_text_label.text = "[color=#00e5ff]Dr. Sarah Reyes:[/color] Thruster telemetry green across all axes! Proceeding to primary weapon systems."
+					var gen = state_generation
+					await get_tree().create_timer(1.2).timeout
+					if gen != state_generation:
+						return
 					_enter_state(TutorialState.PRIMARY_BLASTERS)
 
 		TutorialState.PRIMARY_BLASTERS:
-			var remaining = targets_node.get_child_count()
+			var remaining = _get_active_target_count()
 			var pct = clampf(float(stage_targets_destroyed) / float(stage_targets_required), 0.0, 1.0)
 			instructor_progress_bar.value = pct * 100.0
 			instructor_progress_label.text = "%d / %d TARGETS" % [stage_targets_destroyed, stage_targets_required]
-			if stage_targets_destroyed >= stage_targets_required and remaining == 0:
+			if stage_targets_destroyed >= stage_targets_required and remaining == 0 and not is_stage_transitioning:
+				is_stage_transitioning = true
 				play_sfx(sfx_success, 1.2)
+				instructor_text_label.text = "[color=#00e5ff]Dr. Sarah Reyes:[/color] Direct hits! Cannon calibration verified. Targets dropping high-value salvage."
+				var gen = state_generation
+				await get_tree().create_timer(1.2).timeout
+				if gen != state_generation:
+					return
 				_enter_state(TutorialState.COIN_RECOVERY)
 
 		TutorialState.COIN_RECOVERY:
-			# Check if player has collected dropped coins
-			var remaining_coins = coins_node.get_child_count()
-			if remaining_coins == 0:
+			# Advance when player collects the 3 coins
+			var collected = Global.credits - stage_initial_credits
+			if collected >= 3 and not is_stage_transitioning:
+				is_stage_transitioning = true
 				play_sfx(sfx_success, 1.25)
+				instructor_text_label.text = "[color=#00e5ff]Dr. Sarah Reyes:[/color] Induction field nominal! Energy Credits secured in ship reserves."
+				var gen = state_generation
+				await get_tree().create_timer(1.4).timeout
+				if gen != state_generation:
+					return
 				_enter_state(TutorialState.POWERUP_SHIELD)
+			elif coins_node.get_child_count() == 0 and not is_stage_transitioning:
+				powerup_respawn_timer += delta
+				if powerup_respawn_timer >= 1.0:
+					powerup_respawn_timer = 0.0
+					instructor_text_label.text = "[color=#00e5ff]Dr. Sarah Reyes:[/color] Keep within magnetic induction range! Re-deploying salvage crystals..."
+					var px = player.position.x
+					var coin_positions = [Vector2(px - 90, 300), Vector2(px, 260), Vector2(px + 90, 300)]
+					for pos in coin_positions:
+						var coin = coin_scene.instantiate()
+						coin.position = pos
+						coins_node.add_child(coin)
 
 		TutorialState.POWERUP_SHIELD:
+			# Auto-respawn shield capsule if missed and fallen off-screen
+			if not player.has_shield and not shield_test_spawned:
+				if _get_active_powerup_count() == 0:
+					powerup_respawn_timer += delta
+					if powerup_respawn_timer >= 1.0:
+						powerup_respawn_timer = 0.0
+						var pup = powerup_shield_scene.instantiate()
+						pup.position = Vector2(640, 150)
+						powerups_node.add_child(pup)
+						
+			# When player collects shield, spawn the test drone
 			if player.has_shield and not shield_test_spawned:
 				shield_test_spawned = true
 				_spawn_shield_test_drone()
-			if shield_test_completed:
+				
+			if shield_test_completed and not is_stage_transitioning:
+				is_stage_transitioning = true
 				play_sfx(sfx_success, 1.2)
+				var gen = state_generation
+				await get_tree().create_timer(1.5).timeout
+				if gen != state_generation:
+					return
 				_enter_state(TutorialState.POWERUP_HEALTH)
 
 		TutorialState.POWERUP_HEALTH:
-			if powerup_collected_flag:
+			# Auto-respawn health capsule if missed
+			if not powerup_collected_flag and _get_active_powerup_count() == 0:
+				powerup_respawn_timer += delta
+				if powerup_respawn_timer >= 1.0:
+					powerup_respawn_timer = 0.0
+					var pup = powerup_health_scene.instantiate()
+					pup.position = Vector2(640, 150)
+					powerups_node.add_child(pup)
+					
+			if powerup_collected_flag and not is_stage_transitioning:
+				is_stage_transitioning = true
 				play_sfx(sfx_success, 1.2)
+				instructor_text_label.text = "[color=#00e5ff]Dr. Sarah Reyes:[/color] Nanite synthesis confirmed! Hull integrity restored by +20%."
+				var gen = state_generation
+				await get_tree().create_timer(1.4).timeout
+				if gen != state_generation:
+					return
 				_enter_state(TutorialState.POWERUP_RAPID)
 
 		TutorialState.POWERUP_RAPID:
-			var remaining = targets_node.get_child_count()
-			if powerup_collected_flag and remaining == 0 and stage_targets_destroyed >= stage_targets_required:
+			# Auto-respawn rapid fire capsule if missed and not collected
+			if not powerup_collected_flag and _get_active_powerup_count() == 0:
+				powerup_respawn_timer += delta
+				if powerup_respawn_timer >= 1.0:
+					powerup_respawn_timer = 0.0
+					var pup = powerup_rapid_scene.instantiate()
+					pup.position = Vector2(640, 150)
+					powerups_node.add_child(pup)
+					
+			var remaining = _get_active_target_count()
+			if remaining == 0 and stage_targets_destroyed >= stage_targets_required and not is_stage_transitioning:
+				is_stage_transitioning = true
 				play_sfx(sfx_success, 1.2)
+				instructor_text_label.text = "[color=#00e5ff]Dr. Sarah Reyes:[/color] Target cluster obliterated! High-frequency cycle rate verified."
+				var gen = state_generation
+				await get_tree().create_timer(1.4).timeout
+				if gen != state_generation:
+					return
 				_enter_state(TutorialState.POWERUP_SPREAD)
 
 		TutorialState.POWERUP_SPREAD:
-			var remaining = targets_node.get_child_count()
-			if powerup_collected_flag and remaining == 0 and stage_targets_destroyed >= stage_targets_required:
+			# Auto-respawn spread fire capsule if missed and not collected
+			if not powerup_collected_flag and _get_active_powerup_count() == 0:
+				powerup_respawn_timer += delta
+				if powerup_respawn_timer >= 1.0:
+					powerup_respawn_timer = 0.0
+					var pup = powerup_spread_scene.instantiate()
+					pup.position = Vector2(640, 150)
+					powerups_node.add_child(pup)
+					
+			var remaining = _get_active_target_count()
+			if remaining == 0 and stage_targets_destroyed >= stage_targets_required and not is_stage_transitioning:
+				is_stage_transitioning = true
 				play_sfx(sfx_success, 1.2)
+				instructor_text_label.text = "[color=#00e5ff]Dr. Sarah Reyes:[/color] Formation neutralized! 3-way divergence cannons operational."
+				var gen = state_generation
+				await get_tree().create_timer(1.4).timeout
+				if gen != state_generation:
+					return
 				_enter_state(TutorialState.POWERUP_BOMB)
 
 		TutorialState.POWERUP_BOMB:
-			var remaining = targets_node.get_child_count()
-			if powerup_collected_flag and remaining == 0 and stage_targets_destroyed >= stage_targets_required:
-				play_sfx(sfx_success, 1.3)
-				_enter_state(TutorialState.GOALS_EVALUATION)
+			# Auto-respawn bomb capsule if missed and player doesn't have bomb
+			if not player.has_bomb and not powerup_collected_flag and _get_active_powerup_count() == 0:
+				powerup_respawn_timer += delta
+				if powerup_respawn_timer >= 1.0:
+					powerup_respawn_timer = 0.0
+					var pup = powerup_bomb_scene.instantiate()
+					pup.position = Vector2(640, 200)
+					powerups_node.add_child(pup)
+					
+			# If player collected bomb, update instruction prompt
+			if player.has_bomb and not is_stage_transitioning:
+				instructor_text_label.text = "[color=#00e5ff]Dr. Sarah Reyes:[/color] Singularity Bomb primed! Press [color=#ffdd44][E][/color] NOW to trigger EMP shockwave!"
 
 		TutorialState.GOALS_EVALUATION:
 			_process_evaluation(delta)
 
 func _enter_state(new_state: TutorialState):
 	current_state = new_state
+	state_generation += 1
 	stage_targets_destroyed = 0
 	powerup_collected_flag = false
+	is_stage_transitioning = false
+	powerup_respawn_timer = 0.0
 	
 	# Clear previous lingering objects
 	for c in targets_node.get_children():
 		c.queue_free()
 	for c in powerups_node.get_children():
+		c.queue_free()
+	for c in coins_node.get_children():
 		c.queue_free()
 
 	match current_state:
@@ -311,6 +441,8 @@ func _enter_state(new_state: TutorialState):
 			stage_targets_required = 3
 			instructor_title_label.text = "STAGE 2 // PRIMARY BLASTER SYSTEMS"
 			instructor_text_label.text = "[color=#00e5ff]Dr. Sarah Reyes:[/color] Thrusters nominal! Now test your primary cannons. Press [color=#ffdd44][SPACEBAR][/color] or [color=#ffdd44][LEFT MOUSE BUTTON][/color] to fire twin blasters at the holographic target drones."
+			instructor_progress_bar.show()
+			instructor_progress_label.show()
 			instructor_progress_bar.value = 0.0
 			instructor_progress_label.text = "0 / 3 TARGETS"
 			
@@ -320,17 +452,19 @@ func _enter_state(new_state: TutorialState):
 			_spawn_dummy_target(Vector2(880, 200))
 
 		TutorialState.COIN_RECOVERY:
+			stage_initial_credits = Global.credits
 			instructor_title_label.text = "STAGE 3 // ENERGY CREDIT INDUCTION"
-			instructor_text_label.text = "[color=#00e5ff]Dr. Sarah Reyes:[/color] Destroyed targets drop high-density [color=#ffdd44]Energy Credits[/color]. Your vessel's magnetic induction aura will automatically reel in nearby credits. Collect them now."
+			instructor_text_label.text = "[color=#00e5ff]Dr. Sarah Reyes:[/color] Destroyed targets drop high-density [color=#ffdd44]Energy Credits[/color]. Your vessel's magnetic induction aura will automatically reel in nearby credits. Fly forward to collect them!"
 			instructor_progress_bar.hide()
 			instructor_progress_label.hide()
 			
-			# Ensure at least 3 coins exist for player to collect
-			if coins_node.get_child_count() < 3:
-				for i in range(3):
-					var coin = coin_scene.instantiate()
-					coin.position = Vector2(520 + i * 120, 320)
-					coins_node.add_child(coin)
+			# Spawn 3 hovering coins directly ahead of the player
+			var px = player.position.x
+			var coin_positions = [Vector2(px - 100, 320), Vector2(px, 280), Vector2(px + 100, 320)]
+			for pos in coin_positions:
+				var coin = coin_scene.instantiate()
+				coin.position = pos
+				coins_node.add_child(coin)
 
 		TutorialState.POWERUP_SHIELD:
 			shield_test_spawned = false
@@ -340,31 +474,34 @@ func _enter_state(new_state: TutorialState):
 			instructor_progress_bar.hide()
 			instructor_progress_label.hide()
 			
-			# Spawn shield powerup
 			var pup = powerup_shield_scene.instantiate()
-			pup.position = Vector2(640, 160)
+			pup.position = Vector2(640, 150)
 			powerups_node.add_child(pup)
 
 		TutorialState.POWERUP_HEALTH:
 			instructor_title_label.text = "POWERUP MASTERCLASS // 2. NANITE REPAIR KIT"
 			instructor_text_label.text = "[color=#00e5ff]Dr. Sarah Reyes:[/color] When your hull sustains kinetic damage, [color=#33ff88]Nanite Repair Kits[/color] instantly regenerate +20% hull integrity. Fly into the green repair capsule to test hull recovery."
+			instructor_progress_bar.hide()
+			instructor_progress_label.hide()
 			
-			# Minor safe hull calibration to demonstrate healing
+			# Safe hull calibration to demonstrate healing
 			player_health = 65.0
 			if ui:
 				ui._set_health(player_health)
 				
 			var pup = powerup_health_scene.instantiate()
-			pup.position = Vector2(640, 160)
+			pup.position = Vector2(640, 150)
 			powerups_node.add_child(pup)
 
 		TutorialState.POWERUP_RAPID:
 			stage_targets_required = 4
 			instructor_title_label.text = "POWERUP MASTERCLASS // 3. TEMPORAL ACCELERATOR (RAPID)"
 			instructor_text_label.text = "[color=#00e5ff]Dr. Sarah Reyes:[/color] The [color=#ffaa22]Temporal Accelerator[/color] overclocks blaster cycle frequency to 0.10s with red-hot plasma rounds. Collect the capsule and wipe out the cluster!"
+			instructor_progress_bar.hide()
+			instructor_progress_label.hide()
 			
 			var pup = powerup_rapid_scene.instantiate()
-			pup.position = Vector2(640, 160)
+			pup.position = Vector2(640, 150)
 			powerups_node.add_child(pup)
 			
 			# Spawn 4 targets in an offensive cluster
@@ -377,9 +514,11 @@ func _enter_state(new_state: TutorialState):
 			stage_targets_required = 5
 			instructor_title_label.text = "POWERUP MASTERCLASS // 4. DIMENSIONAL SCATTER (SPREAD)"
 			instructor_text_label.text = "[color=#00e5ff]Dr. Sarah Reyes:[/color] [color=#22ffaa]Dimensional Scatter[/color] engages wing-mounted divergence cannons, unleashing a wide 3-way barrage. Collect the capsule and clear the wide formation!"
+			instructor_progress_bar.hide()
+			instructor_progress_label.hide()
 			
 			var pup = powerup_spread_scene.instantiate()
-			pup.position = Vector2(640, 160)
+			pup.position = Vector2(640, 150)
 			powerups_node.add_child(pup)
 			
 			# Spawn 5 targets in a wide echelon
@@ -390,9 +529,11 @@ func _enter_state(new_state: TutorialState):
 			stage_targets_required = 6
 			instructor_title_label.text = "POWERUP MASTERCLASS // 5. SINGULARITY EMP BOMB"
 			instructor_text_label.text = "[color=#00e5ff]Dr. Sarah Reyes:[/color] When overwhelmed, deploy the [color=#ff3366]Singularity EMP Bomb[/color]. Collect the bomb capsule, then press [color=#ffdd44][E][/color] to obliterate all surrounding hostiles!"
+			instructor_progress_bar.hide()
+			instructor_progress_label.hide()
 			
 			var pup = powerup_bomb_scene.instantiate()
-			pup.position = Vector2(640, 220)
+			pup.position = Vector2(640, 200)
 			powerups_node.add_child(pup)
 			
 			# Spawn 6 surrounding targets
@@ -417,11 +558,25 @@ func _enter_state(new_state: TutorialState):
 			goal_tracker_pod.hide()
 			_trigger_graduation_ceremony()
 
+func damage_player(amount: float = 15.0):
+	if not player or not is_instance_valid(player):
+		return
+	if player.has_shield:
+		player.break_shield()
+		return
+	player_health = maxf(player_health - amount, 15.0)
+	if ui:
+		ui._set_health(player_health)
+	get_tree().call_group("camera", "add_trauma", 0.35)
+	if player.has_method("play_collision_sound"):
+		player.play_collision_sound()
+
 func _spawn_dummy_target(pos: Vector2):
 	var tgt = target_scene.instantiate()
 	tgt.position = pos
 	tgt.is_dummy = true
 	tgt.target_destroyed.connect(_on_target_destroyed)
+	tgt.hit_player.connect(func(_node): damage_player(15.0))
 	targets_node.add_child(tgt)
 
 func _spawn_shield_test_drone():
@@ -432,13 +587,35 @@ func _spawn_shield_test_drone():
 	tgt.is_shield_tester = true
 	tgt.speed = 130.0
 	tgt.hit_player.connect(func(_node):
-		shield_test_completed = true
-		instructor_text_label.text = "[color=#00e5ff]Dr. Sarah Reyes:[/color] Deflection confirmed! Hull sustained zero damage. Shield protocol fully operational."
+		if player.has_shield or shield_test_completed:
+			shield_test_completed = true
+			instructor_text_label.text = "[color=#00e5ff]Dr. Sarah Reyes:[/color] Deflection confirmed! Hull sustained zero damage. Shield protocol fully operational."
+		else:
+			instructor_text_label.text = "[color=#00e5ff]Dr. Sarah Reyes:[/color] Hull impact registered! Collect the Void Shield capsule before engaging."
+			shield_test_spawned = false
 	)
-	tgt.target_destroyed.connect(_on_target_destroyed)
+	tgt.target_destroyed.connect(func(pos, _node):
+		_on_target_destroyed(pos, _node)
+		# If drone was shot down instead of impacted, acknowledge and respawn
+		if not shield_test_completed and current_state == TutorialState.POWERUP_SHIELD:
+			instructor_text_label.text = "[color=#00e5ff]Dr. Sarah Reyes:[/color] Quick reflexes, but allow the drone to strike your shield! Spawning another test drone..."
+			var gen = state_generation
+			await get_tree().create_timer(1.2).timeout
+			if gen != state_generation:
+				return
+			if current_state == TutorialState.POWERUP_SHIELD and not shield_test_completed:
+				if not player.has_shield:
+					shield_test_spawned = false
+				else:
+					_spawn_shield_test_drone()
+	)
 	targets_node.add_child(tgt)
 
-func _on_target_destroyed(pos: Vector2, _target_node: Node2D):
+# Standard kill registry compatible with meteors, enemies, and targets
+func register_kill(pos: Vector2, base_points: int = 20, _kill_type: String = "TARGET"):
+	_on_target_destroyed(pos, null, base_points)
+
+func _on_target_destroyed(pos: Vector2, _target_node: Node2D = null, base_points: int = 20):
 	stage_targets_destroyed += 1
 	
 	# Combo calculation
@@ -447,7 +624,7 @@ func _on_target_destroyed(pos: Vector2, _target_node: Node2D):
 	if combo_count > goal_combo_highest:
 		goal_combo_highest = combo_count
 		
-	var pts = 20 * combo_count
+	var pts = base_points * combo_count
 	Global.score += pts
 	if ui:
 		ui._update_score(Global.score)
@@ -471,6 +648,13 @@ func _on_player_laser(pos, color, dir):
 	laser.position = pos
 	lasers_node.add_child(laser)
 
+func _on_player_powerup_collected(_powerup_type: int):
+	powerup_collected_flag = true
+	if current_state == TutorialState.GOALS_EVALUATION:
+		goal_powerups_count = mini(goal_powerups_count + 1, GOAL_POWERUPS_TARGET)
+		_update_goal_ui()
+		_check_evaluation_completion()
+
 func _on_player_health_collected():
 	powerup_collected_flag = true
 	player_health = minf(player_health + 20.0, Global.get_effective_max_health())
@@ -480,11 +664,6 @@ func _on_player_health_collected():
 	popup.global_position = player.global_position + Vector2(0, -32)
 	add_child(popup)
 	popup.setup("+20% HP", Color(0.2, 1.0, 0.4))
-	
-	if current_state == TutorialState.GOALS_EVALUATION:
-		goal_powerups_count = mini(goal_powerups_count + 1, GOAL_POWERUPS_TARGET)
-		_update_goal_ui()
-		_check_evaluation_completion()
 
 func _on_player_bomb_used():
 	play_sfx(sfx_emp, 0.75)
@@ -494,13 +673,22 @@ func _on_player_bomb_used():
 	
 	# Clear all targets
 	for t in targets_node.get_children():
-		if t.has_method("destroy_target"):
-			t.destroy_target()
-		else:
-			t.queue_free()
+		if is_instance_valid(t):
+			if t.has_method("destroy_target"):
+				t.destroy_target()
+			else:
+				t.queue_free()
 			
-	if current_state == TutorialState.POWERUP_BOMB:
+	if current_state == TutorialState.POWERUP_BOMB and not is_stage_transitioning:
+		is_stage_transitioning = true
 		powerup_collected_flag = true
+		instructor_text_label.text = "[color=#00e5ff]Dr. Sarah Reyes:[/color] EMP Singularity confirmed! All hostile signatures erased."
+		play_sfx(sfx_success, 1.3)
+		var gen = state_generation
+		await get_tree().create_timer(1.6).timeout
+		if gen != state_generation:
+			return
+		_enter_state(TutorialState.GOALS_EVALUATION)
 		
 	if current_state == TutorialState.GOALS_EVALUATION:
 		goal_bomb_count = mini(goal_bomb_count + 1, GOAL_BOMB_TARGET)
@@ -521,19 +709,25 @@ func _process_evaluation(delta: float):
 		tgt.is_dummy = false
 		tgt.speed = randf_range(90.0, 160.0)
 		tgt.target_destroyed.connect(_on_target_destroyed)
+		tgt.hit_player.connect(func(_node): damage_player(15.0))
 		targets_node.add_child(tgt)
 		
-	# Spawn powerup every 6 seconds
-	if eval_powerup_timer >= 6.0:
+	# Spawn powerups every 4.0 seconds (prioritizing bomb if player hasn't deployed one yet)
+	if eval_powerup_timer >= 4.0:
 		eval_powerup_timer = 0.0
-		var scenes = [
-			powerup_shield_scene,
-			powerup_health_scene,
-			powerup_bomb_scene,
-			powerup_rapid_scene,
-			powerup_spread_scene
-		]
-		var chosen = scenes.pick_random()
+		var chosen: PackedScene = null
+		if goal_bomb_count == 0 and not player.has_bomb and randf() < 0.6:
+			chosen = powerup_bomb_scene
+		else:
+			var scenes = [
+				powerup_shield_scene,
+				powerup_health_scene,
+				powerup_bomb_scene,
+				powerup_rapid_scene,
+				powerup_spread_scene
+			]
+			chosen = scenes.pick_random()
+			
 		var pup = chosen.instantiate()
 		pup.position = Vector2(randf_range(160.0, get_viewport_rect().size.x - 160.0), -30.0)
 		powerups_node.add_child(pup)
@@ -546,6 +740,9 @@ func _update_goal_ui():
 		goal1_check.text = "✓"
 		goal1_check.modulate = Color(0.2, 1.0, 0.4)
 		goal1_label.modulate = Color(0.2, 1.0, 0.4)
+		if not goal1_notified:
+			goal1_notified = true
+			play_sfx(sfx_click, 1.35)
 		
 	# Goal 2: Powerups
 	goal2_bar.value = float(goal_powerups_count) / float(GOAL_POWERUPS_TARGET) * 100.0
@@ -554,6 +751,9 @@ func _update_goal_ui():
 		goal2_check.text = "✓"
 		goal2_check.modulate = Color(0.2, 1.0, 0.4)
 		goal2_label.modulate = Color(0.2, 1.0, 0.4)
+		if not goal2_notified:
+			goal2_notified = true
+			play_sfx(sfx_click, 1.35)
 		
 	# Goal 3: Bomb Strike
 	goal3_bar.value = float(goal_bomb_count) / float(GOAL_BOMB_TARGET) * 100.0
@@ -562,6 +762,9 @@ func _update_goal_ui():
 		goal3_check.text = "✓"
 		goal3_check.modulate = Color(0.2, 1.0, 0.4)
 		goal3_label.modulate = Color(0.2, 1.0, 0.4)
+		if not goal3_notified:
+			goal3_notified = true
+			play_sfx(sfx_click, 1.35)
 		
 	# Goal 4: Combo
 	goal4_bar.value = float(goal_combo_highest) / float(GOAL_COMBO_TARGET) * 100.0
@@ -570,6 +773,9 @@ func _update_goal_ui():
 		goal4_check.text = "✓"
 		goal4_check.modulate = Color(0.2, 1.0, 0.4)
 		goal4_label.modulate = Color(0.2, 1.0, 0.4)
+		if not goal4_notified:
+			goal4_notified = true
+			play_sfx(sfx_click, 1.35)
 
 func _check_evaluation_completion():
 	if evaluation_completed:

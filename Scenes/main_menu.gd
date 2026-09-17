@@ -214,6 +214,10 @@ func _on_hangar_btn_pressed():
 	play_click()
 	_transition_to_scene(hangar_scene)
 
+func _on_practice_btn_pressed():
+	play_click()
+	_transition_to_scene(practice_scene)
+
 func _on_settings_btn_pressed():
 	play_click()
 	_open_modal(settings_modal)

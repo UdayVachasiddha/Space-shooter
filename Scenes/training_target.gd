@@ -110,16 +110,27 @@ func destroy_target():
 		$CollisionShape2D.set_deferred("disabled", true)
 	
 	# Spawn enemy death wreckage effect
-	if death_effect_scene and is_inside_tree() and get_parent():
+	if death_effect_scene and is_inside_tree():
 		var effect = death_effect_scene.instantiate()
 		effect.global_position = global_position
-		get_parent().call_deferred("add_child", effect)
+		if get_tree().current_scene:
+			get_tree().current_scene.call_deferred("add_child", effect)
+		elif get_parent():
+			get_parent().call_deferred("add_child", effect)
 	
-	# Spawn energy credit coin
-	if coin_scene and is_inside_tree() and get_parent():
+	# Spawn energy credit coin into designated Coins container if available
+	if coin_scene and is_inside_tree():
 		var coin = coin_scene.instantiate()
 		coin.global_position = global_position
-		get_parent().call_deferred("add_child", coin)
+		var coin_container = null
+		if get_tree().current_scene:
+			coin_container = get_tree().current_scene.find_child("Coins", true, false)
+		if coin_container:
+			coin_container.call_deferred("add_child", coin)
+		elif get_tree().current_scene:
+			get_tree().current_scene.call_deferred("add_child", coin)
+		elif get_parent():
+			get_parent().call_deferred("add_child", coin)
 	
 	target_destroyed.emit(global_position, self)
 	queue_free()
