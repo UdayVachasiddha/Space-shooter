@@ -515,7 +515,7 @@ func _on_settings_help_btn_pressed():
 
 func _on_settings_quit_btn_pressed():
 	play_click()
-	get_tree().quit()
+	_close_modal(settings_modal)
 
 func _on_settings_back_pressed():
 	play_click()
