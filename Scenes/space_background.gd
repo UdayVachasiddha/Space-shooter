@@ -75,7 +75,7 @@ func _update_bg_positions():
 		bg1.position = Vector2(640 + parallax_offset_x * 0.3, scroll_y - texture_height * 0.5)
 		bg2.position = Vector2(640 + parallax_offset_x * 0.3, scroll_y + texture_height * 0.5)
 
-func transition_to_sector(sector_id: String, duration: float = 2.2):
+func transition_to_sector(sector_id: String, _duration: float = 2.2):
 	if is_in_warp:
 		return
 	is_in_warp = true

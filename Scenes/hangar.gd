@@ -1,6 +1,6 @@
 extends Control
 
-const STAR_WARS_FONT = preload("res://Graphics/Bonus/Starjedi.ttf")
+const UI_FONT = preload("res://Graphics/Fonts/kenney_future.ttf")
 
 const SHIP_ORDER: Array[String] = ["vanguard", "phantom", "titan", "sovereign"]
 
@@ -140,33 +140,33 @@ func _on_cancel_reset_score():
 		reset_score_modal.hide()
 
 func _apply_star_wars_font():
-	var sw_font: Font = STAR_WARS_FONT
-	if sw_font:
+	var ui_font: Font = UI_FONT
+	if ui_font:
 		var back_btn = get_node_or_null("TopBar/BackBtn")
 		if back_btn:
-			back_btn.add_theme_font_override("font", sw_font)
+			back_btn.add_theme_font_override("font", ui_font)
 			back_btn.text = "Main Menu"
 		var hangar_title = get_node_or_null("TopBar/TitleBox/Title")
 		if hangar_title:
-			hangar_title.add_theme_font_override("font", sw_font)
+			hangar_title.add_theme_font_override("font", ui_font)
 			hangar_title.text = "Spacecraft Hangar"
 		var matrix_title = get_node_or_null("MainLayout/RightMatrix/MatrixCard/VBox/MatrixHeader/HeaderLabel")
 		if matrix_title:
-			matrix_title.add_theme_font_override("font", sw_font)
+			matrix_title.add_theme_font_override("font", ui_font)
 			matrix_title.text = "Subsystems Matrix"
 		var reset_title = get_node_or_null("ResetScoreModal/Panel/VBox/Title")
 		if reset_title:
-			reset_title.add_theme_font_override("font", sw_font)
+			reset_title.add_theme_font_override("font", ui_font)
 			reset_title.text = "Reset High Score?"
 		if ship_name_label:
-			ship_name_label.add_theme_font_override("font", sw_font)
+			ship_name_label.add_theme_font_override("font", ui_font)
 		if ship_action_btn:
-			ship_action_btn.add_theme_font_override("font", sw_font)
+			ship_action_btn.add_theme_font_override("font", ui_font)
 		if prev_ship_btn:
-			prev_ship_btn.add_theme_font_override("font", sw_font)
+			prev_ship_btn.add_theme_font_override("font", ui_font)
 			prev_ship_btn.text = "◀ Prev"
 		if next_ship_btn:
-			next_ship_btn.add_theme_font_override("font", sw_font)
+			next_ship_btn.add_theme_font_override("font", ui_font)
 			next_ship_btn.text = "Next ▶"
 
 func _hook_button_sounds(node: Node):
@@ -230,7 +230,7 @@ func _on_theme_color_changed(_color: Color, _id: String):
 
 func _on_font_changed(font: FontFile, _id: String):
 	if font:
-		Global._apply_font_recursively(self, font)
+		Global.apply_font_to_tree(self, font)
 
 func _apply_theme_colors():
 	var theme_col = Global.get_current_theme_color()
@@ -260,8 +260,6 @@ func _refresh_hangar_ui():
 		return
 		
 	var ship_data = Global.SHIPS[current_ship_id]
-	var is_unlocked = Global.unlocked_ships.has(current_ship_id)
-	var is_equipped = (Global.equipped_ship == current_ship_id)
 	
 	# Header & Telemetry
 	if credits_val_label:
@@ -356,7 +354,6 @@ func _on_skin_selected(skin_key: String):
 
 func _refresh_stat_bars():
 	var eff_spd = Global.get_effective_speed(current_ship_id)
-	var eff_hp = Global.get_effective_max_health(current_ship_id)
 	var eff_fr = Global.get_effective_fire_rate(current_ship_id)
 	var eff_mag = Global.get_effective_magnet_radius(current_ship_id)
 	

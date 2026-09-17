@@ -1,12 +1,13 @@
 extends Control
 
 const StoryData = preload("res://Scenes/Story/story_data.gd")
-const STAR_WARS_FONT = preload("res://Graphics/Bonus/Starjedi.ttf")
+const UI_FONT = preload("res://Graphics/Fonts/kenney_future.ttf")
 
 var level_scene: PackedScene = preload("res://Scenes/level.tscn")
 var story_level_scene: PackedScene = preload("res://Scenes/Story/story_level.tscn")
 var prologue_cutscene_scene: PackedScene = preload("res://Scenes/Story/prologue_cutscene.tscn")
 var hangar_scene: PackedScene = preload("res://Scenes/hangar.tscn")
+var multiplayer_menu_scene: PackedScene = preload("res://Scenes/Multiplayer/multiplayer_menu.tscn")
 
 @onready var bottom_bar = get_node_or_null("BottomBar")
 @onready var store_btn = get_node_or_null("BottomBar/StoreBtn")
@@ -123,8 +124,8 @@ func _ready():
 			popup.add_theme_stylebox_override("hover", popup_hover)
 			popup.add_theme_color_override("font_color", Color(0.9, 0.95, 1.0))
 			popup.add_theme_color_override("font_hover_color", Color(1.0, 1.0, 1.0))
-			if STAR_WARS_FONT:
-				popup.add_theme_font_override("font", STAR_WARS_FONT)
+			if UI_FONT:
+				popup.add_theme_font_override("font", UI_FONT)
 	
 	# Setup gear button hover rotation
 	if settings_btn:
@@ -175,6 +176,10 @@ func _on_mode_btn_pressed():
 		current_mode = "story"
 		if mode_btn:
 			mode_btn.text = "STORY MODE"
+	elif current_mode == "story":
+		current_mode = "multiplayer"
+		if mode_btn:
+			mode_btn.text = "MULTIPLAYER SQUAD"
 	else:
 		current_mode = "endless"
 		if mode_btn:
@@ -192,6 +197,8 @@ func _on_play_btn_pressed():
 	play_click()
 	if current_mode == "story":
 		_on_story_btn_pressed()
+	elif current_mode == "multiplayer":
+		_transition_to_scene(multiplayer_menu_scene)
 	else:
 		Global.is_story_mode = false
 		_transition_to_scene(level_scene)
@@ -363,7 +370,7 @@ func _on_settings_back_pressed():
 
 func _update_button_theme_styles():
 	var kenny_font: Font = preload("res://Graphics/Bonus/kenvector_future.ttf")
-	var sw_font: Font = STAR_WARS_FONT
+	var sw_font: Font = kenny_font
 
 	# Apply clean typography to titles
 	var title_node = get_node_or_null("HeaderContainer/TitleLabel")

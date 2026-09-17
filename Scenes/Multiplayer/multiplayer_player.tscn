@@ -1,0 +1,79 @@
+[gd_scene load_steps=6 format=3 uid="uid://multiplayer_player_scene_uid"]
+
+[ext_resource type="Script" path="res://Scenes/Multiplayer/multiplayer_player.gd" id="1_player"]
+[ext_resource type="Texture2D" path="res://Graphics/PNG/playerShip1_red.png" id="2_ship"]
+[ext_resource type="AudioStream" path="res://Audio/sfx_laser1.ogg" id="3_sound"]
+[ext_resource type="Texture2D" path="res://Graphics/PNG/Powerups/shield_icon.png" id="4_halo"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_body"]
+radius = 28.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hp_fill"]
+bg_color = Color(0.2, 0.85, 0.45, 0.9)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hp_bg"]
+bg_color = Color(0.1, 0.12, 0.18, 0.8)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
+[node name="MultiplayerPlayer" type="CharacterBody2D"]
+collision_mask = 9
+script = ExtResource("1_player")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("CircleShape2D_body")
+
+[node name="CarrierHalo" type="Sprite2D" parent="."]
+visible = false
+scale = Vector2(1.5, 1.5)
+texture = ExtResource("4_halo")
+
+[node name="ShipSprite" type="Sprite2D" parent="."]
+texture = ExtResource("2_ship")
+
+[node name="HUD" type="Node2D" parent="."]
+
+[node name="CallsignLabel" type="Label" parent="HUD"]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -80.0
+offset_top = -54.0
+offset_right = 80.0
+offset_bottom = -38.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 11
+text = "PILOT"
+horizontal_alignment = 1
+
+[node name="HealthBar" type="ProgressBar" parent="HUD"]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -30.0
+offset_top = -36.0
+offset_right = 30.0
+offset_bottom = -30.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/background = SubResource("StyleBoxFlat_hp_bg")
+theme_override_styles/fill = SubResource("StyleBoxFlat_hp_fill")
+value = 100.0
+show_percentage = false
+
+[node name="ShootSound" type="AudioStreamPlayer2D" parent="."]
+stream = ExtResource("3_sound")
+volume_db = -8.0
+max_polyphony = 4

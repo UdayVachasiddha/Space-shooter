@@ -535,21 +535,17 @@ func _play_act_5_memorial_credits():
 	memorial_panel.show()
 	memorial_panel.modulate.a = 0.0
 	
-	var sw_font: Font = null
-	if FileAccess.file_exists("res://Graphics/Bonus/Starjedi.ttf"):
-		var f = FontFile.new()
-		f.data = FileAccess.get_file_as_bytes("res://Graphics/Bonus/Starjedi.ttf")
-		sw_font = f
-	if sw_font:
+	var ui_font: Font = preload("res://Graphics/Fonts/kenney_future.ttf")
+	if ui_font:
 		var title_lbl = get_node_or_null("MemorialCredits/VBoxContainer/Title")
 		if title_lbl:
-			title_lbl.add_theme_font_override("font", sw_font)
+			title_lbl.add_theme_font_override("font", ui_font)
 		var endless_btn = get_node_or_null("MemorialCredits/VBoxContainer/Buttons/EndlessBtn")
 		if endless_btn:
-			endless_btn.add_theme_font_override("font", sw_font)
+			endless_btn.add_theme_font_override("font", ui_font)
 		var menu_btn = get_node_or_null("MemorialCredits/VBoxContainer/Buttons/MainMenuBtn")
 		if menu_btn:
-			menu_btn.add_theme_font_override("font", sw_font)
+			menu_btn.add_theme_font_override("font", ui_font)
 
 	var tween = create_tween()
 	tween.tween_property(memorial_panel, "modulate:a", 1.0, 1.0)

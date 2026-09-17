@@ -1,0 +1,276 @@
+extends CharacterBody2D
+
+const LASER_SCENE = preload("res://Scenes/Multiplayer/multiplayer_laser.tscn")
+const EXPLOSION_SCENE = preload("res://Scenes/explosion.tscn")
+
+@export var peer_id: int = 1
+var callsign: String = "Pilot"
+var ship_id: String = "vanguard"
+var skin_id: String = "red"
+var team: String = "red" # "red", "blue", "spectator"
+
+var hull: float = 100.0
+var max_hull: float = 100.0
+var is_alive: bool = true
+var is_vulnerable: bool = true
+var is_carrying_flag: bool = false
+var respawn_timer: float = 0.0
+
+var base_speed: float = 500.0
+var fire_cooldown: float = 0.25
+var fire_timer: float = 0.0
+
+# Interpolation target for remote peers
+var target_pos: Vector2 = Vector2.ZERO
+var target_rot: float = 0.0
+
+@onready var ship_sprite: Sprite2D = $ShipSprite
+@onready var collision_shape: CollisionShape2D = $CollisionShape2D
+@onready var callsign_label: Label = $HUD/CallsignLabel
+@onready var health_bar: ProgressBar = $HUD/HealthBar
+@onready var carrier_halo: Sprite2D = $CarrierHalo
+@onready var shoot_sound: AudioStreamPlayer2D = $ShootSound
+
+func _ready():
+	add_to_group("multiplayer_players")
+	target_pos = position
+	target_rot = rotation
+	
+	# Load ship texture & stats
+	_apply_pilot_setup()
+	
+	MultiplayerManager.flag_status_changed.connect(_on_flag_status_changed)
+	MultiplayerManager.player_eliminated.connect(_on_player_eliminated)
+
+func setup(p_id: int, p_info: Dictionary):
+	peer_id = p_id
+	callsign = p_info.get("callsign", "Pilot")
+	ship_id = p_info.get("ship_id", "vanguard")
+	skin_id = p_info.get("skin_id", "red")
+	team = p_info.get("team", "red")
+	name = "Player_%d" % peer_id
+	if multiplayer.multiplayer_peer != null:
+		set_multiplayer_authority(peer_id)
+	if is_node_ready():
+		_apply_pilot_setup()
+
+func _is_local_authority() -> bool:
+	if multiplayer.multiplayer_peer == null:
+		return (peer_id == 1)
+	return is_multiplayer_authority()
+
+func _apply_pilot_setup():
+	if not is_inside_tree() or ship_sprite == null:
+		return
+	var ship_data = Global.SHIPS.get(ship_id, Global.SHIPS["vanguard"])
+	base_speed = ship_data.get("base_speed", 500.0)
+	fire_cooldown = ship_data.get("base_fire_rate", 0.25)
+	
+	var skin_path = ship_data["skins"].get(skin_id, ship_data["skins"].values()[0])
+	if ResourceLoader.exists(skin_path):
+		ship_sprite.texture = load(skin_path)
+	
+	callsign_label.text = callsign
+	if team == "red":
+		callsign_label.add_theme_color_override("font_color", Color(1.0, 0.4, 0.4))
+	elif team == "blue":
+		callsign_label.add_theme_color_override("font_color", Color(0.4, 0.7, 1.0))
+	else:
+		callsign_label.add_theme_color_override("font_color", Color(0.8, 0.8, 0.8))
+	
+	hull = 100.0
+	max_hull = 100.0
+	health_bar.max_value = 100.0
+	health_bar.value = 100.0
+	carrier_halo.visible = false
+
+func _physics_process(delta: float):
+	if not is_alive:
+		_process_respawn(delta)
+		return
+	
+	if fire_timer > 0.0:
+		fire_timer -= delta
+	
+	if _is_local_authority():
+		_handle_local_movement(delta)
+		_handle_local_shooting()
+		
+		# Broadcast state to other peers
+		if multiplayer != null and multiplayer.multiplayer_peer != null:
+			rpc("rpc_sync_state", position, rotation, velocity, hull, is_carrying_flag)
+	else:
+		# Remote peer interpolation
+		position = position.lerp(target_pos, delta * 20.0)
+		rotation = lerp_angle(rotation, target_rot, delta * 20.0)
+
+func _process(_delta: float):
+	# Update visual carrier halo
+	carrier_halo.visible = is_carrying_flag
+	if is_carrying_flag:
+		carrier_halo.rotate(0.05)
+	
+	# Update ceasefire visual modulate
+	_update_ceasefire_modulate()
+	
+	# Update overhead HUD
+	health_bar.value = hull
+
+func _update_ceasefire_modulate():
+	var is_keep_the_flag = (MultiplayerManager.match_settings.get("game_mode", "") == "keep_the_flag")
+	
+	if is_keep_the_flag and MultiplayerManager.is_ceasefire_active:
+		var flag_center = Vector2(640, 360)
+		var dist = global_position.distance_to(flag_center)
+		if dist > MultiplayerManager.flag_damage_radius:
+			# Outside combat zone: semi-transparent & grayed-out!
+			modulate = Color(0.65, 0.72, 0.82, 0.5)
+			is_vulnerable = false
+		else:
+			# Inside combat zone: full vivid color & vulnerable!
+			modulate = Color(1.0, 1.0, 1.0, 1.0)
+			is_vulnerable = true
+	else:
+		# Flag scooped or other mode: normal vivid colors everywhere!
+		modulate = Color(1.0, 1.0, 1.0, 1.0)
+		is_vulnerable = true
+
+func _handle_local_movement(delta: float):
+	var move_input = Vector2.ZERO
+	if Input.is_action_pressed("Left") or Input.is_key_pressed(KEY_A) or Input.is_key_pressed(KEY_LEFT):
+		move_input.x -= 1
+	if Input.is_action_pressed("Right") or Input.is_key_pressed(KEY_D) or Input.is_key_pressed(KEY_RIGHT):
+		move_input.x += 1
+	if Input.is_action_pressed("Up") or Input.is_key_pressed(KEY_W) or Input.is_key_pressed(KEY_UP):
+		move_input.y -= 1
+	if Input.is_action_pressed("Down") or Input.is_key_pressed(KEY_S) or Input.is_key_pressed(KEY_DOWN):
+		move_input.y += 1
+	
+	move_input = move_input.normalized()
+	
+	# Calculate speed with carrier -15% penalty
+	var effective_speed = base_speed
+	if is_carrying_flag:
+		effective_speed *= MultiplayerManager.flag_carrier_speed_penalty # 0.85 (-15%)
+	
+	velocity = velocity.lerp(move_input * effective_speed, delta * 12.0)
+	move_and_slide()
+	
+	# Clamp inside arena
+	position.x = clampf(position.x, 32.0, 1248.0)
+	position.y = clampf(position.y, 32.0, 688.0)
+	
+	# Aim towards mouse
+	var mouse_pos = get_global_mouse_position()
+	var desired_rot = (mouse_pos - global_position).angle() + PI / 2.0
+	rotation = lerp_angle(rotation, desired_rot, delta * 18.0)
+
+func _handle_local_shooting():
+	if Input.is_action_pressed("shoot") and fire_timer <= 0.0:
+		fire_timer = fire_cooldown
+		var shoot_dir = Vector2.UP.rotated(rotation)
+		var spawn_pos = global_position + shoot_dir * 28.0
+		
+		_spawn_laser_instance(spawn_pos, shoot_dir)
+		if multiplayer != null and multiplayer.multiplayer_peer != null:
+			rpc("rpc_spawn_laser", spawn_pos, shoot_dir)
+		
+		if shoot_sound:
+			shoot_sound.play()
+
+func _unhandled_input(event: InputEvent):
+	if not _is_local_authority() or not is_alive:
+		return
+	
+	# Manual Flag Release Key (Default: Shift)
+	if event.is_action_pressed("drop_flag") or (event is InputEventKey and event.pressed and event.keycode == KEY_SHIFT):
+		if is_carrying_flag:
+			MultiplayerManager.request_manual_drop_flag()
+
+func _spawn_laser_instance(spawn_pos: Vector2, shoot_dir: Vector2):
+	var laser = LASER_SCENE.instantiate()
+	laser.global_position = spawn_pos
+	laser.direction = shoot_dir
+	laser.shooter_peer_id = peer_id
+	laser.shooter_team = team
+	
+	# Base laser damage
+	laser.damage = 18.0
+	get_parent().add_child(laser)
+
+@rpc("any_peer", "call_remote", "unreliable")
+func rpc_spawn_laser(spawn_pos: Vector2, shoot_dir: Vector2):
+	_spawn_laser_instance(spawn_pos, shoot_dir)
+
+@rpc("any_peer", "call_remote", "unreliable")
+func rpc_sync_state(pos: Vector2, rot: float, vel: Vector2, p_hull: float, p_carrying: bool):
+	target_pos = pos
+	target_rot = rot
+	velocity = vel
+	hull = p_hull
+	is_carrying_flag = p_carrying
+
+func take_multiplayer_damage(amount: float, attacker_peer_id: int):
+	if not is_alive or not is_vulnerable:
+		return
+	
+	# Apply armor dampening overclock
+	var damp = Global.get_effective_damage_taken_mult(ship_id)
+	var final_damage = amount * damp
+	hull = maxf(0.0, hull - final_damage)
+	
+	# Flash red on hit
+	var flash_tween = create_tween()
+	flash_tween.tween_property(ship_sprite, "modulate", Color(2.5, 0.4, 0.4), 0.08)
+	flash_tween.tween_property(ship_sprite, "modulate", Color.WHITE, 0.12)
+	
+	if hull <= 0.0:
+		_die(attacker_peer_id)
+
+func _die(killer_peer_id: int):
+	is_alive = false
+	visible = false
+	collision_shape.set_deferred("disabled", true)
+	
+	# Spawn explosion effect
+	var exp_inst = EXPLOSION_SCENE.instantiate()
+	exp_inst.global_position = global_position
+	get_parent().add_child(exp_inst)
+	
+	if _is_local_authority():
+		MultiplayerManager.register_elimination(peer_id, killer_peer_id)
+	
+	var delay = float(MultiplayerManager.match_settings.get("respawn_delay", 3))
+	respawn_timer = delay
+
+func _process_respawn(delta: float):
+	if respawn_timer > 0.0:
+		respawn_timer -= delta
+		if respawn_timer <= 0.0:
+			_respawn()
+
+func _respawn():
+	is_alive = true
+	visible = true
+	hull = 100.0
+	collision_shape.set_deferred("disabled", false)
+	
+	# Spawn at team home zone
+	if team == "red":
+		position = Vector2(160.0, randf_range(200.0, 520.0))
+	else:
+		position = Vector2(1120.0, randf_range(200.0, 520.0))
+	
+	velocity = Vector2.ZERO
+	target_pos = position
+
+func _on_flag_status_changed(data: Dictionary):
+	var carrier = data.get("carrier_peer", 0)
+	is_carrying_flag = (carrier == peer_id)
+
+func _on_player_eliminated(victim_id: int, _killer_id: int):
+	if victim_id == peer_id:
+		is_alive = false
+		visible = false
+		collision_shape.set_deferred("disabled", true)
+		respawn_timer = float(MultiplayerManager.match_settings.get("respawn_delay", 3))

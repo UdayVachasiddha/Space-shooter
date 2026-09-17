@@ -1,0 +1,706 @@
+extends Node
+
+# Signal declarations for lobby, connection, and match replication
+signal connection_succeeded
+signal connection_failed
+signal server_disconnected
+signal player_joined(peer_id: int, player_info: Dictionary)
+signal player_left(peer_id: int)
+signal player_updated(peer_id: int, player_info: Dictionary)
+signal roster_updated
+signal lobby_settings_updated(settings: Dictionary)
+signal match_started(settings: Dictionary)
+signal match_ended(winner_team: String, stats: Dictionary)
+signal flag_status_changed(flag_data: Dictionary)
+signal team_hold_time_updated(team: String, remaining_time: float)
+signal ceasefire_status_changed(is_active: bool)
+signal player_eliminated(victim_id: int, killer_id: int)
+signal event_feed_posted(message: String, color_hex: String)
+
+const DEFAULT_PORT: int = 8911
+const MAX_PLAYERS: int = 6 # 3v3 Red Wing vs Blue Wing
+
+enum GameMode {
+	KEEP_THE_FLAG,
+	TEAM_BATTLE,
+	DEATHMATCH,
+	COOP_SURVIVAL
+}
+
+const MODE_NAMES: Dictionary = {
+	"keep_the_flag": "KEEP THE FLAG (3v3)",
+	"team_battle": "TEAM WING ENGAGEMENT",
+	"deathmatch": "FREE-FOR-ALL COMBAT",
+	"coop_survival": "CO-OP SWARM DEFENSE"
+}
+
+# Network state
+var enet_peer: ENetMultiplayerPeer = null
+var is_host: bool = false
+var is_online_mode: bool = false # false = Local LAN, true = Online Code
+var current_room_code: String = "WARP7X"
+var host_address: String = "127.0.0.1"
+var host_port: int = DEFAULT_PORT
+
+# Player roster: peer_id -> PlayerInfo
+# {
+#   "peer_id": int,
+#   "callsign": String,
+#   "ship_id": String,
+#   "skin_id": String,
+#   "team": String ("red", "blue", "spectator"),
+#   "is_ready": bool,
+#   "is_host": bool,
+#   "ping": int,
+#   "kills": int,
+#   "deaths": int,
+#   "flag_hold_time": float
+# }
+var players: Dictionary = {}
+
+# Lobby / Match Settings
+var match_settings: Dictionary = {
+	"game_mode": "keep_the_flag",
+	"sector": 1,
+	"flag_hold_time": 40, # Seconds: configurable via custom LineEdit or templates (10s, 20s, 30s, 40s, 50s, 60s, 90s)
+	"respawn_delay": 3,   # Seconds: configurable via custom LineEdit or templates (2s, 3s, 5s, 8s, 10s)
+	"friendly_fire": false
+}
+
+# Runtime Match Variables (Mode 4: Keep the Flag)
+var is_match_running: bool = false
+var is_ceasefire_active: bool = true
+var team_remaining_hold: Dictionary = {"red": 40.0, "blue": 40.0}
+var current_flag_carrier_peer: int = 0
+var flag_state: String = "neutral_center" # "neutral_center", "carried", "dropped"
+var flag_pos: Vector2 = Vector2(640, 360)
+var flag_carrier_speed_penalty: float = 0.85 # -15% speed penalty for flag holder
+var flag_damage_radius: float = 220.0 # Ceasefire safe boundary radius around flag
+var flag_drop_immunity_carrier: int = 0
+var flag_drop_immunity_timer: float = 0.0
+
+func _ready():
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	_setup_input_actions()
+	_connect_multiplayer_signals()
+
+func _setup_input_actions():
+	if not InputMap.has_action("drop_flag"):
+		InputMap.add_action("drop_flag")
+		var ev = InputEventKey.new()
+		ev.physical_keycode = KEY_SHIFT
+		InputMap.action_add_event("drop_flag", ev)
+
+func _connect_multiplayer_signals():
+	if not multiplayer.peer_connected.is_connected(_on_peer_connected):
+		multiplayer.peer_connected.connect(_on_peer_connected)
+	if not multiplayer.peer_disconnected.is_connected(_on_peer_disconnected):
+		multiplayer.peer_disconnected.connect(_on_peer_disconnected)
+	if not multiplayer.connected_to_server.is_connected(_on_connected_to_server):
+		multiplayer.connected_to_server.connect(_on_connected_to_server)
+	if not multiplayer.connection_failed.is_connected(_on_connection_failed):
+		multiplayer.connection_failed.connect(_on_connection_failed)
+	if not multiplayer.server_disconnected.is_connected(_on_server_disconnected):
+		multiplayer.server_disconnected.connect(_on_server_disconnected)
+
+# --- Room Code Encoding / Decoding ---
+# Converts an IPv4 address to a 6-character room code and back.
+const B36_CHARS = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+
+func encode_ip_to_room_code(ip: String) -> String:
+	var clean_ip = ip.strip_edges()
+	var parts = clean_ip.split(".")
+	if parts.size() != 4:
+		# Fallback to random memorable code
+		return _generate_random_code()
+	
+	var o1 = parts[0].to_int()
+	var o2 = parts[1].to_int()
+	var o3 = parts[2].to_int()
+	var o4 = parts[3].to_int()
+	
+	var prefix_char = "C" # Custom
+	var variable_val = 0
+	
+	if o1 == 192 and o2 == 168:
+		prefix_char = "N" # 192.168.x.y
+		variable_val = (o3 * 256) + o4
+	elif o1 == 10:
+		prefix_char = "A" # 10.x.y.z
+		variable_val = (o2 * 65536) + (o3 * 256) + o4
+	elif o1 == 127 and o2 == 0 and o3 == 0 and o4 == 1:
+		prefix_char = "L" # Localhost
+		variable_val = 1
+	elif o1 == 172 and (o2 >= 16 and o2 <= 31):
+		prefix_char = "B" # 172.16-31.x.y
+		variable_val = ((o2 - 16) * 65536) + (o3 * 256) + o4
+	else:
+		# General IPv4
+		prefix_char = "W"
+		variable_val = ((o2 % 36) * 65536) + (o3 * 256) + o4
+	
+	# Convert variable_val to 4 base-36 chars
+	var val_str = ""
+	var temp = variable_val
+	for i in range(4):
+		var rem = temp % 36
+		val_str = B36_CHARS[rem] + val_str
+		temp = int(floor(float(temp) / 36.0))
+	
+	# Compute checksum char
+	var sum_val = o1 + o2 + o3 + o4
+	var check_char = B36_CHARS[sum_val % 36]
+	
+	return prefix_char + val_str + check_char
+
+func decode_room_code_to_ip(code: String) -> String:
+	var c = code.strip_edges().to_upper()
+	if c.is_empty():
+		return "127.0.0.1"
+	
+	# If player entered a raw IP address
+	if c.contains(".") or c.contains(":"):
+		return c
+	
+	if c.length() != 6:
+		return "127.0.0.1"
+	
+	var prefix_char = c[0]
+	var val_str = c.substr(1, 4)
+	
+	var decoded_val = 0
+	for i in range(val_str.length()):
+		var char_idx = B36_CHARS.find(val_str[i])
+		if char_idx == -1:
+			char_idx = 0
+		decoded_val = decoded_val * 36 + char_idx
+	
+	match prefix_char:
+		"L":
+			return "127.0.0.1"
+		"N":
+			var o3 = (decoded_val >> 8) & 0xFF
+			var o4 = decoded_val & 0xFF
+			return "192.168.%d.%d" % [o3, o4]
+		"A":
+			var o2 = (decoded_val >> 16) & 0xFF
+			var o3 = (decoded_val >> 8) & 0xFF
+			var o4 = decoded_val & 0xFF
+			return "10.%d.%d.%d" % [o2, o3, o4]
+		"B":
+			var o2 = (((decoded_val >> 16) % 16) + 16)
+			var o3 = (decoded_val >> 8) & 0xFF
+			var o4 = decoded_val & 0xFF
+			return "172.%d.%d.%d" % [o2, o3, o4]
+		_:
+			# Default fallback to LAN base if available
+			var local_ip = get_local_lan_ip()
+			var parts = local_ip.split(".")
+			if parts.size() == 4:
+				var o3 = (decoded_val >> 8) & 0xFF
+				var o4 = decoded_val & 0xFF
+				return "%s.%s.%d.%d" % [parts[0], parts[1], o3, o4]
+			return "127.0.0.1"
+
+func _generate_random_code() -> String:
+	var code = ""
+	var allowed = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
+	for i in range(6):
+		code += allowed[randi() % allowed.length()]
+	return code
+
+func get_local_lan_ip() -> String:
+	var addrs = IP.get_local_addresses()
+	for a in addrs:
+		if a.contains(".") and not a.begins_with("127.") and not a.begins_with("169.254."):
+			return a
+	return "127.0.0.1"
+
+# --- Host / Join Operations ---
+
+func host_game(is_lan: bool, room_name: String = "") -> Error:
+	disconnect_game()
+	
+	enet_peer = ENetMultiplayerPeer.new()
+	var err = enet_peer.create_server(DEFAULT_PORT, MAX_PLAYERS)
+	if err != OK:
+		push_error("MultiplayerManager: Failed to create server on port %d (Err: %d)" % [DEFAULT_PORT, err])
+		return err
+	
+	multiplayer.multiplayer_peer = enet_peer
+	is_host = true
+	is_online_mode = not is_lan
+	
+	var my_ip = get_local_lan_ip()
+	host_address = my_ip
+	host_port = DEFAULT_PORT
+	current_room_code = encode_ip_to_room_code(my_ip)
+	
+	# Register host player (Peer 1)
+	var my_callsign = _get_local_callsign()
+	var my_ship = Global.equipped_ship
+	var my_skin = Global.equipped_skins.get(my_ship, "red")
+	
+	players.clear()
+	players[1] = {
+		"peer_id": 1,
+		"callsign": my_callsign,
+		"ship_id": my_ship,
+		"skin_id": my_skin,
+		"team": "red", # Host defaults to Red Wing
+		"is_ready": true,
+		"is_host": true,
+		"ping": 0,
+		"kills": 0,
+		"deaths": 0,
+		"flag_hold_time": 0.0
+	}
+	
+	# Reset match settings & runtime
+	match_settings["flag_hold_time"] = 40
+	match_settings["respawn_delay"] = 3
+	match_settings["game_mode"] = "keep_the_flag"
+	is_match_running = false
+	is_ceasefire_active = true
+	
+	# Start LAN beacon broadcast if LAN mode
+	if is_lan and LANDiscovery:
+		var beacon_payload = {
+			"game": "SpaceShooter",
+			"host_name": my_callsign,
+			"room_name": room_name if not room_name.is_empty() else "%s's Wing" % my_callsign,
+			"host_ip": my_ip,
+			"port": DEFAULT_PORT,
+			"mode": match_settings["game_mode"],
+			"sector": match_settings["sector"],
+			"players_count": 1,
+			"max_players": MAX_PLAYERS,
+			"room_code": current_room_code
+		}
+		LANDiscovery.start_broadcast(beacon_payload)
+	
+	roster_updated.emit()
+	return OK
+
+func join_game(address: String, port: int = DEFAULT_PORT) -> Error:
+	disconnect_game()
+	
+	var clean_addr = address.strip_edges()
+	var target_port = port
+	if clean_addr.contains(":"):
+		var parts = clean_addr.split(":")
+		clean_addr = parts[0]
+		target_port = parts[1].to_int()
+	
+	enet_peer = ENetMultiplayerPeer.new()
+	var err = enet_peer.create_client(clean_addr, target_port)
+	if err != OK:
+		push_error("MultiplayerManager: Failed to create client connection to %s:%d (Err: %d)" % [clean_addr, target_port, err])
+		connection_failed.emit()
+		return err
+	
+	multiplayer.multiplayer_peer = enet_peer
+	is_host = false
+	is_online_mode = false
+	host_address = clean_addr
+	host_port = target_port
+	current_room_code = encode_ip_to_room_code(clean_addr)
+	
+	return OK
+
+func join_by_room_code(code: String) -> Error:
+	var target_ip = decode_room_code_to_ip(code)
+	is_online_mode = true
+	current_room_code = code.to_upper().strip_edges()
+	return join_game(target_ip, DEFAULT_PORT)
+
+func disconnect_game():
+	if LANDiscovery:
+		LANDiscovery.stop_all()
+	
+	if enet_peer:
+		enet_peer.close()
+		enet_peer = null
+	
+	multiplayer.multiplayer_peer = null
+	is_host = false
+	is_match_running = false
+	is_ceasefire_active = true
+	players.clear()
+
+func _get_local_callsign() -> String:
+	# Check if user has a custom callsign saved or derive from pilot dossier
+	if Global.config.has_section_key("Multiplayer", "callsign"):
+		return Global.config.get_value("Multiplayer", "callsign", "Ace")
+	return "Pilot_" + str(randi() % 900 + 100)
+
+func set_local_callsign(new_name: String):
+	var clean_name = new_name.strip_edges()
+	if clean_name.is_empty():
+		clean_name = "Pilot_" + str(randi() % 900 + 100)
+	Global.config.set_value("Multiplayer", "callsign", clean_name)
+	Global.config.save(Global.SAVE_PATH)
+	
+	var my_id = multiplayer.get_unique_id()
+	if players.has(my_id):
+		players[my_id]["callsign"] = clean_name
+		rpc("rpc_update_player_info", my_id, players[my_id])
+
+# --- Multiplayer Signals ---
+
+func _on_peer_connected(peer_id: int):
+	if is_host:
+		# Send current match settings & full roster to the newcomer
+		rpc_id(peer_id, "rpc_sync_lobby_state", match_settings, players)
+		
+		# Update LAN broadcast beacon player count
+		if LANDiscovery and LANDiscovery.is_broadcasting:
+			LANDiscovery.update_broadcast_payload({"players_count": players.size()})
+
+func _on_peer_disconnected(peer_id: int):
+	if players.has(peer_id):
+		var left_player = players[peer_id]
+		players.erase(peer_id)
+		player_left.emit(peer_id)
+		roster_updated.emit()
+		
+		# If this peer was carrying the flag in an active match, drop it!
+		if is_host and is_match_running and current_flag_carrier_peer == peer_id:
+			drop_flag(flag_pos)
+		
+		event_feed_posted.emit("%s left the hangar." % left_player.get("callsign", "Pilot"), "#8899aa")
+		
+		if is_host and LANDiscovery and LANDiscovery.is_broadcasting:
+			LANDiscovery.update_broadcast_payload({"players_count": players.size()})
+
+func _on_connected_to_server():
+	connection_succeeded.emit()
+	var my_id = multiplayer.get_unique_id()
+	var my_info = {
+		"peer_id": my_id,
+		"callsign": _get_local_callsign(),
+		"ship_id": Global.equipped_ship,
+		"skin_id": Global.equipped_skins.get(Global.equipped_ship, "red"),
+		"team": "blue",
+		"is_ready": false,
+		"is_host": false,
+		"ping": 0,
+		"kills": 0,
+		"deaths": 0,
+		"flag_hold_time": 0.0
+	}
+	players[my_id] = my_info
+	rpc_id(1, "rpc_register_player", my_info)
+
+func _on_connection_failed():
+	disconnect_game()
+	connection_failed.emit()
+
+func _on_server_disconnected():
+	disconnect_game()
+	server_disconnected.emit()
+
+# --- RPC Sync & Lobby Management ---
+
+@rpc("any_peer", "call_local", "reliable")
+func rpc_register_player(player_info: Dictionary):
+	if not is_host:
+		return
+	var pid = player_info.get("peer_id", 0)
+	if pid == 0:
+		return
+	
+	var red_count = get_team_count("red")
+	var blue_count = get_team_count("blue")
+	var auto_team = "blue" if red_count > blue_count else "red"
+	if red_count >= 3 and blue_count >= 3:
+		auto_team = "spectator"
+	
+	player_info["team"] = auto_team
+	players[pid] = player_info
+	
+	# Broadcast updated roster to everyone
+	rpc("rpc_sync_roster", players)
+	event_feed_posted.emit("%s joined %s Wing!" % [player_info["callsign"], auto_team.to_upper()], "#4ade80")
+	
+	if LANDiscovery and LANDiscovery.is_broadcasting:
+		LANDiscovery.update_broadcast_payload({"players_count": players.size()})
+
+@rpc("authority", "call_remote", "reliable")
+func rpc_sync_lobby_state(synced_settings: Dictionary, synced_roster: Dictionary):
+	match_settings = synced_settings
+	players = synced_roster
+	lobby_settings_updated.emit(match_settings)
+	roster_updated.emit()
+
+@rpc("authority", "call_local", "reliable")
+func rpc_sync_roster(synced_roster: Dictionary):
+	players = synced_roster
+	roster_updated.emit()
+
+@rpc("any_peer", "call_local", "reliable")
+func rpc_update_player_info(peer_id: int, updated_info: Dictionary):
+	if players.has(peer_id):
+		for k in updated_info.keys():
+			players[peer_id][k] = updated_info[k]
+		player_updated.emit(peer_id, players[peer_id])
+		roster_updated.emit()
+
+func request_team_change(new_team: String):
+	var my_id = multiplayer.get_unique_id()
+	if not players.has(my_id):
+		return
+	if new_team != "spectator" and get_team_count(new_team) >= 3:
+		event_feed_posted.emit("Cannot join %s Wing: Squadron is at max capacity (3/3)!" % new_team.to_upper(), "#f87171")
+		return
+	
+	players[my_id]["team"] = new_team
+	rpc("rpc_update_player_info", my_id, players[my_id])
+
+func toggle_ready():
+	var my_id = multiplayer.get_unique_id()
+	if not players.has(my_id):
+		return
+	players[my_id]["is_ready"] = not players[my_id].get("is_ready", false)
+	rpc("rpc_update_player_info", my_id, players[my_id])
+
+func update_match_setting(key: String, value):
+	if not is_host:
+		return
+	match_settings[key] = value
+	rpc("rpc_update_match_settings", match_settings)
+	if LANDiscovery and LANDiscovery.is_broadcasting:
+		LANDiscovery.update_broadcast_payload({
+			"mode": match_settings["game_mode"],
+			"sector": match_settings["sector"]
+		})
+
+@rpc("authority", "call_local", "reliable")
+func rpc_update_match_settings(new_settings: Dictionary):
+	match_settings = new_settings
+	lobby_settings_updated.emit(match_settings)
+
+func get_team_count(team: String) -> int:
+	var cnt = 0
+	for p in players.values():
+		if p.get("team", "") == team:
+			cnt += 1
+	return cnt
+
+# --- Match Launching & Gameplay Runtime ---
+
+func start_match():
+	if not is_host:
+		return
+	
+	# Initialize hold timers for Keep The Flag
+	var hold_time = float(match_settings.get("flag_hold_time", 40))
+	team_remaining_hold["red"] = hold_time
+	team_remaining_hold["blue"] = hold_time
+	target_hold_time = hold_time
+	
+	is_match_running = true
+	is_ceasefire_active = (match_settings.get("game_mode", "") == "keep_the_flag")
+	current_flag_carrier_peer = 0
+	flag_state = "neutral_center"
+	flag_pos = Vector2(640, 360)
+	
+	rpc("rpc_start_match", match_settings)
+
+@rpc("authority", "call_local", "reliable")
+func rpc_start_match(final_settings: Dictionary):
+	match_settings = final_settings
+	is_match_running = true
+	is_ceasefire_active = (match_settings.get("game_mode", "") == "keep_the_flag")
+	var hold_time = float(match_settings.get("flag_hold_time", 40))
+	team_remaining_hold["red"] = hold_time
+	team_remaining_hold["blue"] = hold_time
+	
+	match_started.emit(match_settings)
+	get_tree().change_scene_to_file("res://Scenes/Multiplayer/arena_level.tscn")
+
+# --- Mode 4: Keep The Flag Core Mechanics ---
+
+var target_hold_time: float = 40.0
+
+func _process(delta: float):
+	if not is_host or not is_match_running:
+		return
+	
+	# Update drop immunity timer
+	if flag_drop_immunity_timer > 0.0:
+		flag_drop_immunity_timer -= delta
+		if flag_drop_immunity_timer <= 0.0:
+			flag_drop_immunity_carrier = 0
+	
+	# Mode 4 timer countdown
+	if match_settings.get("game_mode", "") == "keep_the_flag" and flag_state == "carried":
+		if players.has(current_flag_carrier_peer):
+			var carrier_team = players[current_flag_carrier_peer].get("team", "")
+			if carrier_team == "red" or carrier_team == "blue":
+				team_remaining_hold[carrier_team] = maxf(0.0, team_remaining_hold[carrier_team] - delta)
+				players[current_flag_carrier_peer]["flag_hold_time"] = players[current_flag_carrier_peer].get("flag_hold_time", 0.0) + delta
+				
+				# Sync hold times periodically
+				rpc("rpc_sync_hold_times", team_remaining_hold["red"], team_remaining_hold["blue"])
+				
+				# Check victory condition
+				if team_remaining_hold[carrier_team] <= 0.0:
+					end_match(carrier_team)
+
+@rpc("authority", "call_local", "unreliable")
+func rpc_sync_hold_times(red_time: float, blue_time: float):
+	team_remaining_hold["red"] = red_time
+	team_remaining_hold["blue"] = blue_time
+	team_hold_time_updated.emit("red", red_time)
+	team_hold_time_updated.emit("blue", blue_time)
+
+func scoop_flag(peer_id: int):
+	if not is_host or not is_match_running:
+		return
+	if flag_state == "carried":
+		return
+	# Check pickup immunity cooldown
+	if peer_id == flag_drop_immunity_carrier and flag_drop_immunity_timer > 0.0:
+		return
+	
+	if not players.has(peer_id):
+		return
+	var p_team = players[peer_id].get("team", "")
+	if p_team != "red" and p_team != "blue":
+		return # Spectators cannot hold flag
+	
+	current_flag_carrier_peer = peer_id
+	flag_state = "carried"
+	
+	# If ceasefire was active, capturing the flag PERMANENTLY terminates ceasefire for everyone!
+	if is_ceasefire_active:
+		is_ceasefire_active = false
+		rpc("rpc_set_ceasefire_active", false)
+		event_feed_posted.emit("⚔️ FLAG CAPTURED! CEASEFIRE TERMINATED - ENGAGE ALL TARGETS!", "#fbbf24")
+	
+	var carrier_name = players[peer_id].get("callsign", "Pilot")
+	var col_hex = "#ef4444" if p_team == "red" else "#3b82f6"
+	event_feed_posted.emit("🚩 %s (%s Wing) scooped the Quantum Flag!" % [carrier_name, p_team.to_upper()], col_hex)
+	
+	rpc("rpc_sync_flag_carrier", peer_id, p_team)
+
+func drop_flag(drop_position: Vector2, forced: bool = false):
+	if not is_host or not is_match_running:
+		return
+	if flag_state != "carried":
+		return
+	
+	var old_carrier = current_flag_carrier_peer
+	flag_drop_immunity_carrier = old_carrier
+	flag_drop_immunity_timer = 1.5 # 1.5s immunity before dropper can re-scoop
+	
+	current_flag_carrier_peer = 0
+	flag_state = "dropped"
+	flag_pos = drop_position
+	
+	var p_name = players.get(old_carrier, {}).get("callsign", "Pilot")
+	var msg = "⚠️ %s dislodged the Quantum Flag!" % p_name if forced else "🏳️ %s released the Quantum Flag!" % p_name
+	event_feed_posted.emit(msg, "#fcd34d")
+	
+	rpc("rpc_sync_flag_dropped", drop_position)
+
+@rpc("authority", "call_local", "reliable")
+func rpc_sync_flag_carrier(carrier_peer: int, team: String):
+	current_flag_carrier_peer = carrier_peer
+	flag_state = "carried"
+	flag_status_changed.emit({
+		"state": "carried",
+		"carrier_peer": carrier_peer,
+		"team": team
+	})
+
+@rpc("authority", "call_local", "reliable")
+func rpc_sync_flag_dropped(pos: Vector2):
+	current_flag_carrier_peer = 0
+	flag_state = "dropped"
+	flag_pos = pos
+	flag_status_changed.emit({
+		"state": "dropped",
+		"position": pos
+	})
+
+@rpc("authority", "call_local", "reliable")
+func rpc_set_ceasefire_active(active: bool):
+	is_ceasefire_active = active
+	ceasefire_status_changed.emit(active)
+
+func request_manual_drop_flag():
+	var my_id = multiplayer.get_unique_id()
+	if current_flag_carrier_peer == my_id:
+		rpc_id(1, "rpc_request_drop_flag")
+
+@rpc("any_peer", "call_local", "reliable")
+func rpc_request_drop_flag():
+	if not is_host:
+		return
+	var sender_id = multiplayer.get_remote_sender_id()
+	if sender_id == 0:
+		sender_id = 1
+	if current_flag_carrier_peer == sender_id:
+		drop_flag(flag_pos, false)
+
+func register_elimination(victim_peer: int, killer_peer: int):
+	if not is_host:
+		return
+	
+	# Drop flag if victim held it
+	if current_flag_carrier_peer == victim_peer:
+		drop_flag(flag_pos, true)
+	
+	if players.has(victim_peer):
+		players[victim_peer]["deaths"] = players[victim_peer].get("deaths", 0) + 1
+	if players.has(killer_peer) and killer_peer != victim_peer:
+		players[killer_peer]["kills"] = players[killer_peer].get("kills", 0) + 1
+	
+	var victim_name = players.get(victim_peer, {}).get("callsign", "Pilot")
+	var killer_name = players.get(killer_peer, {}).get("callsign", "Unknown")
+	var msg = "%s shot down %s!" % [killer_name, victim_name] if killer_peer != victim_peer else "%s crashed!" % victim_name
+	event_feed_posted.emit(msg, "#f43f5e")
+	
+	rpc("rpc_broadcast_elimination", victim_peer, killer_peer)
+
+@rpc("authority", "call_local", "reliable")
+func rpc_broadcast_elimination(victim_peer: int, killer_peer: int):
+	player_eliminated.emit(victim_peer, killer_peer)
+
+func end_match(winning_team: String):
+	if not is_host:
+		return
+	is_match_running = false
+	var stats = {
+		"winner": winning_team,
+		"red_remaining": team_remaining_hold["red"],
+		"blue_remaining": team_remaining_hold["blue"],
+		"roster": players.duplicate(true)
+	}
+	rpc("rpc_end_match", winning_team, stats)
+
+@rpc("authority", "call_local", "reliable")
+func rpc_end_match(winning_team: String, stats: Dictionary):
+	is_match_running = false
+	match_ended.emit(winning_team, stats)
+
+# --- Emotes & Tactical Comms ---
+
+func send_emote(emote_id: String):
+	var my_id = multiplayer.get_unique_id()
+	rpc("rpc_show_emote", my_id, emote_id)
+
+@rpc("any_peer", "call_local", "unreliable")
+func rpc_show_emote(sender_id: int, emote_id: String):
+	var sender_name = players.get(sender_id, {}).get("callsign", "Pilot")
+	var icon = "💬"
+	match emote_id:
+		"gg": icon = "🤝 GG!"
+		"attack_flag": icon = "🎯 CAPTURE THE FLAG!"
+		"defend_carrier": icon = "🛡️ DEFEND CARRIER!"
+		"help": icon = "🚨 NEED ASSISTANCE!"
+		"nice_shot": icon = "🔥 NICE SHOT!"
+		"sorry": icon = "🙏 MY BAD!"
+	event_feed_posted.emit("[%s]: %s" % [sender_name, icon], "#38bdf8")

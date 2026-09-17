@@ -11,7 +11,6 @@
 [ext_resource type="PackedScene" path="res://Scenes/world_environment.tscn" id="9_worldenv"]
 [ext_resource type="PackedScene" path="res://Scenes/post_processing_overlay.tscn" id="10_postproc"]
 [ext_resource type="AudioStream" uid="uid://3lepomlhs2ug" path="res://Audio/space_ambient_theme.wav" id="11_menu_music"]
-[ext_resource type="FontFile" uid="uid://bomac6cjidglc" path="res://Graphics/Bonus/Starjedi.ttf" id="12_font_starwars"]
 [ext_resource type="Texture2D" path="res://Graphics/UI/icon_cart.svg" id="13_icon_cart"]
 [ext_resource type="Texture2D" path="res://Graphics/UI/icon_chevron_up.svg" id="14_icon_chevron"]
 [ext_resource type="Texture2D" path="res://Graphics/UI/icon_play.svg" id="15_icon_play"]
@@ -488,7 +487,7 @@ alignment = 1
 [node name="Ch1Btn" type="Button" parent="StoryModal/Panel/VBoxContainer/ChapterList" unique_id=1605880775]
 custom_minimum_size = Vector2(130, 42)
 layout_mode = 2
-theme_override_fonts/font = ExtResource("12_font_starwars")
+theme_override_fonts/font = ExtResource("3_font")
 theme_override_font_sizes/font_size = 13
 theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
 theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
@@ -497,7 +496,7 @@ text = "CH 01"
 [node name="Ch2Btn" type="Button" parent="StoryModal/Panel/VBoxContainer/ChapterList" unique_id=113419098]
 custom_minimum_size = Vector2(130, 42)
 layout_mode = 2
-theme_override_fonts/font = ExtResource("12_font_starwars")
+theme_override_fonts/font = ExtResource("3_font")
 theme_override_font_sizes/font_size = 13
 theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
 theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
@@ -506,7 +505,7 @@ text = "CH 02"
 [node name="Ch3Btn" type="Button" parent="StoryModal/Panel/VBoxContainer/ChapterList" unique_id=1374376939]
 custom_minimum_size = Vector2(130, 42)
 layout_mode = 2
-theme_override_fonts/font = ExtResource("12_font_starwars")
+theme_override_fonts/font = ExtResource("3_font")
 theme_override_font_sizes/font_size = 13
 theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
 theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
@@ -515,7 +514,7 @@ text = "CH 03"
 [node name="Ch4Btn" type="Button" parent="StoryModal/Panel/VBoxContainer/ChapterList" unique_id=2030944417]
 custom_minimum_size = Vector2(130, 42)
 layout_mode = 2
-theme_override_fonts/font = ExtResource("12_font_starwars")
+theme_override_fonts/font = ExtResource("3_font")
 theme_override_font_sizes/font_size = 13
 theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
 theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
@@ -524,7 +523,7 @@ text = "CH 04"
 [node name="Ch5Btn" type="Button" parent="StoryModal/Panel/VBoxContainer/ChapterList" unique_id=1762475765]
 custom_minimum_size = Vector2(130, 42)
 layout_mode = 2
-theme_override_fonts/font = ExtResource("12_font_starwars")
+theme_override_fonts/font = ExtResource("3_font")
 theme_override_font_sizes/font_size = 13
 theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
 theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
@@ -671,7 +670,7 @@ alignment = 1
 [node name="LaunchBtn" type="Button" parent="StoryModal/Panel/VBoxContainer/ActionRow" unique_id=695292882]
 custom_minimum_size = Vector2(280, 48)
 layout_mode = 2
-theme_override_fonts/font = ExtResource("12_font_starwars")
+theme_override_fonts/font = ExtResource("3_font")
 theme_override_font_sizes/font_size = 15
 theme_override_styles/normal = SubResource("StyleBoxFlat_story_normal")
 theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
@@ -681,7 +680,7 @@ text = "LAUNCH MISSION"
 custom_minimum_size = Vector2(180, 48)
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.45, 0.45, 1)
-theme_override_fonts/font = ExtResource("12_font_starwars")
+theme_override_fonts/font = ExtResource("3_font")
 theme_override_font_sizes/font_size = 13
 theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
 theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
@@ -690,7 +689,7 @@ text = "RESET STORY"
 [node name="StoryBackBtn" type="Button" parent="StoryModal/Panel/VBoxContainer/ActionRow" unique_id=550663363]
 custom_minimum_size = Vector2(160, 48)
 layout_mode = 2
-theme_override_fonts/font = ExtResource("12_font_starwars")
+theme_override_fonts/font = ExtResource("3_font")
 theme_override_font_sizes/font_size = 14
 theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
 theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
@@ -742,7 +741,7 @@ text = "◀"
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_fonts/font = ExtResource("12_font_starwars")
+theme_override_fonts/font = ExtResource("3_font")
 theme_override_font_sizes/font_size = 22
 text = "Settings"
 horizontal_alignment = 1
@@ -801,7 +800,7 @@ theme_override_font_sizes/font_size = 13
 [node name="SettingsHelpBtn" type="Button" parent="SettingsModal/Panel/VBoxContainer" unique_id=687593005]
 custom_minimum_size = Vector2(0, 42)
 layout_mode = 2
-theme_override_fonts/font = ExtResource("12_font_starwars")
+theme_override_fonts/font = ExtResource("3_font")
 theme_override_font_sizes/font_size = 15
 theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
 theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
@@ -811,7 +810,7 @@ text = "Help Manual"
 custom_minimum_size = Vector2(0, 42)
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.4, 0.4, 1)
-theme_override_fonts/font = ExtResource("12_font_starwars")
+theme_override_fonts/font = ExtResource("3_font")
 theme_override_font_sizes/font_size = 15
 theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
 theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
@@ -850,7 +849,7 @@ theme_override_constants/separation = 12
 [node name="Title" type="Label" parent="HowToPlayModal/Panel/VBoxContainer" unique_id=1984291691]
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_fonts/font = ExtResource("12_font_starwars")
+theme_override_fonts/font = ExtResource("3_font")
 theme_override_font_sizes/font_size = 22
 text = "Tactical Manual"
 horizontal_alignment = 1
@@ -1387,7 +1386,7 @@ text = "Chain successive kills within 1.6 seconds"
 [node name="HowToPlayBackBtn" type="Button" parent="HowToPlayModal/Panel/VBoxContainer" unique_id=1847187891]
 custom_minimum_size = Vector2(0, 42)
 layout_mode = 2
-theme_override_fonts/font = ExtResource("12_font_starwars")
+theme_override_fonts/font = ExtResource("3_font")
 theme_override_font_sizes/font_size = 14
 theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
 theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")

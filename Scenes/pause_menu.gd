@@ -114,17 +114,13 @@ func _on_theme_color_changed(_new_col: Color, _id: String):
 	_update_theme_styles()
 
 func _update_theme_styles():
-	var sw_font: Font = null
-	if FileAccess.file_exists("res://Graphics/Bonus/Starjedi.ttf"):
-		var f = FontFile.new()
-		f.data = FileAccess.get_file_as_bytes("res://Graphics/Bonus/Starjedi.ttf")
-		sw_font = f
+	var ui_font: Font = preload("res://Graphics/Fonts/kenney_future.ttf")
 
 	var title_lbl = get_node_or_null("Control/CenterContainer/PanelContainer/VBoxContainer/@Label@2")
 	if title_lbl:
 		title_lbl.add_theme_color_override("font_color", Color(1.0, 1.0, 1.0, 1.0))
-		if sw_font:
-			title_lbl.add_theme_font_override("font", sw_font)
+		if ui_font:
+			title_lbl.add_theme_font_override("font", ui_font)
 
 	# Clean obsidian glass base with silver-white border
 	var normal_style = StyleBoxFlat.new()
@@ -163,8 +159,8 @@ func _update_theme_styles():
 			btn.add_theme_color_override("font_color", Color(1.0, 1.0, 1.0, 1.0))
 			btn.add_theme_color_override("font_hover_color", Color.WHITE)
 			btn.add_theme_color_override("font_pressed_color", Color.WHITE)
-			if sw_font:
-				btn.add_theme_font_override("font", sw_font)
+			if ui_font:
+				btn.add_theme_font_override("font", ui_font)
 
 	if panel:
 		var panel_style = panel.get_theme_stylebox("panel")

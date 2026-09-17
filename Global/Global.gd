@@ -1,6 +1,7 @@
 extends Node
 
-const STAR_WARS_FONT = preload("res://Graphics/Bonus/Starjedi.ttf")
+const KENNEY_FUTURE_FONT = preload("res://Graphics/Fonts/kenney_future.ttf")
+const STAR_WARS_FONT = preload("res://Graphics/Fonts/kenney_future.ttf")
 
 const SAVE_PATH = "user://save_data.cfg"
 var config = ConfigFile.new()
@@ -9,11 +10,17 @@ signal font_changed(new_font: FontFile, font_id: String)
 signal theme_color_changed(new_color: Color, color_id: String)
 
 const FONTS: Dictionary = {
+	"kenney": {
+		"id": "kenney",
+		"name": "Kenney Future",
+		"vibe": "Clean Sci-Fi Aerospace",
+		"path": "res://Graphics/Fonts/kenney_future.ttf"
+	},
 	"starwars": {
 		"id": "starwars",
 		"name": "Star Wars / Star Jedi",
 		"vibe": "Galactic Space Opera",
-		"path": "res://Graphics/Bonus/Starjedi.ttf"
+		"path": "res://Graphics/Fonts/kenney_future.ttf"
 	},
 	"agency": {
 		"id": "agency",
@@ -114,7 +121,7 @@ var score := 0
 var best_score: int = 0
 var master_volume: float = 0.8
 var is_fullscreen: bool = false
-var current_font_id: String = "starwars"
+var current_font_id: String = "kenney"
 var current_theme_color_id: String = "cyan"
 var loaded_font_cache: Dictionary = {}
 
@@ -262,14 +269,22 @@ func _on_node_added(node: Node):
 		_apply_font_to_single_node(node, f)
 
 func get_current_font() -> Font:
-	return STAR_WARS_FONT
+	if current_font_id == "starwars" or not FONTS.has(current_font_id):
+		current_font_id = "kenney"
+	if not loaded_font_cache.has(current_font_id):
+		var font_info = FONTS.get(current_font_id, FONTS["kenney"])
+		if ResourceLoader.exists(font_info.path):
+			loaded_font_cache[current_font_id] = load(font_info.path)
+		else:
+			loaded_font_cache[current_font_id] = KENNEY_FUTURE_FONT
+	return loaded_font_cache.get(current_font_id, KENNEY_FUTURE_FONT)
 
 func get_current_theme_color() -> Color:
 	var col_info = THEME_COLORS.get(current_theme_color_id, THEME_COLORS["cyan"])
 	return col_info.color
 
-func set_global_font(_font_id: String):
-	current_font_id = "starwars"
+func set_global_font(font_id: String = "kenney"):
+	current_font_id = font_id if FONTS.has(font_id) else "kenney"
 	config.set_value("Settings", "font_id", current_font_id)
 	config.save(SAVE_PATH)
 	var f = get_current_font()
@@ -294,6 +309,9 @@ func apply_font_to_tree(root_node: Node, font: Font):
 	_apply_font_to_single_node(root_node, font)
 	for child in root_node.get_children():
 		apply_font_to_tree(child, font)
+
+func _apply_font_recursively(root_node: Node, font: Font):
+	apply_font_to_tree(root_node, font)
 
 func _apply_font_to_single_node(node: Node, font: Font):
 	if node is Button:
@@ -359,9 +377,9 @@ func load_settings():
 	if err == OK:
 		master_volume = config.get_value("Settings", "master_volume", 0.8)
 		is_fullscreen = config.get_value("Settings", "fullscreen", false)
-		current_font_id = config.get_value("Settings", "font_id", "starwars")
-		if not FONTS.has(current_font_id):
-			current_font_id = "agency"
+		current_font_id = config.get_value("Settings", "font_id", "kenney")
+		if current_font_id == "starwars" or not FONTS.has(current_font_id):
+			current_font_id = "kenney"
 		current_theme_color_id = config.get_value("Settings", "theme_color_id", "cyan")
 
 func apply_settings():

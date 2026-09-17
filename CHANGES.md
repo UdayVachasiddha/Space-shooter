@@ -8,6 +8,82 @@
 > 3. Also update `MEMORY.md` if the state of completed/pending tasks or active files has changed.
 > 4. **Never** omit updating this file after completing a code change.
 
+## [2026-09-17] - Fix Debugger Errors & Warnings + Full UI Font Readability Overhaul
+- **Files**:
+  - `Global/Global.gd`
+  - `Global/multiplayer_manager.gd`
+  - `Scenes/space_background.gd`
+  - `Scenes/hangar.gd`
+  - `Scenes/main_menu.gd`
+  - `Scenes/main_menu.tscn`
+  - `Scenes/pause_menu.gd`
+  - `Scenes/Story/story_ending.gd`
+  - `Scenes/Multiplayer/multiplayer_menu.gd`
+  - `Scenes/Multiplayer/lobby_room.gd`
+  - `Scenes/Multiplayer/arena_level.gd`
+  - `scratch/test_font_readability.gd` [NEW]
+  - `scratch/test_font_readability.tscn` [NEW]
+- **Details**:
+  - **Fixed Runtime Scene Null Error**: Resolved `Parameter 'data.tree' is null` and `Cannot call method 'change_scene_to_file' on a null value` in `multiplayer_menu.gd:200` by removing duplicate `connection_succeeded.emit()` in `host_game()` and guarding scene changes via deferred call `get_tree().call_deferred("change_scene_to_file", path)`.
+  - **Fixed Integer Division Warnings**: Replaced integer division with bitwise shifts and floor floats in room code IP translation.
+  - **Fixed Unused Parameter & Variable Warnings**: Prefixed/removed unused `duration`, `assigned_team`, `is_unlocked`, `is_equipped`, and `eff_hp`.
+  - **Font Readability Overhaul**:
+    - Replaced unreadable `Starjedi.ttf` with crisp, legible `kenney_future.ttf` across all UI, inside rooms (`lobby_room.tscn`), game arenas (`arena_level.tscn`), hangar showroom, and menus.
+    - Updated `Global.gd` default and fallback font from `starwars` to `kenney`.
+    - Added comprehensive automated test `scratch/test_font_readability.tscn` verifying 100% clean typography with 0 errors and 0 warnings.
+
+## [2026-09-17] - Pillar 4: Complete Multiplayer System (LAN + Online) & Mode 4 (Keep the Flag), UI Overhaul & 100% Hull Overclocking
+- **Files**:
+  - `Global/Global.gd`
+  - `Global/lan_discovery.gd` [NEW]
+  - `Global/multiplayer_manager.gd` [NEW]
+  - `Graphics/UI/quantum_flag.svg` [NEW]
+  - `Scenes/main_menu.tscn`
+  - `Scenes/main_menu.gd`
+  - `Scenes/hangar.tscn`
+  - `Scenes/hangar.gd`
+  - `Scenes/level.gd`
+  - `Scenes/ui.tscn`
+  - `Scenes/ui.gd`
+  - `Scenes/Story/story_level.gd`
+  - `Scenes/Story/story_hud.gd`
+  - `Scenes/Multiplayer/multiplayer_menu.tscn` [NEW]
+  - `Scenes/Multiplayer/multiplayer_menu.gd` [NEW]
+  - `Scenes/Multiplayer/lobby_room.tscn` [NEW]
+  - `Scenes/Multiplayer/lobby_room.gd` [NEW]
+  - `Scenes/Multiplayer/multiplayer_player.tscn` [NEW]
+  - `Scenes/Multiplayer/multiplayer_player.gd` [NEW]
+  - `Scenes/Multiplayer/flag_beacon.tscn` [NEW]
+  - `Scenes/Multiplayer/flag_beacon.gd` [NEW]
+  - `Scenes/Multiplayer/multiplayer_laser.tscn` [NEW]
+  - `Scenes/Multiplayer/multiplayer_laser.gd` [NEW]
+  - `Scenes/Multiplayer/arena_level.tscn` [NEW]
+  - `Scenes/Multiplayer/arena_level.gd` [NEW]
+  - `project.godot`
+  - `scratch/test_ui_and_damage_overclock.gd` [NEW]
+  - `scratch/test_multiplayer_core.gd` [NEW]
+  - `scratch/test_full_multiplayer_suite.gd` [NEW]
+- **Features & Enhancements**:
+  - **Pillar 4: Complete Multiplayer System**:
+    - **Dual Network Selection**: Local LAN Squadron (UDP 8910 auto-discovery subnet radar without typing IP addresses, BombSquad/Mini Militia style) OR Online 6-character room codes (e.g. `WARP7X`).
+    - **Tactical Staging Lobby (3v3 Grid)**: Up to 6 active players (Red Wing vs Blue Wing) + spectators; live starfighter preview with equipped skins; host overrides for mode, sector, friendly fire; custom integer LineEdit inputs and fast preset template buttons for Flag Hold Time (10s-90s) and Respawn Delay (2s-10s).
+    - **Mode 4: Keep the Flag (BombSquad Inspired)**:
+      - Central Quantum Flag with 220px damage radius / ceasefire perimeter ring.
+      - Ships outside radius appear semi-transparent / grayed out (`modulate = Color(0.65, 0.72, 0.82, 0.5)`) and cannot deal/receive damage.
+      - Crossing into the ring restores full color (`Color(1, 1, 1, 1)`) and vulnerability.
+      - Scooping the flag permanently terminates ceasefire across the arena for all ships.
+      - Carrier thruster drag penalty of -15% (`effective_speed = base_speed * 0.85`).
+      - Manual flag drop mapped to `Shift` key (`drop_flag` action) with 1.5s immunity window; involuntary drop on ship death/ram.
+      - Real-time team hold countdowns, victory debrief modal, and tactical emote comms.
+  - **Main Menu UI Overhaul (Mockup Matched)**:
+    - Settings gear icon with hover rotation animation.
+    - Centered `ShipPreview` with floating sine tween.
+    - Bottom pill action bar (`[ 🛒 STORE ]`, `[ ⌃ ENDLESS MODE ]` / `[ STORY MODE ]` / `[ MULTIPLAYER SQUAD ]`, `[ PLAY ▶ ]`).
+  - **100% Continuous Hull & Hangar Armor Dampening Overclocking**:
+    - Converted integer hits to continuous 100.0% hull integrity.
+    - Hangar Hull subsystem upgrades actively reduce damage taken from 30% base down to 10% at Tier 5.
+    - HUD shows live percentage readout and dynamic color transitions (Cyan -> Amber -> Critical Red pulse).
+
 ## [2026-09-17] - Pillar 3: Dynamic Sector & Map Biome System & Emergency Revive Bug Fix
 - **Files**:
   - `Scenes/revive_modal.gd`

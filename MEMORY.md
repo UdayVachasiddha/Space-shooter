@@ -25,6 +25,9 @@
 ## ✅ Completed Milestones
 
 ### 1. Godot 4.7 Migration & Debugger Error Resolution
+- [x] **Runtime Scene Null Error**: Resolved `Parameter 'data.tree' is null` / `Cannot call method 'change_scene_to_file' on a null value` by removing duplicate signal emission from `host_game()` and using `call_deferred` scene changing.
+- [x] **Compiler & Linter Warnings**: Fixed 4x integer division warnings via bitwise ops, removed unused variable `assigned_team` in `multiplayer_manager.gd`, unused parameter `duration` in `space_background.gd`, and unused variables `is_unlocked`, `is_equipped`, `eff_hp` in `hangar.gd`.
+- [x] **Font Readability Overhaul**: Replaced unreadable `Starjedi.ttf` with crisp, legible `kenney_future.ttf` across all UI, inside rooms (`lobby_room.tscn`), game arenas (`arena_level.tscn`), hangar showroom, and menus.
 - [x] **Physics Callback Scene Change Fix**: In `Scenes/level.gd`, converted `change_scene_to_file` to `call_deferred` to prevent removing collision objects during physics flush.
 - [x] **Audio Tree Playback Fix**: Added a `return` in `_on_meteor_collision()` to prevent playing sounds on the player node after scene unloading begins.
 - [x] **Invalid Resource UID Fix**: Removed outdated Godot 4.0 UID attribute in `Scenes/meteor.tscn`, letting Godot 4.7 cleanly map the texture path without warnings.
@@ -279,6 +282,31 @@
   - Top-right sector telemetry pod displaying active sector code and risk/reward multipliers.
   - Slide-in cinematic warp announcement banner displaying sector name, threat rating, and credit modifiers.
   - Story mode chapters aligned with their respective sector biomes (Ch 1: Debris, Ch 2: Cygnus, Ch 3: Corona, Ch 4/5: Void).
+
+### 35. Pillar 4: Complete Multiplayer System (LAN + Online) & Mode 4: Keep the Flag
+- [x] **Dual Network Architecture**:
+  - **Local LAN Squadron (`Global/lan_discovery.gd`)**: Auto-scans Wi-Fi / Hotspot on UDP port 8910 every 1.0s (BombSquad/Mini Militia style) without typing IP addresses. Real-time subnet radar table with 1-click Join.
+  - **Online 6-Character Room Code (`Global/multiplayer_manager.gd`)**: Generates and decodes 6-character sector codes (e.g. `WARP7X`, `N0R29U`) with direct IP fallback for cross-network play.
+- [x] **Tactical Staging Lobby (`Scenes/Multiplayer/lobby_room.tscn`, `Scenes/Multiplayer/lobby_room.gd`)**:
+  - 3v3 Squadron Grid: Red Wing (Max 3) vs Blue Wing (Max 3) + Reserve Spectators.
+  - Live starfighter previews with equipped paint schemes, host crown indicator, and ready toggles.
+  - Interactive top bar room badge with 1-click clipboard copy (`[ 📋 COPY ]` -> `"COPIED! ✓"`).
+  - Host Settings Overrides: Mode selector (Keep the Flag highlighted default), Sector selector, Flag Hold Time (presets 10s-90s + custom LineEdit input), Respawn Delay (presets 2s-10s + custom LineEdit input), and Friendly Fire toggle.
+- [x] **Mode 4: Keep the Flag (BombSquad Inspired) Mechanics**:
+  - Central Quantum Flag entity (`Scenes/Multiplayer/flag_beacon.tscn`, `Scenes/Multiplayer/flag_beacon.gd`) with 220px damage radius / ceasefire perimeter ring.
+  - Ships outside ring appear semi-transparent and grayed out (`modulate = Color(0.65, 0.72, 0.82, 0.5)`) and cannot deal/take damage.
+  - Crossing into ring restores full color (`Color(1.0, 1.0, 1.0, 1.0)`) and combat vulnerability.
+  - Scooping the flag permanently breaks ceasefire across the entire arena for all pilots.
+  - Carrier thruster drag penalty of -15% (`effective_speed = base_speed * 0.85`), trailing energy tether, and overhead rotating carrier halo.
+  - Manual flag drop on `Shift` key (`drop_flag` action) with 1.5s immunity window; involuntary drop on death or high-speed ramming.
+  - Real-time team hold countdowns, victory debrief modal, and tactical emote comms.
+- [x] **Main Menu UI Overhaul (Mockup Matched)**:
+  - Settings gear icon with hover rotation animation.
+  - Centered floating `ShipPreview` with smooth vertical sine tween.
+  - Bottom capsule pill bar (`[ 🛒 STORE ]`, `[ ⌃ ENDLESS MODE ]` / `[ STORY MODE ]` / `[ MULTIPLAYER SQUAD ]`, `[ PLAY ▶ ]`).
+- [x] **100% Continuous Hull Integrity & Hangar Armor Dampening Overclocking**:
+  - Continuous 100.0% hull integrity; Hangar Hull subsystem upgrades reduce impact damage from 30% base down to 10% at Tier 5.
+  - Overhead HUD percentage readout, floating damage popups, and dynamic color transitions (Cyan -> Amber -> Critical Red pulse).
 
 ---
 

@@ -88,6 +88,8 @@ func _ready():
 	menu._on_mode_btn_pressed()
 	assert(menu.current_mode == "story" and mode_btn.text == "STORY MODE", "ModeBtn should switch to STORY MODE")
 	menu._on_mode_btn_pressed()
+	assert(menu.current_mode == "multiplayer" and mode_btn.text == "MULTIPLAYER SQUAD", "ModeBtn should switch to MULTIPLAYER SQUAD")
+	menu._on_mode_btn_pressed()
 	assert(menu.current_mode == "endless" and mode_btn.text == "ENDLESS MODE", "ModeBtn should switch back to ENDLESS MODE")
 	
 	menu.queue_free()
