@@ -18,6 +18,11 @@ const UI_FONT = preload("res://Graphics/Fonts/kenney_future.ttf")
 @onready var create_online_btn: Button = $VBox/SplitCards/OnlineCard/CardVBox/CreateOnlineBtn
 @onready var room_code_input: LineEdit = $VBox/SplitCards/OnlineCard/CardVBox/JoinCodeBox/CodeInput
 @onready var join_code_btn: Button = $VBox/SplitCards/OnlineCard/CardVBox/JoinCodeBox/JoinCodeBtn
+@onready var guide_btn: Button = get_node_or_null("VBox/SplitCards/OnlineCard/CardVBox/GuideBtn")
+
+# Guide Modal
+@onready var guide_modal: ColorRect = get_node_or_null("GuideModal")
+@onready var close_guide_btn: Button = get_node_or_null("GuideModal/Panel/VBox/CloseGuideBtn")
 
 # Callsign Modal
 @onready var callsign_modal: ColorRect = $CallsignModal
@@ -31,6 +36,7 @@ const UI_FONT = preload("res://Graphics/Fonts/kenney_future.ttf")
 
 var connecting_timer: float = 0.0
 var is_connecting: bool = false
+var last_attempted_code: String = ""
 var discovered_rooms: Dictionary = {}
 
 func _ready():
@@ -38,6 +44,11 @@ func _ready():
 	_update_callsign_display()
 	status_banner.text = ""
 	callsign_modal.visible = false
+	if guide_modal:
+		guide_modal.visible = false
+	
+	# Pre-fetch public IP in background
+	MultiplayerManager.fetch_public_ip()
 	
 	# Connect UI buttons
 	back_btn.pressed.connect(_on_back_btn_pressed)
@@ -47,6 +58,11 @@ func _ready():
 	join_code_btn.pressed.connect(_on_join_code_pressed)
 	room_code_input.text_submitted.connect(func(_t): _on_join_code_pressed())
 	direct_join_btn.pressed.connect(_on_direct_join_pressed)
+	
+	if guide_btn:
+		guide_btn.pressed.connect(func(): if guide_modal: guide_modal.visible = true)
+	if close_guide_btn:
+		close_guide_btn.pressed.connect(func(): if guide_modal: guide_modal.visible = false)
 	
 	callsign_save_btn.pressed.connect(_on_save_callsign_pressed)
 	callsign_cancel_btn.pressed.connect(func(): callsign_modal.visible = false)
@@ -80,7 +96,7 @@ func _process(delta: float):
 		connecting_timer += delta
 		var dots = ".".repeat(int(connecting_timer * 3.0) % 4)
 		status_banner.text = "CONNECTING TO SQUADRON%s" % dots
-		if connecting_timer > 6.0:
+		if connecting_timer > 10.0:
 			_on_connection_failed()
 
 # --- LAN Discovery Handler ---
@@ -198,19 +214,20 @@ func _on_host_lan_pressed():
 		_show_error("Failed to host LAN server on port %d (Err: %d)" % [MultiplayerManager.DEFAULT_PORT, err])
 
 func _on_create_online_pressed():
-	_show_status("GENERATING TACTICAL ROOM CODE...", Color(0.4, 0.8, 1.0))
+	_show_status("INITIALIZING SECURE ONLINE ROOM (UPNP & PUBLIC WAN)...", Color(0.4, 0.8, 1.0))
 	var err = MultiplayerManager.host_game(false)
 	if err == OK:
 		_safe_change_scene("res://Scenes/Multiplayer/lobby_room.tscn")
 	else:
-		_show_error("Failed to create online room (Err: %d)" % err)
+		_show_error("Could not host online room. Check your internet connection or use Local LAN.")
 
 func _on_join_code_pressed():
 	var code = room_code_input.text.strip_edges().to_upper()
 	if code.is_empty():
-		_show_error("Please enter a valid 6-character room code or IP address.")
+		_show_error("Please enter a valid sector room code or IP address.")
 		return
 	
+	last_attempted_code = code
 	_set_connecting("AUTHENTICATING SECTOR CODE [%s]..." % code)
 	var err = MultiplayerManager.join_by_room_code(code)
 	if err != OK:
@@ -221,6 +238,7 @@ func _on_direct_join_pressed():
 	if addr.is_empty():
 		_show_error("Enter a valid IP address:port")
 		return
+	last_attempted_code = addr
 	_set_connecting("CONNECTING TO %s..." % addr)
 	var err = MultiplayerManager.join_game(addr)
 	if err != OK:
@@ -248,7 +266,10 @@ func _on_connection_succeeded():
 
 func _on_connection_failed():
 	is_connecting = false
-	_show_error("Connection failed or timed out. Verify host availability and room code.")
+	if last_attempted_code.begins_with("N") or last_attempted_code.begins_with("A") or last_attempted_code.begins_with("B"):
+		_show_error("Connection timed out. Note: Code '%s' is a Local LAN room. Both pilots must be on the same Wi-Fi/Hotspot or use Tailscale/Radmin." % last_attempted_code)
+	else:
+		_show_error("Connection timed out. Verify host availability and room code, or click 'Internet Play Guide'.")
 
 func _on_back_btn_pressed():
 	if LANDiscovery:

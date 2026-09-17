@@ -18,6 +18,7 @@ func _ready():
 
 func _test_main_menu_integration():
 	print("[PHASE 1] Verifying Main Menu Mode Selector & Navigation...")
+	Global.set_last_selected_mode("endless")
 	var menu_scene = load("res://Scenes/main_menu.tscn")
 	assert(menu_scene != null, "Failed to load main_menu.tscn")
 	var menu = menu_scene.instantiate()
@@ -48,7 +49,7 @@ func _test_main_menu_integration():
 	print("✓ Phase 1 Passed!")
 
 func _test_lan_and_online_choice():
-	print("\n[PHASE 2] Verifying Dual Network Architecture (LAN Radar + Online 6-char Code)...")
+	print("\n[PHASE 2] Verifying Dual Network Architecture (LAN Radar + Online 6/7-char Code)...")
 	
 	# Test Local LAN Host
 	var host_lan_err = MultiplayerManager.host_game(true, "Viper Wing")
@@ -64,7 +65,8 @@ func _test_lan_and_online_choice():
 	assert(host_online_err == OK, "Host Online should return OK")
 	assert(MultiplayerManager.is_online_mode == true, "Online mode flag should be true")
 	var code = MultiplayerManager.current_room_code
-	assert(code.length() == 6, "Room code must be exactly 6 characters! Got: %s" % code)
+	assert(code.length() >= 6 and code.length() <= 7, "Room code must be 6 or 7 characters! Got: %s" % code)
+	assert(not code.begins_with("N"), "Online code must never begin with N!")
 	print("  Generated Online Room Code: [%s]" % code)
 	
 	var resolved_ip = MultiplayerManager.decode_room_code_to_ip(code)

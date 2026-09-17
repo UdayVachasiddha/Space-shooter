@@ -213,24 +213,29 @@ theme_override_constants/separation = 10
 layout_mode = 2
 theme_override_colors/font_color = Color(0.9, 0.95, 1, 1)
 theme_override_font_sizes/font_size = 14
-text = "ENTER 6-CHARACTER SECTOR CODE:"
+text = "ENTER 6 OR 7-CHAR SECTOR CODE:"
 horizontal_alignment = 1
 
 [node name="CodeInput" type="LineEdit" parent="VBox/SplitCards/OnlineCard/CardVBox/JoinCodeBox"]
 custom_minimum_size = Vector2(240, 48)
 layout_mode = 2
 size_flags_horizontal = 4
-theme_override_colors/font_color = Color(1, 0.85, 0.3, 1)
+theme_override_colors/font_color = Color(1, 0.9, 0.4, 1)
 theme_override_font_sizes/font_size = 20
 placeholder_text = "e.g. WARP7X"
 alignment = 1
-max_length = 8
+max_length = 12
 
 [node name="JoinCodeBtn" type="Button" parent="VBox/SplitCards/OnlineCard/CardVBox/JoinCodeBox"]
 custom_minimum_size = Vector2(240, 42)
 layout_mode = 2
 size_flags_horizontal = 4
 text = "JOIN SECTOR ROOM ➔"
+
+[node name="GuideBtn" type="Button" parent="VBox/SplitCards/OnlineCard/CardVBox"]
+custom_minimum_size = Vector2(0, 34)
+layout_mode = 2
+text = "ℹ️ INTERNET PLAY GUIDE"
 
 [node name="BottomBar" type="HBoxContainer" parent="VBox"]
 layout_mode = 2
@@ -315,3 +320,60 @@ text = "SAVE"
 custom_minimum_size = Vector2(100, 34)
 layout_mode = 2
 text = "CANCEL"
+
+[node name="GuideModal" type="ColorRect" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.8)
+
+[node name="Panel" type="PanelContainer" parent="GuideModal"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -280.0
+offset_top = -200.0
+offset_right = 280.0
+offset_bottom = 200.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_card")
+
+[node name="VBox" type="VBoxContainer" parent="GuideModal/Panel"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Title" type="Label" parent="GuideModal/Panel/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.3, 0.85, 1, 1)
+theme_override_font_sizes/font_size = 18
+text = "INTERNET PLAY & MULTIPLAYER GUIDE"
+horizontal_alignment = 1
+
+[node name="Desc" type="RichTextLabel" parent="GuideModal/Panel/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+bbcode_enabled = true
+text = "[b]HOW TO PLAY WITH MATES ACROSS DIFFERENT NETWORKS:[/b]
+
+[color=#55ddff]1. AUTOMATIC ONLINE CODE (RECOMMENDED):[/color]
+Click [b]Create Online Room[/b]. The game automatically queries your Public IP and attempts UPnP port forwarding (port 8911 UDP). Share the 7-character code with your friends!
+
+[color=#55ddff]2. VIRTUAL LAN (ZERO ROUTER SETUP):[/color]
+If your home router blocks UPnP, use a free mesh VPN like [b]Tailscale[/b] or [b]Radmin VPN[/b]. Have all pilots connect to the same virtual room and type the host's VPN IP into the Direct Address box.
+
+[color=#55ddff]3. LOCAL LAN / MOBILE HOTSPOT:[/color]
+If pilots are nearby, connect to the same Wi-Fi or phone hotspot! The Subnet Radar detects rooms instantly with 0 setup."
+
+[node name="CloseGuideBtn" type="Button" parent="GuideModal/Panel/VBox"]
+custom_minimum_size = Vector2(140, 36)
+layout_mode = 2
+size_flags_horizontal = 4
+text = "GOT IT ✓"

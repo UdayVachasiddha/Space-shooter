@@ -28,13 +28,17 @@ var target_rot: float = 0.0
 @onready var collision_shape: CollisionShape2D = $CollisionShape2D
 @onready var callsign_label: Label = $HUD/CallsignLabel
 @onready var health_bar: ProgressBar = $HUD/HealthBar
-@onready var carrier_halo: Sprite2D = $CarrierHalo
+@onready var carrier_booster: Node2D = $CarrierBooster
 @onready var shoot_sound: AudioStreamPlayer2D = $ShootSound
+
+var desired_rot: float = 0.0
+var mouse_sensitivity: float = 0.0055
 
 func _ready():
 	add_to_group("multiplayer_players")
 	target_pos = position
 	target_rot = rotation
+	desired_rot = rotation
 	
 	# Load ship texture & stats
 	_apply_pilot_setup()
@@ -82,7 +86,8 @@ func _apply_pilot_setup():
 	max_hull = 100.0
 	health_bar.max_value = 100.0
 	health_bar.value = 100.0
-	carrier_halo.visible = false
+	if carrier_booster:
+		carrier_booster.visible = false
 
 func _physics_process(delta: float):
 	if not is_alive:
@@ -105,10 +110,12 @@ func _physics_process(delta: float):
 		rotation = lerp_angle(rotation, target_rot, delta * 20.0)
 
 func _process(_delta: float):
-	# Update visual carrier halo
-	carrier_halo.visible = is_carrying_flag
-	if is_carrying_flag:
-		carrier_halo.rotate(0.05)
+	# Update visual carrier rocket booster glow
+	if carrier_booster:
+		carrier_booster.visible = is_carrying_flag
+		if is_carrying_flag:
+			var pulse = 0.85 + 0.15 * sin(Time.get_ticks_msec() * 0.015)
+			carrier_booster.scale = Vector2(pulse, pulse)
 	
 	# Update ceasefire visual modulate
 	_update_ceasefire_modulate()
@@ -160,10 +167,13 @@ func _handle_local_movement(delta: float):
 	position.x = clampf(position.x, 32.0, 1248.0)
 	position.y = clampf(position.y, 32.0, 688.0)
 	
-	# Aim towards mouse
-	var mouse_pos = get_global_mouse_position()
-	var desired_rot = (mouse_pos - global_position).angle() + PI / 2.0
-	rotation = lerp_angle(rotation, desired_rot, delta * 18.0)
+	# Aim and steering
+	if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+		rotation = lerp_angle(rotation, desired_rot, delta * 22.0)
+	else:
+		var mouse_pos = get_global_mouse_position()
+		desired_rot = (mouse_pos - global_position).angle() + PI / 2.0
+		rotation = lerp_angle(rotation, desired_rot, delta * 18.0)
 
 func _handle_local_shooting():
 	if Input.is_action_pressed("shoot") and fire_timer <= 0.0:
@@ -181,6 +191,10 @@ func _handle_local_shooting():
 func _unhandled_input(event: InputEvent):
 	if not _is_local_authority() or not is_alive:
 		return
+	
+	# Relative mouse steering when captured (like in 3D games)
+	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+		desired_rot += event.relative.x * mouse_sensitivity
 	
 	# Manual Flag Release Key (Default: Shift)
 	if event.is_action_pressed("drop_flag") or (event is InputEventKey and event.pressed and event.keycode == KEY_SHIFT):

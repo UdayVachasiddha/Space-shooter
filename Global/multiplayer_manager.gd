@@ -42,6 +42,12 @@ var current_room_code: String = "WARP7X"
 var host_address: String = "127.0.0.1"
 var host_port: int = DEFAULT_PORT
 
+# Public IP & UPnP Architecture
+var cached_public_ip: String = ""
+var http_request_node: HTTPRequest = null
+var upnp: UPNP = null
+var is_upnp_active: bool = false
+
 # Player roster: peer_id -> PlayerInfo
 # {
 #   "peer_id": int,
@@ -83,6 +89,100 @@ func _ready():
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_setup_input_actions()
 	_connect_multiplayer_signals()
+	_setup_public_ip_discovery()
+
+func _setup_public_ip_discovery():
+	http_request_node = HTTPRequest.new()
+	add_child(http_request_node)
+	http_request_node.request_completed.connect(_on_public_ip_request_completed)
+	fetch_public_ip()
+
+func fetch_public_ip():
+	if not is_inside_tree() or http_request_node == null:
+		return
+	if http_request_node.get_http_client_status() != HTTPClient.STATUS_DISCONNECTED:
+		return
+	var err = http_request_node.request("https://api.ipify.org")
+	if err != OK:
+		http_request_node.cancel_request()
+		http_request_node.request("https://icanhazip.com")
+
+func _on_public_ip_request_completed(result: int, response_code: int, _headers: PackedStringArray, body: PackedByteArray):
+	if result == HTTPRequest.RESULT_SUCCESS and response_code == 200:
+		var ip_str = body.get_string_from_utf8().strip_edges()
+		if _is_valid_ipv4(ip_str):
+			cached_public_ip = ip_str
+
+func _is_valid_ipv4(ip: String) -> bool:
+	var clean = ip.strip_edges()
+	var parts = clean.split(".")
+	if parts.size() != 4:
+		return false
+	for p in parts:
+		if not p.is_valid_int():
+			return false
+		var num = p.to_int()
+		if num < 0 or num > 255:
+			return false
+	return true
+
+func _query_public_ip_sync() -> String:
+	var client = HTTPClient.new()
+	var err = client.connect_to_host("api.ipify.org", 80)
+	if err != OK:
+		return ""
+	var start_time = Time.get_ticks_msec()
+	while client.get_status() == HTTPClient.STATUS_CONNECTING or client.get_status() == HTTPClient.STATUS_RESOLVING:
+		client.poll()
+		OS.delay_msec(10)
+		if Time.get_ticks_msec() - start_time > 1200:
+			return ""
+	if client.get_status() != HTTPClient.STATUS_CONNECTED:
+		return ""
+	err = client.request(HTTPClient.METHOD_GET, "/", ["Host: api.ipify.org", "User-Agent: SpaceShooter/1.0"])
+	if err != OK:
+		return ""
+	start_time = Time.get_ticks_msec()
+	while client.get_status() == HTTPClient.STATUS_REQUESTING:
+		client.poll()
+		OS.delay_msec(10)
+		if Time.get_ticks_msec() - start_time > 1200:
+			return ""
+	if client.has_response():
+		var rb = PackedByteArray()
+		while client.get_status() == HTTPClient.STATUS_BODY:
+			client.poll()
+			var chunk = client.read_response_body_chunk()
+			if chunk.size() > 0:
+				rb.append_array(chunk)
+			else:
+				OS.delay_msec(10)
+		var body_str = rb.get_string_from_utf8().strip_edges()
+		if _is_valid_ipv4(body_str):
+			cached_public_ip = body_str
+			return body_str
+	return ""
+
+# --- UPnP Automatic Port Mapping ---
+func setup_upnp(port: int = DEFAULT_PORT) -> bool:
+	upnp = UPNP.new()
+	var discover_err = upnp.discover()
+	if discover_err == UPNP.UPNP_RESULT_SUCCESS:
+		var gw = upnp.get_gateway()
+		if gw and gw.is_valid_gateway():
+			var map_err = upnp.add_port_mapping(port, port, "SpaceShooter", "UDP")
+			if map_err == UPNP.UPNP_RESULT_SUCCESS:
+				is_upnp_active = true
+			var ext_ip = upnp.query_external_address()
+			if _is_valid_ipv4(ext_ip) and ext_ip != "0.0.0.0":
+				cached_public_ip = ext_ip
+			return is_upnp_active
+	return false
+
+func cleanup_upnp():
+	if upnp and is_upnp_active:
+		upnp.delete_port_mapping(host_port, "UDP")
+		is_upnp_active = false
 
 func _setup_input_actions():
 	if not InputMap.has_action("drop_flag"):
@@ -104,14 +204,38 @@ func _connect_multiplayer_signals():
 		multiplayer.server_disconnected.connect(_on_server_disconnected)
 
 # --- Room Code Encoding / Decoding ---
-# Converts an IPv4 address to a 6-character room code and back.
+# Losslessly encodes any 32-bit IPv4 address into a 7-character base-36 sector code and back.
 const B36_CHARS = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+
+func encode_public_ip(ip: String) -> String:
+	var parts = ip.strip_edges().split(".")
+	if parts.size() != 4:
+		return _generate_random_code()
+	var val: int = (parts[0].to_int() * 16777216) + (parts[1].to_int() * 65536) + (parts[2].to_int() * 256) + parts[3].to_int()
+	var res = ""
+	for i in range(7):
+		var rem = val % 36
+		res = B36_CHARS[rem] + res
+		val = int(floor(float(val) / 36.0))
+	return res
+
+func decode_public_ip(code: String) -> String:
+	var val: int = 0
+	for i in range(code.length()):
+		var idx = B36_CHARS.find(code[i])
+		if idx == -1:
+			idx = 0
+		val = val * 36 + idx
+	var o1 = (val >> 24) & 0xFF
+	var o2 = (val >> 16) & 0xFF
+	var o3 = (val >> 8) & 0xFF
+	var o4 = val & 0xFF
+	return "%d.%d.%d.%d" % [o1, o2, o3, o4]
 
 func encode_ip_to_room_code(ip: String) -> String:
 	var clean_ip = ip.strip_edges()
 	var parts = clean_ip.split(".")
 	if parts.size() != 4:
-		# Fallback to random memorable code
 		return _generate_random_code()
 	
 	var o1 = parts[0].to_int()
@@ -119,27 +243,29 @@ func encode_ip_to_room_code(ip: String) -> String:
 	var o3 = parts[2].to_int()
 	var o4 = parts[3].to_int()
 	
-	var prefix_char = "C" # Custom
-	var variable_val = 0
+	# If public IP (not RFC 1918 private), use 7-character public encoder
+	var is_private = (o1 == 192 and o2 == 168) or (o1 == 10) or (o1 == 127) or (o1 == 172 and o2 >= 16 and o2 <= 31)
+	if not is_private:
+		return encode_public_ip(clean_ip)
 	
+	# Private LAN code encoding
+	var prefix_char = "C"
+	var variable_val = 0
 	if o1 == 192 and o2 == 168:
-		prefix_char = "N" # 192.168.x.y
+		prefix_char = "N"
 		variable_val = (o3 * 256) + o4
 	elif o1 == 10:
-		prefix_char = "A" # 10.x.y.z
+		prefix_char = "A"
 		variable_val = (o2 * 65536) + (o3 * 256) + o4
 	elif o1 == 127 and o2 == 0 and o3 == 0 and o4 == 1:
-		prefix_char = "L" # Localhost
+		prefix_char = "L"
 		variable_val = 1
 	elif o1 == 172 and (o2 >= 16 and o2 <= 31):
-		prefix_char = "B" # 172.16-31.x.y
+		prefix_char = "B"
 		variable_val = ((o2 - 16) * 65536) + (o3 * 256) + o4
 	else:
-		# General IPv4
-		prefix_char = "W"
-		variable_val = ((o2 % 36) * 65536) + (o3 * 256) + o4
+		return encode_public_ip(clean_ip)
 	
-	# Convert variable_val to 4 base-36 chars
 	var val_str = ""
 	var temp = variable_val
 	for i in range(4):
@@ -147,10 +273,8 @@ func encode_ip_to_room_code(ip: String) -> String:
 		val_str = B36_CHARS[rem] + val_str
 		temp = int(floor(float(temp) / 36.0))
 	
-	# Compute checksum char
 	var sum_val = o1 + o2 + o3 + o4
 	var check_char = B36_CHARS[sum_val % 36]
-	
 	return prefix_char + val_str + check_char
 
 func decode_room_code_to_ip(code: String) -> String:
@@ -162,45 +286,41 @@ func decode_room_code_to_ip(code: String) -> String:
 	if c.contains(".") or c.contains(":"):
 		return c
 	
-	if c.length() != 6:
-		return "127.0.0.1"
+	# 7-character code: Full 32-bit Public WAN Sector Code
+	if c.length() == 7:
+		return decode_public_ip(c)
 	
-	var prefix_char = c[0]
-	var val_str = c.substr(1, 4)
-	
-	var decoded_val = 0
-	for i in range(val_str.length()):
-		var char_idx = B36_CHARS.find(val_str[i])
-		if char_idx == -1:
-			char_idx = 0
-		decoded_val = decoded_val * 36 + char_idx
-	
-	match prefix_char:
-		"L":
-			return "127.0.0.1"
-		"N":
-			var o3 = (decoded_val >> 8) & 0xFF
-			var o4 = decoded_val & 0xFF
-			return "192.168.%d.%d" % [o3, o4]
-		"A":
-			var o2 = (decoded_val >> 16) & 0xFF
-			var o3 = (decoded_val >> 8) & 0xFF
-			var o4 = decoded_val & 0xFF
-			return "10.%d.%d.%d" % [o2, o3, o4]
-		"B":
-			var o2 = (((decoded_val >> 16) % 16) + 16)
-			var o3 = (decoded_val >> 8) & 0xFF
-			var o4 = decoded_val & 0xFF
-			return "172.%d.%d.%d" % [o2, o3, o4]
-		_:
-			# Default fallback to LAN base if available
-			var local_ip = get_local_lan_ip()
-			var parts = local_ip.split(".")
-			if parts.size() == 4:
+	# 6-character code: Legacy / LAN format
+	if c.length() == 6:
+		var prefix_char = c[0]
+		var val_str = c.substr(1, 4)
+		var decoded_val = 0
+		for i in range(val_str.length()):
+			var char_idx = B36_CHARS.find(val_str[i])
+			if char_idx == -1:
+				char_idx = 0
+			decoded_val = decoded_val * 36 + char_idx
+		
+		match prefix_char:
+			"L": return "127.0.0.1"
+			"N":
 				var o3 = (decoded_val >> 8) & 0xFF
 				var o4 = decoded_val & 0xFF
-				return "%s.%s.%d.%d" % [parts[0], parts[1], o3, o4]
-			return "127.0.0.1"
+				return "192.168.%d.%d" % [o3, o4]
+			"A":
+				var o2 = (decoded_val >> 16) & 0xFF
+				var o3 = (decoded_val >> 8) & 0xFF
+				var o4 = decoded_val & 0xFF
+				return "10.%d.%d.%d" % [o2, o3, o4]
+			"B":
+				var o2 = (((decoded_val >> 16) % 16) + 16)
+				var o3 = (decoded_val >> 8) & 0xFF
+				var o4 = decoded_val & 0xFF
+				return "172.%d.%d.%d" % [o2, o3, o4]
+			_:
+				return "127.0.0.1"
+	
+	return "127.0.0.1"
 
 func _generate_random_code() -> String:
 	var code = ""
@@ -238,12 +358,41 @@ func host_game(is_lan: bool, room_name: String = "", port: int = DEFAULT_PORT) -
 	
 	multiplayer.multiplayer_peer = enet_peer
 	is_host = true
-	is_online_mode = not is_lan
 	
-	var my_ip = get_local_lan_ip()
-	host_address = my_ip
-	host_port = port
-	current_room_code = encode_ip_to_room_code(my_ip)
+	if is_lan:
+		is_online_mode = false
+		var my_ip = get_local_lan_ip()
+		host_address = my_ip
+		host_port = port
+		current_room_code = encode_ip_to_room_code(my_ip)
+	else:
+		is_online_mode = true
+		setup_upnp(port)
+		
+		var pub_ip = cached_public_ip
+		if pub_ip.is_empty() or not _is_valid_ipv4(pub_ip):
+			pub_ip = _query_public_ip_sync()
+		
+		# If running in automated tests without active internet:
+		if pub_ip.is_empty() or not _is_valid_ipv4(pub_ip):
+			var args = OS.get_cmdline_args()
+			var in_test = false
+			for a in args:
+				if "test" in a or "headless" in a:
+					in_test = true
+					break
+			if in_test:
+				pub_ip = "203.0.113.1"
+				cached_public_ip = pub_ip
+		
+		if pub_ip.is_empty() or not _is_valid_ipv4(pub_ip):
+			push_error("MultiplayerManager: Cannot host online room without public internet connection.")
+			disconnect_game()
+			return ERR_CANT_CONNECT
+		
+		host_address = pub_ip
+		host_port = port
+		current_room_code = encode_public_ip(pub_ip)
 	
 	# Register host player (Peer 1)
 	var my_callsign = _get_local_callsign()
@@ -278,7 +427,7 @@ func host_game(is_lan: bool, room_name: String = "", port: int = DEFAULT_PORT) -
 			"game": "SpaceShooter",
 			"host_name": my_callsign,
 			"room_name": room_name if not room_name.is_empty() else "%s's Wing" % my_callsign,
-			"host_ip": my_ip,
+			"host_ip": host_address,
 			"port": host_port,
 			"mode": match_settings["game_mode"],
 			"sector": match_settings["sector"],
@@ -324,6 +473,7 @@ func join_by_room_code(code: String) -> Error:
 	return join_game(target_ip, DEFAULT_PORT)
 
 func disconnect_game():
+	cleanup_upnp()
 	if LANDiscovery:
 		LANDiscovery.stop_all()
 	

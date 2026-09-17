@@ -3,7 +3,8 @@
 [ext_resource type="Script" path="res://Scenes/Multiplayer/multiplayer_player.gd" id="1_player"]
 [ext_resource type="Texture2D" path="res://Graphics/PNG/playerShip1_red.png" id="2_ship"]
 [ext_resource type="AudioStream" path="res://Audio/sfx_laser1.ogg" id="3_sound"]
-[ext_resource type="Texture2D" path="res://Graphics/PNG/Powerups/shield_icon.png" id="4_halo"]
+[ext_resource type="Texture2D" uid="uid://bklsib6wtadom" path="res://Graphics/PNG/Effects/exhaust_particle.png" id="4_exhaust"]
+[ext_resource type="Texture2D" uid="uid://ed76vio4a0lw" path="res://Graphics/PNG/Effects/fire11.png" id="5_flame"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_body"]
 radius = 28.0
@@ -29,10 +30,20 @@ script = ExtResource("1_player")
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 shape = SubResource("CircleShape2D_body")
 
-[node name="CarrierHalo" type="Sprite2D" parent="."]
+[node name="CarrierBooster" type="Node2D" parent="."]
 visible = false
-scale = Vector2(1.5, 1.5)
-texture = ExtResource("4_halo")
+position = Vector2(0, 36)
+
+[node name="NozzleGlow" type="Sprite2D" parent="CarrierBooster"]
+scale = Vector2(0.4, 0.4)
+texture = ExtResource("4_exhaust")
+modulate = Color(2.5, 2.0, 1.2, 0.95)
+
+[node name="FlameSprite" type="Sprite2D" parent="CarrierBooster"]
+position = Vector2(0, 14)
+scale = Vector2(0.75, 0.75)
+texture = ExtResource("5_flame")
+modulate = Color(1.0, 0.85, 0.35, 0.9)
 
 [node name="ShipSprite" type="Sprite2D" parent="."]
 texture = ExtResource("2_ship")
