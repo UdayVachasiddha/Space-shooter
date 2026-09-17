@@ -630,6 +630,8 @@ func get_ship_texture(ship_id: String) -> String:
 	return spec.skins.get(skin_id, spec.skins.values()[0])
 
 func get_equipped_ship_texture() -> String:
+	if is_story_mode:
+		return "res://Graphics/PNG/playerShip1_red.png"
 	return get_ship_texture(equipped_ship)
 
 func get_ship_subsystem_level(ship_id: String, subsystem: String) -> int:
@@ -657,12 +659,16 @@ func upgrade_ship_subsystem(ship_id: String, subsystem: String) -> bool:
 	return false
 
 func get_effective_speed(ship_id: String = "") -> float:
+	if is_story_mode:
+		return 500.0
 	var sid = ship_id if ship_id != "" else equipped_ship
 	var base_spd = SHIPS.get(sid, SHIPS["vanguard"]).base_speed
 	var lvl = get_ship_subsystem_level(sid, "thrusters")
 	return base_spd + ((lvl - 1) * 35.0)
 
 func get_effective_fire_rate(ship_id: String = "") -> float:
+	if is_story_mode:
+		return 0.25
 	var sid = ship_id if ship_id != "" else equipped_ship
 	var base_fr = SHIPS.get(sid, SHIPS["vanguard"]).base_fire_rate
 	var lvl = get_ship_subsystem_level(sid, "cannons")
@@ -672,6 +678,8 @@ func get_effective_max_health(_ship_id: String = "") -> float:
 	return 100.0
 
 func get_effective_damage_taken_mult(ship_id: String = "") -> float:
+	if is_story_mode:
+		return 1.0
 	var sid = ship_id if ship_id != "" else equipped_ship
 	var base_mult: float = 1.0
 	match sid:
@@ -694,12 +702,16 @@ func get_effective_laser_damage(ship_id: String = "") -> float:
 	return snappedf(10.0 * mult, 0.1)
 
 func get_damage_dampening_percentage(ship_id: String = "") -> float:
+	if is_story_mode:
+		return 0.0
 	var sid = ship_id if ship_id != "" else equipped_ship
 	var lvl = get_ship_subsystem_level(sid, "hull")
 	# Returns 0.0% at Tier 1, up to 66.7% at Tier 5
 	return snappedf(float(lvl - 1) * 16.67, 0.1)
 
 func get_effective_magnet_radius(ship_id: String = "") -> float:
+	if is_story_mode:
+		return 120.0
 	var sid = ship_id if ship_id != "" else equipped_ship
 	var base_mag = SHIPS.get(sid, SHIPS["vanguard"]).base_magnet
 	var lvl = get_ship_subsystem_level(sid, "magnet")

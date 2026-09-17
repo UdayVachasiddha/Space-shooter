@@ -89,6 +89,7 @@ func _ready():
 	
 	# Initialize persistent game mode from Global
 	current_mode = Global.last_selected_mode
+	Global.is_story_mode = (current_mode == "story")
 	_update_mode_button_text()
 	_highlight_selected_mode_card()
 	
@@ -262,6 +263,7 @@ func _select_game_mode(mode_id: String):
 	play_click()
 	current_mode = mode_id
 	Global.set_last_selected_mode(mode_id)
+	Global.is_story_mode = (mode_id == "story")
 	_update_mode_button_text()
 	_highlight_selected_mode_card()
 	_close_mode_popup()
@@ -272,10 +274,26 @@ func _update_mode_button_text():
 	match current_mode:
 		"story":
 			mode_btn.text = "STORY MODE"
+			if store_btn:
+				store_btn.visible = false
+			if has_node("ShipPreview"):
+				$ShipPreview.texture = load("res://Graphics/PNG/playerShip1_red.png")
 		"multiplayer":
 			mode_btn.text = "MULTIPLAYER SQUAD"
+			if store_btn:
+				store_btn.visible = true
+			_refresh_ship_preview()
 		_:
 			mode_btn.text = "ENDLESS MODE"
+			if store_btn:
+				store_btn.visible = true
+			_refresh_ship_preview()
+
+func _refresh_ship_preview():
+	if has_node("ShipPreview"):
+		var equipped_tex = Global.get_equipped_ship_texture()
+		if ResourceLoader.exists(equipped_tex):
+			$ShipPreview.texture = load(equipped_tex)
 
 func _highlight_selected_mode_card():
 	var cards = {
@@ -305,10 +323,12 @@ func _highlight_selected_mode_card():
 
 func _on_practice_btn_pressed():
 	play_click()
+	Global.is_story_mode = false
 	_transition_to_scene(practice_scene)
 
 func _on_story_btn_pressed():
 	play_click()
+	Global.is_story_mode = true
 	_cancel_reset_confirmation()
 	story_reset_label.text = ""
 	selected_chapter = clampi(Global.max_unlocked_chapter, 1, 5)
@@ -320,14 +340,18 @@ func _on_play_btn_pressed():
 	if current_mode == "story":
 		_on_story_btn_pressed()
 	elif current_mode == "multiplayer":
+		Global.is_story_mode = false
 		_transition_to_scene(multiplayer_menu_scene)
 	elif current_mode == "practice":
+		Global.is_story_mode = false
 		_transition_to_scene(practice_scene)
 	else:
 		Global.is_story_mode = false
 		_transition_to_scene(level_scene)
 
 func _on_hangar_btn_pressed():
+	if current_mode == "story":
+		return
 	play_click()
 	_transition_to_scene(hangar_scene)
 

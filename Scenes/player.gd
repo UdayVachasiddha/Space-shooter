@@ -22,12 +22,16 @@ signal powerup_collected(powerup_type: int)
 # Called when the node enters the scene tree for the first time.
 func _ready():
 	add_to_group("player")
-	# Apply equipped vessel texture, effective speed, and fire rate
 	var tex_path = Global.get_equipped_ship_texture()
+	if Global.is_story_mode:
+		tex_path = "res://Graphics/PNG/playerShip1_red.png"
+		speed = 500
+		default_fire_rate = 0.25
+	else:
+		speed = int(Global.get_effective_speed())
+		default_fire_rate = Global.get_effective_fire_rate()
 	if has_node("PlayerImage") and ResourceLoader.exists(tex_path):
 		$PlayerImage.texture = load(tex_path)
-	speed = int(Global.get_effective_speed())
-	default_fire_rate = Global.get_effective_fire_rate()
 	if has_node("LaserTimer"):
 		$LaserTimer.wait_time = default_fire_rate
 
