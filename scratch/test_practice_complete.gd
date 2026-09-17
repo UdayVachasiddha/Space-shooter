@@ -55,17 +55,13 @@ func _ready():
 	target._on_area_entered(laser)
 	
 	assert(practice.stage_targets_destroyed >= 1, "Target destruction should be registered")
-	print("[PASS] Laser-target collision and destruction verified.")
-	
-	# Clear remaining targets to trigger advance
-	practice.stage_targets_destroyed = 3
-	print("Active targets count: %d, stage_targets_destroyed: %d, is_transitioning: %s" % [
-		practice._get_active_target_count(), practice.stage_targets_destroyed, practice.is_stage_transitioning
-	])
+	for t in practice.targets_node.get_children():
+		if is_instance_valid(t):
+			t.destroy_target()
+	await get_tree().process_frame
+	await get_tree().process_frame
 	practice._process(0.1)
-	print("After process: is_transitioning: %s" % practice.is_stage_transitioning)
 	await get_tree().create_timer(1.5).timeout
-	print("Current state is: %s, expected COIN_RECOVERY (%d)" % [practice.current_state, practice.TutorialState.COIN_RECOVERY])
 	assert(practice.current_state == practice.TutorialState.COIN_RECOVERY, "State should be COIN_RECOVERY")
 	print("[PASS] Stage 2 completed -> Stage 3 entered.")
 	
