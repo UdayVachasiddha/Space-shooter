@@ -12,10 +12,15 @@ var practice_scene: PackedScene = preload("res://Scenes/practice_mode.tscn")
 
 @onready var bottom_bar = get_node_or_null("BottomBar")
 @onready var store_btn = get_node_or_null("BottomBar/StoreBtn")
-@onready var mode_btn = get_node_or_null("BottomBar/ModeBtn")
-@onready var play_btn = get_node_or_null("BottomBar/PlayBtn")
+@onready var mode_btn = get_node_or_null("BottomBar/CapsuleHBox/ModeBtn") if has_node("BottomBar/CapsuleHBox/ModeBtn") else get_node_or_null("BottomBar/ModeBtn")
+@onready var play_btn = get_node_or_null("BottomBar/CapsuleHBox/PlayBtn") if has_node("BottomBar/CapsuleHBox/PlayBtn") else get_node_or_null("BottomBar/PlayBtn")
 @onready var practice_btn = get_node_or_null("BottomBar/PracticeBtn")
 @onready var settings_btn = get_node_or_null("SettingsBtn")
+
+# Exit Confirmation Modal
+@onready var exit_confirm_modal = get_node_or_null("ExitConfirmationModal")
+@onready var exit_yes_btn = get_node_or_null("ExitConfirmationModal/Panel/Margin/VBox/ButtonRow/ExitYesBtn")
+@onready var exit_no_btn = get_node_or_null("ExitConfirmationModal/Panel/Margin/VBox/ButtonRow/ExitNoBtn")
 var current_mode: String = "endless"
 
 # Mode Selection Popup Nodes
@@ -23,12 +28,12 @@ var current_mode: String = "endless"
 @onready var mode_popup = get_node_or_null("ModeSelectionPopup")
 @onready var story_card = get_node_or_null("ModeSelectionPopup/HBox/StoryCard")
 @onready var endless_card = get_node_or_null("ModeSelectionPopup/HBox/EndlessCard")
+@onready var practice_card = get_node_or_null("ModeSelectionPopup/HBox/PracticeCard")
 @onready var mp_card = get_node_or_null("ModeSelectionPopup/HBox/MultiplayerCard")
 @onready var story_card_btn = get_node_or_null("ModeSelectionPopup/HBox/StoryCard/VBox/Btn")
 @onready var endless_card_btn = get_node_or_null("ModeSelectionPopup/HBox/EndlessCard/VBox/Btn")
-@onready var mp_card_btn = get_node_or_null("ModeSelectionPopup/HBox/MultiplayerCard/VBox/Btn")
-@onready var practice_card = get_node_or_null("ModeSelectionPopup/HBox/PracticeCard")
 @onready var practice_card_btn = get_node_or_null("ModeSelectionPopup/HBox/PracticeCard/VBox/Btn")
+@onready var mp_card_btn = get_node_or_null("ModeSelectionPopup/HBox/MultiplayerCard/VBox/Btn")
 
 @onready var story_modal = $StoryModal
 @onready var settings_modal = $SettingsModal
@@ -121,8 +126,18 @@ func _ready():
 	
 	# Initialize button styling
 	_update_button_theme_styles()
+	if mode_btn and not mode_btn.pressed.is_connected(_on_mode_btn_pressed):
+		mode_btn.pressed.connect(_on_mode_btn_pressed)
+	if play_btn and not play_btn.pressed.is_connected(_on_play_btn_pressed):
+		play_btn.pressed.connect(_on_play_btn_pressed)
+	if store_btn and not store_btn.pressed.is_connected(_on_hangar_btn_pressed):
+		store_btn.pressed.connect(_on_hangar_btn_pressed)
 	if practice_btn and not practice_btn.pressed.is_connected(_on_practice_btn_pressed):
 		practice_btn.pressed.connect(_on_practice_btn_pressed)
+	if exit_yes_btn and not exit_yes_btn.pressed.is_connected(_on_exit_confirm_yes_pressed):
+		exit_yes_btn.pressed.connect(_on_exit_confirm_yes_pressed)
+	if exit_no_btn and not exit_no_btn.pressed.is_connected(_on_exit_confirm_no_pressed):
+		exit_no_btn.pressed.connect(_on_exit_confirm_no_pressed)
 	if mode_option_btn:
 		var popup = mode_option_btn.get_popup()
 		if popup:
@@ -224,7 +239,7 @@ func _on_mode_btn_pressed():
 		elif current_mode == "story":
 			current_mode = "practice"
 			if mode_btn:
-				mode_btn.text = "PRACTICE MODE"
+				mode_btn.text = "PRACTICE"
 		else:
 			current_mode = "endless"
 			if mode_btn:
@@ -241,13 +256,15 @@ func _setup_mode_card_events(card: Control, mode_id: String):
 func _open_mode_popup():
 	if not mode_popup:
 		return
+	if has_node("ShipPreview"):
+		$ShipPreview.visible = false
 	_highlight_selected_mode_card()
 	if mode_dismiss_overlay:
 		mode_dismiss_overlay.visible = true
 	mode_popup.visible = true
 	mode_popup.modulate.a = 0.0
 	mode_popup.scale = Vector2(0.96, 0.96)
-	mode_popup.pivot_offset = Vector2(mode_popup.size.x * 0.35, mode_popup.size.y)
+	mode_popup.pivot_offset = Vector2(mode_popup.size.x * 0.5, mode_popup.size.y)
 	var tw = create_tween()
 	tw.parallel().tween_property(mode_popup, "modulate:a", 1.0, 0.16).set_trans(Tween.TRANS_QUAD)
 	tw.parallel().tween_property(mode_popup, "scale", Vector2.ONE, 0.16).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
@@ -255,6 +272,8 @@ func _open_mode_popup():
 func _close_mode_popup():
 	if not mode_popup or not mode_popup.visible:
 		return
+	if has_node("ShipPreview"):
+		$ShipPreview.visible = true
 	if mode_dismiss_overlay:
 		mode_dismiss_overlay.visible = false
 	var tw = create_tween()
@@ -284,12 +303,12 @@ func _update_mode_button_text():
 			if has_node("ShipPreview"):
 				$ShipPreview.texture = load("res://Graphics/PNG/playerShip1_red.png")
 		"multiplayer":
-			mode_btn.text = "MULTIPLAYER SQUAD"
+			mode_btn.text = "MULTIPLAYER"
 			if store_btn:
 				store_btn.visible = true
 			_refresh_ship_preview()
 		"practice":
-			mode_btn.text = "PRACTICE MODE"
+			mode_btn.text = "PRACTICE"
 			if store_btn:
 				store_btn.visible = true
 			_refresh_ship_preview()
@@ -526,7 +545,19 @@ func _on_settings_help_btn_pressed():
 
 func _on_settings_quit_btn_pressed():
 	play_click()
+	if exit_confirm_modal:
+		_open_modal(exit_confirm_modal)
+	else:
+		get_tree().quit()
+
+func _on_exit_confirm_yes_pressed():
+	play_click()
 	get_tree().quit()
+
+func _on_exit_confirm_no_pressed():
+	play_click()
+	if exit_confirm_modal:
+		_close_modal(exit_confirm_modal)
 
 func _on_settings_back_pressed():
 	play_click()
@@ -548,7 +579,7 @@ func _update_button_theme_styles():
 
 	# Bottom bar pill buttons inherit kenny font & hover sounds
 	if bottom_bar:
-		for btn in bottom_bar.get_children():
+		for btn in bottom_bar.find_children("*", "Button"):
 			if btn is Button:
 				btn.add_theme_font_override("font", kenny_font)
 				if not btn.mouse_entered.is_connected(play_hover):

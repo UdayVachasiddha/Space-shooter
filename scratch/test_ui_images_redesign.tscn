@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://c8j712klm3n4p"]
+
+[ext_resource type="Script" path="res://scratch/test_ui_images_redesign.gd" id="1_test"]
+
+[node name="TestUIRedesign" type="Node"]
+script = ExtResource("1_test")

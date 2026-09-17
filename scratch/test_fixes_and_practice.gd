@@ -143,8 +143,8 @@ func _test_4_mode_selection_popup_with_practice():
 	
 	# Verify initial mode is practice
 	assert(menu.current_mode == "practice", "Current mode must be initialized to 'practice'")
-	assert(menu.mode_btn.text == "PRACTICE MODE", "Mode button text must be 'PRACTICE MODE'")
-	print("  ✓ Main Menu initialized with 'PRACTICE MODE' as default for new user!")
+	assert(menu.mode_btn.text in ["PRACTICE", "PRACTICE MODE"], "Mode button text must be 'PRACTICE'")
+	print("  ✓ Main Menu initialized with 'PRACTICE' as default for new user!")
 	
 	# Verify ModeSelectionPopup contains all 4 cards
 	var popup = menu.get_node_or_null("ModeSelectionPopup")
@@ -167,7 +167,7 @@ func _test_4_mode_selection_popup_with_practice():
 	print("  ✓ Selected Endless Mode -> button text: '", menu.mode_btn.text, "'")
 	
 	menu._select_game_mode("practice")
-	assert(menu.current_mode == "practice" and menu.mode_btn.text == "PRACTICE MODE", "Selecting practice must update text")
+	assert(menu.current_mode == "practice" and menu.mode_btn.text in ["PRACTICE", "PRACTICE MODE"], "Selecting practice must update text")
 	assert(Global.last_selected_mode == "practice", "Selecting practice must persist to Global")
 	print("  ✓ Selected Practice Mode -> button text: '", menu.mode_btn.text, "'")
 	

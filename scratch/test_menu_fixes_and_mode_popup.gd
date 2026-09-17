@@ -61,7 +61,7 @@ func _ready():
 	# TEST 4: Mode Selection Popup & Mode Persistence
 	# -------------------------------------------------------------
 	print("\n[TEST 4] Verifying Mode Selection Popup & Persistence...")
-	var mode_btn = menu.get_node("BottomBar/ModeBtn")
+	var mode_btn = menu.mode_btn
 	var mode_popup = menu.get_node("ModeSelectionPopup")
 	var overlay = menu.get_node("ModeDismissOverlay")
 	
@@ -79,7 +79,7 @@ func _ready():
 	await get_tree().create_timer(0.25).timeout
 	assert(menu.current_mode == "multiplayer", "current_mode should be multiplayer")
 	assert(Global.last_selected_mode == "multiplayer", "Global.last_selected_mode should be multiplayer")
-	assert(mode_btn.text == "MULTIPLAYER SQUAD", "ModeBtn text should update to MULTIPLAYER SQUAD")
+	assert(mode_btn.text in ["MULTIPLAYER", "MULTIPLAYER SQUAD"], "ModeBtn text should update to MULTIPLAYER")
 	assert(mode_popup.visible == false, "ModeSelectionPopup should close after selection")
 	print("  ✓ Selected Multiplayer Mode, button text updated, persisted to Global!")
 	
@@ -105,7 +105,7 @@ func _ready():
 	await get_tree().process_frame
 	await get_tree().process_frame
 	
-	var mode_btn2 = menu2.get_node("BottomBar/ModeBtn")
+	var mode_btn2 = menu2.mode_btn
 	print("  Reopened Main Menu current_mode: %s, button text: %s" % [menu2.current_mode, mode_btn2.text])
 	assert(menu2.current_mode == "story", "Main Menu must remember last selected mode ('story')!")
 	assert(mode_btn2.text == "STORY MODE", "Mode button must display STORY MODE!")

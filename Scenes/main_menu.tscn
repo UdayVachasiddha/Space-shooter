@@ -125,6 +125,100 @@ corner_radius_top_right = 24
 corner_radius_bottom_right = 24
 corner_radius_bottom_left = 24
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bottom_capsule"]
+bg_color = Color(0.04, 0.06, 0.12, 0.9)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.55, 0.72, 0.95, 0.85)
+corner_radius_top_left = 27
+corner_radius_top_right = 27
+corner_radius_bottom_right = 27
+corner_radius_bottom_left = 27
+shadow_color = Color(0, 0, 0, 0.6)
+shadow_size = 12
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_capsule_btn"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_capsule_hover_left"]
+bg_color = Color(0.15, 0.22, 0.38, 0.4)
+corner_radius_top_left = 25
+corner_radius_bottom_left = 25
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_capsule_hover_right"]
+bg_color = Color(0.15, 0.22, 0.38, 0.4)
+corner_radius_top_right = 25
+corner_radius_bottom_right = 25
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_exit_dialog"]
+bg_color = Color(0.04, 0.06, 0.11, 0.98)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.68, 0.78, 0.92, 0.9)
+corner_radius_top_left = 16
+corner_radius_top_right = 16
+corner_radius_bottom_right = 16
+corner_radius_bottom_left = 16
+shadow_color = Color(0, 0, 0, 0.8)
+shadow_size = 28
+
+[sub_resource type="StyleBoxLine" id="StyleBoxLine_exit_sep"]
+color = Color(0.35, 0.45, 0.62, 0.55)
+grow_begin = 8.0
+grow_end = 8.0
+thickness = 1
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_exit_btn"]
+content_margin_left = 20.0
+content_margin_top = 8.0
+content_margin_right = 20.0
+content_margin_bottom = 8.0
+bg_color = Color(0.06, 0.09, 0.16, 0.9)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.65, 0.75, 0.9, 0.85)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_exit_btn_hover"]
+content_margin_left = 20.0
+content_margin_top = 8.0
+content_margin_right = 20.0
+content_margin_bottom = 8.0
+bg_color = Color(0.18, 0.25, 0.42, 0.95)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 1, 1, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_exit_btn_pressed"]
+content_margin_left = 20.0
+content_margin_top = 8.0
+content_margin_right = 20.0
+content_margin_bottom = 8.0
+bg_color = Color(0.1, 0.16, 0.28, 0.95)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.4, 0.85, 1, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_story_normal"]
 content_margin_left = 20.0
 content_margin_top = 10.0
@@ -418,70 +512,79 @@ theme_override_font_sizes/font_size = 15
 text = "GALAXY ASSAULT"
 horizontal_alignment = 1
 
-[node name="BottomBar" type="HBoxContainer" parent="." unique_id=567154293]
+[node name="BottomBar" type="PanelContainer" parent="." unique_id=567154293]
 layout_mode = 1
-anchors_preset = 12
+anchors_preset = 7
+anchor_left = 0.5
 anchor_top = 1.0
-anchor_right = 1.0
+anchor_right = 0.5
 anchor_bottom = 1.0
-offset_left = 50.0
-offset_top = -98.0
-offset_right = -50.0
-offset_bottom = -44.0
+offset_left = -210.0
+offset_top = -92.0
+offset_right = 210.0
+offset_bottom = -38.0
 grow_horizontal = 2
 grow_vertical = 0
-theme_override_constants/separation = 22
-alignment = 0
+theme_override_styles/panel = SubResource("StyleBoxFlat_bottom_capsule")
 
-[node name="StoreBtn" type="Button" parent="BottomBar" unique_id=987123456]
-custom_minimum_size = Vector2(170, 54)
+[node name="CapsuleHBox" type="HBoxContainer" parent="BottomBar"]
 layout_mode = 2
-focus_mode = 0
-theme_override_constants/icon_max_width = 24
-theme_override_constants/h_separation = 12
-theme_override_fonts/font = ExtResource("3_font")
-theme_override_font_sizes/font_size = 18
-theme_override_styles/normal = SubResource("StyleBoxFlat_pill_normal")
-theme_override_styles/hover = SubResource("StyleBoxFlat_pill_hover")
-theme_override_styles/pressed = SubResource("StyleBoxFlat_pill_pressed")
-icon = ExtResource("13_icon_cart")
-text = "STORE"
-alignment = 1
+theme_override_constants/separation = 0
 
-[node name="ModeBtn" type="Button" parent="BottomBar" unique_id=538962491]
-custom_minimum_size = Vector2(250, 54)
+[node name="ModeBtn" type="Button" parent="BottomBar/CapsuleHBox" unique_id=538962491]
+custom_minimum_size = Vector2(310, 50)
 layout_mode = 2
+size_flags_horizontal = 3
 focus_mode = 0
-theme_override_constants/icon_max_width = 20
+theme_override_constants/icon_max_width = 16
 theme_override_constants/h_separation = 12
 theme_override_fonts/font = ExtResource("3_font")
 theme_override_font_sizes/font_size = 16
-theme_override_styles/normal = SubResource("StyleBoxFlat_pill_normal")
-theme_override_styles/hover = SubResource("StyleBoxFlat_pill_hover")
-theme_override_styles/pressed = SubResource("StyleBoxFlat_pill_pressed")
+theme_override_styles/normal = SubResource("StyleBoxEmpty_capsule_btn")
+theme_override_styles/hover = SubResource("StyleBoxFlat_capsule_hover_left")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_capsule_hover_left")
 icon = ExtResource("14_icon_chevron")
 text = "ENDLESS MODE"
 alignment = 1
 
-[node name="Spacer" type="Control" parent="BottomBar"]
+[node name="VerticalDivider" type="ColorRect" parent="BottomBar/CapsuleHBox"]
+custom_minimum_size = Vector2(2, 32)
 layout_mode = 2
-size_flags_horizontal = 3
+size_flags_vertical = 4
+color = Color(0.55, 0.72, 0.95, 0.75)
 
-[node name="PlayBtn" type="Button" parent="BottomBar" unique_id=1215961955]
-custom_minimum_size = Vector2(200, 54)
+[node name="PlayBtn" type="Button" parent="BottomBar/CapsuleHBox" unique_id=1215961955]
+custom_minimum_size = Vector2(80, 50)
 layout_mode = 2
 focus_mode = 0
-theme_override_constants/icon_max_width = 22
-theme_override_constants/h_separation = 14
+theme_override_constants/icon_max_width = 18
+theme_override_constants/h_separation = 0
 theme_override_fonts/font = ExtResource("3_font")
-theme_override_font_sizes/font_size = 20
-theme_override_styles/normal = SubResource("StyleBoxFlat_pill_normal")
-theme_override_styles/hover = SubResource("StyleBoxFlat_pill_hover")
-theme_override_styles/pressed = SubResource("StyleBoxFlat_pill_pressed")
+theme_override_font_sizes/font_size = 18
+theme_override_styles/normal = SubResource("StyleBoxEmpty_capsule_btn")
+theme_override_styles/hover = SubResource("StyleBoxFlat_capsule_hover_right")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_capsule_hover_right")
 icon = ExtResource("15_icon_play")
-icon_alignment = 2
-text = "PLAY"
+icon_alignment = 1
 alignment = 1
+
+[node name="StoreBtn" type="Button" parent="BottomBar" unique_id=987123456]
+top_level = true
+custom_minimum_size = Vector2(52, 52)
+layout_mode = 1
+anchors_preset = 0
+offset_left = 32.0
+offset_top = 28.0
+offset_right = 84.0
+offset_bottom = 80.0
+pivot_offset = Vector2(26, 26)
+focus_mode = 0
+theme_override_constants/icon_max_width = 44
+theme_override_styles/normal = SubResource("StyleBoxEmpty_settings")
+theme_override_styles/hover = SubResource("StyleBoxFlat_settings_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_settings_hover")
+icon = ExtResource("13_icon_cart")
+icon_alignment = 1
 
 [node name="ModeDismissOverlay" type="Button" parent="." unique_id=778899001]
 visible = false
@@ -500,13 +603,16 @@ flat = true
 [node name="ModeSelectionPopup" type="PanelContainer" parent="." unique_id=778899002]
 visible = false
 layout_mode = 1
-anchors_preset = 2
+anchors_preset = 7
+anchor_left = 0.5
 anchor_top = 1.0
+anchor_right = 0.5
 anchor_bottom = 1.0
-offset_left = 40.0
-offset_top = -322.0
-offset_right = 968.0
+offset_left = -460.0
+offset_top = -325.0
+offset_right = 460.0
 offset_bottom = -110.0
+grow_horizontal = 2
 grow_vertical = 0
 theme_override_styles/panel = SubResource("StyleBoxFlat_mode_popup")
 
@@ -564,31 +670,6 @@ theme_override_fonts/font = ExtResource("3_font")
 theme_override_font_sizes/font_size = 12
 text = "ENDLESS MODE"
 
-[node name="MultiplayerCard" type="PanelContainer" parent="ModeSelectionPopup/HBox"]
-custom_minimum_size = Vector2(212, 186)
-layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_mode_card_normal")
-
-[node name="VBox" type="VBoxContainer" parent="ModeSelectionPopup/HBox/MultiplayerCard"]
-layout_mode = 2
-theme_override_constants/separation = 8
-
-[node name="Preview" type="TextureRect" parent="ModeSelectionPopup/HBox/MultiplayerCard/VBox"]
-custom_minimum_size = Vector2(196, 115)
-layout_mode = 2
-size_flags_vertical = 3
-texture = ExtResource("19_prev_mp")
-expand_mode = 1
-stretch_mode = 6
-
-[node name="Btn" type="Button" parent="ModeSelectionPopup/HBox/MultiplayerCard/VBox"]
-custom_minimum_size = Vector2(0, 36)
-layout_mode = 2
-focus_mode = 0
-theme_override_fonts/font = ExtResource("3_font")
-theme_override_font_sizes/font_size = 12
-text = "MULTIPLAYER SQUAD"
-
 [node name="PracticeCard" type="PanelContainer" parent="ModeSelectionPopup/HBox"]
 custom_minimum_size = Vector2(212, 186)
 layout_mode = 2
@@ -612,7 +693,32 @@ layout_mode = 2
 focus_mode = 0
 theme_override_fonts/font = ExtResource("3_font")
 theme_override_font_sizes/font_size = 12
-text = "PRACTICE MODE"
+text = "PRACTICE"
+
+[node name="MultiplayerCard" type="PanelContainer" parent="ModeSelectionPopup/HBox"]
+custom_minimum_size = Vector2(212, 186)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_mode_card_normal")
+
+[node name="VBox" type="VBoxContainer" parent="ModeSelectionPopup/HBox/MultiplayerCard"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Preview" type="TextureRect" parent="ModeSelectionPopup/HBox/MultiplayerCard/VBox"]
+custom_minimum_size = Vector2(196, 115)
+layout_mode = 2
+size_flags_vertical = 3
+texture = ExtResource("19_prev_mp")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="Btn" type="Button" parent="ModeSelectionPopup/HBox/MultiplayerCard/VBox"]
+custom_minimum_size = Vector2(0, 36)
+layout_mode = 2
+focus_mode = 0
+theme_override_fonts/font = ExtResource("3_font")
+theme_override_font_sizes/font_size = 12
+text = "MULTIPLAYER"
 
 [node name="StoryModal" type="ColorRect" parent="." unique_id=352107666]
 visible = false
@@ -1590,6 +1696,91 @@ theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
 theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
 text = "BACK"
 
+[node name="ExitConfirmationModal" type="ColorRect" parent="." unique_id=998877665]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.01, 0.02, 0.05, 0.72)
+
+[node name="Panel" type="PanelContainer" parent="ExitConfirmationModal"]
+custom_minimum_size = Vector2(450, 230)
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -225.0
+offset_top = -115.0
+offset_right = 225.0
+offset_bottom = 115.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_exit_dialog")
+
+[node name="Margin" type="MarginContainer" parent="ExitConfirmationModal/Panel"]
+layout_mode = 2
+theme_override_constants/margin_left = 28
+theme_override_constants/margin_top = 26
+theme_override_constants/margin_right = 28
+theme_override_constants/margin_bottom = 26
+
+[node name="VBox" type="VBoxContainer" parent="ExitConfirmationModal/Panel/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 14
+alignment = 1
+
+[node name="Title" type="Label" parent="ExitConfirmationModal/Panel/Margin/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_fonts/font = ExtResource("3_font")
+theme_override_font_sizes/font_size = 22
+text = "EXIT GAME?"
+horizontal_alignment = 1
+
+[node name="Subtitle" type="Label" parent="ExitConfirmationModal/Panel/Margin/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.82, 0.88, 0.98, 1)
+theme_override_fonts/font = ExtResource("8_font_inter")
+theme_override_font_sizes/font_size = 15
+text = "Are you sure you want to quit?"
+horizontal_alignment = 1
+
+[node name="Divider" type="HSeparator" parent="ExitConfirmationModal/Panel/Margin/VBox"]
+layout_mode = 2
+theme_override_styles/separator = SubResource("StyleBoxLine_exit_sep")
+
+[node name="ButtonRow" type="HBoxContainer" parent="ExitConfirmationModal/Panel/Margin/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 22
+alignment = 1
+
+[node name="ExitYesBtn" type="Button" parent="ExitConfirmationModal/Panel/Margin/VBox/ButtonRow" unique_id=998877666]
+custom_minimum_size = Vector2(150, 46)
+layout_mode = 2
+focus_mode = 0
+theme_override_fonts/font = ExtResource("3_font")
+theme_override_font_sizes/font_size = 15
+theme_override_styles/normal = SubResource("StyleBoxFlat_exit_btn")
+theme_override_styles/hover = SubResource("StyleBoxFlat_exit_btn_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_exit_btn_pressed")
+text = "YES"
+
+[node name="ExitNoBtn" type="Button" parent="ExitConfirmationModal/Panel/Margin/VBox/ButtonRow" unique_id=998877667]
+custom_minimum_size = Vector2(150, 46)
+layout_mode = 2
+focus_mode = 0
+theme_override_fonts/font = ExtResource("3_font")
+theme_override_font_sizes/font_size = 15
+theme_override_styles/normal = SubResource("StyleBoxFlat_exit_btn")
+theme_override_styles/hover = SubResource("StyleBoxFlat_exit_btn_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_exit_btn_pressed")
+text = "NO"
+
 [node name="HoverSound" type="AudioStreamPlayer" parent="." unique_id=552329496]
 stream = ExtResource("6_hover_sfx")
 
@@ -1604,8 +1795,10 @@ bus = &"Master"
 
 [connection signal="pressed" from="SettingsBtn" to="." method="_on_settings_btn_pressed"]
 [connection signal="pressed" from="BottomBar/StoreBtn" to="." method="_on_hangar_btn_pressed"]
-[connection signal="pressed" from="BottomBar/ModeBtn" to="." method="_on_mode_btn_pressed"]
-[connection signal="pressed" from="BottomBar/PlayBtn" to="." method="_on_play_btn_pressed"]
+[connection signal="pressed" from="BottomBar/CapsuleHBox/ModeBtn" to="." method="_on_mode_btn_pressed"]
+[connection signal="pressed" from="BottomBar/CapsuleHBox/PlayBtn" to="." method="_on_play_btn_pressed"]
+[connection signal="pressed" from="ExitConfirmationModal/Panel/Margin/VBox/ButtonRow/ExitYesBtn" to="." method="_on_exit_confirm_yes_pressed"]
+[connection signal="pressed" from="ExitConfirmationModal/Panel/Margin/VBox/ButtonRow/ExitNoBtn" to="." method="_on_exit_confirm_no_pressed"]
 [connection signal="pressed" from="StoryModal/Panel/VBoxContainer/ChapterList/Ch1Btn" to="." method="_on_ch1_pressed"]
 [connection signal="pressed" from="StoryModal/Panel/VBoxContainer/ChapterList/Ch2Btn" to="." method="_on_ch2_pressed"]
 [connection signal="pressed" from="StoryModal/Panel/VBoxContainer/ChapterList/Ch3Btn" to="." method="_on_ch3_pressed"]

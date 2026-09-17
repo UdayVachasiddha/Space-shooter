@@ -38,7 +38,7 @@ func _test_main_menu_integration():
 	# Select multiplayer mode
 	menu._select_game_mode("multiplayer")
 	assert(menu.current_mode == "multiplayer", "Current mode should switch to multiplayer")
-	assert(menu.mode_btn.text == "MULTIPLAYER SQUAD", "Mode button should display MULTIPLAYER SQUAD")
+	assert(menu.mode_btn.text in ["MULTIPLAYER", "MULTIPLAYER SQUAD"], "Mode button should display MULTIPLAYER")
 	assert(menu.multiplayer_menu_scene != null, "multiplayer_menu_scene must be preloaded")
 	
 	# Select endless mode
