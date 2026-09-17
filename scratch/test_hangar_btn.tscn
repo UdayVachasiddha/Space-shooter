@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3 uid="uid://test_hangar_btn"]
+
+[ext_resource type="Script" path="res://scratch/test_hangar_btn.gd" id="1_test"]
+
+[node name="TestHangarBtn" type="Node"]
+script = ExtResource("1_test")
