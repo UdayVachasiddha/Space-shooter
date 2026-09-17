@@ -128,7 +128,57 @@ def build_multiplayer():
     im.save("Graphics/UI/preview_multiplayer_mode.png")
     print("Saved Graphics/UI/preview_multiplayer_mode.png")
 
+# 4. PRACTICE MODE (Flight Academy & Target Simulation)
+def build_practice():
+    im = Image.new("RGBA", (W, H), (12, 22, 34, 255))
+    draw = ImageDraw.Draw(im)
+    
+    # Tactical Flight Grid
+    for x in range(32, W, 32):
+        draw.line([(x, 0), (x, H)], fill=(24, 52, 76, 60), width=1)
+    for y in range(30, H, 30):
+        draw.line([(0, y), (W, y)], fill=(24, 52, 76, 60), width=1)
+        
+    create_stars(draw, 30)
+    
+    # Target Range Reticle & Calibration Rings (Top Center)
+    reticle_center = (160, 52)
+    draw.ellipse([reticle_center[0] - 32, reticle_center[1] - 32, reticle_center[0] + 32, reticle_center[1] + 32], outline=(255, 180, 40, 140), width=1)
+    draw.ellipse([reticle_center[0] - 20, reticle_center[1] - 20, reticle_center[0] + 20, reticle_center[1] + 20], outline=(255, 210, 60, 200), width=2)
+    draw.ellipse([reticle_center[0] - 8, reticle_center[1] - 8, reticle_center[0] + 8, reticle_center[1] + 8], fill=(255, 230, 80, 180))
+    # Crosshairs
+    draw.line([(reticle_center[0] - 40, reticle_center[1]), (reticle_center[0] - 12, reticle_center[1])], fill=(255, 200, 50, 180), width=2)
+    draw.line([(reticle_center[0] + 12, reticle_center[1]), (reticle_center[0] + 40, reticle_center[1])], fill=(255, 200, 50, 180), width=2)
+    draw.line([(reticle_center[0], reticle_center[1] - 40), (reticle_center[0], reticle_center[1] - 12)], fill=(255, 200, 50, 180), width=2)
+    draw.line([(reticle_center[0], reticle_center[1] + 12), (reticle_center[0], reticle_center[1] + 40)], fill=(255, 200, 50, 180), width=2)
+    
+    # Training Target / Drone
+    drone_path = "Graphics/PNG/ufoBlue.png"
+    if os.path.exists(drone_path):
+        d = Image.open(drone_path).convert("RGBA")
+        d_scaled = d.resize((int(d.width * 0.45), int(d.height * 0.45)))
+        im.paste(d_scaled, (reticle_center[0] - d_scaled.width // 2, reticle_center[1] - d_scaled.height // 2), d_scaled)
+        
+    # Green Cadet Starfighter (Bottom Center)
+    green_path = "Graphics/PNG/playerShip1_green.png"
+    if os.path.exists(green_path):
+        g = Image.open(green_path).convert("RGBA")
+        g_scaled = g.resize((int(g.width * 0.52), int(g.height * 0.52)))
+        im.paste(g_scaled, (160 - g_scaled.width // 2, 110), g_scaled)
+        
+    # Laser bolts firing upward towards target
+    laser_path = "Graphics/PNG/Lasers/laserGreen01.png"
+    if os.path.exists(laser_path):
+        l = Image.open(laser_path).convert("RGBA")
+        l_scaled = l.resize((int(l.width * 0.55), int(l.height * 0.55)))
+        im.paste(l_scaled, (150, 78), l_scaled)
+        im.paste(l_scaled, (164, 78), l_scaled)
+        
+    im.save("Graphics/UI/preview_practice_mode.png")
+    print("Saved Graphics/UI/preview_practice_mode.png")
+
 if __name__ == "__main__":
     build_endless()
     build_story()
     build_multiplayer()
+    build_practice()

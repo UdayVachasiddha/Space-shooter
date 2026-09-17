@@ -124,7 +124,7 @@ var is_fullscreen: bool = false
 var current_font_id: String = "kenney"
 var current_theme_color_id: String = "cyan"
 var loaded_font_cache: Dictionary = {}
-var last_selected_mode: String = "endless"
+var last_selected_mode: String = "practice"
 
 # Story Mode: Protocol Echo-Zero state
 var current_story_chapter: int = 1
@@ -387,10 +387,10 @@ func load_settings():
 		if current_font_id == "starwars" or not FONTS.has(current_font_id):
 			current_font_id = "kenney"
 		current_theme_color_id = config.get_value("Settings", "theme_color_id", "cyan")
-		last_selected_mode = config.get_value("Settings", "last_selected_mode", "endless")
+		last_selected_mode = config.get_value("Settings", "last_selected_mode", "practice")
 
 func set_last_selected_mode(mode: String):
-	if mode in ["endless", "story", "multiplayer"]:
+	if mode in ["endless", "story", "multiplayer", "practice"]:
 		last_selected_mode = mode
 		config.set_value("Settings", "last_selected_mode", last_selected_mode)
 		config.save(SAVE_PATH)

@@ -526,10 +526,13 @@ theme_override_font_sizes/font_size = 12
 text = "175 px"
 horizontal_alignment = 2
 
+[node name="BottomSpacer" type="Control" parent="MainLayout/LeftShowcase/VesselCard/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+
 [node name="ActionBtn" type="Button" parent="MainLayout/LeftShowcase/VesselCard/VBox"]
 custom_minimum_size = Vector2(0, 46)
 layout_mode = 2
-size_flags_vertical = 8
 theme_override_font_sizes/font_size = 15
 text = "CURRENTLY DEPLOYED IN ACTIVE SERVICE"
 
@@ -859,7 +862,7 @@ stream = ExtResource("11_denied_sfx")
 [connection signal="pressed" from="TopBar/BackBtn" to="." method="_on_back_btn_pressed"]
 [connection signal="pressed" from="MainLayout/LeftShowcase/VesselCard/VBox/ShowcaseHeader/NavRow/PrevBtn" to="." method="_on_prev_btn_pressed"]
 [connection signal="pressed" from="MainLayout/LeftShowcase/VesselCard/VBox/ShowcaseHeader/NavRow/NextBtn" to="." method="_on_next_btn_pressed"]
-[connection signal="pressed" from="MainLayout/LeftShowcase/VesselCard/ActionBtn" to="." method="_on_action_btn_pressed"]
+[connection signal="pressed" from="MainLayout/LeftShowcase/VesselCard/VBox/ActionBtn" to="." method="_on_action_btn_pressed"]
 [connection signal="pressed" from="MainLayout/RightMatrix/MatrixCard/VBox/SubsystemsList/HullCard/VBox/Body/UpgradeBtn" to="." method="_on_upgrade_pressed" binds= ["hull"]]
 [connection signal="pressed" from="MainLayout/RightMatrix/MatrixCard/VBox/SubsystemsList/CannonsCard/VBox/Body/UpgradeBtn" to="." method="_on_upgrade_pressed" binds= ["cannons"]]
 [connection signal="pressed" from="MainLayout/RightMatrix/MatrixCard/VBox/SubsystemsList/ThrustersCard/VBox/Body/UpgradeBtn" to="." method="_on_upgrade_pressed" binds= ["thrusters"]]

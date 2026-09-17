@@ -27,6 +27,8 @@ var current_mode: String = "endless"
 @onready var story_card_btn = get_node_or_null("ModeSelectionPopup/HBox/StoryCard/VBox/Btn")
 @onready var endless_card_btn = get_node_or_null("ModeSelectionPopup/HBox/EndlessCard/VBox/Btn")
 @onready var mp_card_btn = get_node_or_null("ModeSelectionPopup/HBox/MultiplayerCard/VBox/Btn")
+@onready var practice_card = get_node_or_null("ModeSelectionPopup/HBox/PracticeCard")
+@onready var practice_card_btn = get_node_or_null("ModeSelectionPopup/HBox/PracticeCard/VBox/Btn")
 
 @onready var story_modal = $StoryModal
 @onready var settings_modal = $SettingsModal
@@ -100,10 +102,13 @@ func _ready():
 		endless_card_btn.pressed.connect(func(): _select_game_mode("endless"))
 	if mp_card_btn:
 		mp_card_btn.pressed.connect(func(): _select_game_mode("multiplayer"))
+	if practice_card_btn:
+		practice_card_btn.pressed.connect(func(): _select_game_mode("practice"))
 	
 	_setup_mode_card_events(story_card, "story")
 	_setup_mode_card_events(endless_card, "endless")
 	_setup_mode_card_events(mp_card, "multiplayer")
+	_setup_mode_card_events(practice_card, "practice")
 	
 	if mode_option_btn:
 		mode_option_btn.clear()
@@ -274,6 +279,8 @@ func _update_mode_button_text():
 			mode_btn.text = "STORY MODE"
 		"multiplayer":
 			mode_btn.text = "MULTIPLAYER SQUAD"
+		"practice":
+			mode_btn.text = "PRACTICE MODE"
 		_:
 			mode_btn.text = "ENDLESS MODE"
 
@@ -281,7 +288,8 @@ func _highlight_selected_mode_card():
 	var cards = {
 		"story": story_card,
 		"endless": endless_card,
-		"multiplayer": mp_card
+		"multiplayer": mp_card,
+		"practice": practice_card
 	}
 	for m in cards.keys():
 		var card: PanelContainer = cards[m]

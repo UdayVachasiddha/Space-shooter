@@ -168,7 +168,8 @@ func _handle_local_movement(delta: float):
 	position.y = clampf(position.y, 32.0, 688.0)
 	
 	# Aim and steering
-	if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+	var is_captured = (Input.mouse_mode == Input.MOUSE_MODE_CAPTURED) or (DisplayServer.get_name() == "headless")
+	if is_captured:
 		rotation = lerp_angle(rotation, desired_rot, delta * 22.0)
 	else:
 		var mouse_pos = get_global_mouse_position()
@@ -192,9 +193,11 @@ func _unhandled_input(event: InputEvent):
 	if not _is_local_authority() or not is_alive:
 		return
 	
-	# Relative mouse steering when captured (like in 3D games)
-	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
-		desired_rot += event.relative.x * mouse_sensitivity
+	# 2D mouse drag steering when captured (faces direction of drag)
+	var is_captured = (Input.mouse_mode == Input.MOUSE_MODE_CAPTURED) or (DisplayServer.get_name() == "headless")
+	if event is InputEventMouseMotion and is_captured:
+		if event.relative.length_squared() > 4.0:
+			desired_rot = event.relative.angle() + PI / 2.0
 	
 	# Manual Flag Release Key (Default: Shift)
 	if event.is_action_pressed("drop_flag") or (event is InputEventKey and event.pressed and event.keycode == KEY_SHIFT):

@@ -18,6 +18,7 @@
 [ext_resource type="Texture2D" path="res://Graphics/UI/preview_story_mode.png" id="17_prev_story"]
 [ext_resource type="Texture2D" path="res://Graphics/UI/preview_endless_mode.png" id="18_prev_endless"]
 [ext_resource type="Texture2D" path="res://Graphics/UI/preview_multiplayer_mode.png" id="19_prev_mp"]
+[ext_resource type="Texture2D" path="res://Graphics/UI/preview_practice_mode.png" id="20_prev_practice"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_mode_popup"]
 content_margin_left = 12.0
@@ -447,20 +448,6 @@ icon = ExtResource("13_icon_cart")
 text = "STORE"
 alignment = 1
 
-[node name="PracticeBtn" type="Button" parent="BottomBar" unique_id=748291034]
-custom_minimum_size = Vector2(170, 54)
-layout_mode = 2
-focus_mode = 0
-theme_override_constants/icon_max_width = 20
-theme_override_constants/h_separation = 12
-theme_override_fonts/font = ExtResource("3_font")
-theme_override_font_sizes/font_size = 17
-theme_override_styles/normal = SubResource("StyleBoxFlat_pill_normal")
-theme_override_styles/hover = SubResource("StyleBoxFlat_pill_hover")
-theme_override_styles/pressed = SubResource("StyleBoxFlat_pill_pressed")
-text = "PRACTICE"
-alignment = 1
-
 [node name="ModeBtn" type="Button" parent="BottomBar" unique_id=538962491]
 custom_minimum_size = Vector2(250, 54)
 layout_mode = 2
@@ -516,9 +503,9 @@ layout_mode = 1
 anchors_preset = 2
 anchor_top = 1.0
 anchor_bottom = 1.0
-offset_left = 55.0
+offset_left = 40.0
 offset_top = -322.0
-offset_right = 745.0
+offset_right = 968.0
 offset_bottom = -110.0
 grow_vertical = 0
 theme_override_styles/panel = SubResource("StyleBoxFlat_mode_popup")
@@ -600,7 +587,32 @@ layout_mode = 2
 focus_mode = 0
 theme_override_fonts/font = ExtResource("3_font")
 theme_override_font_sizes/font_size = 12
-text = "MULTIPLAYER MODE"
+text = "MULTIPLAYER SQUAD"
+
+[node name="PracticeCard" type="PanelContainer" parent="ModeSelectionPopup/HBox"]
+custom_minimum_size = Vector2(212, 186)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_mode_card_normal")
+
+[node name="VBox" type="VBoxContainer" parent="ModeSelectionPopup/HBox/PracticeCard"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Preview" type="TextureRect" parent="ModeSelectionPopup/HBox/PracticeCard/VBox"]
+custom_minimum_size = Vector2(196, 115)
+layout_mode = 2
+size_flags_vertical = 3
+texture = ExtResource("20_prev_practice")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="Btn" type="Button" parent="ModeSelectionPopup/HBox/PracticeCard/VBox"]
+custom_minimum_size = Vector2(0, 36)
+layout_mode = 2
+focus_mode = 0
+theme_override_fonts/font = ExtResource("3_font")
+theme_override_font_sizes/font_size = 12
+text = "PRACTICE MODE"
 
 [node name="StoryModal" type="ColorRect" parent="." unique_id=352107666]
 visible = false
@@ -1592,7 +1604,6 @@ bus = &"Master"
 
 [connection signal="pressed" from="SettingsBtn" to="." method="_on_settings_btn_pressed"]
 [connection signal="pressed" from="BottomBar/StoreBtn" to="." method="_on_hangar_btn_pressed"]
-[connection signal="pressed" from="BottomBar/PracticeBtn" to="." method="_on_practice_btn_pressed"]
 [connection signal="pressed" from="BottomBar/ModeBtn" to="." method="_on_mode_btn_pressed"]
 [connection signal="pressed" from="BottomBar/PlayBtn" to="." method="_on_play_btn_pressed"]
 [connection signal="pressed" from="StoryModal/Panel/VBoxContainer/ChapterList/Ch1Btn" to="." method="_on_ch1_pressed"]

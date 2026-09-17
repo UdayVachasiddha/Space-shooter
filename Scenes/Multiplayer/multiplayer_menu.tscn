@@ -187,13 +187,13 @@ theme_override_constants/separation = 4
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.78, 0.28, 1)
 theme_override_font_sizes/font_size = 18
-text = "🚀 ONLINE TACTICAL ROOM CODE"
+text = "🚀 ONLINE ROOM CODE [ UPCOMING CLOUD FEATURE ]"
 
 [node name="CardDesc" type="Label" parent="VBox/SplitCards/OnlineCard/CardVBox/Margin/VBox"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.65, 0.75, 0.88, 1)
 theme_override_font_sizes/font_size = 12
-text = "Deploy across deep space. Share a 6-character sector code with your squad."
+text = "Online Cloud Relay matchmaking is in active development! For instant play today, deploy via Local LAN Squadron on the same Wi-Fi / Hotspot."
 autowrap_mode = 2
 
 [node name="CreateOnlineBtn" type="Button" parent="VBox/SplitCards/OnlineCard/CardVBox"]
