@@ -1,9 +1,9 @@
 [gd_scene load_steps=7 format=3 uid="uid://b2dialoguebox"]
 
 [ext_resource type="Script" path="res://Scenes/Story/dialogue_box.gd" id="1_diag"]
-[ext_resource type="FontFile" path="res://Graphics/Bonus/kenvector_future.ttf" id="2_font"]
-[ext_resource type="FontFile" path="res://Graphics/Bonus/Inter.ttf" id="3_font_inter"]
-[ext_resource type="AudioStream" path="res://Audio/sfx_twoTone.ogg" id="4_sfx"]
+[ext_resource type="FontFile" path="res://Graphics/Fonts/bahnschrift.ttf" id="2_font_bahnschrift"]
+[ext_resource type="FontFile" path="res://Graphics/Fonts/bahnschrift.ttf" id="3_font_body"]
+[ext_resource type="AudioStream" path="res://Audio/sfx_dialogue_blip.wav" id="4_sfx"]
 [ext_resource type="Texture2D" path="res://Graphics/PNG/Portraits/cole_portrait.jpg" id="5_portrait_default"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_box"]
@@ -94,38 +94,51 @@ theme_override_constants/separation = 10
 [node name="SpeakerName" type="Label" parent="PanelContainer/MarginContainer/MainHBox/TextVBox/Header"]
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_fonts/font = ExtResource("2_font")
-theme_override_font_sizes/font_size = 15
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.9)
+theme_override_constants/outline_size = 2
+theme_override_fonts/font = ExtResource("2_font_bahnschrift")
+theme_override_font_sizes/font_size = 16
 text = "CAPT. COLE VANCE"
 
 [node name="EmotionBadge" type="Label" parent="PanelContainer/MarginContainer/MainHBox/TextVBox/Header"]
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.82, 0.25, 1)
-theme_override_fonts/font = ExtResource("3_font_inter")
-theme_override_font_sizes/font_size = 12
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.9)
+theme_override_constants/outline_size = 1
+theme_override_fonts/font = ExtResource("3_font_body")
+theme_override_font_sizes/font_size = 13
 text = "[PANICKED]"
 
 [node name="Separator" type="Label" parent="PanelContainer/MarginContainer/MainHBox/TextVBox/Header"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.6, 0.7, 0.8, 0.6)
-theme_override_fonts/font = ExtResource("3_font_inter")
+theme_override_fonts/font = ExtResource("3_font_body")
 theme_override_font_sizes/font_size = 13
 text = "•"
 
 [node name="SpeakerTag" type="Label" parent="PanelContainer/MarginContainer/MainHBox/TextVBox/Header"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.85, 0.9, 0.95, 0.85)
-theme_override_fonts/font = ExtResource("3_font_inter")
-theme_override_font_sizes/font_size = 12
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.9)
+theme_override_constants/outline_size = 1
+theme_override_fonts/font = ExtResource("3_font_body")
+theme_override_font_sizes/font_size = 13
 text = "PILOT"
 
 [node name="ContentLabel" type="RichTextLabel" parent="PanelContainer/MarginContainer/MainHBox/TextVBox"]
 custom_minimum_size = Vector2(790, 76)
 layout_mode = 2
 size_flags_vertical = 3
-theme_override_colors/default_color = Color(0.95, 0.97, 1, 1)
-theme_override_fonts/normal_font = ExtResource("3_font_inter")
-theme_override_font_sizes/normal_font_size = 16
+theme_override_colors/default_color = Color(0.97, 0.98, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.95)
+theme_override_constants/outline_size = 2
+theme_override_constants/line_separation = 6
+theme_override_fonts/normal_font = ExtResource("3_font_body")
+theme_override_fonts/bold_font = ExtResource("3_font_body")
+theme_override_fonts/italics_font = ExtResource("3_font_body")
+theme_override_font_sizes/normal_font_size = 17
+theme_override_font_sizes/bold_font_size = 17
+theme_override_font_sizes/italics_font_size = 17
 bbcode_enabled = true
 text = "Transmission content will appear here..."
 scroll_active = false
@@ -141,18 +154,20 @@ layout_mode = 2
 mouse_filter = 0
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
-theme_override_fonts/font = ExtResource("2_font")
-theme_override_font_sizes/font_size = 11
+theme_override_fonts/font = ExtResource("2_font_bahnschrift")
+theme_override_font_sizes/font_size = 12
 text = "SKIP ALL"
 
 [node name="PromptLabel" type="Label" parent="PanelContainer/MarginContainer/MainHBox/TextVBox/Footer"]
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 1, 1, 0.85)
-theme_override_fonts/font = ExtResource("2_font")
-theme_override_font_sizes/font_size = 11
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.8)
+theme_override_constants/outline_size = 1
+theme_override_fonts/font = ExtResource("2_font_bahnschrift")
+theme_override_font_sizes/font_size = 12
 text = "[SPACE / CLICK] TO CONTINUE ▶"
 
 [node name="AudioStreamPlayer" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("4_sfx")
-volume_db = -16.0
-pitch_scale = 1.2
+volume_db = -15.0
+pitch_scale = 1.0

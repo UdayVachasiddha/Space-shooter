@@ -11,7 +11,7 @@
 [ext_resource type="AudioStream" uid="uid://3lepomlhs2ug" path="res://Audio/space_ambient_theme.wav" id="9_music"]
 [ext_resource type="Texture2D" path="res://Graphics/PNG/Portraits/reyes_portrait.jpg" id="10_reyes"]
 [ext_resource type="FontFile" uid="uid://f08gmc54tocy" path="res://Graphics/Bonus/kenvector_future.ttf" id="11_font_kenny"]
-[ext_resource type="FontFile" uid="uid://un6s1cswag8b" path="res://Graphics/Bonus/Inter.ttf" id="12_font_inter"]
+[ext_resource type="FontFile" path="res://Graphics/Fonts/bahnschrift.ttf" id="12_font_inter"]
 [ext_resource type="FontFile" uid="uid://bomac6cjidglc" path="res://Graphics/Bonus/Starjedi.ttf" id="13_font_starwars"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_border_v"]
@@ -214,8 +214,12 @@ text = "STAGE 1 // FLIGHT & THRUSTER CALIBRATION"
 [node name="InstructionLabel" type="RichTextLabel" parent="AcademyHUD/InstructorBanner/Margin/HBox/TextVBox"]
 layout_mode = 2
 size_flags_vertical = 3
+theme_override_colors/default_color = Color(0.96, 0.98, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.95)
+theme_override_constants/outline_size = 2
+theme_override_constants/line_separation = 4
 theme_override_fonts/normal_font = ExtResource("12_font_inter")
-theme_override_font_sizes/normal_font_size = 12
+theme_override_font_sizes/normal_font_size = 14
 bbcode_enabled = true
 text = "Welcome to the Flight Academy, Pilot."
 fit_content = true

@@ -116,6 +116,8 @@ var step_timer: float = 0.0
 var current_auto_duration: float = 6.0
 
 func _ready():
+	add_to_group("dialogue")
+	add_to_group("preserve_font")
 	fade_overlay.color = Color(0, 0, 0, 1)
 	impact_flash.color = Color(1, 1, 1, 0)
 	ticker_banner.modulate.a = 0.0

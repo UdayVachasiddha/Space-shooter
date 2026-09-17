@@ -5,8 +5,8 @@
 [ext_resource type="Texture2D" path="res://Graphics/Backgrounds/cutscene_act2_charge.jpg" id="3_act2_charge"]
 [ext_resource type="Texture2D" path="res://Graphics/Backgrounds/cutscene_act3_obliteration.jpg" id="4_act3_blast"]
 [ext_resource type="Texture2D" path="res://Graphics/Backgrounds/cutscene_act4_debris.jpg" id="5_act4_debris"]
-[ext_resource type="FontFile" path="res://Graphics/Bonus/kenvector_future.ttf" id="6_font_title"]
-[ext_resource type="FontFile" path="res://Graphics/Bonus/Inter.ttf" id="7_font_inter"]
+[ext_resource type="FontFile" path="res://Graphics/Fonts/bahnschrift.ttf" id="6_font_title"]
+[ext_resource type="FontFile" path="res://Graphics/Fonts/bahnschrift.ttf" id="7_font_inter"]
 [ext_resource type="AudioStream" path="res://Audio/space_ambient_theme.wav" id="8_bgm"]
 [ext_resource type="AudioStream" path="res://Audio/sfx_zap.ogg" id="9_warp"]
 [ext_resource type="AudioStream" path="res://Audio/sfx_lose.ogg" id="10_rumble"]
@@ -250,8 +250,10 @@ vertical_alignment = 1
 [node name="TickerText" type="Label" parent="HUD/TickerBanner/HBox"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.3, 0.85, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.8)
+theme_override_constants/outline_size = 1
 theme_override_fonts/font = ExtResource("6_font_title")
-theme_override_font_sizes/font_size = 13
+theme_override_font_sizes/font_size = 14
 text = "EDF LUNAR RECONNAISSANCE // CISLUNAR SECTOR 4: NOMINAL"
 horizontal_alignment = 1
 vertical_alignment = 1
@@ -309,23 +311,29 @@ theme_override_constants/separation = 10
 [node name="SpeakerName" type="Label" parent="HUD/SubtitleBar/HBox/TextVBox/HeaderHBox"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.3, 0.85, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.9)
+theme_override_constants/outline_size = 2
 theme_override_fonts/font = ExtResource("6_font_title")
-theme_override_font_sizes/font_size = 13
+theme_override_font_sizes/font_size = 15
 text = "EDF LUNAR COMMAND"
 
 [node name="SpeakerTag" type="Label" parent="HUD/SubtitleBar/HBox/TextVBox/HeaderHBox"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.65, 0.85, 1, 0.85)
+theme_override_colors/font_color = Color(0.7, 0.88, 1, 0.9)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.8)
+theme_override_constants/outline_size = 1
 theme_override_fonts/font = ExtResource("7_font_inter")
-theme_override_font_sizes/font_size = 11
+theme_override_font_sizes/font_size = 12
 text = "BASE ARTEMIS-9 // CISLUNAR SECTOR 4"
 
 [node name="AdvancePrompt" type="Label" parent="HUD/SubtitleBar/HBox/TextVBox/HeaderHBox"]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_colors/font_color = Color(1, 0.88, 0.35, 0.9)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.8)
+theme_override_constants/outline_size = 1
 theme_override_fonts/font = ExtResource("6_font_title")
-theme_override_font_sizes/font_size = 10
+theme_override_font_sizes/font_size = 12
 text = "[SPACE / CLICK] NEXT ▶"
 horizontal_alignment = 2
 vertical_alignment = 1
@@ -333,8 +341,12 @@ vertical_alignment = 1
 [node name="SubtitleContent" type="RichTextLabel" parent="HUD/SubtitleBar/HBox/TextVBox"]
 layout_mode = 2
 size_flags_vertical = 3
+theme_override_colors/default_color = Color(0.97, 0.98, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.95)
+theme_override_constants/outline_size = 2
+theme_override_constants/line_separation = 5
 theme_override_fonts/normal_font = ExtResource("7_font_inter")
-theme_override_font_sizes/normal_font_size = 13
+theme_override_font_sizes/normal_font_size = 16
 bbcode_enabled = true
 text = "Artemis Command to Earth Defense. Cislunar orbit is quiet. Radar sweeps clean across all sectors."
 scroll_active = false
@@ -351,9 +363,11 @@ offset_right = -20.0
 offset_bottom = -16.0
 grow_horizontal = 0
 grow_vertical = 0
-theme_override_colors/font_color = Color(1, 1, 1, 0.75)
+theme_override_colors/font_color = Color(1, 1, 1, 0.85)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.8)
+theme_override_constants/outline_size = 1
 theme_override_fonts/font = ExtResource("6_font_title")
-theme_override_font_sizes/font_size = 11
+theme_override_font_sizes/font_size = 12
 text = "[ESC] SKIP ALL ⏩"
 horizontal_alignment = 2
 

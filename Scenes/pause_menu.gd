@@ -98,7 +98,9 @@ func _on_volume_slider_value_changed(val: float):
 	if volume_label:
 		volume_label.text = str(int(val)) + "%"
 	var g = _get_global()
-	if g and g.has_method("save_settings"):
+	if g and g.has_method("set_master_volume"):
+		g.set_master_volume(vol_frac)
+	elif g and g.has_method("save_settings"):
 		var is_fs = g.is_fullscreen if "is_fullscreen" in g else false
 		g.save_settings(vol_frac, is_fs)
 

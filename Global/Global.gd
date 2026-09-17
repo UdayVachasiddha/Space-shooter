@@ -264,15 +264,6 @@ func _ready():
 	load_economy()
 	load_hangar()
 	apply_settings()
-	
-	# Hook node additions so any dynamically instantiated UI inherits current font
-	if is_inside_tree() and get_tree():
-		get_tree().node_added.connect(_on_node_added)
-
-func _on_node_added(node: Node):
-	var f = get_current_font()
-	if f:
-		_apply_font_to_single_node(node, f)
 
 func get_current_font() -> Font:
 	if current_font_id == "starwars" or not FONTS.has(current_font_id):
@@ -320,6 +311,19 @@ func _apply_font_recursively(root_node: Node, font: Font):
 	apply_font_to_tree(root_node, font)
 
 func _apply_font_to_single_node(node: Node, font: Font):
+	if not node or not font:
+		return
+	# Never alter dialogue, cutscenes, radio broadcasts, or protected nodes
+	if node.is_in_group("dialogue") or node.is_in_group("preserve_font"):
+		return
+	if node.name in ["ContentLabel", "SpeakerName", "SpeakerTag", "EmotionBadge", "PromptLabel", "SubtitleContent", "RadioMessage", "Callsign", "TickerText", "AdvancePrompt", "SkipPrompt", "InstructionLabel"]:
+		return
+	var curr = node.get_parent()
+	while curr:
+		if curr.is_in_group("dialogue") or curr.is_in_group("preserve_font") or curr.name in ["DialogueBox", "PrologueCutscene", "RadioChatter", "HUD", "SubtitleBar", "InstructorBanner"]:
+			return
+		curr = curr.get_parent()
+
 	if node is Button:
 		if node.text == "◀" or node.text == "▶":
 			return
@@ -332,13 +336,13 @@ func _apply_font_to_single_node(node: Node, font: Font):
 		if p and p.name in ["VolumeRow", "ModeRow", "VolumeValueBox"]:
 			return
 		# Preserve Help Manual labels from unreadable Star Wars glyph conversion
-		var curr = node.get_parent()
-		while curr:
-			if curr.name == "HowToPlayModal":
+		var help_parent = node.get_parent()
+		while help_parent:
+			if help_parent.name == "HowToPlayModal":
 				if node.name != "Title":
 					return
 				break
-			curr = curr.get_parent()
+			help_parent = help_parent.get_parent()
 		node.add_theme_font_override("font", font)
 	elif node is RichTextLabel:
 		node.add_theme_font_override("normal_font", font)
@@ -363,11 +367,25 @@ func reset_highscore():
 	best_score = 0
 	save_highscore(0)
 
+func set_master_volume(vol: float):
+	master_volume = clampf(vol, 0.0, 1.0)
+	var master_bus_idx = AudioServer.get_bus_index("Master")
+	if master_bus_idx != -1:
+		if master_volume <= 0.01:
+			AudioServer.set_bus_mute(master_bus_idx, true)
+		else:
+			AudioServer.set_bus_mute(master_bus_idx, false)
+			AudioServer.set_bus_volume_db(master_bus_idx, linear_to_db(master_volume))
+	config.set_value("Settings", "master_volume", master_volume)
+	config.save(SAVE_PATH)
+
 func save_settings(vol: float, fullscreen: bool, font_id: String = "", color_id: String = ""):
 	master_volume = clampf(vol, 0.0, 1.0)
 	is_fullscreen = fullscreen
-	if font_id != "" and FONTS.has(font_id):
+	var font_was_changed: bool = false
+	if font_id != "" and font_id != current_font_id and FONTS.has(font_id):
 		current_font_id = font_id
+		font_was_changed = true
 	if color_id != "" and THEME_COLORS.has(color_id):
 		current_theme_color_id = color_id
 		
@@ -376,7 +394,26 @@ func save_settings(vol: float, fullscreen: bool, font_id: String = "", color_id:
 	config.set_value("Settings", "font_id", current_font_id)
 	config.set_value("Settings", "theme_color_id", current_theme_color_id)
 	config.save(SAVE_PATH)
-	apply_settings()
+	
+	# Apply audio & display settings without touching fonts
+	var master_bus_idx = AudioServer.get_bus_index("Master")
+	if master_bus_idx != -1:
+		if master_volume <= 0.01:
+			AudioServer.set_bus_mute(master_bus_idx, true)
+		else:
+			AudioServer.set_bus_mute(master_bus_idx, false)
+			AudioServer.set_bus_volume_db(master_bus_idx, linear_to_db(master_volume))
+			
+	if is_fullscreen:
+		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
+	else:
+		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
+		
+	if font_was_changed:
+		var f = get_current_font()
+		if f:
+			ThemeDB.fallback_font = f
+			font_changed.emit(f, current_font_id)
 
 func load_settings():
 	var err = config.load(SAVE_PATH)
@@ -413,8 +450,6 @@ func apply_settings():
 	var f = get_current_font()
 	if f:
 		ThemeDB.fallback_font = f
-		if is_inside_tree() and get_tree() and get_tree().root:
-			apply_font_to_tree(get_tree().root, f)
 		font_changed.emit(f, current_font_id)
 		
 	var col = get_current_theme_color()

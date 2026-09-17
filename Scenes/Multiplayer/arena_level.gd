@@ -221,7 +221,7 @@ func _on_resume_pressed():
 func _on_volume_changed(val: float):
 	if volume_val_label:
 		volume_val_label.text = str(int(val)) + "%"
-	Global.save_settings(val / 100.0, Global.is_fullscreen)
+	Global.set_master_volume(val / 100.0)
 
 func _on_leave_pressed():
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE

@@ -472,7 +472,7 @@ func _on_howtoplay_back_pressed():
 # --- Settings Functionality ---
 func _on_volume_slider_value_changed(value: float):
 	volume_label.text = str(int(value)) + "%"
-	Global.save_settings(value / 100.0, Global.is_fullscreen)
+	Global.set_master_volume(value / 100.0)
 
 func _on_mode_option_selected(idx: int):
 	play_click()
