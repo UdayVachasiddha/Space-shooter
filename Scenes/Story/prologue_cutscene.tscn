@@ -270,10 +270,10 @@ anchor_left = 0.5
 anchor_top = 1.0
 anchor_right = 0.5
 anchor_bottom = 1.0
-offset_left = -460.0
-offset_top = -146.0
-offset_right = 460.0
-offset_bottom = -62.0
+offset_left = -470.0
+offset_top = -148.0
+offset_right = 470.0
+offset_bottom = -60.0
 grow_horizontal = 2
 grow_vertical = 0
 theme_override_styles/panel = SubResource("StyleBoxFlat_subtitles")
@@ -283,7 +283,7 @@ layout_mode = 2
 theme_override_constants/separation = 16
 
 [node name="PortraitFrame" type="Control" parent="HUD/SubtitleBar/HBox"]
-custom_minimum_size = Vector2(62, 62)
+custom_minimum_size = Vector2(64, 64)
 layout_mode = 2
 
 [node name="PortraitRect" type="TextureRect" parent="HUD/SubtitleBar/HBox/PortraitFrame"]
@@ -320,6 +320,16 @@ theme_override_fonts/font = ExtResource("7_font_inter")
 theme_override_font_sizes/font_size = 11
 text = "BASE ARTEMIS-9 // CISLUNAR SECTOR 4"
 
+[node name="AdvancePrompt" type="Label" parent="HUD/SubtitleBar/HBox/TextVBox/HeaderHBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(1, 0.88, 0.35, 0.9)
+theme_override_fonts/font = ExtResource("6_font_title")
+theme_override_font_sizes/font_size = 10
+text = "[SPACE / CLICK] NEXT ▶"
+horizontal_alignment = 2
+vertical_alignment = 1
+
 [node name="SubtitleContent" type="RichTextLabel" parent="HUD/SubtitleBar/HBox/TextVBox"]
 layout_mode = 2
 size_flags_vertical = 3
@@ -335,16 +345,16 @@ anchor_left = 1.0
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -300.0
+offset_left = -260.0
 offset_top = -42.0
 offset_right = -20.0
 offset_bottom = -16.0
 grow_horizontal = 0
 grow_vertical = 0
-theme_override_colors/font_color = Color(1, 1, 1, 0.85)
+theme_override_colors/font_color = Color(1, 1, 1, 0.75)
 theme_override_fonts/font = ExtResource("6_font_title")
 theme_override_font_sizes/font_size = 11
-text = "[SPACE / CLICK / ESC] SKIP ▶"
+text = "[ESC] SKIP ALL ⏩"
 horizontal_alignment = 2
 
 [node name="ImpactFlash" type="ColorRect" parent="."]

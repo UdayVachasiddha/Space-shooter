@@ -1,7 +1,7 @@
 extends SceneTree
 
 func _init():
-	print("=== STARTING CINEMATIC CUTSCENE DETERMINISTIC TEST ===")
+	print("=== STARTING DIALOGUE PACING & INTERACTIVITY TEST ===")
 	call_deferred("_run_tests")
 
 func _run_tests():
@@ -15,66 +15,77 @@ func _run_tests():
 	var cutscene = packed_scene.instantiate()
 	root.add_child(cutscene)
 	
-	print("[TEST 1] Checking cinematic node hierarchy...")
-	assert(cutscene.cinema_stage != null, "CinemaStage missing")
-	assert(cutscene.act1_base != null, "Act1_Base missing")
-	assert(cutscene.act2_charge != null, "Act2_Charge missing")
-	assert(cutscene.act3_blast != null, "Act3_Blast missing")
-	assert(cutscene.act4_debris != null, "Act4_Debris missing")
-	assert(cutscene.ticker_banner != null, "TickerBanner missing")
-	assert(cutscene.subtitle_bar != null, "SubtitleBar missing")
-	print("PASS: Cinematic scene hierarchy verified.")
+	print("[TEST 1] Initializing and checking advance prompt...")
+	assert(cutscene.advance_prompt != null, "Advance prompt label missing")
+	assert(cutscene.skip_prompt != null, "Skip prompt label missing")
+	print("PASS: UI elements confirmed.")
 	
-	cutscene.anim_tween.pause()
+	# Start step 0 directly for test inspection
+	cutscene._start_step(0)
+	assert(cutscene.current_step_idx == 0)
+	assert(cutscene.current_auto_duration == 6.5, "Step 0 auto duration should be 6.5s")
+	assert(cutscene.is_typing == true, "Step should start with typewriter typing")
+	print("PASS: Step 0 initialized with 6.5s generous reading window.")
 	
-	var total_time = 0.0
-	var dt = 0.05
+	# Test Typewriter text progression
+	print("[TEST 2] Testing Typewriter progression...")
+	cutscene._process(0.5) # 0.5s of typing
+	assert(cutscene.subtitle_content.visible_characters > 0)
+	print("Visible characters at 0.5s:", cutscene.subtitle_content.visible_characters)
 	
-	# Step through 18.0 seconds of the cutscene in 0.05s increments
-	for step in range(360):
-		total_time += dt
-		cutscene.anim_tween.custom_step(dt)
-		cutscene._process(dt)
-		
-		# Act 1 check at t=2.0s
-		if abs(total_time - 2.0) < 0.02:
-			print("[t=2.0s] Act 1: Speaker = ", cutscene.speaker_name_label.text, " | Act1 alpha = ", cutscene.act1_base.modulate.a)
-			assert(cutscene.speaker_name_label.text == "EDF LUNAR COMMAND")
-			assert(cutscene.act1_base.modulate.a > 0.9)
-			assert(cutscene.act2_charge.modulate.a < 0.1)
-			
-		# Act 2A check at t=5.0s
-		elif abs(total_time - 5.0) < 0.02:
-			print("[t=5.0s] Act 2: Speaker = ", cutscene.speaker_name_label.text, " | Act2 alpha = ", cutscene.act2_charge.modulate.a)
-			assert(cutscene.act2_charge.modulate.a > 0.9)
-			assert("Sovereign Leviathan" in cutscene.subtitle_content.text)
-			
-		# Act 2B Charge check at t=7.0s
-		elif abs(total_time - 7.0) < 0.02:
-			print("[t=7.0s] Act 2 Charge: Particle emitting = ", cutscene.charge_arcs.emitting)
-			assert(cutscene.charge_arcs.emitting == true)
-			assert("SUPERWEAPON" in cutscene.ticker_text.text)
-			
-		# Act 3 Blast check at t=10.5s
-		elif abs(total_time - 10.5) < 0.02:
-			print("[t=10.5s] Act 3: Act3 alpha = ", cutscene.act3_blast.modulate.a, " | Ticker = ", cutscene.ticker_text.text)
-			assert(cutscene.act3_blast.modulate.a > 0.9)
-			assert("DIRECT HIT" in cutscene.ticker_text.text)
-			
-		# Act 4 Debris check at t=15.0s
-		elif abs(total_time - 15.0) < 0.02:
-			print("[t=15.0s] Act 4: Speaker = ", cutscene.speaker_name_label.text, " | Act4 alpha = ", cutscene.act4_debris.modulate.a, " | Meteors = ", cutscene.active_meteors.size())
-			assert(cutscene.act4_debris.modulate.a > 0.9)
-			assert(cutscene.speaker_name_label.text == "DR. SARAH REYES")
-			assert(cutscene.active_meteors.size() > 0)
-			
-	print("PASS: Full 18s cinematic timeline verified smoothly across all 4 acts!")
+	# Test First Space Press (Instant text complete)
+	print("[TEST 3] Testing First Space Press (Fast text completion)...")
+	var event_space = InputEventKey.new()
+	event_space.pressed = true
+	event_space.keycode = KEY_SPACE
+	cutscene._input(event_space)
+	assert(cutscene.is_typing == false, "Space should finish typing immediately")
+	assert(cutscene.subtitle_content.visible_characters == -1, "All characters should now be visible")
+	print("PASS: First space press completed text instantly.")
 	
-	# Verify Skip
-	cutscene._skip_cutscene()
-	assert(cutscene.is_skipping == true)
-	print("PASS: Skip cutscene executes safely.")
+	# Test Second Space Press (Advance to Step 1)
+	print("[TEST 4] Testing Second Space Press (Advance to Next Beat)...")
+	cutscene._input(event_space)
+	assert(cutscene.current_step_idx == 1, "Should advance to Step 1")
+	assert(cutscene.speaker_name_label.text == "A.R.I.A.")
+	assert(cutscene.current_auto_duration == 6.5)
+	print("PASS: Second space press advanced cleanly to Step 1 (A.R.I.A.).")
 	
-	print("=== ALL CINEMATIC CUTSCENE TESTS PASSED 100%! ===")
+	# Test Auto-Advance on Step 1 (simulate 7.0 seconds of elapsed time)
+	print("[TEST 5] Testing Auto-Advance without user input...")
+	for i in range(140): # 7.0s at 0.05s
+		cutscene._process(0.05)
+	assert(cutscene.current_step_idx == 2, "Should auto-advance to Step 2 after generous timer")
+	assert(cutscene.speaker_name_label.text == "EDF LUNAR COMMAND")
+	assert(cutscene.charge_arcs.emitting == true, "Charge particles should be active in Step 2")
+	print("PASS: Auto-advance verified smoothly into Step 2.")
+	
+	# Step through to Step 3 (Laser Blast)
+	print("[TEST 6] Testing Laser Blast & Obliteration Step 3...")
+	cutscene._advance_step()
+	assert(cutscene.current_step_idx == 3)
+	assert(cutscene.act3_blast.modulate.a == 1.0)
+	assert(cutscene.trauma == 1.0, "Trauma should be 1.0 on laser impact")
+	print("PASS: Step 3 laser impact confirmed.")
+	
+	# Step through to Step 4 (Debris Cascade & Reyes Scramble)
+	print("[TEST 7] Testing Debris Cascade Step 4...")
+	cutscene._advance_step()
+	assert(cutscene.current_step_idx == 4)
+	assert(cutscene.speaker_name_label.text == "DR. SARAH REYES")
+	assert(cutscene.current_auto_duration == 7.5, "Step 4 reading window should be 7.5s")
+	assert(cutscene.active_meteors.size() > 0)
+	print("PASS: Step 4 Dr. Reyes scramble order confirmed with 7.5s reading window.")
+	
+	# Test Escape Key Skip All
+	print("[TEST 8] Testing ESC key to skip entire cutscene...")
+	var event_esc = InputEventKey.new()
+	event_esc.pressed = true
+	event_esc.keycode = KEY_ESCAPE
+	cutscene._input(event_esc)
+	assert(cutscene.is_skipping == true, "ESC should set is_skipping")
+	print("PASS: ESC key skip verified safely.")
+	
+	print("=== ALL DIALOGUE PACING & INTERACTION TESTS PASSED 100%! ===")
 	cutscene.queue_free()
 	quit(0)

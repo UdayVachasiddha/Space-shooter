@@ -23,7 +23,8 @@ extends Control
 @onready var portrait_rect = $HUD/SubtitleBar/HBox/PortraitFrame/PortraitRect
 @onready var speaker_name_label = $HUD/SubtitleBar/HBox/TextVBox/HeaderHBox/SpeakerName
 @onready var speaker_tag_label = $HUD/SubtitleBar/HBox/TextVBox/HeaderHBox/SpeakerTag
-@onready var subtitle_content = $HUD/SubtitleBar/HBox/TextVBox/SubtitleContent
+@onready var advance_prompt = $HUD/SubtitleBar/HBox/TextVBox/HeaderHBox/AdvancePrompt
+@onready var subtitle_content: RichTextLabel = $HUD/SubtitleBar/HBox/TextVBox/SubtitleContent
 @onready var skip_prompt = $HUD/SkipPrompt
 @onready var impact_flash = $ImpactFlash
 @onready var fade_overlay = $FadeOverlay
@@ -48,18 +49,78 @@ const PORTRAIT_ARTEMIS = preload("res://Graphics/PNG/Portraits/artemis_portrait.
 const PORTRAIT_ARIA = preload("res://Graphics/PNG/Portraits/aria_portrait.jpg")
 const PORTRAIT_REYES = preload("res://Graphics/PNG/Portraits/reyes_portrait.jpg")
 
+const STEPS = [
+	{
+		"speaker": "EDF LUNAR COMMAND",
+		"tag": "BASE ARTEMIS-9 // CISLUNAR SECTOR 4",
+		"portrait": PORTRAIT_ARTEMIS,
+		"color": Color(0.3, 0.85, 1.0),
+		"text": "Artemis Command to Earth Defense. Cislunar orbit is quiet. Radar sweeps clean across all sectors.",
+		"ticker": "EDF LUNAR RECONNAISSANCE // CISLUNAR SECTOR 4: NOMINAL",
+		"ticker_color": Color(0.3, 0.85, 1.0),
+		"auto_duration": 6.5
+	},
+	{
+		"speaker": "A.R.I.A.",
+		"tag": "DEFENSE NETWORK AI",
+		"portrait": PORTRAIT_ARIA,
+		"color": Color(1.0, 0.35, 0.5),
+		"text": "[color=#ff3366]CRITICAL ALERT.[/color] Massive hyperspace rupture detected! Alien flagship—the [color=#ff3366]Sovereign Leviathan[/color]—has locked orbit directly above Artemis Base!",
+		"ticker": "⚠ THREAT DETECTED: HOSTILE DREADNOUGHT IN LOW LUNAR ORBIT ⚠",
+		"ticker_color": Color(1.0, 0.28, 0.22),
+		"auto_duration": 6.5
+	},
+	{
+		"speaker": "EDF LUNAR COMMAND",
+		"tag": "BASE ARTEMIS-9 // CISLUNAR SECTOR 4",
+		"portrait": PORTRAIT_ARTEMIS,
+		"color": Color(1.0, 0.35, 0.25),
+		"text": "Their spinal array is glowing! Tachyon energy levels are off the scale! All personnel, EVACUATE—THEY'RE TARGETING THE BASE—",
+		"ticker": "⚠ CRITICAL: TACHYON FLUX 1400% // PLANETARY SUPERWEAPON CHARGING ⚠",
+		"ticker_color": Color(1.0, 0.15, 0.2),
+		"auto_duration": 6.0
+	},
+	{
+		"speaker": "A.R.I.A.",
+		"tag": "DEFENSE NETWORK AI",
+		"portrait": PORTRAIT_ARIA,
+		"color": Color(1.0, 0.35, 0.5),
+		"text": "Catastrophic kinetic impact confirmed. [color=#ff3366]Artemis Base obliterated.[/color] Lunar mantle has fractured—massive orbital debris wave forming!",
+		"ticker": "🚨 DIRECT HIT CONFIRMED // ARTEMIS BASE DESTROYED // SEISMIC MANTLE FRACTURE 🚨",
+		"ticker_color": Color(1.0, 0.1, 0.1),
+		"auto_duration": 6.5
+	},
+	{
+		"speaker": "DR. SARAH REYES",
+		"tag": "CHIEF CYBERNETICS // EDF COMMAND",
+		"portrait": PORTRAIT_REYES,
+		"color": Color(1.0, 0.8, 0.25),
+		"text": "Cole, our moon base is gone! The blast shattered the lunar mantle—a massive meteor storm is crashing into Earth's orbit! [color=#ffcc00]Scramble your ship immediately![/color]",
+		"ticker": "🚨 PLANETARY DEFENSE EMERGENCY: SCRAMBLE ALL EARTH INTERCEPTORS 🚨",
+		"ticker_color": Color(1.0, 0.75, 0.2),
+		"auto_duration": 7.5
+	}
+]
+
+var current_step_idx: int = -1
 var is_skipping: bool = false
-var anim_tween: Tween
 var trauma: float = 0.0
 var active_meteors: Array = []
 var alert_pulse_time: float = 0.0
 var is_alert_active: bool = false
+
+# Dialogue pacing state
+var is_typing: bool = false
+var typewriter_timer: float = 0.0
+var step_timer: float = 0.0
+var current_auto_duration: float = 6.0
 
 func _ready():
 	fade_overlay.color = Color(0, 0, 0, 1)
 	impact_flash.color = Color(1, 1, 1, 0)
 	ticker_banner.modulate.a = 0.0
 	subtitle_bar.modulate.a = 0.0
+	advance_prompt.modulate.a = 0.0
 	
 	act1_base.modulate.a = 1.0
 	act2_charge.modulate.a = 0.0
@@ -70,12 +131,17 @@ func _ready():
 		bgm.volume_db = -8.0
 		bgm.play()
 		
-	_start_cinematic()
+	# Initial fade in
+	var start_tw = create_tween()
+	start_tw.tween_property(fade_overlay, "color:a", 0.0, 1.2)
+	start_tw.parallel().tween_property(ticker_banner, "modulate:a", 1.0, 0.8)
+	start_tw.parallel().tween_property(subtitle_bar, "modulate:a", 1.0, 0.8)
+	start_tw.chain().tween_callback(func(): _start_step(0))
 
 func _process(delta: float):
 	# Camera Shake decay
 	if trauma > 0.001:
-		trauma = maxf(0.0, trauma - delta * 0.6)
+		trauma = maxf(0.0, trauma - delta * 0.5)
 		var shake = trauma * trauma * 28.0
 		cinema_stage.position = Vector2(
 			randf_range(-shake, shake),
@@ -91,6 +157,27 @@ func _process(delta: float):
 	else:
 		red_alert_tint.color.a = 0.0
 		
+	# Typewriter text reveal & auto-advance timer
+	if current_step_idx >= 0 and current_step_idx < STEPS.size() and not is_skipping:
+		step_timer += delta
+		
+		if is_typing:
+			typewriter_timer += delta
+			var visible_count = int(typewriter_timer * 42.0)
+			subtitle_content.visible_characters = visible_count
+			if visible_count >= subtitle_content.get_total_character_count():
+				subtitle_content.visible_characters = -1
+				is_typing = false
+				advance_prompt.modulate.a = 1.0
+		else:
+			# Pulse the NEXT prompt softly
+			var pulse = (sin(Time.get_ticks_msec() * 0.005) * 0.3 + 0.7)
+			advance_prompt.modulate.a = pulse
+			
+		# Auto-advance when generous reading timer expires
+		if step_timer >= current_auto_duration:
+			_advance_step()
+			
 	# Update active flying meteors
 	var to_remove = []
 	for m in active_meteors:
@@ -109,155 +196,129 @@ func _process(delta: float):
 func _input(event):
 	if is_skipping:
 		return
+		
+	# Escape key skips entire cutscene immediately
+	if event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE:
+		_skip_cutscene()
+		return
+		
+	# Space, Enter, or Click advances text / step
 	if event.is_action_pressed("ui_accept") or event.is_action_pressed("ui_select") \
 		or (event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT) \
-		or (event is InputEventKey and event.pressed and (event.keycode == KEY_SPACE or event.keycode == KEY_ENTER or event.keycode == KEY_ESCAPE)):
-		_skip_cutscene()
+		or (event is InputEventKey and event.pressed and (event.keycode == KEY_SPACE or event.keycode == KEY_ENTER)):
+		
+		if is_typing:
+			# If text is still typing out, instantly complete text on first press
+			subtitle_content.visible_characters = -1
+			is_typing = false
+			advance_prompt.modulate.a = 1.0
+		else:
+			# If text is already fully displayed, advance to the next cinematic beat
+			_advance_step()
 
-func _start_cinematic():
-	anim_tween = create_tween()
+func _advance_step():
+	if is_skipping:
+		return
+	var next_idx = current_step_idx + 1
+	if next_idx < STEPS.size():
+		_start_step(next_idx)
+	else:
+		_finish_cutscene()
+
+func _start_step(step_idx: int):
+	current_step_idx = step_idx
+	step_timer = 0.0
+	typewriter_timer = 0.0
+	is_typing = true
+	advance_prompt.modulate.a = 0.0
 	
-	# =========================================================================
-	# ACT 1: TRANQUIL CISLUNAR ORBIT (0.0s - 3.8s)
-	# =========================================================================
-	anim_tween.tween_property(fade_overlay, "color:a", 0.0, 1.2)
-	anim_tween.parallel().tween_property(ticker_banner, "modulate:a", 1.0, 0.8)
-	anim_tween.parallel().tween_property(subtitle_bar, "modulate:a", 1.0, 0.8)
-	anim_tween.parallel().tween_property(act1_base, "scale", Vector2(1.04, 1.04), 3.8).set_trans(Tween.TRANS_SINE)
+	var step = STEPS[step_idx]
+	current_auto_duration = step["auto_duration"]
 	
-	anim_tween.tween_callback(func():
-		_set_subtitle(
-			PORTRAIT_ARTEMIS,
-			"EDF LUNAR COMMAND",
-			"BASE ARTEMIS-9 // CISLUNAR SECTOR 4",
-			"Artemis Command to Earth Defense. Cislunar orbit is quiet. Radar sweeps clean across all sectors.",
-			Color(0.3, 0.85, 1.0)
-		)
-	)
+	# Update Header & Ticker
+	_set_ticker(step["ticker"], step["ticker_color"])
 	
-	# =========================================================================
-	# ACT 2A: HYPERSPACE RIFT & INVASION FLEET ARRIVAL (3.8s - 6.0s)
-	# =========================================================================
-	anim_tween.chain().tween_callback(func():
-		if sfx_warp:
-			sfx_warp.play()
-		if sfx_rumble:
-			sfx_rumble.play()
-		trauma = 0.65
-		is_alert_active = true
-		if sfx_alarm:
-			sfx_alarm.play()
+	# Set Subtitle & Speaker
+	if portrait_rect and step["portrait"]:
+		portrait_rect.texture = step["portrait"]
+	if speaker_name_label:
+		speaker_name_label.text = step["speaker"]
+		speaker_name_label.add_theme_color_override("font_color", step["color"])
+	if speaker_tag_label:
+		speaker_tag_label.text = step["tag"]
+	if subtitle_content:
+		subtitle_content.text = step["text"]
+		subtitle_content.visible_characters = 0
+		
+	# Subtle pop animation on subtitle panel
+	subtitle_bar.scale = Vector2(1.02, 1.02)
+	var tw = create_tween()
+	tw.tween_property(subtitle_bar, "scale", Vector2.ONE, 0.2).set_trans(Tween.TRANS_SINE)
+	
+	# Trigger cinematic visual/audio event for this step
+	_execute_step_vfx(step_idx)
+
+func _execute_step_vfx(step_idx: int):
+	match step_idx:
+		0:
+			# Step 0: Act 1 Base - Slow Ken Burns zoom
+			var z_tw = create_tween()
+			z_tw.tween_property(act1_base, "scale", Vector2(1.05, 1.05), current_auto_duration).set_trans(Tween.TRANS_SINE)
 			
-		_set_ticker(
-			"⚠ THREAT DETECTED: HOSTILE DREADNOUGHT IN LOW LUNAR ORBIT ⚠",
-			Color(1.0, 0.28, 0.22)
-		)
-		
-		_set_subtitle(
-			PORTRAIT_ARIA,
-			"A.R.I.A.",
-			"DEFENSE NETWORK AI",
-			"[color=#ff3366]CRITICAL ALERT.[/color] Massive hyperspace rupture detected! Alien flagship—the [color=#ff3366]Sovereign Leviathan[/color]—has locked orbit directly above Artemis Base!",
-			Color(1.0, 0.35, 0.5)
-		)
-	)
-	
-	# Cross-dissolve to Sovereign Leviathan in orbit over 0.5s, zoom for 2.2s
-	anim_tween.parallel().tween_property(act2_charge, "modulate:a", 1.0, 0.5)
-	anim_tween.parallel().tween_property(act2_charge, "scale", Vector2(1.025, 1.025), 2.2).set_trans(Tween.TRANS_SINE)
-	
-	# =========================================================================
-	# ACT 2B: SUPER LASER CHARGING SEQUENCE (6.0s - 8.6s)
-	# =========================================================================
-	anim_tween.chain().tween_callback(func():
-		if sfx_charge:
-			sfx_charge.play()
-		charge_arcs.emitting = true
-		trauma = 0.45
-		
-		_set_ticker(
-			"⚠ CRITICAL: TACHYON FLUX 1400% // PLANETARY SUPERWEAPON CHARGING ⚠",
-			Color(1.0, 0.15, 0.2)
-		)
-		
-		_set_subtitle(
-			PORTRAIT_ARTEMIS,
-			"EDF LUNAR COMMAND",
-			"BASE ARTEMIS-9 // CISLUNAR SECTOR 4",
-			"Their spinal array is glowing! Tachyon energy levels are off the scale! All personnel, EVACUATE—THEY'RE TARGETING THE BASE—",
-			Color(1.0, 0.35, 0.25)
-		)
-	)
-	
-	anim_tween.parallel().tween_property(act2_charge, "scale", Vector2(1.055, 1.055), 2.6).set_trans(Tween.TRANS_SINE)
-	anim_tween.parallel().tween_property(self, "trauma", 0.8, 2.6)
-	
-	# =========================================================================
-	# ACT 3: PLANETARY SUPER LASER STRIKE & BASE OBLITERATION (8.6s - 13.2s)
-	# =========================================================================
-	anim_tween.chain().tween_callback(func():
-		charge_arcs.emitting = false
-		if sfx_laser:
-			sfx_laser.play()
-		if sfx_rumble:
-			sfx_rumble.play()
+		1:
+			# Step 1: Act 2A Fleet Emergence
+			if sfx_warp:
+				sfx_warp.play()
+			if sfx_rumble:
+				sfx_rumble.play()
+			if sfx_alarm:
+				sfx_alarm.play()
+			trauma = 0.65
+			is_alert_active = true
 			
-		trauma = 1.0 # Maximum violent shake
-		
-		# Blinding full-screen white flash
-		impact_flash.color = Color(1.0, 1.0, 1.0, 1.0)
-		var flash_tw = create_tween()
-		flash_tw.tween_property(impact_flash, "color:a", 0.0, 0.75).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-		
-		# Sparks & blast fire burst
-		blast_sparks.restart()
-		blast_fire.restart()
-		
-		_set_ticker(
-			"🚨 DIRECT HIT CONFIRMED // ARTEMIS BASE DESTROYED // SEISMIC MANTLE FRACTURE 🚨",
-			Color(1.0, 0.1, 0.1)
-		)
-		
-		_set_subtitle(
-			PORTRAIT_ARIA,
-			"A.R.I.A.",
-			"DEFENSE NETWORK AI",
-			"Catastrophic kinetic impact confirmed. [color=#ff3366]Artemis Base obliterated.[/color] Lunar mantle has fractured—massive orbital debris wave forming!",
-			Color(1.0, 0.35, 0.5)
-		)
-	)
-	
-	# Reveal the nuclear-scale obliteration of the Moon Base
-	anim_tween.parallel().tween_property(act3_blast, "modulate:a", 1.0, 0.2)
-	anim_tween.parallel().tween_property(act3_blast, "scale", Vector2(1.05, 1.05), 4.6).set_trans(Tween.TRANS_SINE)
-	
-	# =========================================================================
-	# ACT 4: LUNAR FRACTURE & METEOR STORM CASCADING TO EARTH (13.2s - 17.8s)
-	# =========================================================================
-	anim_tween.chain().tween_callback(func():
-		_set_ticker(
-			"🚨 PLANETARY DEFENSE EMERGENCY: SCRAMBLE ALL EARTH INTERCEPTORS 🚨",
-			Color(1.0, 0.75, 0.2)
-		)
-		
-		_spawn_flying_meteors(8)
-		
-		_set_subtitle(
-			PORTRAIT_REYES,
-			"DR. SARAH REYES",
-			"CHIEF CYBERNETICS // EDF COMMAND",
-			"Cole, our moon base is gone! The blast shattered the lunar mantle—a massive meteor storm is crashing into Earth's orbit! [color=#ffcc00]Scramble your ship immediately![/color]",
-			Color(1.0, 0.8, 0.25)
-		)
-	)
-	
-	# Cross-dissolve into the fractured Moon raining debris toward Earth
-	anim_tween.parallel().tween_property(act4_debris, "modulate:a", 1.0, 0.7)
-	anim_tween.parallel().tween_property(act4_debris, "scale", Vector2(1.04, 1.04), 4.6).set_trans(Tween.TRANS_SINE)
-	
-	# Fade out smoothly into Chapter 1
-	anim_tween.chain().tween_property(fade_overlay, "color:a", 1.0, 0.9)
-	anim_tween.chain().tween_callback(_on_cutscene_finished)
+			var tw = create_tween()
+			tw.tween_property(act2_charge, "modulate:a", 1.0, 0.6)
+			tw.parallel().tween_property(act2_charge, "scale", Vector2(1.03, 1.03), current_auto_duration).set_trans(Tween.TRANS_SINE)
+			
+		2:
+			# Step 2: Act 2B Super Laser Power Charge
+			if sfx_charge:
+				sfx_charge.play()
+			charge_arcs.emitting = true
+			trauma = 0.45
+			
+			var tw = create_tween()
+			tw.tween_property(act2_charge, "scale", Vector2(1.06, 1.06), current_auto_duration).set_trans(Tween.TRANS_SINE)
+			tw.parallel().tween_property(self, "trauma", 0.8, current_auto_duration * 0.8)
+			
+		3:
+			# Step 3: Act 3 Super Laser Blast & Base Obliteration
+			charge_arcs.emitting = false
+			if sfx_laser:
+				sfx_laser.play()
+			if sfx_rumble:
+				sfx_rumble.play()
+			trauma = 1.0 # Violent screen tremor
+			
+			# Full screen white impact flash
+			impact_flash.color = Color(1.0, 1.0, 1.0, 1.0)
+			var flash_tw = create_tween()
+			flash_tw.tween_property(impact_flash, "color:a", 0.0, 0.8).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+			
+			# Sparks & blast fire
+			blast_sparks.restart()
+			blast_fire.restart()
+			
+			act3_blast.modulate.a = 1.0
+			var tw = create_tween()
+			tw.tween_property(act3_blast, "scale", Vector2(1.05, 1.05), current_auto_duration).set_trans(Tween.TRANS_SINE)
+			
+		4:
+			# Step 4: Act 4 Lunar Mantle Fracture & Meteor Shower
+			act4_debris.modulate.a = 1.0
+			var tw = create_tween()
+			tw.tween_property(act4_debris, "scale", Vector2(1.04, 1.04), current_auto_duration).set_trans(Tween.TRANS_SINE)
+			_spawn_flying_meteors(8)
 
 func _set_ticker(text: String, color: Color):
 	if ticker_text:
@@ -268,31 +329,14 @@ func _set_ticker(text: String, color: Color):
 	if icon_r:
 		icon_r.add_theme_color_override("font_color", color)
 		
-	# Ticker pulse animation
 	var pulse = create_tween()
 	pulse.tween_property(ticker_banner, "modulate", Color(1.3, 1.3, 1.3, 1.0), 0.15)
 	pulse.tween_property(ticker_banner, "modulate", Color(1.0, 1.0, 1.0, 1.0), 0.2)
-
-func _set_subtitle(portrait_tex: Texture2D, speaker: String, tag: String, text: String, color: Color):
-	if portrait_rect and portrait_tex:
-		portrait_rect.texture = portrait_tex
-	if speaker_name_label:
-		speaker_name_label.text = speaker
-		speaker_name_label.add_theme_color_override("font_color", color)
-	if speaker_tag_label:
-		speaker_tag_label.text = tag
-	if subtitle_content:
-		subtitle_content.text = text
-		
-	subtitle_bar.scale = Vector2(1.02, 1.02)
-	var tw = create_tween()
-	tw.tween_property(subtitle_bar, "scale", Vector2.ONE, 0.22).set_trans(Tween.TRANS_SINE)
 
 func _spawn_flying_meteors(count: int):
 	for i in range(count):
 		var s = Sprite2D.new()
 		s.texture = METEOR_TEXTURES[i % METEOR_TEXTURES.size()]
-		# Spawn in upper-right quadrant near fractured Moon
 		s.position = Vector2(
 			randf_range(800.0, 1250.0),
 			randf_range(60.0, 300.0)
@@ -302,7 +346,6 @@ func _spawn_flying_meteors(count: int):
 		s.modulate = Color(1.0, 0.85, 0.7, 0.95)
 		meteors_container.add_child(s)
 		
-		# Drift downwards and leftwards toward Earth in the foreground
 		var vel = Vector2(
 			randf_range(-340.0, -180.0),
 			randf_range(120.0, 260.0)
@@ -318,14 +361,21 @@ func _spawn_flying_meteors(count: int):
 			"scale_growth": growth
 		})
 
+func _finish_cutscene():
+	if is_skipping:
+		return
+	is_skipping = true
+	var fade_out = create_tween()
+	if bgm:
+		fade_out.parallel().tween_property(bgm, "volume_db", -35.0, 0.9)
+	fade_out.parallel().tween_property(fade_overlay, "color:a", 1.0, 0.9)
+	fade_out.chain().tween_callback(_on_cutscene_finished)
+
 func _skip_cutscene():
 	if is_skipping:
 		return
 	is_skipping = true
 	
-	if anim_tween and anim_tween.is_valid():
-		anim_tween.kill()
-		
 	var fade_out = create_tween()
 	if bgm:
 		fade_out.parallel().tween_property(bgm, "volume_db", -35.0, 0.3)
