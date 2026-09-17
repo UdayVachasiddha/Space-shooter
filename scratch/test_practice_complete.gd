@@ -59,9 +59,13 @@ func _ready():
 		if is_instance_valid(t):
 			t.destroy_target()
 	await get_tree().process_frame
-	await get_tree().process_frame
+	print("BEFORE PROCESS: remaining=%d, destroyed=%d, req=%d, trans=%s, cur_state=%d" % [
+		practice._get_active_target_count(), practice.stage_targets_destroyed, practice.stage_targets_required, practice.is_stage_transitioning, practice.current_state
+	])
 	practice._process(0.1)
-	await get_tree().create_timer(1.5).timeout
+	print("AFTER PROCESS: trans=%s" % practice.is_stage_transitioning)
+	await get_tree().create_timer(1.6).timeout
+	print("AFTER WAIT: cur_state=%d, trans=%s" % [practice.current_state, practice.is_stage_transitioning])
 	assert(practice.current_state == practice.TutorialState.COIN_RECOVERY, "State should be COIN_RECOVERY")
 	print("[PASS] Stage 2 completed -> Stage 3 entered.")
 	
