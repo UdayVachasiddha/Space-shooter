@@ -320,6 +320,19 @@ func _apply_font_recursively(root_node: Node, font: Font):
 	apply_font_to_tree(root_node, font)
 
 func _apply_font_to_single_node(node: Node, font: Font):
+	if not node or not font:
+		return
+	# Never alter dialogue, cutscenes, radio broadcasts, or protected nodes
+	if node.is_in_group("dialogue") or node.is_in_group("preserve_font"):
+		return
+	if node.name in ["ContentLabel", "SpeakerName", "SpeakerTag", "EmotionBadge", "PromptLabel", "SubtitleContent", "RadioMessage", "Callsign", "TickerText", "AdvancePrompt", "SkipPrompt", "InstructionLabel"]:
+		return
+	var curr = node.get_parent()
+	while curr:
+		if curr.is_in_group("dialogue") or curr.is_in_group("preserve_font") or curr.name in ["DialogueBox", "PrologueCutscene", "RadioChatter", "HUD", "SubtitleBar", "InstructorBanner"]:
+			return
+		curr = curr.get_parent()
+
 	if node is Button:
 		if node.text == "◀" or node.text == "▶":
 			return
@@ -332,13 +345,13 @@ func _apply_font_to_single_node(node: Node, font: Font):
 		if p and p.name in ["VolumeRow", "ModeRow", "VolumeValueBox"]:
 			return
 		# Preserve Help Manual labels from unreadable Star Wars glyph conversion
-		var curr = node.get_parent()
-		while curr:
-			if curr.name == "HowToPlayModal":
+		var help_parent = node.get_parent()
+		while help_parent:
+			if help_parent.name == "HowToPlayModal":
 				if node.name != "Title":
 					return
 				break
-			curr = curr.get_parent()
+			help_parent = help_parent.get_parent()
 		node.add_theme_font_override("font", font)
 	elif node is RichTextLabel:
 		node.add_theme_font_override("normal_font", font)
@@ -363,11 +376,25 @@ func reset_highscore():
 	best_score = 0
 	save_highscore(0)
 
+func set_master_volume(vol: float):
+	master_volume = clampf(vol, 0.0, 1.0)
+	var master_bus_idx = AudioServer.get_bus_index("Master")
+	if master_bus_idx != -1:
+		if master_volume <= 0.01:
+			AudioServer.set_bus_mute(master_bus_idx, true)
+		else:
+			AudioServer.set_bus_mute(master_bus_idx, false)
+			AudioServer.set_bus_volume_db(master_bus_idx, linear_to_db(master_volume))
+	config.set_value("Settings", "master_volume", master_volume)
+	config.save(SAVE_PATH)
+
 func save_settings(vol: float, fullscreen: bool, font_id: String = "", color_id: String = ""):
 	master_volume = clampf(vol, 0.0, 1.0)
 	is_fullscreen = fullscreen
-	if font_id != "" and FONTS.has(font_id):
+	var font_was_changed: bool = false
+	if font_id != "" and font_id != current_font_id and FONTS.has(font_id):
 		current_font_id = font_id
+		font_was_changed = true
 	if color_id != "" and THEME_COLORS.has(color_id):
 		current_theme_color_id = color_id
 		
@@ -376,7 +403,26 @@ func save_settings(vol: float, fullscreen: bool, font_id: String = "", color_id:
 	config.set_value("Settings", "font_id", current_font_id)
 	config.set_value("Settings", "theme_color_id", current_theme_color_id)
 	config.save(SAVE_PATH)
-	apply_settings()
+	
+	# Apply audio & display settings without touching fonts
+	var master_bus_idx = AudioServer.get_bus_index("Master")
+	if master_bus_idx != -1:
+		if master_volume <= 0.01:
+			AudioServer.set_bus_mute(master_bus_idx, true)
+		else:
+			AudioServer.set_bus_mute(master_bus_idx, false)
+			AudioServer.set_bus_volume_db(master_bus_idx, linear_to_db(master_volume))
+			
+	if is_fullscreen:
+		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
+	else:
+		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
+		
+	if font_was_changed:
+		var f = get_current_font()
+		if f:
+			ThemeDB.fallback_font = f
+			font_changed.emit(f, current_font_id)
 
 func load_settings():
 	var err = config.load(SAVE_PATH)
@@ -595,6 +641,8 @@ func get_ship_texture(ship_id: String) -> String:
 	return spec.skins.get(skin_id, spec.skins.values()[0])
 
 func get_equipped_ship_texture() -> String:
+	if is_story_mode:
+		return "res://Graphics/PNG/playerShip1_red.png"
 	return get_ship_texture(equipped_ship)
 
 func get_ship_subsystem_level(ship_id: String, subsystem: String) -> int:
@@ -622,12 +670,16 @@ func upgrade_ship_subsystem(ship_id: String, subsystem: String) -> bool:
 	return false
 
 func get_effective_speed(ship_id: String = "") -> float:
+	if is_story_mode:
+		return 500.0
 	var sid = ship_id if ship_id != "" else equipped_ship
 	var base_spd = SHIPS.get(sid, SHIPS["vanguard"]).base_speed
 	var lvl = get_ship_subsystem_level(sid, "thrusters")
 	return base_spd + ((lvl - 1) * 35.0)
 
 func get_effective_fire_rate(ship_id: String = "") -> float:
+	if is_story_mode:
+		return 0.25
 	var sid = ship_id if ship_id != "" else equipped_ship
 	var base_fr = SHIPS.get(sid, SHIPS["vanguard"]).base_fire_rate
 	var lvl = get_ship_subsystem_level(sid, "cannons")
@@ -637,6 +689,8 @@ func get_effective_max_health(_ship_id: String = "") -> float:
 	return 100.0
 
 func get_effective_damage_taken_mult(ship_id: String = "") -> float:
+	if is_story_mode:
+		return 1.0
 	var sid = ship_id if ship_id != "" else equipped_ship
 	var base_mult: float = 1.0
 	match sid:
@@ -659,12 +713,16 @@ func get_effective_laser_damage(ship_id: String = "") -> float:
 	return snappedf(10.0 * mult, 0.1)
 
 func get_damage_dampening_percentage(ship_id: String = "") -> float:
+	if is_story_mode:
+		return 0.0
 	var sid = ship_id if ship_id != "" else equipped_ship
 	var lvl = get_ship_subsystem_level(sid, "hull")
 	# Returns 0.0% at Tier 1, up to 66.7% at Tier 5
 	return snappedf(float(lvl - 1) * 16.67, 0.1)
 
 func get_effective_magnet_radius(ship_id: String = "") -> float:
+	if is_story_mode:
+		return 120.0
 	var sid = ship_id if ship_id != "" else equipped_ship
 	var base_mag = SHIPS.get(sid, SHIPS["vanguard"]).base_magnet
 	var lvl = get_ship_subsystem_level(sid, "magnet")

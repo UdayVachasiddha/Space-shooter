@@ -13,6 +13,8 @@ var hide_timer: float = 0.0
 var is_visible_active: bool = false
 
 func _ready():
+	add_to_group("dialogue")
+	add_to_group("preserve_font")
 	modulate.a = 0.0
 	hide()
 

@@ -17,6 +17,9 @@ const SFX_COIN = preload("res://Audio/sfx_zap.ogg")
 const SFX_KEY = preload("res://Audio/sfx_twoTone.ogg")
 
 func _ready():
+	if Global.is_story_mode:
+		queue_free()
+		return
 	magnet_radius = Global.get_effective_magnet_radius()
 	velocity = Vector2(randf_range(-60.0, 60.0), randf_range(-100.0, -30.0))
 	float_rot_speed = randf_range(-3.0, 3.0)

@@ -16,6 +16,7 @@ signal line_finished
 @onready var beep_sound = $AudioStreamPlayer
 
 const StoryData = preload("res://Scenes/Story/story_data.gd")
+const BAHNSCHRIFT_FONT = preload("res://Graphics/Fonts/bahnschrift.ttf")
 
 var dialogue_queue: Array = []
 var current_index: int = 0
@@ -32,11 +33,43 @@ var char_timer: float = 0.0
 var char_interval: float = 0.022
 var auto_dismiss_timer: float = 0.0
 var auto_dismiss: bool = false
+var current_base_pitch: float = 1.0
+var _last_blip_time: float = 0.0
+const MIN_BLIP_INTERVAL: float = 0.05
 
 func _ready():
+	add_to_group("dialogue")
+	add_to_group("preserve_font")
+	_apply_dialogue_fonts()
 	hide()
 	call_deferred("_cache_panel_pos")
 	_setup_skip_all_button()
+
+func _apply_dialogue_fonts():
+	if content_label and BAHNSCHRIFT_FONT:
+		content_label.add_theme_font_override("normal_font", BAHNSCHRIFT_FONT)
+		content_label.add_theme_font_override("bold_font", BAHNSCHRIFT_FONT)
+		content_label.add_theme_font_override("italics_font", BAHNSCHRIFT_FONT)
+		content_label.add_theme_font_size_override("normal_font_size", 17)
+		content_label.add_theme_font_size_override("bold_font_size", 17)
+		content_label.add_theme_constant_override("line_separation", 6)
+		content_label.add_theme_constant_override("outline_size", 2)
+		content_label.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.95))
+		content_label.add_theme_color_override("default_color", Color(0.97, 0.98, 1.0, 1.0))
+	if speaker_name_label and BAHNSCHRIFT_FONT:
+		speaker_name_label.add_theme_font_override("font", BAHNSCHRIFT_FONT)
+		speaker_name_label.add_theme_font_size_override("font_size", 16)
+		speaker_name_label.add_theme_constant_override("outline_size", 2)
+		speaker_name_label.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
+	if speaker_tag_label and BAHNSCHRIFT_FONT:
+		speaker_tag_label.add_theme_font_override("font", BAHNSCHRIFT_FONT)
+		speaker_tag_label.add_theme_font_size_override("font_size", 13)
+	if emotion_badge_label and BAHNSCHRIFT_FONT:
+		emotion_badge_label.add_theme_font_override("font", BAHNSCHRIFT_FONT)
+		emotion_badge_label.add_theme_font_size_override("font_size", 13)
+	if prompt_label and BAHNSCHRIFT_FONT:
+		prompt_label.add_theme_font_override("font", BAHNSCHRIFT_FONT)
+		prompt_label.add_theme_font_size_override("font_size", 12)
 
 func _setup_skip_all_button():
 	if not skip_all_btn:
@@ -178,6 +211,7 @@ func display_current_line():
 		_:
 			char_interval = 0.022
 			
+	current_base_pitch = base_pitch
 	if beep_sound:
 		beep_sound.pitch_scale = base_pitch
 	
@@ -217,8 +251,16 @@ func _process(delta):
 			current_char_count += 1
 			content_label.visible_characters = current_char_count
 			
-			if current_char_count % 3 == 0 and beep_sound:
-				beep_sound.play()
+			if current_char_count % 2 == 0 and beep_sound:
+				var char_to_check = ""
+				if current_char_count > 0 and current_char_count <= full_raw_text.length():
+					char_to_check = full_raw_text[current_char_count - 1]
+				if not char_to_check in [" ", "\t", "\n", ".", ",", "!", "?", "-", "—", ":", ";", "\"", "'"]:
+					var now = Time.get_ticks_msec() / 1000.0
+					if now - _last_blip_time >= MIN_BLIP_INTERVAL:
+						_last_blip_time = now
+						beep_sound.pitch_scale = current_base_pitch * randf_range(0.97, 1.03)
+						beep_sound.play()
 				
 		if current_char_count >= total_visible_chars:
 			is_typing = false

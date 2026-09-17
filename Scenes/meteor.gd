@@ -96,6 +96,8 @@ func explode():
 	queue_free()
 
 func _spawn_drops():
+	if Global.is_story_mode:
+		return
 	var level = get_tree().current_scene
 	if not level:
 		return
