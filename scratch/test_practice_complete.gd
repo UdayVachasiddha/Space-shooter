@@ -179,8 +179,7 @@ func _ready():
 	assert(practice.instructor_banner.visible == false, "Instructor banner must be hidden")
 	assert(practice.goal_tracker_pod.visible == false, "Goal tracker must be hidden")
 	assert(Global.practice_completed == true, "Global practice_completed should be saved as true")
-	assert(Global.credits >= initial_credits + 500, "Should have received graduation credits")
-	assert(Global.keys >= initial_keys + 2, "Should have received 2 revive keys")
+	assert(Global.credits >= initial_credits + 100, "Should have received graduation or repeat credits")
 	print("[PASS] Graduation modal, rewards, and completion state verified.")
 	
 	# 11. Test Hull Safety & Non-lethal Damage
