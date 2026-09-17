@@ -50,6 +50,13 @@ func _ready():
 	# Pre-fetch public IP in background
 	MultiplayerManager.fetch_public_ip()
 	
+	# Online Card controls disabled as Upcoming Feature
+	create_online_btn.disabled = true
+	join_code_btn.disabled = true
+	room_code_input.editable = false
+	if guide_btn:
+		guide_btn.disabled = true
+	
 	# Connect UI buttons
 	back_btn.pressed.connect(_on_back_btn_pressed)
 	callsign_btn.pressed.connect(_on_callsign_btn_pressed)
@@ -214,24 +221,10 @@ func _on_host_lan_pressed():
 		_show_error("Failed to host LAN server on port %d (Err: %d)" % [MultiplayerManager.DEFAULT_PORT, err])
 
 func _on_create_online_pressed():
-	_show_status("INITIALIZING SECURE ONLINE ROOM (UPNP & PUBLIC WAN)...", Color(0.4, 0.8, 1.0))
-	var err = MultiplayerManager.host_game(false)
-	if err == OK:
-		_safe_change_scene("res://Scenes/Multiplayer/lobby_room.tscn")
-	else:
-		_show_error("Could not host online room. Check your internet connection or use Local LAN.")
+	_show_status("ONLINE CLOUD MATCHMAKING IS AN UPCOMING FEATURE. PLEASE USE LOCAL LAN SQUADRON!", Color(1.0, 0.78, 0.28))
 
 func _on_join_code_pressed():
-	var code = room_code_input.text.strip_edges().to_upper()
-	if code.is_empty():
-		_show_error("Please enter a valid sector room code or IP address.")
-		return
-	
-	last_attempted_code = code
-	_set_connecting("AUTHENTICATING SECTOR CODE [%s]..." % code)
-	var err = MultiplayerManager.join_by_room_code(code)
-	if err != OK:
-		_show_error("Failed to resolve sector code (Err: %d)" % err)
+	_show_status("ONLINE CLOUD MATCHMAKING IS AN UPCOMING FEATURE. PLEASE USE LOCAL LAN SQUADRON!", Color(1.0, 0.78, 0.28))
 
 func _on_direct_join_pressed():
 	var addr = direct_ip_input.text.strip_edges()

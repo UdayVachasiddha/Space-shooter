@@ -14,6 +14,34 @@ corner_radius_top_right = 12
 corner_radius_bottom_right = 12
 corner_radius_bottom_left = 12
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_card_disabled"]
+bg_color = Color(0.04, 0.05, 0.1, 0.85)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.35, 0.28, 0.15, 0.6)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_upcoming_badge"]
+content_margin_left = 12.0
+content_margin_top = 6.0
+content_margin_right = 12.0
+content_margin_bottom = 6.0
+bg_color = Color(0.18, 0.12, 0.04, 0.9)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(1.0, 0.75, 0.2, 0.75)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
 [node name="MultiplayerMenu" type="Control"]
 layout_mode = 3
 anchors_preset = 15
@@ -165,9 +193,10 @@ horizontal_alignment = 1
 autowrap_mode = 2
 
 [node name="OnlineCard" type="PanelContainer" parent="VBox/SplitCards"]
+modulate = Color(0.72, 0.75, 0.82, 0.7)
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_styles/panel = SubResource("StyleBoxFlat_card")
+theme_override_styles/panel = SubResource("StyleBoxFlat_card_disabled")
 
 [node name="CardVBox" type="VBoxContainer" parent="VBox/SplitCards/OnlineCard"]
 layout_mode = 2
@@ -187,20 +216,32 @@ theme_override_constants/separation = 4
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.78, 0.28, 1)
 theme_override_font_sizes/font_size = 18
-text = "🚀 ONLINE ROOM CODE [ UPCOMING CLOUD FEATURE ]"
+text = "🚀 ONLINE ROOM CODE [ UPCOMING FEATURE ]"
 
 [node name="CardDesc" type="Label" parent="VBox/SplitCards/OnlineCard/CardVBox/Margin/VBox"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.65, 0.75, 0.88, 1)
 theme_override_font_sizes/font_size = 12
-text = "Online Cloud Relay matchmaking is in active development! For instant play today, deploy via Local LAN Squadron on the same Wi-Fi / Hotspot."
+text = "Online Cloud Relay matchmaking is currently in active development. For instant play today, deploy via Local LAN Squadron on the same Wi-Fi / Hotspot."
 autowrap_mode = 2
+
+[node name="UpcomingBadge" type="PanelContainer" parent="VBox/SplitCards/OnlineCard/CardVBox"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_upcoming_badge")
+
+[node name="UpcomingLabel" type="Label" parent="VBox/SplitCards/OnlineCard/CardVBox/UpcomingBadge"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.82, 0.3, 1)
+theme_override_font_sizes/font_size = 12
+text = "🔒 UPCOMING FEATURE — CLOUD MATCHMAKING"
+horizontal_alignment = 1
 
 [node name="CreateOnlineBtn" type="Button" parent="VBox/SplitCards/OnlineCard/CardVBox"]
 custom_minimum_size = Vector2(0, 42)
 layout_mode = 2
 size_flags_horizontal = 3
-text = "CREATE ONLINE ROOM (GENERATE CODE)"
+disabled = true
+text = "CREATE ONLINE ROOM (UPCOMING FEATURE)"
 
 [node name="HSeparator" type="HSeparator" parent="VBox/SplitCards/OnlineCard/CardVBox"]
 layout_mode = 2
@@ -211,7 +252,7 @@ theme_override_constants/separation = 10
 
 [node name="JoinPrompt" type="Label" parent="VBox/SplitCards/OnlineCard/CardVBox/JoinCodeBox"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.9, 0.95, 1, 1)
+theme_override_colors/font_color = Color(0.7, 0.75, 0.85, 1)
 theme_override_font_sizes/font_size = 14
 text = "ENTER 6 OR 7-CHAR SECTOR CODE:"
 horizontal_alignment = 1
@@ -220,22 +261,26 @@ horizontal_alignment = 1
 custom_minimum_size = Vector2(240, 48)
 layout_mode = 2
 size_flags_horizontal = 4
-theme_override_colors/font_color = Color(1, 0.9, 0.4, 1)
-theme_override_font_sizes/font_size = 20
-placeholder_text = "e.g. WARP7X"
+focus_mode = 0
+theme_override_colors/font_color = Color(0.7, 0.7, 0.7, 0.7)
+theme_override_font_sizes/font_size = 16
+placeholder_text = "UPCOMING FEATURE"
 alignment = 1
 max_length = 12
+editable = false
 
 [node name="JoinCodeBtn" type="Button" parent="VBox/SplitCards/OnlineCard/CardVBox/JoinCodeBox"]
 custom_minimum_size = Vector2(240, 42)
 layout_mode = 2
 size_flags_horizontal = 4
-text = "JOIN SECTOR ROOM ➔"
+disabled = true
+text = "JOIN SECTOR ROOM (UPCOMING FEATURE)"
 
 [node name="GuideBtn" type="Button" parent="VBox/SplitCards/OnlineCard/CardVBox"]
 custom_minimum_size = Vector2(0, 34)
 layout_mode = 2
-text = "ℹ️ INTERNET PLAY GUIDE"
+disabled = true
+text = "ℹ️ CLOUD MATCHMAKING COMING SOON"
 
 [node name="BottomBar" type="HBoxContainer" parent="VBox"]
 layout_mode = 2
