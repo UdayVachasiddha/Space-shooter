@@ -1563,7 +1563,7 @@ alignment = 1
 [node name="HowToPlayPracticeBtn" type="Button" parent="HowToPlayModal/Panel/VBoxContainer/ActionRow" unique_id=1948271032]
 custom_minimum_size = Vector2(230, 42)
 layout_mode = 2
-theme_override_fonts/font = ExtResource("12_font_starwars")
+theme_override_fonts/font = ExtResource("3_font")
 theme_override_font_sizes/font_size = 13
 theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
 theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
