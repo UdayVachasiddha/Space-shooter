@@ -12,6 +12,67 @@
 [ext_resource type="PackedScene" path="res://Scenes/post_processing_overlay.tscn" id="10_postproc"]
 [ext_resource type="AudioStream" uid="uid://3lepomlhs2ug" path="res://Audio/space_ambient_theme.wav" id="11_menu_music"]
 [ext_resource type="FontFile" uid="uid://bomac6cjidglc" path="res://Graphics/Bonus/Starjedi.ttf" id="12_font_starwars"]
+[ext_resource type="Texture2D" path="res://Graphics/UI/icon_cart.svg" id="13_icon_cart"]
+[ext_resource type="Texture2D" path="res://Graphics/UI/icon_chevron_up.svg" id="14_icon_chevron"]
+[ext_resource type="Texture2D" path="res://Graphics/UI/icon_play.svg" id="15_icon_play"]
+[ext_resource type="Texture2D" path="res://Graphics/UI/icon_gear.svg" id="16_icon_gear"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_pill_normal"]
+content_margin_left = 22.0
+content_margin_top = 10.0
+content_margin_right = 22.0
+content_margin_bottom = 10.0
+bg_color = Color(0.04, 0.06, 0.1, 0.85)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 1, 1, 1)
+corner_radius_top_left = 27
+corner_radius_top_right = 27
+corner_radius_bottom_right = 27
+corner_radius_bottom_left = 27
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_pill_hover"]
+content_margin_left = 22.0
+content_margin_top = 10.0
+content_margin_right = 22.0
+content_margin_bottom = 10.0
+bg_color = Color(0.16, 0.2, 0.28, 0.95)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 1, 1, 1)
+corner_radius_top_left = 27
+corner_radius_top_right = 27
+corner_radius_bottom_right = 27
+corner_radius_bottom_left = 27
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_pill_pressed"]
+content_margin_left = 22.0
+content_margin_top = 10.0
+content_margin_right = 22.0
+content_margin_bottom = 10.0
+bg_color = Color(0.24, 0.3, 0.42, 0.98)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 1, 1, 1)
+corner_radius_top_left = 27
+corner_radius_top_right = 27
+corner_radius_bottom_right = 27
+corner_radius_bottom_left = 27
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_settings"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_settings_hover"]
+bg_color = Color(0.2, 0.25, 0.35, 0.4)
+corner_radius_top_left = 24
+corner_radius_top_right = 24
+corner_radius_bottom_right = 24
+corner_radius_bottom_left = 24
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_story_normal"]
 content_margin_left = 20.0
@@ -250,9 +311,28 @@ scale_amount_min = 1.5
 scale_amount_max = 3.5
 color = Color(0.8, 0.85, 1, 0.7)
 
+[node name="SettingsBtn" type="Button" parent="." unique_id=213619895]
+custom_minimum_size = Vector2(52, 52)
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -84.0
+offset_top = 28.0
+offset_right = -32.0
+offset_bottom = 80.0
+grow_horizontal = 0
+focus_mode = 0
+theme_override_constants/icon_max_width = 44
+theme_override_styles/normal = SubResource("StyleBoxEmpty_settings")
+theme_override_styles/hover = SubResource("StyleBoxFlat_settings_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_settings_hover")
+icon = ExtResource("16_icon_gear")
+icon_alignment = 1
+
 [node name="ShipPreview" type="Sprite2D" parent="." unique_id=479072843]
-position = Vector2(640, 232)
-scale = Vector2(1.15, 1.15)
+position = Vector2(640, 382)
+scale = Vector2(1.35, 1.35)
 texture = ExtResource("5_ship_tex")
 
 [node name="HeaderContainer" type="VBoxContainer" parent="." unique_id=1766608072]
@@ -261,81 +341,95 @@ anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5
 offset_left = -400.0
-offset_top = 35.0
+offset_top = 38.0
 offset_right = 400.0
 offset_bottom = 145.0
 grow_horizontal = 2
-theme_override_constants/separation = 8
+theme_override_constants/separation = 6
 
 [node name="TitleLabel" type="Label" parent="HeaderContainer" unique_id=2063703659]
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_colors/font_shadow_color = Color(0.05, 0.2, 0.4, 0.8)
-theme_override_constants/shadow_offset_x = 3
-theme_override_constants/shadow_offset_y = 3
-theme_override_fonts/font = ExtResource("12_font_starwars")
-theme_override_font_sizes/font_size = 54
-text = "Space Shooter"
+theme_override_colors/font_shadow_color = Color(0.04, 0.1, 0.2, 0.7)
+theme_override_constants/shadow_offset_x = 2
+theme_override_constants/shadow_offset_y = 2
+theme_override_fonts/font = ExtResource("3_font")
+theme_override_font_sizes/font_size = 46
+text = "SPACE SHOOTER"
 horizontal_alignment = 1
 
 [node name="SubtitleLabel" type="Label" parent="HeaderContainer" unique_id=519944005]
 layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.85, 0.3, 0.95)
-theme_override_fonts/font = ExtResource("12_font_starwars")
-theme_override_font_sizes/font_size = 18
-text = "Galaxy Assault"
+theme_override_colors/font_color = Color(1, 0.88, 0.1, 1)
+theme_override_fonts/font = ExtResource("3_font")
+theme_override_font_sizes/font_size = 15
+text = "GALAXY ASSAULT"
 horizontal_alignment = 1
 
-[node name="MainButtons" type="VBoxContainer" parent="." unique_id=567154293]
+[node name="BottomBar" type="HBoxContainer" parent="." unique_id=567154293]
 layout_mode = 1
-anchors_preset = 7
-anchor_left = 0.5
+anchors_preset = 12
 anchor_top = 1.0
-anchor_right = 0.5
+anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -170.0
-offset_top = -370.0
-offset_right = 170.0
-offset_bottom = -110.0
+offset_left = 50.0
+offset_top = -98.0
+offset_right = -50.0
+offset_bottom = -44.0
 grow_horizontal = 2
 grow_vertical = 0
-theme_override_constants/separation = 12
+theme_override_constants/separation = 22
+alignment = 0
 
-[node name="PlayBtn" type="Button" parent="MainButtons" unique_id=1215961955]
-custom_minimum_size = Vector2(340, 46)
+[node name="StoreBtn" type="Button" parent="BottomBar" unique_id=987123456]
+custom_minimum_size = Vector2(170, 54)
 layout_mode = 2
-theme_override_fonts/font = ExtResource("12_font_starwars")
-theme_override_font_sizes/font_size = 16
-theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
-theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
-text = "Start"
+focus_mode = 0
+theme_override_constants/icon_max_width = 24
+theme_override_constants/h_separation = 12
+theme_override_fonts/font = ExtResource("3_font")
+theme_override_font_sizes/font_size = 18
+theme_override_styles/normal = SubResource("StyleBoxFlat_pill_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_pill_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_pill_pressed")
+icon = ExtResource("13_icon_cart")
+text = "STORE"
+alignment = 1
 
-[node name="StoryBtn" type="Button" parent="MainButtons" unique_id=538962491]
-custom_minimum_size = Vector2(340, 46)
+[node name="ModeBtn" type="Button" parent="BottomBar" unique_id=538962491]
+custom_minimum_size = Vector2(250, 54)
 layout_mode = 2
-theme_override_fonts/font = ExtResource("12_font_starwars")
+focus_mode = 0
+theme_override_constants/icon_max_width = 20
+theme_override_constants/h_separation = 12
+theme_override_fonts/font = ExtResource("3_font")
 theme_override_font_sizes/font_size = 16
-theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
-theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
-text = "Story Mode"
+theme_override_styles/normal = SubResource("StyleBoxFlat_pill_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_pill_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_pill_pressed")
+icon = ExtResource("14_icon_chevron")
+text = "ENDLESS MODE"
+alignment = 1
 
-[node name="HangarBtn" type="Button" parent="MainButtons" unique_id=987123456]
-custom_minimum_size = Vector2(340, 46)
+[node name="Spacer" type="Control" parent="BottomBar"]
 layout_mode = 2
-theme_override_fonts/font = ExtResource("12_font_starwars")
-theme_override_font_sizes/font_size = 16
-theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
-theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
-text = "Spacecraft Hanger"
+size_flags_horizontal = 3
 
-[node name="SettingsBtn" type="Button" parent="MainButtons" unique_id=213619895]
-custom_minimum_size = Vector2(340, 46)
+[node name="PlayBtn" type="Button" parent="BottomBar" unique_id=1215961955]
+custom_minimum_size = Vector2(200, 54)
 layout_mode = 2
-theme_override_fonts/font = ExtResource("12_font_starwars")
-theme_override_font_sizes/font_size = 16
-theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
-theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
-text = "Settings"
+focus_mode = 0
+theme_override_constants/icon_max_width = 22
+theme_override_constants/h_separation = 14
+theme_override_fonts/font = ExtResource("3_font")
+theme_override_font_sizes/font_size = 20
+theme_override_styles/normal = SubResource("StyleBoxFlat_pill_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_pill_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_pill_pressed")
+icon = ExtResource("15_icon_play")
+icon_alignment = 2
+text = "PLAY"
+alignment = 1
 
 [node name="StoryModal" type="ColorRect" parent="." unique_id=352107666]
 visible = false
@@ -1311,10 +1405,10 @@ volume_db = -13.0
 autoplay = true
 bus = &"Master"
 
-[connection signal="pressed" from="MainButtons/StoryBtn" to="." method="_on_story_btn_pressed"]
-[connection signal="pressed" from="MainButtons/PlayBtn" to="." method="_on_play_btn_pressed"]
-[connection signal="pressed" from="MainButtons/HangarBtn" to="." method="_on_hangar_btn_pressed"]
-[connection signal="pressed" from="MainButtons/SettingsBtn" to="." method="_on_settings_btn_pressed"]
+[connection signal="pressed" from="SettingsBtn" to="." method="_on_settings_btn_pressed"]
+[connection signal="pressed" from="BottomBar/StoreBtn" to="." method="_on_hangar_btn_pressed"]
+[connection signal="pressed" from="BottomBar/ModeBtn" to="." method="_on_mode_btn_pressed"]
+[connection signal="pressed" from="BottomBar/PlayBtn" to="." method="_on_play_btn_pressed"]
 [connection signal="pressed" from="StoryModal/Panel/VBoxContainer/ChapterList/Ch1Btn" to="." method="_on_ch1_pressed"]
 [connection signal="pressed" from="StoryModal/Panel/VBoxContainer/ChapterList/Ch2Btn" to="." method="_on_ch2_pressed"]
 [connection signal="pressed" from="StoryModal/Panel/VBoxContainer/ChapterList/Ch3Btn" to="." method="_on_ch3_pressed"]

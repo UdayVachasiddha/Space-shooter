@@ -28,7 +28,7 @@ var mystery_time: float = 0.0
 var bpm_timer: float = 0.0
 var critical_pulse_timer: float = 0.0
 var is_flatline: bool = false
-var current_health: int = 3
+var current_health: float = 100.0
 
 var style_health_fill: StyleBoxFlat
 
@@ -118,8 +118,8 @@ func _process(delta):
 		if bpm_icon:
 			bpm_icon.modulate = col
 
-	# Critical health emergency pulse (1 HP)
-	if current_health == 1:
+	# Critical health emergency pulse (<= 30.0% Hull)
+	if current_health <= 30.0 and current_health > 0.0:
 		critical_pulse_timer += delta
 		var hp_pulse = (sin(critical_pulse_timer * 8.5) + 1.0) * 0.5
 		if health_bar:
@@ -132,28 +132,26 @@ func set_convergence(pct: float):
 	if convergence_bar:
 		convergence_bar.value = clampf(pct, 0.0, 100.0)
 
-func _set_health(amount: int):
+func _set_health(amount: Variant):
 	_ensure_nodes()
 	if not style_health_fill:
 		_init_styles()
 		
 	var prev_health = current_health
-	current_health = clampi(amount, 0, 3)
+	current_health = clampf(float(amount), 0.0, 100.0)
 	
 	if health_bar:
+		health_bar.max_value = 100.0
 		var tw = create_tween()
 		tw.tween_property(health_bar, "value", float(current_health), 0.25).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	
 	if style_health_fill:
-		match current_health:
-			3:
-				style_health_fill.bg_color = Color(1.0, 1.0, 1.0, 0.95)
-			2:
-				style_health_fill.bg_color = Color(1.0, 0.72, 0.15, 0.95)
-			1:
-				style_health_fill.bg_color = Color(1.0, 0.2, 0.25, 0.95)
-			_:
-				style_health_fill.bg_color = Color(0.3, 0.1, 0.12, 0.5)
+		if current_health > 55.0:
+			style_health_fill.bg_color = Color(1.0, 1.0, 1.0, 0.95)
+		elif current_health <= 30.0:
+			style_health_fill.bg_color = Color(1.0, 0.2, 0.25, 0.95)
+		else:
+			style_health_fill.bg_color = Color(1.0, 0.72, 0.15, 0.95)
 				
 	# Damage impact feedback: white flash and pod shake
 	if current_health < prev_health:

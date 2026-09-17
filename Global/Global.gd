@@ -155,11 +155,11 @@ const SHIPS: Dictionary = {
 		"class": "BALANCED STARFIGHTER",
 		"cost_credits": 0,
 		"cost_keys": 0,
-		"base_health": 3,
+		"base_health": 100.0,
 		"base_speed": 500.0,
 		"base_fire_rate": 0.25,
 		"base_magnet": 175.0,
-		"ability": "Balanced thrusters and calibrated energy deflectors.",
+		"ability": "Balanced thrusters with calibrated 30% impact armor plating.",
 		"skins": {
 			"red": "res://Graphics/PNG/playerShip1_red.png",
 			"blue": "res://Graphics/PNG/playerShip1_blue.png",
@@ -173,11 +173,11 @@ const SHIPS: Dictionary = {
 		"class": "AGILE INTERCEPTOR",
 		"cost_credits": 1200,
 		"cost_keys": 0,
-		"base_health": 2,
+		"base_health": 100.0,
 		"base_speed": 620.0,
 		"base_fire_rate": 0.18,
 		"base_magnet": 190.0,
-		"ability": "+24% Velocity & Rapid Twin Blasters. Fragile hull.",
+		"ability": "+24% Velocity & Twin Blasters. Lightweight 36% impact profile.",
 		"skins": {
 			"blue": "res://Graphics/PNG/playerShip2_blue.png",
 			"red": "res://Graphics/PNG/playerShip2_red.png",
@@ -191,11 +191,11 @@ const SHIPS: Dictionary = {
 		"class": "HEAVY BATTLECRUISER",
 		"cost_credits": 2500,
 		"cost_keys": 0,
-		"base_health": 4,
+		"base_health": 100.0,
 		"base_speed": 420.0,
 		"base_fire_rate": 0.32,
 		"base_magnet": 220.0,
-		"ability": "+33% Hull Integrity & Heavy Plating Deflection.",
+		"ability": "Heavy Juggernaut Plating. -20% incoming damage (24% base impact).",
 		"skins": {
 			"red": "res://Graphics/PNG/playerShip3_red.png",
 			"blue": "res://Graphics/PNG/playerShip3_blue.png",
@@ -209,7 +209,7 @@ const SHIPS: Dictionary = {
 		"class": "ALIEN MATRIX CRAFT",
 		"cost_credits": 4000,
 		"cost_keys": 5,
-		"base_health": 3,
+		"base_health": 100.0,
 		"base_speed": 540.0,
 		"base_fire_rate": 0.22,
 		"base_magnet": 250.0,
@@ -589,12 +589,36 @@ func get_effective_fire_rate(ship_id: String = "") -> float:
 	var lvl = get_ship_subsystem_level(sid, "cannons")
 	return maxf(base_fr * (1.0 - ((lvl - 1) * 0.08)), 0.08)
 
-func get_effective_max_health(ship_id: String = "") -> int:
+func get_effective_max_health(_ship_id: String = "") -> float:
+	return 100.0
+
+func get_effective_damage_taken_mult(ship_id: String = "") -> float:
 	var sid = ship_id if ship_id != "" else equipped_ship
-	var base_hp = SHIPS.get(sid, SHIPS["vanguard"]).base_health
+	var base_mult: float = 1.0
+	match sid:
+		"vanguard": base_mult = 1.0
+		"phantom": base_mult = 1.2
+		"titan": base_mult = 0.8
+		"sovereign": base_mult = 0.9333
+		_: base_mult = 1.0
+	var lvl = get_ship_subsystem_level(sid, "hull") # 1 to 5
+	# Tier 1 = 1.0 (30% dmg), Tier 2 = 0.8333 (25% dmg), Tier 3 = 0.6667 (20% dmg), Tier 4 = 0.5000 (15% dmg), Tier 5 = 0.3333 (10% dmg)
+	var tier_factor: float = 1.0 - (float(lvl - 1) * (1.0 / 6.0))
+	return base_mult * tier_factor
+
+func get_effective_meteor_damage(ship_id: String = "") -> float:
+	var mult = get_effective_damage_taken_mult(ship_id)
+	return snappedf(30.0 * mult, 0.1)
+
+func get_effective_laser_damage(ship_id: String = "") -> float:
+	var mult = get_effective_damage_taken_mult(ship_id)
+	return snappedf(10.0 * mult, 0.1)
+
+func get_damage_dampening_percentage(ship_id: String = "") -> float:
+	var sid = ship_id if ship_id != "" else equipped_ship
 	var lvl = get_ship_subsystem_level(sid, "hull")
-	var bonus_hp = int((lvl - 1) / 2)
-	return base_hp + bonus_hp
+	# Returns 0.0% at Tier 1, up to 66.7% at Tier 5
+	return snappedf(float(lvl - 1) * 16.67, 0.1)
 
 func get_effective_magnet_radius(ship_id: String = "") -> float:
 	var sid = ship_id if ship_id != "" else equipped_ship

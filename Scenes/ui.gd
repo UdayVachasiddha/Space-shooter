@@ -9,7 +9,8 @@ extends CanvasLayer
 var time_elapsed: int = 0
 var mystery_time: float = 0.0
 var critical_pulse_timer: float = 0.0
-var current_health: int = 3
+var current_health: float = 100.0
+var hull_pct_label: Label = null
 
 var style_health_fill: StyleBoxFlat
 
@@ -29,6 +30,7 @@ func _ensure_nodes():
 		canopy_reticles = get_node_or_null("CanopyReticles")
 		pilot_status_pod = get_node_or_null("PilotStatusPod")
 		health_bar = get_node_or_null("PilotStatusPod/VBoxContainer/HealthBar")
+		hull_pct_label = get_node_or_null("PilotStatusPod/VBoxContainer/Header/HullPctLabel")
 		powerup_container = get_node_or_null("PowerupContainer")
 
 @onready var credit_label = get_node_or_null("EconomyPod/HBox/CreditItem/CreditValue")
@@ -194,8 +196,8 @@ func _process(delta):
 		var reticle_alpha = 0.4 + (sin(mystery_time * 2.2) + 1.0) * 0.15
 		canopy_reticles.modulate.a = reticle_alpha
 
-	# Critical health pulse (1 HP)
-	if current_health == 1:
+	# Critical health pulse (<= 30.0% Hull)
+	if current_health <= 30.0 and current_health > 0.0:
 		critical_pulse_timer += delta
 		var hp_pulse = (sin(critical_pulse_timer * 8.5) + 1.0) * 0.5
 		if health_bar:
@@ -203,24 +205,35 @@ func _process(delta):
 	elif health_bar:
 		health_bar.modulate = Color(1.0, 1.0, 1.0, 1.0)
 
-func _set_health(amount: int):
+func _set_health(amount: Variant):
 	_ensure_nodes()
 	if not style_health_fill:
 		_init_styles()
+	if not hull_pct_label:
+		hull_pct_label = get_node_or_null("PilotStatusPod/VBoxContainer/Header/HullPctLabel")
 		
 	var max_hp = Global.get_effective_max_health()
 	var prev_health = current_health
-	current_health = clampi(amount, 0, max_hp)
+	current_health = clampf(float(amount), 0.0, max_hp)
 	
+	if hull_pct_label:
+		hull_pct_label.text = "%d%%" % int(round(current_health))
+		if current_health <= 30.0:
+			hull_pct_label.modulate = Color(1.0, 0.25, 0.25)
+		elif current_health <= 55.0:
+			hull_pct_label.modulate = Color(1.0, 0.75, 0.2)
+		else:
+			hull_pct_label.modulate = Color(0.3, 0.9, 1.0)
+			
 	if health_bar:
 		health_bar.max_value = float(max_hp)
 		var tw = create_tween()
 		tw.tween_property(health_bar, "value", float(current_health), 0.25).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 		
 	if style_health_fill:
-		if current_health >= max_hp:
+		if current_health > 55.0:
 			style_health_fill.bg_color = Color(1.0, 1.0, 1.0, 0.95)
-		elif current_health == 1:
+		elif current_health <= 30.0:
 			style_health_fill.bg_color = Color(1.0, 0.2, 0.25, 0.95)
 		else:
 			style_health_fill.bg_color = Color(1.0, 0.72, 0.15, 0.95)

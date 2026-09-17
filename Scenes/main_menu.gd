@@ -8,7 +8,13 @@ var story_level_scene: PackedScene = preload("res://Scenes/Story/story_level.tsc
 var prologue_cutscene_scene: PackedScene = preload("res://Scenes/Story/prologue_cutscene.tscn")
 var hangar_scene: PackedScene = preload("res://Scenes/hangar.tscn")
 
-@onready var main_buttons = $MainButtons
+@onready var bottom_bar = get_node_or_null("BottomBar")
+@onready var store_btn = get_node_or_null("BottomBar/StoreBtn")
+@onready var mode_btn = get_node_or_null("BottomBar/ModeBtn")
+@onready var play_btn = get_node_or_null("BottomBar/PlayBtn")
+@onready var settings_btn = get_node_or_null("SettingsBtn")
+var current_mode: String = "endless"
+
 @onready var story_modal = $StoryModal
 @onready var settings_modal = $SettingsModal
 @onready var howto_modal = $HowToPlayModal
@@ -120,16 +126,24 @@ func _ready():
 			if STAR_WARS_FONT:
 				popup.add_theme_font_override("font", STAR_WARS_FONT)
 	
-	# Gentle floating animation for the title ship (using player's active customized vessel)
+	# Setup gear button hover rotation
+	if settings_btn:
+		settings_btn.mouse_entered.connect(func():
+			play_hover()
+			var tw = create_tween()
+			tw.tween_property(settings_btn, "rotation_degrees", settings_btn.rotation_degrees + 45.0, 0.22).set_trans(Tween.TRANS_QUAD)
+		)
+		
+	# Gentle floating animation for the title ship (centered preview matching mockup)
 	if has_node("ShipPreview"):
 		var equipped_tex = Global.get_equipped_ship_texture()
 		if ResourceLoader.exists(equipped_tex):
 			$ShipPreview.texture = load(equipped_tex)
 		$ShipPreview.position.x = get_viewport_rect().size.x * 0.5
-		$ShipPreview.position.y = 232.0
+		$ShipPreview.position.y = 382.0
 		var ship_tween = create_tween().set_loops()
-		ship_tween.tween_property($ShipPreview, "position:y", 224.0, 1.8).set_trans(Tween.TRANS_SINE)
-		ship_tween.tween_property($ShipPreview, "position:y", 240.0, 1.8).set_trans(Tween.TRANS_SINE)
+		ship_tween.tween_property($ShipPreview, "position:y", 372.0, 1.8).set_trans(Tween.TRANS_SINE)
+		ship_tween.tween_property($ShipPreview, "position:y", 392.0, 1.8).set_trans(Tween.TRANS_SINE)
 
 func play_hover():
 	if hover_sound:
@@ -155,6 +169,17 @@ func _process(delta):
 			_cancel_reset_confirmation()
 
 # --- Main Buttons ---
+func _on_mode_btn_pressed():
+	play_click()
+	if current_mode == "endless":
+		current_mode = "story"
+		if mode_btn:
+			mode_btn.text = "STORY MODE"
+	else:
+		current_mode = "endless"
+		if mode_btn:
+			mode_btn.text = "ENDLESS MODE"
+
 func _on_story_btn_pressed():
 	play_click()
 	_cancel_reset_confirmation()
@@ -165,8 +190,11 @@ func _on_story_btn_pressed():
 
 func _on_play_btn_pressed():
 	play_click()
-	Global.is_story_mode = false
-	_transition_to_scene(level_scene)
+	if current_mode == "story":
+		_on_story_btn_pressed()
+	else:
+		Global.is_story_mode = false
+		_transition_to_scene(level_scene)
 
 func _on_hangar_btn_pressed():
 	play_click()
@@ -334,20 +362,28 @@ func _on_settings_back_pressed():
 	_close_modal(settings_modal)
 
 func _update_button_theme_styles():
+	var kenny_font: Font = preload("res://Graphics/Bonus/kenvector_future.ttf")
 	var sw_font: Font = STAR_WARS_FONT
 
-	# Apply Star Wars typography to titles if available
-	if sw_font:
-		var title_node = get_node_or_null("HeaderContainer/TitleLabel")
-		if title_node:
-			title_node.add_theme_font_override("font", sw_font)
-			title_node.text = "Space Shooter"
-		var subtitle_node = get_node_or_null("HeaderContainer/SubtitleLabel")
-		if subtitle_node:
-			subtitle_node.add_theme_font_override("font", sw_font)
-			subtitle_node.text = "Galaxy Assault"
+	# Apply clean typography to titles
+	var title_node = get_node_or_null("HeaderContainer/TitleLabel")
+	if title_node:
+		title_node.add_theme_font_override("font", kenny_font)
+		title_node.text = "SPACE SHOOTER"
+	var subtitle_node = get_node_or_null("HeaderContainer/SubtitleLabel")
+	if subtitle_node:
+		subtitle_node.add_theme_font_override("font", kenny_font)
+		subtitle_node.text = "GALAXY ASSAULT"
 
-	# Clean, crisp white / silver button styles (no blurry glow)
+	# Bottom bar pill buttons inherit kenny font & hover sounds
+	if bottom_bar:
+		for btn in bottom_bar.get_children():
+			if btn is Button:
+				btn.add_theme_font_override("font", kenny_font)
+				if not btn.mouse_entered.is_connected(play_hover):
+					btn.mouse_entered.connect(play_hover)
+
+	# Clean, crisp white / silver button styles for modal action buttons
 	var normal_sb = StyleBoxFlat.new()
 	normal_sb.bg_color = Color(0.06, 0.08, 0.12, 0.85)
 	normal_sb.border_width_left = 2
@@ -374,21 +410,6 @@ func _update_button_theme_styles():
 	pressed_sb.bg_color = Color(0.2, 0.24, 0.32, 0.95)
 	pressed_sb.border_color = Color(1.0, 1.0, 1.0, 1.0)
 	pressed_sb.shadow_size = 0
-
-	if main_buttons:
-		for btn in main_buttons.get_children():
-			if btn is Button:
-				btn.add_theme_stylebox_override("normal", normal_sb)
-				btn.add_theme_stylebox_override("hover", hover_sb)
-				btn.add_theme_stylebox_override("pressed", pressed_sb)
-				btn.add_theme_stylebox_override("focus", hover_sb)
-				btn.add_theme_color_override("font_color", Color(1.0, 1.0, 1.0, 1.0))
-				btn.add_theme_color_override("font_hover_color", Color.WHITE)
-				btn.add_theme_color_override("font_pressed_color", Color.WHITE)
-				if sw_font:
-					btn.add_theme_font_override("font", sw_font)
-				if not btn.mouse_entered.is_connected(play_hover):
-					btn.mouse_entered.connect(play_hover)
 
 	# Action buttons across modals
 	var action_buttons = [

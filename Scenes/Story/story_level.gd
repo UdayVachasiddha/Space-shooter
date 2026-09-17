@@ -23,8 +23,8 @@ var powerup_scenes: Array[PackedScene] = [
 
 var chapter_index: int = 1
 var chapter_data: Dictionary = {}
-var health: int = 3
-var max_health: int = 3
+var health: float = 100.0
+var max_health: float = 100.0
 var is_revive_pending: bool = false
 var convergence_pct: float = 0.0
 var target_score: int = 300
@@ -318,19 +318,27 @@ func _on_meteor_collision():
 		if chapter_index >= 2:
 			glitch_overlay.flash_glitch(0.5, 0.2)
 	else:
-		health -= 1
+		var dmg = Global.get_effective_meteor_damage()
+		health = maxf(0.0, health - dmg)
 		hud._set_health(health)
 		trigger_camera_shake(0.55)
+		
+		# Popup floating damage number over player
+		var popup = popup_scene.instantiate()
+		popup.global_position = player.global_position + Vector2(randf_range(-16.0, 16.0), -32.0)
+		add_child(popup)
+		popup.setup("-%d%%" % int(round(dmg)), Color(1.0, 0.25, 0.25))
+		
 		if has_node("PostProcessingOverlay"):
 			$PostProcessingOverlay.trigger_hit_flash(0.85, 0.22)
-			if health == 1:
+			if health <= 30.0 and health > 0.0:
 				$PostProcessingOverlay.set_critical_hull(true)
 		
 		# Glitch progression on impact
 		if chapter_index >= 2:
 			glitch_overlay.flash_glitch(0.8, 0.3)
 			
-		if health <= 0:
+		if health <= 0.0:
 			if Global.can_revive():
 				_trigger_revive_prompt()
 				return
@@ -469,9 +477,13 @@ func _on_powerup_timer_timeout():
 
 func _on_player_health_collected():
 	if health < max_health:
-		health += 1
+		health = minf(max_health, health + 30.0)
 		hud._set_health(health)
-		if health > 1 and has_node("PostProcessingOverlay"):
+		var popup = popup_scene.instantiate()
+		popup.global_position = player.global_position + Vector2(0.0, -32.0)
+		add_child(popup)
+		popup.setup("+30% HULL", Color(0.2, 1.0, 0.5))
+		if health > 30.0 and has_node("PostProcessingOverlay"):
 			$PostProcessingOverlay.set_critical_hull(false)
 
 func _on_player_bomb_collected():

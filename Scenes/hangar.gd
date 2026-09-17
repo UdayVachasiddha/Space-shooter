@@ -90,11 +90,15 @@ func _ready():
 		current_ship_index = 0
 	current_ship_id = SHIP_ORDER[current_ship_index]
 	
-	# Connect global events
-	Global.credits_changed.connect(_on_credits_changed)
-	Global.keys_changed.connect(_on_keys_changed)
-	Global.theme_color_changed.connect(_on_theme_color_changed)
-	Global.font_changed.connect(_on_font_changed)
+	# Connect global events safely
+	if not Global.credits_changed.is_connected(_on_credits_changed):
+		Global.credits_changed.connect(_on_credits_changed)
+	if not Global.keys_changed.is_connected(_on_keys_changed):
+		Global.keys_changed.connect(_on_keys_changed)
+	if not Global.theme_color_changed.is_connected(_on_theme_color_changed):
+		Global.theme_color_changed.connect(_on_theme_color_changed)
+	if not Global.font_changed.is_connected(_on_font_changed):
+		Global.font_changed.connect(_on_font_changed)
 	
 	_hook_button_sounds(self)
 	_start_ship_floating_anim()
@@ -362,9 +366,11 @@ func _refresh_stat_bars():
 		speed_val.text = "%d px/s" % int(eff_spd)
 		
 	if armor_bar and armor_val:
-		armor_bar.max_value = 6.0
-		armor_bar.value = eff_hp
-		armor_val.text = "%d HP" % eff_hp
+		var cur_dmg = Global.get_effective_meteor_damage(current_ship_id)
+		armor_bar.max_value = 100.0
+		# Durability scale: higher value as damage taken decreases
+		armor_bar.value = clampf(100.0 - (cur_dmg * 2.0), 20.0, 100.0)
+		armor_val.text = "%.0f%% DMG/HIT" % cur_dmg
 		
 	if fire_bar and fire_val:
 		# Fire rate: faster means smaller fire interval (inverted for bar feel)
@@ -499,14 +505,21 @@ func _update_upgrade_card(subsystem: String, is_ship_unlocked: bool):
 	# Delta stat text
 	match subsystem:
 		"hull":
-			var cur_hp = Global.get_effective_max_health(current_ship_id)
+			var cur_dmg = Global.get_effective_meteor_damage(current_ship_id)
 			if cur_lvl < 5:
-				var next_bonus = int(cur_lvl / 2)
-				var base_hp = Global.SHIPS[current_ship_id].base_health
-				var next_hp = base_hp + next_bonus
-				stat_label.text = "Armor: %d HP  ➔  Next: %d HP" % [cur_hp, next_hp]
+				var sid = current_ship_id
+				var base_mult: float = 1.0
+				match sid:
+					"vanguard": base_mult = 1.0
+					"phantom": base_mult = 1.2
+					"titan": base_mult = 0.8
+					"sovereign": base_mult = 0.9333
+					_: base_mult = 1.0
+				var next_factor: float = 1.0 - (float(cur_lvl) * (1.0 / 6.0))
+				var next_dmg = snappedf(30.0 * base_mult * next_factor, 0.1)
+				stat_label.text = "Impact Dmg: %.0f%%  ➔  Next: %.0f%%" % [cur_dmg, next_dmg]
 			else:
-				stat_label.text = "Armor: %d HP  [ MAXIMUM HULL HARDENING ]" % cur_hp
+				stat_label.text = "Impact Dmg: %.0f%%  [ MAXIMUM ARMOR DAMPENING ]" % cur_dmg
 		"cannons":
 			var cur_fr = Global.get_effective_fire_rate(current_ship_id)
 			if cur_lvl < 5:

@@ -132,15 +132,22 @@ size_flags_horizontal = 3
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_fonts/font = ExtResource("2_font")
 theme_override_font_sizes/font_size = 9
-text = "HEALTH"
+text = "HULL INTEGRITY"
+
+[node name="HullPctLabel" type="Label" parent="PilotStatusPod/VBoxContainer/Header"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.3, 0.9, 1, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 9
+text = "100%"
 
 [node name="HealthBar" type="ProgressBar" parent="PilotStatusPod/VBoxContainer"]
 custom_minimum_size = Vector2(204, 12)
 layout_mode = 2
 theme_override_styles/background = SubResource("StyleBoxFlat_health_bg")
 theme_override_styles/fill = SubResource("StyleBoxFlat_health_fill")
-max_value = 3.0
-value = 3.0
+max_value = 100.0
+value = 100.0
 show_percentage = false
 
 [node name="ScorePod" type="PanelContainer" parent="."]
