@@ -17,6 +17,7 @@ signal laser(pos, color, dir)
 signal health_collected
 signal bomb_collected
 signal bomb_used
+signal powerup_collected(powerup_type: int)
 
 # Called when the node enters the scene tree for the first time.
 func _ready():
@@ -175,6 +176,7 @@ func _on_laser_timer_timeout():
 	can_shoot = true
 	
 func collect_powerup(powerup_type: int):
+	powerup_collected.emit(powerup_type)
 	# Audio feedback on powerup collection
 	if has_node("PowerupSound"):
 		if powerup_type == 0:

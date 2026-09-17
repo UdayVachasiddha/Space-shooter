@@ -133,6 +133,10 @@ var story_completed: bool = false
 var is_story_mode: bool = false
 var chapter_deaths: Dictionary = {1: 0, 2: 0, 3: 0, 4: 0, 5: 0}
 
+# Practice Mode: Flight Academy state
+var practice_completed: bool = false
+signal practice_completed_reward_claimed(credits_amount: int, keys_amount: int)
+
 func record_story_death(chapter: int):
 	if not chapter_deaths.has(chapter):
 		chapter_deaths[chapter] = 0
@@ -256,6 +260,7 @@ func _ready():
 	best_score = load_highscore()
 	load_settings()
 	load_story_progress()
+	load_practice_progress()
 	load_economy()
 	load_hangar()
 	apply_settings()
@@ -440,6 +445,19 @@ func reset_story_progress():
 	config.set_value("StoryData", "max_unlocked_chapter", 1)
 	config.set_value("StoryData", "story_completed", false)
 	config.save(SAVE_PATH)
+
+# --- Practice Mode Save & Load ---
+func save_practice_progress(completed: bool):
+	practice_completed = completed
+	config.set_value("PracticeData", "practice_completed", practice_completed)
+	config.save(SAVE_PATH)
+
+func load_practice_progress():
+	var err = config.load(SAVE_PATH)
+	if err == OK:
+		practice_completed = config.get_value("PracticeData", "practice_completed", false)
+	else:
+		practice_completed = false
 
 # --- Economy System & Key Revive Methods ---
 func add_credits(amount: int):

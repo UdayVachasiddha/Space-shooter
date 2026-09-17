@@ -447,6 +447,20 @@ icon = ExtResource("13_icon_cart")
 text = "STORE"
 alignment = 1
 
+[node name="PracticeBtn" type="Button" parent="BottomBar" unique_id=748291034]
+custom_minimum_size = Vector2(170, 54)
+layout_mode = 2
+focus_mode = 0
+theme_override_constants/icon_max_width = 20
+theme_override_constants/h_separation = 12
+theme_override_fonts/font = ExtResource("3_font")
+theme_override_font_sizes/font_size = 17
+theme_override_styles/normal = SubResource("StyleBoxFlat_pill_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_pill_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_pill_pressed")
+text = "PRACTICE"
+alignment = 1
+
 [node name="ModeBtn" type="Button" parent="BottomBar" unique_id=538962491]
 custom_minimum_size = Vector2(250, 54)
 layout_mode = 2
@@ -1541,8 +1555,22 @@ theme_override_fonts/font = ExtResource("8_font_inter")
 theme_override_font_sizes/font_size = 13
 text = "Chain successive kills within 1.6 seconds"
 
-[node name="HowToPlayBackBtn" type="Button" parent="HowToPlayModal/Panel/VBoxContainer" unique_id=1847187891]
-custom_minimum_size = Vector2(0, 42)
+[node name="ActionRow" type="HBoxContainer" parent="HowToPlayModal/Panel/VBoxContainer"]
+layout_mode = 2
+theme_override_constants/separation = 16
+alignment = 1
+
+[node name="HowToPlayPracticeBtn" type="Button" parent="HowToPlayModal/Panel/VBoxContainer/ActionRow" unique_id=1948271032]
+custom_minimum_size = Vector2(230, 42)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("12_font_starwars")
+theme_override_font_sizes/font_size = 13
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+text = "START PRACTICE"
+
+[node name="HowToPlayBackBtn" type="Button" parent="HowToPlayModal/Panel/VBoxContainer/ActionRow" unique_id=1847187891]
+custom_minimum_size = Vector2(140, 42)
 layout_mode = 2
 theme_override_fonts/font = ExtResource("3_font")
 theme_override_font_sizes/font_size = 14
@@ -1564,6 +1592,7 @@ bus = &"Master"
 
 [connection signal="pressed" from="SettingsBtn" to="." method="_on_settings_btn_pressed"]
 [connection signal="pressed" from="BottomBar/StoreBtn" to="." method="_on_hangar_btn_pressed"]
+[connection signal="pressed" from="BottomBar/PracticeBtn" to="." method="_on_practice_btn_pressed"]
 [connection signal="pressed" from="BottomBar/ModeBtn" to="." method="_on_mode_btn_pressed"]
 [connection signal="pressed" from="BottomBar/PlayBtn" to="." method="_on_play_btn_pressed"]
 [connection signal="pressed" from="StoryModal/Panel/VBoxContainer/ChapterList/Ch1Btn" to="." method="_on_ch1_pressed"]
@@ -1579,4 +1608,5 @@ bus = &"Master"
 [connection signal="item_selected" from="SettingsModal/Panel/VBoxContainer/ModeRow/ModeOptionBtn" to="." method="_on_mode_option_selected"]
 [connection signal="pressed" from="SettingsModal/Panel/VBoxContainer/SettingsHelpBtn" to="." method="_on_settings_help_btn_pressed"]
 [connection signal="pressed" from="SettingsModal/Panel/VBoxContainer/SettingsQuitBtn" to="." method="_on_settings_quit_btn_pressed"]
-[connection signal="pressed" from="HowToPlayModal/Panel/VBoxContainer/HowToPlayBackBtn" to="." method="_on_howtoplay_back_pressed"]
+[connection signal="pressed" from="HowToPlayModal/Panel/VBoxContainer/ActionRow/HowToPlayPracticeBtn" to="." method="_on_howtoplay_practice_pressed"]
+[connection signal="pressed" from="HowToPlayModal/Panel/VBoxContainer/ActionRow/HowToPlayBackBtn" to="." method="_on_howtoplay_back_pressed"]

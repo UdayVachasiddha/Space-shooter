@@ -8,11 +8,13 @@ var story_level_scene: PackedScene = preload("res://Scenes/Story/story_level.tsc
 var prologue_cutscene_scene: PackedScene = preload("res://Scenes/Story/prologue_cutscene.tscn")
 var hangar_scene: PackedScene = preload("res://Scenes/hangar.tscn")
 var multiplayer_menu_scene: PackedScene = preload("res://Scenes/Multiplayer/multiplayer_menu.tscn")
+var practice_scene: PackedScene = preload("res://Scenes/practice_mode.tscn")
 
 @onready var bottom_bar = get_node_or_null("BottomBar")
 @onready var store_btn = get_node_or_null("BottomBar/StoreBtn")
 @onready var mode_btn = get_node_or_null("BottomBar/ModeBtn")
 @onready var play_btn = get_node_or_null("BottomBar/PlayBtn")
+@onready var practice_btn = get_node_or_null("BottomBar/PracticeBtn")
 @onready var settings_btn = get_node_or_null("SettingsBtn")
 var current_mode: String = "endless"
 
@@ -113,6 +115,8 @@ func _ready():
 	
 	# Initialize button styling
 	_update_button_theme_styles()
+	if practice_btn and not practice_btn.pressed.is_connected(_on_practice_btn_pressed):
+		practice_btn.pressed.connect(_on_practice_btn_pressed)
 	if mode_option_btn:
 		var popup = mode_option_btn.get_popup()
 		if popup:
@@ -201,10 +205,24 @@ func _process(delta):
 # --- Main Buttons ---
 func _on_mode_btn_pressed():
 	play_click()
-	if mode_popup and mode_popup.visible:
-		_close_mode_popup()
+	if mode_popup:
+		if mode_popup.visible:
+			_close_mode_popup()
+		else:
+			_open_mode_popup()
 	else:
-		_open_mode_popup()
+		if current_mode == "endless":
+			current_mode = "story"
+			if mode_btn:
+				mode_btn.text = "STORY MODE"
+		elif current_mode == "story":
+			current_mode = "practice"
+			if mode_btn:
+				mode_btn.text = "PRACTICE MODE"
+		else:
+			current_mode = "endless"
+			if mode_btn:
+				mode_btn.text = "ENDLESS MODE"
 
 func _setup_mode_card_events(card: Control, mode_id: String):
 	if not card:
@@ -285,6 +303,10 @@ func _highlight_selected_mode_card():
 			sb.set_border_width_all(1)
 		card.add_theme_stylebox_override("panel", sb)
 
+func _on_practice_btn_pressed():
+	play_click()
+	_transition_to_scene(practice_scene)
+
 func _on_story_btn_pressed():
 	play_click()
 	_cancel_reset_confirmation()
@@ -299,6 +321,8 @@ func _on_play_btn_pressed():
 		_on_story_btn_pressed()
 	elif current_mode == "multiplayer":
 		_transition_to_scene(multiplayer_menu_scene)
+	elif current_mode == "practice":
+		_transition_to_scene(practice_scene)
 	else:
 		Global.is_story_mode = false
 		_transition_to_scene(level_scene)
@@ -433,6 +457,11 @@ func _close_modal(modal: Control):
 	tween.chain().tween_callback(modal.hide)
 
 
+func _on_howtoplay_practice_pressed():
+	play_click()
+	_close_modal(howto_modal)
+	_transition_to_scene(practice_scene)
+
 func _on_howtoplay_back_pressed():
 	play_click()
 	_close_modal(howto_modal)
@@ -525,6 +554,8 @@ func _update_button_theme_styles():
 		get_node_or_null("StoryModal/Panel/VBoxContainer/ActionRow/StoryBackBtn"),
 		settings_help_btn,
 		settings_quit_btn,
+		get_node_or_null("HowToPlayModal/Panel/VBoxContainer/ActionRow/HowToPlayPracticeBtn"),
+		get_node_or_null("HowToPlayModal/Panel/VBoxContainer/ActionRow/HowToPlayBackBtn"),
 		get_node_or_null("HowToPlayModal/Panel/VBoxContainer/HowToPlayBackBtn")
 	]
 
