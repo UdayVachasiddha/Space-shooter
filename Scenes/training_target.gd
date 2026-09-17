@@ -104,17 +104,22 @@ func destroy_target():
 		return
 	is_dead = true
 	
+	set_deferred("monitoring", false)
+	set_deferred("monitorable", false)
+	if has_node("CollisionShape2D"):
+		$CollisionShape2D.set_deferred("disabled", true)
+	
 	# Spawn enemy death wreckage effect
 	if death_effect_scene and is_inside_tree() and get_parent():
 		var effect = death_effect_scene.instantiate()
 		effect.global_position = global_position
-		get_parent().add_child(effect)
+		get_parent().call_deferred("add_child", effect)
 	
 	# Spawn energy credit coin
 	if coin_scene and is_inside_tree() and get_parent():
 		var coin = coin_scene.instantiate()
 		coin.global_position = global_position
-		get_parent().add_child(coin)
+		get_parent().call_deferred("add_child", coin)
 	
 	target_destroyed.emit(global_position, self)
 	queue_free()
@@ -128,10 +133,11 @@ func _on_area_entered(area: Area2D):
 			hit_col = area.laser_modulate
 			
 		# Spawn laser hit sparks
-		var spark = hit_scene.instantiate()
-		spark.global_position = area.global_position
-		get_parent().add_child(spark)
-		spark.setup(hit_col, Vector2.DOWN)
+		if hit_scene and is_inside_tree() and get_parent():
+			var spark = hit_scene.instantiate()
+			spark.global_position = area.global_position
+			spark.setup(hit_col, Vector2.DOWN)
+			get_parent().call_deferred("add_child", spark)
 		
 		area.queue_free()
 		take_damage(1, hit_col)
