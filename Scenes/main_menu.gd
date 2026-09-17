@@ -13,7 +13,6 @@ var practice_scene: PackedScene = preload("res://Scenes/practice_mode.tscn")
 @onready var bottom_bar = get_node_or_null("BottomBar")
 @onready var store_btn = get_node_or_null("BottomBar/StoreBtn")
 @onready var mode_btn = get_node_or_null("BottomBar/ModeBtn")
-@onready var quit_btn = get_node_or_null("BottomBar/QuitBtn")
 @onready var play_btn = get_node_or_null("BottomBar/PlayBtn")
 @onready var practice_btn = get_node_or_null("BottomBar/PracticeBtn")
 @onready var settings_btn = get_node_or_null("SettingsBtn")
@@ -122,8 +121,6 @@ func _ready():
 	
 	# Initialize button styling
 	_update_button_theme_styles()
-	if quit_btn and not quit_btn.pressed.is_connected(_on_quit_btn_pressed):
-		quit_btn.pressed.connect(_on_quit_btn_pressed)
 	if practice_btn and not practice_btn.pressed.is_connected(_on_practice_btn_pressed):
 		practice_btn.pressed.connect(_on_practice_btn_pressed)
 	if mode_option_btn:
@@ -529,7 +526,7 @@ func _on_settings_help_btn_pressed():
 
 func _on_settings_quit_btn_pressed():
 	play_click()
-	get_tree().quit()
+	_close_modal(settings_modal)
 
 func _on_settings_back_pressed():
 	play_click()

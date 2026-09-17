@@ -467,20 +467,6 @@ alignment = 1
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="QuitBtn" type="Button" parent="BottomBar" unique_id=918273645]
-custom_minimum_size = Vector2(130, 54)
-layout_mode = 2
-focus_mode = 0
-theme_override_constants/icon_max_width = 20
-theme_override_constants/h_separation = 10
-theme_override_fonts/font = ExtResource("3_font")
-theme_override_font_sizes/font_size = 18
-theme_override_styles/normal = SubResource("StyleBoxFlat_pill_normal")
-theme_override_styles/hover = SubResource("StyleBoxFlat_pill_hover")
-theme_override_styles/pressed = SubResource("StyleBoxFlat_pill_pressed")
-text = "EXIT"
-alignment = 1
-
 [node name="PlayBtn" type="Button" parent="BottomBar" unique_id=1215961955]
 custom_minimum_size = Vector2(200, 54)
 layout_mode = 2
@@ -1619,7 +1605,6 @@ bus = &"Master"
 [connection signal="pressed" from="SettingsBtn" to="." method="_on_settings_btn_pressed"]
 [connection signal="pressed" from="BottomBar/StoreBtn" to="." method="_on_hangar_btn_pressed"]
 [connection signal="pressed" from="BottomBar/ModeBtn" to="." method="_on_mode_btn_pressed"]
-[connection signal="pressed" from="BottomBar/QuitBtn" to="." method="_on_quit_btn_pressed"]
 [connection signal="pressed" from="BottomBar/PlayBtn" to="." method="_on_play_btn_pressed"]
 [connection signal="pressed" from="StoryModal/Panel/VBoxContainer/ChapterList/Ch1Btn" to="." method="_on_ch1_pressed"]
 [connection signal="pressed" from="StoryModal/Panel/VBoxContainer/ChapterList/Ch2Btn" to="." method="_on_ch2_pressed"]
