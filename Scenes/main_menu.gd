@@ -11,10 +11,11 @@ var multiplayer_menu_scene: PackedScene = preload("res://Scenes/Multiplayer/mult
 var practice_scene: PackedScene = preload("res://Scenes/practice_mode.tscn")
 
 @onready var bottom_bar = get_node_or_null("BottomBar")
-@onready var store_btn = get_node_or_null("BottomBar/StoreBtn")
+@onready var store_btn = get_node_or_null("StoreBtn")
 @onready var mode_btn = get_node_or_null("BottomBar/ModeBtn")
 @onready var play_btn = get_node_or_null("BottomBar/PlayBtn")
-@onready var practice_btn = get_node_or_null("BottomBar/PracticeBtn")
+@onready var mode_text_label = get_node_or_null("BottomBar/ModeBtn/ModeBtnContent/ModeTextLabel")
+@onready var chevron_icon = get_node_or_null("BottomBar/ModeBtn/ModeBtnContent/ChevronIcon")
 @onready var settings_btn = get_node_or_null("SettingsBtn")
 var current_mode: String = "endless"
 
@@ -23,14 +24,17 @@ var current_mode: String = "endless"
 @onready var mode_popup = get_node_or_null("ModeSelectionPopup")
 @onready var story_card = get_node_or_null("ModeSelectionPopup/HBox/StoryCard")
 @onready var endless_card = get_node_or_null("ModeSelectionPopup/HBox/EndlessCard")
+@onready var practice_card = get_node_or_null("ModeSelectionPopup/HBox/PracticeCard")
 @onready var mp_card = get_node_or_null("ModeSelectionPopup/HBox/MultiplayerCard")
 @onready var story_card_btn = get_node_or_null("ModeSelectionPopup/HBox/StoryCard/VBox/Btn")
 @onready var endless_card_btn = get_node_or_null("ModeSelectionPopup/HBox/EndlessCard/VBox/Btn")
+@onready var practice_card_btn = get_node_or_null("ModeSelectionPopup/HBox/PracticeCard/VBox/Btn")
 @onready var mp_card_btn = get_node_or_null("ModeSelectionPopup/HBox/MultiplayerCard/VBox/Btn")
 
 @onready var story_modal = $StoryModal
 @onready var settings_modal = $SettingsModal
 @onready var howto_modal = $HowToPlayModal
+@onready var exit_confirm_modal = get_node_or_null("ExitConfirmModal")
 
 @onready var volume_slider = $SettingsModal/Panel/VBoxContainer/VolumeRow/VolumeSlider
 @onready var volume_label = $SettingsModal/Panel/VBoxContainer/VolumeRow/VolumeValue
@@ -38,6 +42,8 @@ var current_mode: String = "endless"
 @onready var settings_help_btn = $SettingsModal/Panel/VBoxContainer/SettingsHelpBtn
 @onready var settings_quit_btn = $SettingsModal/Panel/VBoxContainer/SettingsQuitBtn
 @onready var settings_back_btn = $SettingsModal/Panel/VBoxContainer/HeaderRow/SettingsBackBtn
+@onready var exit_yes_btn = get_node_or_null("ExitConfirmModal/Panel/VBoxContainer/HBoxContainer/ExitYesBtn")
+@onready var exit_no_btn = get_node_or_null("ExitConfirmModal/Panel/VBoxContainer/HBoxContainer/ExitNoBtn")
 
 # Story Modal nodes
 @onready var story_ch_tag = $StoryModal/Panel/VBoxContainer/BriefingPanel/MarginContainer/VBoxContainer/DossierHeader/ChNumberBadge
@@ -58,8 +64,6 @@ var current_mode: String = "endless"
 	$StoryModal/Panel/VBoxContainer/ChapterList/Ch5Btn
 ]
 
-
-
 @onready var hover_sound = $HoverSound
 @onready var click_sound = $ClickSound
 @onready var menu_music = $MenuMusic
@@ -68,8 +72,6 @@ var selected_chapter: int = 1
 var opened_from_settings: bool = false
 var reset_confirm_pending: bool = false
 var reset_confirm_timer: float = 0.0
-
-
 
 func _ready():
 	Engine.time_scale = 1.0
@@ -87,6 +89,11 @@ func _ready():
 	volume_slider.value = Global.master_volume * 100.0
 	volume_label.text = str(int(volume_slider.value)) + "%"
 	
+	# Chevron icon initial state: pointing DOWN
+	if chevron_icon:
+		chevron_icon.pivot_offset = Vector2(10, 10)
+		chevron_icon.rotation = PI
+	
 	# Initialize persistent game mode from Global
 	current_mode = Global.last_selected_mode
 	_update_mode_button_text()
@@ -94,15 +101,36 @@ func _ready():
 	
 	if mode_dismiss_overlay:
 		mode_dismiss_overlay.pressed.connect(_close_mode_popup)
+	if mode_btn and not mode_btn.pressed.is_connected(_on_mode_btn_pressed):
+		mode_btn.pressed.connect(_on_mode_btn_pressed)
+	if play_btn and not play_btn.pressed.is_connected(_on_play_btn_pressed):
+		play_btn.pressed.connect(_on_play_btn_pressed)
+	if store_btn:
+		if not store_btn.pressed.is_connected(_on_hangar_btn_pressed):
+			store_btn.pressed.connect(_on_hangar_btn_pressed)
+		store_btn.pivot_offset = Vector2(26, 26)
+		store_btn.mouse_entered.connect(func():
+			play_hover()
+			var tw = create_tween()
+			tw.tween_property(store_btn, "scale", Vector2(1.12, 1.12), 0.15).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		)
+		store_btn.mouse_exited.connect(func():
+			var tw = create_tween()
+			tw.tween_property(store_btn, "scale", Vector2.ONE, 0.15).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		)
+
 	if story_card_btn:
 		story_card_btn.pressed.connect(func(): _select_game_mode("story"))
 	if endless_card_btn:
 		endless_card_btn.pressed.connect(func(): _select_game_mode("endless"))
+	if practice_card_btn:
+		practice_card_btn.pressed.connect(func(): _select_game_mode("practice"))
 	if mp_card_btn:
 		mp_card_btn.pressed.connect(func(): _select_game_mode("multiplayer"))
 	
 	_setup_mode_card_events(story_card, "story")
 	_setup_mode_card_events(endless_card, "endless")
+	_setup_mode_card_events(practice_card, "practice")
 	_setup_mode_card_events(mp_card, "multiplayer")
 	
 	if mode_option_btn:
@@ -115,8 +143,6 @@ func _ready():
 	
 	# Initialize button styling
 	_update_button_theme_styles()
-	if practice_btn and not practice_btn.pressed.is_connected(_on_practice_btn_pressed):
-		practice_btn.pressed.connect(_on_practice_btn_pressed)
 	if mode_option_btn:
 		var popup = mode_option_btn.get_popup()
 		if popup:
@@ -174,9 +200,9 @@ func _ready():
 		if ResourceLoader.exists(equipped_tex):
 			$ShipPreview.texture = load(equipped_tex)
 		$ShipPreview.position.x = get_viewport_rect().size.x * 0.5
-		$ShipPreview.position.y = 382.0
+		$ShipPreview.position.y = 380.0
 		var ship_tween = create_tween().set_loops()
-		ship_tween.tween_property($ShipPreview, "position:y", 372.0, 1.8).set_trans(Tween.TRANS_SINE)
+		ship_tween.tween_property($ShipPreview, "position:y", 368.0, 1.8).set_trans(Tween.TRANS_SINE)
 		ship_tween.tween_property($ShipPreview, "position:y", 392.0, 1.8).set_trans(Tween.TRANS_SINE)
 
 func play_hover():
@@ -210,19 +236,6 @@ func _on_mode_btn_pressed():
 			_close_mode_popup()
 		else:
 			_open_mode_popup()
-	else:
-		if current_mode == "endless":
-			current_mode = "story"
-			if mode_btn:
-				mode_btn.text = "STORY MODE"
-		elif current_mode == "story":
-			current_mode = "practice"
-			if mode_btn:
-				mode_btn.text = "PRACTICE MODE"
-		else:
-			current_mode = "endless"
-			if mode_btn:
-				mode_btn.text = "ENDLESS MODE"
 
 func _setup_mode_card_events(card: Control, mode_id: String):
 	if not card:
@@ -241,7 +254,13 @@ func _open_mode_popup():
 	mode_popup.visible = true
 	mode_popup.modulate.a = 0.0
 	mode_popup.scale = Vector2(0.96, 0.96)
-	mode_popup.pivot_offset = Vector2(mode_popup.size.x * 0.35, mode_popup.size.y)
+	mode_popup.pivot_offset = Vector2(mode_popup.size.x * 0.5, mode_popup.size.y)
+	
+	# Animate chevron arrow rotating UP (0 radians)
+	if chevron_icon:
+		var tw_arrow = create_tween()
+		tw_arrow.tween_property(chevron_icon, "rotation", 0.0, 0.2).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	
 	var tw = create_tween()
 	tw.parallel().tween_property(mode_popup, "modulate:a", 1.0, 0.16).set_trans(Tween.TRANS_QUAD)
 	tw.parallel().tween_property(mode_popup, "scale", Vector2.ONE, 0.16).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
@@ -251,6 +270,12 @@ func _close_mode_popup():
 		return
 	if mode_dismiss_overlay:
 		mode_dismiss_overlay.visible = false
+	
+	# Animate chevron arrow rotating DOWN back to original state (PI radians)
+	if chevron_icon:
+		var tw_arrow = create_tween()
+		tw_arrow.tween_property(chevron_icon, "rotation", PI, 0.2).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	
 	var tw = create_tween()
 	tw.parallel().tween_property(mode_popup, "modulate:a", 0.0, 0.12)
 	tw.parallel().tween_property(mode_popup, "scale", Vector2(0.96, 0.96), 0.12)
@@ -267,20 +292,27 @@ func _select_game_mode(mode_id: String):
 	_close_mode_popup()
 
 func _update_mode_button_text():
-	if not mode_btn:
-		return
+	var label_text = "ENDLESS MODE"
 	match current_mode:
 		"story":
-			mode_btn.text = "STORY MODE"
+			label_text = "STORY MODE"
 		"multiplayer":
-			mode_btn.text = "MULTIPLAYER SQUAD"
+			label_text = "MULTIPLAYER"
+		"practice":
+			label_text = "PRACTICE"
 		_:
-			mode_btn.text = "ENDLESS MODE"
+			label_text = "ENDLESS MODE"
+	
+	if mode_text_label:
+		mode_text_label.text = label_text
+	elif mode_btn:
+		mode_btn.text = label_text
 
 func _highlight_selected_mode_card():
 	var cards = {
 		"story": story_card,
 		"endless": endless_card,
+		"practice": practice_card,
 		"multiplayer": mp_card
 	}
 	for m in cards.keys():
@@ -491,7 +523,19 @@ func _on_settings_help_btn_pressed():
 
 func _on_settings_quit_btn_pressed():
 	play_click()
+	if exit_confirm_modal:
+		_open_modal(exit_confirm_modal)
+	else:
+		get_tree().quit()
+
+func _on_exit_yes_pressed():
+	play_click()
 	get_tree().quit()
+
+func _on_exit_no_pressed():
+	play_click()
+	if exit_confirm_modal:
+		_close_modal(exit_confirm_modal)
 
 func _on_settings_back_pressed():
 	play_click()
@@ -512,6 +556,8 @@ func _update_button_theme_styles():
 		subtitle_node.text = "GALAXY ASSAULT"
 
 	# Bottom bar pill buttons inherit kenny font & hover sounds
+	if mode_text_label:
+		mode_text_label.add_theme_font_override("font", kenny_font)
 	if bottom_bar:
 		for btn in bottom_bar.get_children():
 			if btn is Button:
@@ -554,6 +600,8 @@ func _update_button_theme_styles():
 		get_node_or_null("StoryModal/Panel/VBoxContainer/ActionRow/StoryBackBtn"),
 		settings_help_btn,
 		settings_quit_btn,
+		exit_yes_btn,
+		exit_no_btn,
 		get_node_or_null("HowToPlayModal/Panel/VBoxContainer/ActionRow/HowToPlayPracticeBtn"),
 		get_node_or_null("HowToPlayModal/Panel/VBoxContainer/ActionRow/HowToPlayBackBtn"),
 		get_node_or_null("HowToPlayModal/Panel/VBoxContainer/HowToPlayBackBtn")

@@ -262,7 +262,7 @@ alignment = 1
 
 [node name="SectorTitle" type="Label" parent="SectorPod/VBox"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.65, 0.4, 1, 1)
+theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_fonts/font = ExtResource("2_font")
 theme_override_font_sizes/font_size = 11
 text = "SECTOR 01 // DEBRIS"
@@ -304,7 +304,7 @@ alignment = 1
 
 [node name="HeaderLabel" type="Label" parent="WarpBanner/Panel/VBox"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.2, 0.9, 1, 1)
+theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_fonts/font = ExtResource("2_font")
 theme_override_font_sizes/font_size = 11
 text = ">>> HYPERSPACE WARP INITIATED >>>"

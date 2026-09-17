@@ -114,15 +114,14 @@ func _on_theme_color_changed(_new_col: Color, _id: String):
 	_update_theme_styles()
 
 func _update_theme_styles():
-	var ui_font: Font = preload("res://Graphics/Fonts/kenney_future.ttf")
+	var ui_font: Font = preload("res://Graphics/Bonus/kenvector_future.ttf")
 
-	var title_lbl = get_node_or_null("Control/CenterContainer/PanelContainer/VBoxContainer/@Label@2")
+	var title_lbl = get_node_or_null("Control/CenterContainer/PanelContainer/VBoxContainer/Title")
 	if title_lbl:
 		title_lbl.add_theme_color_override("font_color", Color(1.0, 1.0, 1.0, 1.0))
 		if ui_font:
 			title_lbl.add_theme_font_override("font", ui_font)
 
-	# Clean obsidian glass base with silver-white border
 	var normal_style = StyleBoxFlat.new()
 	normal_style.bg_color = Color(0.06, 0.08, 0.12, 0.85)
 	normal_style.border_width_left = 2
@@ -130,14 +129,14 @@ func _update_theme_styles():
 	normal_style.border_width_right = 2
 	normal_style.border_width_bottom = 2
 	normal_style.border_color = Color(0.9, 0.93, 1.0, 0.75)
-	normal_style.corner_radius_top_left = 6
-	normal_style.corner_radius_top_right = 6
-	normal_style.corner_radius_bottom_right = 6
-	normal_style.corner_radius_bottom_left = 6
-	normal_style.content_margin_left = 18
-	normal_style.content_margin_right = 18
-	normal_style.content_margin_top = 8
-	normal_style.content_margin_bottom = 8
+	normal_style.corner_radius_top_left = 8
+	normal_style.corner_radius_top_right = 8
+	normal_style.corner_radius_bottom_right = 8
+	normal_style.corner_radius_bottom_left = 8
+	normal_style.content_margin_left = 20
+	normal_style.content_margin_right = 20
+	normal_style.content_margin_top = 10
+	normal_style.content_margin_bottom = 10
 	normal_style.shadow_size = 0
 
 	var hover_style = normal_style.duplicate()
@@ -157,15 +156,28 @@ func _update_theme_styles():
 			btn.add_theme_stylebox_override("pressed", pressed_style)
 			btn.add_theme_stylebox_override("focus", hover_style)
 			btn.add_theme_color_override("font_color", Color(1.0, 1.0, 1.0, 1.0))
-			btn.add_theme_color_override("font_hover_color", Color.WHITE)
-			btn.add_theme_color_override("font_pressed_color", Color.WHITE)
+			btn.add_theme_color_override("font_hover_color", Color(1.0, 1.0, 1.0, 1.0))
+			btn.add_theme_color_override("font_pressed_color", Color(1.0, 1.0, 1.0, 1.0))
+			btn.custom_minimum_size = Vector2(0, 42)
 			if ui_font:
 				btn.add_theme_font_override("font", ui_font)
+				btn.add_theme_font_size_override("font_size", 15)
 
 	if panel:
-		var panel_style = panel.get_theme_stylebox("panel")
-		if panel_style and panel_style is StyleBoxFlat:
-			var new_panel = panel_style.duplicate() as StyleBoxFlat
-			new_panel.border_color = Color(0.9, 0.93, 1.0, 0.75)
-			new_panel.shadow_size = 0
-			panel.add_theme_stylebox_override("panel", new_panel)
+		var panel_style = StyleBoxFlat.new()
+		panel_style.bg_color = Color(0.04, 0.06, 0.12, 0.96)
+		panel_style.border_width_left = 2
+		panel_style.border_width_top = 2
+		panel_style.border_width_right = 2
+		panel_style.border_width_bottom = 2
+		panel_style.border_color = Color(0.9, 0.93, 1.0, 0.75)
+		panel_style.corner_radius_top_left = 12
+		panel_style.corner_radius_top_right = 12
+		panel_style.corner_radius_bottom_right = 12
+		panel_style.corner_radius_bottom_left = 12
+		panel_style.content_margin_left = 32
+		panel_style.content_margin_right = 32
+		panel_style.content_margin_top = 24
+		panel_style.content_margin_bottom = 24
+		panel_style.shadow_size = 0
+		panel.add_theme_stylebox_override("panel", panel_style)

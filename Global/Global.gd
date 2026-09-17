@@ -366,8 +366,10 @@ func reset_highscore():
 func save_settings(vol: float, fullscreen: bool, font_id: String = "", color_id: String = ""):
 	master_volume = clampf(vol, 0.0, 1.0)
 	is_fullscreen = fullscreen
-	if font_id != "" and FONTS.has(font_id):
+	var font_changed_flag: bool = false
+	if font_id != "" and FONTS.has(font_id) and font_id != current_font_id:
 		current_font_id = font_id
+		font_changed_flag = true
 	if color_id != "" and THEME_COLORS.has(color_id):
 		current_theme_color_id = color_id
 		
@@ -376,7 +378,7 @@ func save_settings(vol: float, fullscreen: bool, font_id: String = "", color_id:
 	config.set_value("Settings", "font_id", current_font_id)
 	config.set_value("Settings", "theme_color_id", current_theme_color_id)
 	config.save(SAVE_PATH)
-	apply_settings()
+	apply_settings(font_changed_flag)
 
 func load_settings():
 	var err = config.load(SAVE_PATH)
@@ -395,7 +397,7 @@ func set_last_selected_mode(mode: String):
 		config.set_value("Settings", "last_selected_mode", last_selected_mode)
 		config.save(SAVE_PATH)
 
-func apply_settings():
+func apply_settings(update_fonts: bool = false):
 	# Master bus is at index 0
 	var master_bus_idx = AudioServer.get_bus_index("Master")
 	if master_bus_idx != -1:
@@ -413,9 +415,9 @@ func apply_settings():
 	var f = get_current_font()
 	if f:
 		ThemeDB.fallback_font = f
-		if is_inside_tree() and get_tree() and get_tree().root:
+		if update_fonts and is_inside_tree() and get_tree() and get_tree().root:
 			apply_font_to_tree(get_tree().root, f)
-		font_changed.emit(f, current_font_id)
+			font_changed.emit(f, current_font_id)
 		
 	var col = get_current_theme_color()
 	theme_color_changed.emit(col, current_theme_color_id)

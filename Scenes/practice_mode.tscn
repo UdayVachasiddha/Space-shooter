@@ -30,7 +30,7 @@ border_width_left = 1
 border_width_top = 1
 border_width_right = 1
 border_width_bottom = 1
-border_color = Color(0.2, 0.85, 1, 0.8)
+border_color = Color(0.9, 0.93, 1, 0.75)
 corner_radius_top_left = 8
 corner_radius_top_right = 8
 corner_radius_bottom_right = 8
@@ -46,7 +46,7 @@ border_width_left = 1
 border_width_top = 1
 border_width_right = 1
 border_width_bottom = 1
-border_color = Color(1, 0.72, 0.1, 0.85)
+border_color = Color(0.9, 0.93, 1, 0.75)
 corner_radius_top_left = 6
 corner_radius_top_right = 6
 corner_radius_bottom_right = 6
@@ -57,18 +57,69 @@ content_margin_left = 28.0
 content_margin_top = 24.0
 content_margin_right = 28.0
 content_margin_bottom = 24.0
-bg_color = Color(0.02, 0.05, 0.11, 0.97)
+bg_color = Color(0.04, 0.06, 0.12, 0.97)
 border_width_left = 2
 border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
-border_color = Color(0.3, 0.9, 1, 0.9)
+border_color = Color(0.9, 0.93, 1, 0.85)
 corner_radius_top_left = 12
 corner_radius_top_right = 12
 corner_radius_bottom_right = 12
 corner_radius_bottom_left = 12
 shadow_color = Color(0, 0, 0, 0.85)
-shadow_size = 20
+shadow_size = 0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_grad_btn_normal"]
+content_margin_left = 18.0
+content_margin_top = 8.0
+content_margin_right = 18.0
+content_margin_bottom = 8.0
+bg_color = Color(0.06, 0.08, 0.12, 0.85)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.9, 0.93, 1, 0.75)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+shadow_size = 0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_grad_btn_hover"]
+content_margin_left = 18.0
+content_margin_top = 8.0
+content_margin_right = 18.0
+content_margin_bottom = 8.0
+bg_color = Color(0.15, 0.18, 0.25, 0.92)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 1, 1, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+shadow_size = 0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_grad_btn_pressed"]
+content_margin_left = 18.0
+content_margin_top = 8.0
+content_margin_right = 18.0
+content_margin_bottom = 8.0
+bg_color = Color(0.2, 0.24, 0.32, 0.95)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 1, 1, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+shadow_size = 0
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_reward_card"]
 content_margin_left = 16.0
@@ -80,7 +131,7 @@ border_width_left = 2
 border_width_top = 1
 border_width_right = 1
 border_width_bottom = 1
-border_color = Color(1, 0.75, 0.2, 0.9)
+border_color = Color(0.9, 0.93, 1, 0.75)
 corner_radius_top_left = 6
 corner_radius_top_right = 6
 corner_radius_bottom_right = 6
@@ -191,14 +242,14 @@ theme_override_constants/separation = 8
 
 [node name="SpeakerTag" type="Label" parent="AcademyHUD/InstructorBanner/Margin/HBox/TextVBox/Header"]
 layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.78, 0.28, 1)
+theme_override_colors/font_color = Color(0.85, 0.9, 0.95, 0.85)
 theme_override_fonts/font = ExtResource("11_font_kenny")
 theme_override_font_sizes/font_size = 10
 text = "EDF FLIGHT ACADEMY // INSTRUCTOR"
 
 [node name="Sep" type="Label" parent="AcademyHUD/InstructorBanner/Margin/HBox/TextVBox/Header"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.4, 0.55, 0.7, 1)
+theme_override_colors/font_color = Color(0.6, 0.7, 0.8, 0.6)
 theme_override_fonts/font = ExtResource("11_font_kenny")
 theme_override_font_sizes/font_size = 10
 text = "|"
@@ -206,7 +257,7 @@ text = "|"
 [node name="StageTitle" type="Label" parent="AcademyHUD/InstructorBanner/Margin/HBox/TextVBox/Header"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_colors/font_color = Color(0.3, 0.9, 1, 1)
+theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_fonts/font = ExtResource("11_font_kenny")
 theme_override_font_sizes/font_size = 10
 text = "STAGE 1 // FLIGHT & THRUSTER CALIBRATION"
@@ -233,7 +284,7 @@ show_percentage = false
 
 [node name="ProgressLabel" type="Label" parent="AcademyHUD/InstructorBanner/Margin/HBox/TextVBox/ProgressHBox"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.3, 0.9, 1, 1)
+theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_fonts/font = ExtResource("11_font_kenny")
 theme_override_font_sizes/font_size = 9
 text = "0% CALIBRATED"
@@ -265,7 +316,7 @@ theme_override_constants/separation = 7
 
 [node name="Header" type="Label" parent="AcademyHUD/GoalTrackerPod/VBox"]
 layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.75, 0.2, 1)
+theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_fonts/font = ExtResource("11_font_kenny")
 theme_override_font_sizes/font_size = 11
 text = "ACADEMY EVALUATION // GOALS"
@@ -418,7 +469,7 @@ theme_override_constants/separation = 4
 
 [node name="Insignia" type="Label" parent="AcademyHUD/GraduationModal/Panel/VBox/HeaderVBox"]
 layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.8, 0.2, 1)
+theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_fonts/font = ExtResource("13_font_starwars")
 theme_override_font_sizes/font_size = 28
 text = "★ ★ ★"
@@ -426,7 +477,7 @@ horizontal_alignment = 1
 
 [node name="TitleLabel" type="Label" parent="AcademyHUD/GraduationModal/Panel/VBox/HeaderVBox"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.2, 0.9, 1, 1)
+theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_fonts/font = ExtResource("11_font_kenny")
 theme_override_font_sizes/font_size = 22
 text = "FLIGHT ACADEMY GRADUATION"
@@ -446,7 +497,7 @@ theme_override_styles/panel = SubResource("StyleBoxFlat_reward_card")
 
 [node name="RewardLabel" type="Label" parent="AcademyHUD/GraduationModal/Panel/VBox/RewardCard"]
 layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.88, 0.3, 1)
+theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_fonts/font = ExtResource("11_font_kenny")
 theme_override_font_sizes/font_size = 13
 text = "+500 CREDITS  •  +2 REVIVE KEYS
@@ -471,30 +522,54 @@ alignment = 1
 custom_minimum_size = Vector2(130, 44)
 layout_mode = 2
 focus_mode = 0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
 theme_override_fonts/font = ExtResource("11_font_kenny")
 theme_override_font_sizes/font_size = 11
+theme_override_styles/normal = SubResource("StyleBoxFlat_grad_btn_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_grad_btn_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_grad_btn_pressed")
+theme_override_styles/focus = SubResource("StyleBoxFlat_grad_btn_hover")
 text = "STORE / HANGAR"
 
 [node name="EndlessBtn" type="Button" parent="AcademyHUD/GraduationModal/Panel/VBox/BtnHBox"]
 custom_minimum_size = Vector2(130, 44)
 layout_mode = 2
 focus_mode = 0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
 theme_override_fonts/font = ExtResource("11_font_kenny")
 theme_override_font_sizes/font_size = 11
+theme_override_styles/normal = SubResource("StyleBoxFlat_grad_btn_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_grad_btn_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_grad_btn_pressed")
+theme_override_styles/focus = SubResource("StyleBoxFlat_grad_btn_hover")
 text = "ENDLESS MODE"
 
 [node name="MenuBtn" type="Button" parent="AcademyHUD/GraduationModal/Panel/VBox/BtnHBox"]
 custom_minimum_size = Vector2(120, 44)
 layout_mode = 2
 focus_mode = 0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
 theme_override_fonts/font = ExtResource("11_font_kenny")
 theme_override_font_sizes/font_size = 11
+theme_override_styles/normal = SubResource("StyleBoxFlat_grad_btn_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_grad_btn_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_grad_btn_pressed")
+theme_override_styles/focus = SubResource("StyleBoxFlat_grad_btn_hover")
 text = "MAIN MENU"
 
 [node name="ReplayBtn" type="Button" parent="AcademyHUD/GraduationModal/Panel/VBox/BtnHBox"]
 custom_minimum_size = Vector2(120, 44)
 layout_mode = 2
 focus_mode = 0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_hover_color = Color(1, 1, 1, 1)
 theme_override_fonts/font = ExtResource("11_font_kenny")
 theme_override_font_sizes/font_size = 11
+theme_override_styles/normal = SubResource("StyleBoxFlat_grad_btn_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_grad_btn_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_grad_btn_pressed")
+theme_override_styles/focus = SubResource("StyleBoxFlat_grad_btn_hover")
 text = "PRACTICE AGAIN"

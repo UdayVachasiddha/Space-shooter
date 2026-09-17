@@ -265,8 +265,8 @@ theme_override_constants/separation = 16
 
 [node name="TitleLabel" type="Label" parent="HUD/EscapeModal/Panel/VBox"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.3, 0.85, 1.0, 1)
-theme_override_font_sizes/font_size = 20
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 22
 text = "TACTICAL PAUSE"
 horizontal_alignment = 1
 
@@ -276,8 +276,10 @@ alignment = 1
 theme_override_constants/separation = 12
 
 [node name="VolLabel" type="Label" parent="HUD/EscapeModal/Panel/VBox/VolumeRow"]
+custom_minimum_size = Vector2(90, 0)
 layout_mode = 2
-text = "AUDIO"
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+text = "VOLUME"
 
 [node name="VolumeSlider" type="HSlider" parent="HUD/EscapeModal/Panel/VBox/VolumeRow"]
 custom_minimum_size = Vector2(180, 24)
