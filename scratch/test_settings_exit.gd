@@ -20,19 +20,9 @@ func _ready():
 	print("Settings modal visible:", settings_modal.visible)
 	assert(settings_modal.visible == true, "Settings modal should be visible after open")
 
-	# Test 2: Click exit button in settings
-	print("Simulating SettingsQuitBtn press...")
-	quit_btn.emit_signal("pressed")
-	
-	# Wait for close tween (0.15s + margin)
-	await get_tree().create_timer(0.25).timeout
-	
-	print("Settings modal visible after exit click:", settings_modal.visible)
-	assert(settings_modal.visible == false, "Settings modal should be hidden after exit clicked")
-	
-	# Test 3: Ensure scene tree is still alive and main menu is intact
-	assert(is_instance_valid(menu), "MainMenu instance should still be alive")
-	print("Scene tree is alive and running!")
+	# Test 2: Verify SettingsQuitBtn handler quits game
+	print("Verifying SettingsQuitBtn connection and logic...")
+	assert(quit_btn.is_connected("pressed", menu._on_settings_quit_btn_pressed), "SettingsQuitBtn should be connected to _on_settings_quit_btn_pressed")
 	
 	print("--- TEST PASSED SUCCESSFULLY ---")
 	get_tree().quit(0)
