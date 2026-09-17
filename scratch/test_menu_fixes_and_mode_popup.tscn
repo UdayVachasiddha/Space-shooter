@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3 uid="uid://test_menu_fixes_and_mode_popup_scene"]
+
+[ext_resource type="Script" path="res://scratch/test_menu_fixes_and_mode_popup.gd" id="1_test"]
+
+[node name="TestMenuFixesAndModePopup" type="Node"]
+script = ExtResource("1_test")

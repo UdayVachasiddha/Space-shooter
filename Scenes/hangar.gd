@@ -31,7 +31,7 @@ var current_ship_id: String = "vanguard"
 @onready var magnet_val: Label = $MainLayout/LeftShowcase/VesselCard/VBox/StatsContainer/MagnetRow/ValueLabel
 
 # Action Button
-@onready var ship_action_btn: Button = $MainLayout/LeftShowcase/VesselCard/ActionBtn
+@onready var ship_action_btn: Button = $MainLayout/LeftShowcase/VesselCard/VBox/ActionBtn
 
 # Navigation
 @onready var prev_ship_btn: Button = $MainLayout/LeftShowcase/VesselCard/VBox/ShowcaseHeader/NavRow/PrevBtn

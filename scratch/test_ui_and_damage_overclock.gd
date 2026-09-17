@@ -56,6 +56,7 @@ func _ready():
 	# TEST 2: Main Menu Scene Nodes & Layout
 	total_tests += 1
 	print("\n[TEST 2] Verifying Main Menu Layout Matching Mockup...")
+	Global.set_last_selected_mode("endless")
 	var menu_scene = load("res://Scenes/main_menu.tscn")
 	var menu = menu_scene.instantiate()
 	add_child(menu)
@@ -84,12 +85,12 @@ func _ready():
 	assert(play_btn.icon != null, "PlayBtn must have play icon")
 	assert(settings_btn.icon != null, "SettingsBtn must have gear icon")
 	
-	# Verify mode toggle
-	menu._on_mode_btn_pressed()
+	# Verify mode selection & persistence
+	menu._select_game_mode("story")
 	assert(menu.current_mode == "story" and mode_btn.text == "STORY MODE", "ModeBtn should switch to STORY MODE")
-	menu._on_mode_btn_pressed()
+	menu._select_game_mode("multiplayer")
 	assert(menu.current_mode == "multiplayer" and mode_btn.text == "MULTIPLAYER SQUAD", "ModeBtn should switch to MULTIPLAYER SQUAD")
-	menu._on_mode_btn_pressed()
+	menu._select_game_mode("endless")
 	assert(menu.current_mode == "endless" and mode_btn.text == "ENDLESS MODE", "ModeBtn should switch back to ENDLESS MODE")
 	
 	menu.queue_free()

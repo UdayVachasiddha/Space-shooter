@@ -83,6 +83,7 @@ theme_override_colors/font_color = Color(0.38, 0.72, 0.95, 1)
 theme_override_font_sizes/font_size = 13
 text = "DEPLOY VIA LOCAL LAN RADAR (BOMBSQUAD/MINI-MILITIA STYLE) OR SECURE 6-CHAR SECTOR CODE"
 horizontal_alignment = 1
+autowrap_mode = 2
 
 [node name="StatusBanner" type="Label" parent="VBox"]
 custom_minimum_size = Vector2(0, 22)
@@ -127,6 +128,7 @@ layout_mode = 2
 theme_override_colors/font_color = Color(0.65, 0.75, 0.88, 1)
 theme_override_font_sizes/font_size = 12
 text = "Auto-scans Wi-Fi or Hotspot on UDP port 8910 without typing IP addresses."
+autowrap_mode = 2
 
 [node name="HostLANBtn" type="Button" parent="VBox/SplitCards/LANCard/CardVBox"]
 custom_minimum_size = Vector2(0, 42)
@@ -160,6 +162,7 @@ theme_override_font_sizes/font_size = 12
 text = "Scanning local subnet (UDP 8910)...
 Waiting for host broadcast beacons. All pilots on the same Wi-Fi/Hotspot will appear here automatically."
 horizontal_alignment = 1
+autowrap_mode = 2
 
 [node name="OnlineCard" type="PanelContainer" parent="VBox/SplitCards"]
 layout_mode = 2
@@ -191,6 +194,7 @@ layout_mode = 2
 theme_override_colors/font_color = Color(0.65, 0.75, 0.88, 1)
 theme_override_font_sizes/font_size = 12
 text = "Deploy across deep space. Share a 6-character sector code with your squad."
+autowrap_mode = 2
 
 [node name="CreateOnlineBtn" type="Button" parent="VBox/SplitCards/OnlineCard/CardVBox"]
 custom_minimum_size = Vector2(0, 42)

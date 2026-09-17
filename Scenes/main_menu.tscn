@@ -15,6 +15,57 @@
 [ext_resource type="Texture2D" path="res://Graphics/UI/icon_chevron_up.svg" id="14_icon_chevron"]
 [ext_resource type="Texture2D" path="res://Graphics/UI/icon_play.svg" id="15_icon_play"]
 [ext_resource type="Texture2D" path="res://Graphics/UI/icon_gear.svg" id="16_icon_gear"]
+[ext_resource type="Texture2D" path="res://Graphics/UI/preview_story_mode.png" id="17_prev_story"]
+[ext_resource type="Texture2D" path="res://Graphics/UI/preview_endless_mode.png" id="18_prev_endless"]
+[ext_resource type="Texture2D" path="res://Graphics/UI/preview_multiplayer_mode.png" id="19_prev_mp"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_mode_popup"]
+content_margin_left = 12.0
+content_margin_top = 12.0
+content_margin_right = 12.0
+content_margin_bottom = 12.0
+bg_color = Color(0.04, 0.06, 0.12, 0.96)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.85, 0.92, 1, 0.8)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_mode_card_normal"]
+content_margin_left = 8.0
+content_margin_top = 8.0
+content_margin_right = 8.0
+content_margin_bottom = 8.0
+bg_color = Color(0.06, 0.09, 0.16, 0.9)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.28, 0.42, 0.62, 0.6)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_mode_card_active"]
+content_margin_left = 8.0
+content_margin_top = 8.0
+content_margin_right = 8.0
+content_margin_bottom = 8.0
+bg_color = Color(0.08, 0.14, 0.25, 0.95)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.3, 0.85, 1, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_pill_normal"]
 content_margin_left = 22.0
@@ -321,6 +372,7 @@ offset_top = 28.0
 offset_right = -32.0
 offset_bottom = 80.0
 grow_horizontal = 0
+pivot_offset = Vector2(26, 26)
 focus_mode = 0
 theme_override_constants/icon_max_width = 44
 theme_override_styles/normal = SubResource("StyleBoxEmpty_settings")
@@ -429,6 +481,112 @@ icon = ExtResource("15_icon_play")
 icon_alignment = 2
 text = "PLAY"
 alignment = 1
+
+[node name="ModeDismissOverlay" type="Button" parent="." unique_id=778899001]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/normal = SubResource("StyleBoxEmpty_settings")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_settings")
+theme_override_styles/pressed = SubResource("StyleBoxEmpty_settings")
+theme_override_styles/focus = SubResource("StyleBoxEmpty_settings")
+flat = true
+
+[node name="ModeSelectionPopup" type="PanelContainer" parent="." unique_id=778899002]
+visible = false
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 55.0
+offset_top = -322.0
+offset_right = 745.0
+offset_bottom = -110.0
+grow_vertical = 0
+theme_override_styles/panel = SubResource("StyleBoxFlat_mode_popup")
+
+[node name="HBox" type="HBoxContainer" parent="ModeSelectionPopup"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="StoryCard" type="PanelContainer" parent="ModeSelectionPopup/HBox"]
+custom_minimum_size = Vector2(212, 186)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_mode_card_normal")
+
+[node name="VBox" type="VBoxContainer" parent="ModeSelectionPopup/HBox/StoryCard"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Preview" type="TextureRect" parent="ModeSelectionPopup/HBox/StoryCard/VBox"]
+custom_minimum_size = Vector2(196, 115)
+layout_mode = 2
+size_flags_vertical = 3
+texture = ExtResource("17_prev_story")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="Btn" type="Button" parent="ModeSelectionPopup/HBox/StoryCard/VBox"]
+custom_minimum_size = Vector2(0, 36)
+layout_mode = 2
+focus_mode = 0
+theme_override_fonts/font = ExtResource("3_font")
+theme_override_font_sizes/font_size = 12
+text = "STORY MODE"
+
+[node name="EndlessCard" type="PanelContainer" parent="ModeSelectionPopup/HBox"]
+custom_minimum_size = Vector2(212, 186)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_mode_card_active")
+
+[node name="VBox" type="VBoxContainer" parent="ModeSelectionPopup/HBox/EndlessCard"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Preview" type="TextureRect" parent="ModeSelectionPopup/HBox/EndlessCard/VBox"]
+custom_minimum_size = Vector2(196, 115)
+layout_mode = 2
+size_flags_vertical = 3
+texture = ExtResource("18_prev_endless")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="Btn" type="Button" parent="ModeSelectionPopup/HBox/EndlessCard/VBox"]
+custom_minimum_size = Vector2(0, 36)
+layout_mode = 2
+focus_mode = 0
+theme_override_fonts/font = ExtResource("3_font")
+theme_override_font_sizes/font_size = 12
+text = "ENDLESS MODE"
+
+[node name="MultiplayerCard" type="PanelContainer" parent="ModeSelectionPopup/HBox"]
+custom_minimum_size = Vector2(212, 186)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_mode_card_normal")
+
+[node name="VBox" type="VBoxContainer" parent="ModeSelectionPopup/HBox/MultiplayerCard"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Preview" type="TextureRect" parent="ModeSelectionPopup/HBox/MultiplayerCard/VBox"]
+custom_minimum_size = Vector2(196, 115)
+layout_mode = 2
+size_flags_vertical = 3
+texture = ExtResource("19_prev_mp")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="Btn" type="Button" parent="ModeSelectionPopup/HBox/MultiplayerCard/VBox"]
+custom_minimum_size = Vector2(0, 36)
+layout_mode = 2
+focus_mode = 0
+theme_override_fonts/font = ExtResource("3_font")
+theme_override_font_sizes/font_size = 12
+text = "MULTIPLAYER MODE"
 
 [node name="StoryModal" type="ColorRect" parent="." unique_id=352107666]
 visible = false

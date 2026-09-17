@@ -312,7 +312,7 @@ theme_override_constants/separation = 20
 [node name="LeftShowcase" type="Control" parent="MainLayout"]
 layout_mode = 2
 size_flags_horizontal = 3
-size_flags_stretch_ratio = 1.05
+size_flags_stretch_ratio = 0.85
 
 [node name="VesselCard" type="PanelContainer" parent="MainLayout/LeftShowcase"]
 layout_mode = 1
@@ -526,7 +526,7 @@ theme_override_font_sizes/font_size = 12
 text = "175 px"
 horizontal_alignment = 2
 
-[node name="ActionBtn" type="Button" parent="MainLayout/LeftShowcase/VesselCard"]
+[node name="ActionBtn" type="Button" parent="MainLayout/LeftShowcase/VesselCard/VBox"]
 custom_minimum_size = Vector2(0, 46)
 layout_mode = 2
 size_flags_vertical = 8
@@ -536,6 +536,7 @@ text = "CURRENTLY DEPLOYED IN ACTIVE SERVICE"
 [node name="RightMatrix" type="Control" parent="MainLayout"]
 layout_mode = 2
 size_flags_horizontal = 3
+size_flags_stretch_ratio = 1.15
 
 [node name="MatrixCard" type="PanelContainer" parent="MainLayout/RightMatrix"]
 layout_mode = 1
@@ -587,8 +588,9 @@ layout_mode = 2
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0.9, 0.95, 1, 1)
-theme_override_font_sizes/font_size = 13
+theme_override_font_sizes/font_size = 12
 text = "ARMOR PLATING & DAMAGE DAMPENING OVERCLOCK"
+autowrap_mode = 2
 
 [node name="TierLabel" type="Label" parent="MainLayout/RightMatrix/MatrixCard/VBox/SubsystemsList/HullCard/VBox/Header"]
 layout_mode = 2
@@ -612,9 +614,10 @@ size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0.75, 0.85, 1, 0.9)
 theme_override_font_sizes/font_size = 12
 text = "Armor: 3 HP ➔ Next: 3 HP"
+autowrap_mode = 2
 
 [node name="UpgradeBtn" type="Button" parent="MainLayout/RightMatrix/MatrixCard/VBox/SubsystemsList/HullCard/VBox/Body"]
-custom_minimum_size = Vector2(170, 32)
+custom_minimum_size = Vector2(130, 32)
 layout_mode = 2
 theme_override_font_sizes/font_size = 12
 text = "UPGRADE [ 150 CR ]"
@@ -634,8 +637,9 @@ layout_mode = 2
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0.9, 0.95, 1, 1)
-theme_override_font_sizes/font_size = 13
+theme_override_font_sizes/font_size = 12
 text = "OVERCLOCKED PLASMA CANNONS"
+autowrap_mode = 2
 
 [node name="TierLabel" type="Label" parent="MainLayout/RightMatrix/MatrixCard/VBox/SubsystemsList/CannonsCard/VBox/Header"]
 layout_mode = 2
@@ -659,9 +663,10 @@ size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0.75, 0.85, 1, 0.9)
 theme_override_font_sizes/font_size = 12
 text = "Cycle Delay: 0.25s ➔ Next: 0.23s"
+autowrap_mode = 2
 
 [node name="UpgradeBtn" type="Button" parent="MainLayout/RightMatrix/MatrixCard/VBox/SubsystemsList/CannonsCard/VBox/Body"]
-custom_minimum_size = Vector2(170, 32)
+custom_minimum_size = Vector2(130, 32)
 layout_mode = 2
 theme_override_font_sizes/font_size = 12
 text = "UPGRADE [ 150 CR ]"
@@ -681,8 +686,9 @@ layout_mode = 2
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0.9, 0.95, 1, 1)
-theme_override_font_sizes/font_size = 13
+theme_override_font_sizes/font_size = 12
 text = "ION IMPULSE THRUSTERS"
+autowrap_mode = 2
 
 [node name="TierLabel" type="Label" parent="MainLayout/RightMatrix/MatrixCard/VBox/SubsystemsList/ThrustersCard/VBox/Header"]
 layout_mode = 2
@@ -706,9 +712,10 @@ size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0.75, 0.85, 1, 0.9)
 theme_override_font_sizes/font_size = 12
 text = "Velocity: 500 px/s ➔ Next: 535 px/s"
+autowrap_mode = 2
 
 [node name="UpgradeBtn" type="Button" parent="MainLayout/RightMatrix/MatrixCard/VBox/SubsystemsList/ThrustersCard/VBox/Body"]
-custom_minimum_size = Vector2(170, 32)
+custom_minimum_size = Vector2(130, 32)
 layout_mode = 2
 theme_override_font_sizes/font_size = 12
 text = "UPGRADE [ 150 CR ]"
@@ -728,8 +735,9 @@ layout_mode = 2
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0.9, 0.95, 1, 1)
-theme_override_font_sizes/font_size = 13
+theme_override_font_sizes/font_size = 12
 text = "MAGNETO-HARVEST ARRAY"
+autowrap_mode = 2
 
 [node name="TierLabel" type="Label" parent="MainLayout/RightMatrix/MatrixCard/VBox/SubsystemsList/MagnetCard/VBox/Header"]
 layout_mode = 2
@@ -753,9 +761,10 @@ size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0.75, 0.85, 1, 0.9)
 theme_override_font_sizes/font_size = 12
 text = "Attraction Field: 175 px ➔ Next: 220 px"
+autowrap_mode = 2
 
 [node name="UpgradeBtn" type="Button" parent="MainLayout/RightMatrix/MatrixCard/VBox/SubsystemsList/MagnetCard/VBox/Body"]
-custom_minimum_size = Vector2(170, 32)
+custom_minimum_size = Vector2(130, 32)
 layout_mode = 2
 theme_override_font_sizes/font_size = 12
 text = "UPGRADE [ 150 CR ]"

@@ -25,20 +25,24 @@ func _test_main_menu_integration():
 	
 	assert(menu.current_mode == "endless", "Default mode should be endless")
 	
-	# Cycle to story
+	# Open popup
 	menu._on_mode_btn_pressed()
-	assert(menu.current_mode == "story", "First press should switch to story")
+	assert(menu.mode_popup != null and menu.mode_popup.visible, "Mode popup should open")
+	
+	# Select story mode
+	menu._select_game_mode("story")
+	assert(menu.current_mode == "story", "Current mode should switch to story")
 	assert(menu.mode_btn.text == "STORY MODE", "Mode button should display STORY MODE")
 	
-	# Cycle to multiplayer
-	menu._on_mode_btn_pressed()
-	assert(menu.current_mode == "multiplayer", "Second press should switch to multiplayer")
+	# Select multiplayer mode
+	menu._select_game_mode("multiplayer")
+	assert(menu.current_mode == "multiplayer", "Current mode should switch to multiplayer")
 	assert(menu.mode_btn.text == "MULTIPLAYER SQUAD", "Mode button should display MULTIPLAYER SQUAD")
 	assert(menu.multiplayer_menu_scene != null, "multiplayer_menu_scene must be preloaded")
 	
-	# Cycle back to endless
-	menu._on_mode_btn_pressed()
-	assert(menu.current_mode == "endless", "Third press should loop back to endless")
+	# Select endless mode
+	menu._select_game_mode("endless")
+	assert(menu.current_mode == "endless", "Current mode should switch back to endless")
 	
 	menu.queue_free()
 	print("✓ Phase 1 Passed!")

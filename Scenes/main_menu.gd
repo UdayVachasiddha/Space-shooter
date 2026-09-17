@@ -16,6 +16,16 @@ var multiplayer_menu_scene: PackedScene = preload("res://Scenes/Multiplayer/mult
 @onready var settings_btn = get_node_or_null("SettingsBtn")
 var current_mode: String = "endless"
 
+# Mode Selection Popup Nodes
+@onready var mode_dismiss_overlay = get_node_or_null("ModeDismissOverlay")
+@onready var mode_popup = get_node_or_null("ModeSelectionPopup")
+@onready var story_card = get_node_or_null("ModeSelectionPopup/HBox/StoryCard")
+@onready var endless_card = get_node_or_null("ModeSelectionPopup/HBox/EndlessCard")
+@onready var mp_card = get_node_or_null("ModeSelectionPopup/HBox/MultiplayerCard")
+@onready var story_card_btn = get_node_or_null("ModeSelectionPopup/HBox/StoryCard/VBox/Btn")
+@onready var endless_card_btn = get_node_or_null("ModeSelectionPopup/HBox/EndlessCard/VBox/Btn")
+@onready var mp_card_btn = get_node_or_null("ModeSelectionPopup/HBox/MultiplayerCard/VBox/Btn")
+
 @onready var story_modal = $StoryModal
 @onready var settings_modal = $SettingsModal
 @onready var howto_modal = $HowToPlayModal
@@ -75,6 +85,24 @@ func _ready():
 	volume_slider.value = Global.master_volume * 100.0
 	volume_label.text = str(int(volume_slider.value)) + "%"
 	
+	# Initialize persistent game mode from Global
+	current_mode = Global.last_selected_mode
+	_update_mode_button_text()
+	_highlight_selected_mode_card()
+	
+	if mode_dismiss_overlay:
+		mode_dismiss_overlay.pressed.connect(_close_mode_popup)
+	if story_card_btn:
+		story_card_btn.pressed.connect(func(): _select_game_mode("story"))
+	if endless_card_btn:
+		endless_card_btn.pressed.connect(func(): _select_game_mode("endless"))
+	if mp_card_btn:
+		mp_card_btn.pressed.connect(func(): _select_game_mode("multiplayer"))
+	
+	_setup_mode_card_events(story_card, "story")
+	_setup_mode_card_events(endless_card, "endless")
+	_setup_mode_card_events(mp_card, "multiplayer")
+	
 	if mode_option_btn:
 		mode_option_btn.clear()
 		mode_option_btn.add_item("Fullscreen", 0)
@@ -127,12 +155,13 @@ func _ready():
 			if UI_FONT:
 				popup.add_theme_font_override("font", UI_FONT)
 	
-	# Setup gear button hover rotation
+	# Setup gear button hover rotation (spin in place around center pivot)
 	if settings_btn:
+		settings_btn.pivot_offset = Vector2(26, 26)
 		settings_btn.mouse_entered.connect(func():
 			play_hover()
 			var tw = create_tween()
-			tw.tween_property(settings_btn, "rotation_degrees", settings_btn.rotation_degrees + 45.0, 0.22).set_trans(Tween.TRANS_QUAD)
+			tw.tween_property(settings_btn, "rotation_degrees", settings_btn.rotation_degrees + 60.0, 0.28).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 		)
 		
 	# Gentle floating animation for the title ship (centered preview matching mockup)
@@ -172,18 +201,89 @@ func _process(delta):
 # --- Main Buttons ---
 func _on_mode_btn_pressed():
 	play_click()
-	if current_mode == "endless":
-		current_mode = "story"
-		if mode_btn:
-			mode_btn.text = "STORY MODE"
-	elif current_mode == "story":
-		current_mode = "multiplayer"
-		if mode_btn:
-			mode_btn.text = "MULTIPLAYER SQUAD"
+	if mode_popup and mode_popup.visible:
+		_close_mode_popup()
 	else:
-		current_mode = "endless"
-		if mode_btn:
+		_open_mode_popup()
+
+func _setup_mode_card_events(card: Control, mode_id: String):
+	if not card:
+		return
+	card.gui_input.connect(func(event: InputEvent):
+		if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
+			_select_game_mode(mode_id)
+	)
+
+func _open_mode_popup():
+	if not mode_popup:
+		return
+	_highlight_selected_mode_card()
+	if mode_dismiss_overlay:
+		mode_dismiss_overlay.visible = true
+	mode_popup.visible = true
+	mode_popup.modulate.a = 0.0
+	mode_popup.scale = Vector2(0.96, 0.96)
+	mode_popup.pivot_offset = Vector2(mode_popup.size.x * 0.35, mode_popup.size.y)
+	var tw = create_tween()
+	tw.parallel().tween_property(mode_popup, "modulate:a", 1.0, 0.16).set_trans(Tween.TRANS_QUAD)
+	tw.parallel().tween_property(mode_popup, "scale", Vector2.ONE, 0.16).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+func _close_mode_popup():
+	if not mode_popup or not mode_popup.visible:
+		return
+	if mode_dismiss_overlay:
+		mode_dismiss_overlay.visible = false
+	var tw = create_tween()
+	tw.parallel().tween_property(mode_popup, "modulate:a", 0.0, 0.12)
+	tw.parallel().tween_property(mode_popup, "scale", Vector2(0.96, 0.96), 0.12)
+	await tw.finished
+	if mode_popup:
+		mode_popup.visible = false
+
+func _select_game_mode(mode_id: String):
+	play_click()
+	current_mode = mode_id
+	Global.set_last_selected_mode(mode_id)
+	_update_mode_button_text()
+	_highlight_selected_mode_card()
+	_close_mode_popup()
+
+func _update_mode_button_text():
+	if not mode_btn:
+		return
+	match current_mode:
+		"story":
+			mode_btn.text = "STORY MODE"
+		"multiplayer":
+			mode_btn.text = "MULTIPLAYER SQUAD"
+		_:
 			mode_btn.text = "ENDLESS MODE"
+
+func _highlight_selected_mode_card():
+	var cards = {
+		"story": story_card,
+		"endless": endless_card,
+		"multiplayer": mp_card
+	}
+	for m in cards.keys():
+		var card: PanelContainer = cards[m]
+		if not card:
+			continue
+		var sb = StyleBoxFlat.new()
+		sb.set_corner_radius_all(8)
+		sb.content_margin_left = 8
+		sb.content_margin_right = 8
+		sb.content_margin_top = 8
+		sb.content_margin_bottom = 8
+		if m == current_mode:
+			sb.bg_color = Color(0.08, 0.14, 0.25, 0.95)
+			sb.border_color = Color(0.3, 0.85, 1.0, 1.0)
+			sb.set_border_width_all(2)
+		else:
+			sb.bg_color = Color(0.05, 0.08, 0.14, 0.85)
+			sb.border_color = Color(0.24, 0.35, 0.52, 0.6)
+			sb.set_border_width_all(1)
+		card.add_theme_stylebox_override("panel", sb)
 
 func _on_story_btn_pressed():
 	play_click()

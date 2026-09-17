@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3 uid="uid://check_min_widths_scene"]
+
+[ext_resource type="Script" path="res://scratch/check_min_widths.gd" id="1_test"]
+
+[node name="CheckMin" type="Node"]
+script = ExtResource("1_test")

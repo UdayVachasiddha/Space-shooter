@@ -218,14 +218,23 @@ func get_local_lan_ip() -> String:
 
 # --- Host / Join Operations ---
 
-func host_game(is_lan: bool, room_name: String = "") -> Error:
+func host_game(is_lan: bool, room_name: String = "", port: int = DEFAULT_PORT) -> Error:
 	disconnect_game()
 	
 	enet_peer = ENetMultiplayerPeer.new()
-	var err = enet_peer.create_server(DEFAULT_PORT, MAX_PLAYERS)
+	var err = enet_peer.create_server(port, MAX_PLAYERS)
 	if err != OK:
-		push_error("MultiplayerManager: Failed to create server on port %d (Err: %d)" % [DEFAULT_PORT, err])
-		return err
+		# If default port is busy, attempt fallback if port wasn't explicitly forced
+		if port == DEFAULT_PORT:
+			for fallback_port in range(DEFAULT_PORT + 1, DEFAULT_PORT + 10):
+				var fb_err = enet_peer.create_server(fallback_port, MAX_PLAYERS)
+				if fb_err == OK:
+					port = fallback_port
+					err = OK
+					break
+		if err != OK:
+			push_error("MultiplayerManager: Failed to create server on port %d (Err: %d)" % [port, err])
+			return err
 	
 	multiplayer.multiplayer_peer = enet_peer
 	is_host = true
@@ -233,7 +242,7 @@ func host_game(is_lan: bool, room_name: String = "") -> Error:
 	
 	var my_ip = get_local_lan_ip()
 	host_address = my_ip
-	host_port = DEFAULT_PORT
+	host_port = port
 	current_room_code = encode_ip_to_room_code(my_ip)
 	
 	# Register host player (Peer 1)
@@ -270,7 +279,7 @@ func host_game(is_lan: bool, room_name: String = "") -> Error:
 			"host_name": my_callsign,
 			"room_name": room_name if not room_name.is_empty() else "%s's Wing" % my_callsign,
 			"host_ip": my_ip,
-			"port": DEFAULT_PORT,
+			"port": host_port,
 			"mode": match_settings["game_mode"],
 			"sector": match_settings["sector"],
 			"players_count": 1,
