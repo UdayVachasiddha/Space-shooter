@@ -14,7 +14,7 @@ var base_pos: Vector2 = Vector2.ZERO
 var reticle_rotation: float = 0.0
 var is_dead: bool = false
 
-var explosion_scene: PackedScene = preload("res://Scenes/explosion.tscn")
+var death_effect_scene: PackedScene = preload("res://Scenes/enemy_death_effect.tscn")
 var hit_scene: PackedScene = preload("res://Scenes/laser_hit_effect.tscn")
 var coin_scene: PackedScene = preload("res://Scenes/coin.tscn")
 
@@ -104,15 +104,17 @@ func destroy_target():
 		return
 	is_dead = true
 	
-	# Spawn explosion
-	var exp_node = explosion_scene.instantiate()
-	exp_node.global_position = global_position
-	get_parent().add_child(exp_node)
+	# Spawn enemy death wreckage effect
+	if death_effect_scene and is_inside_tree() and get_parent():
+		var effect = death_effect_scene.instantiate()
+		effect.global_position = global_position
+		get_parent().add_child(effect)
 	
 	# Spawn energy credit coin
-	var coin = coin_scene.instantiate()
-	coin.global_position = global_position
-	get_parent().add_child(coin)
+	if coin_scene and is_inside_tree() and get_parent():
+		var coin = coin_scene.instantiate()
+		coin.global_position = global_position
+		get_parent().add_child(coin)
 	
 	target_destroyed.emit(global_position, self)
 	queue_free()

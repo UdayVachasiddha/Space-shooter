@@ -438,7 +438,7 @@ func _spawn_shield_test_drone():
 	tgt.target_destroyed.connect(_on_target_destroyed)
 	targets_node.add_child(tgt)
 
-func _on_target_destroyed(pos: Vector2, target_node: Node2D):
+func _on_target_destroyed(pos: Vector2, _target_node: Node2D):
 	stage_targets_destroyed += 1
 	
 	# Combo calculation
