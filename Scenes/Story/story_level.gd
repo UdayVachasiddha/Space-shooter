@@ -108,7 +108,8 @@ func _ready():
 	# Start Intro Briefing Dialogue
 	var intro_lines = chapter_data.get("intro", [])
 	if intro_lines.size() > 0:
-		dialogue_box.start_dialogue(intro_lines)
+		var allow_skip = (chapter_index > 1 and Global.get_story_deaths(chapter_index) > 0)
+		dialogue_box.start_dialogue(intro_lines, false, allow_skip)
 		dialogue_box.dialogue_finished.connect(_on_intro_finished, CONNECT_ONE_SHOT)
 	else:
 		_start_gameplay()
@@ -382,6 +383,7 @@ func _trigger_emp_screen_clear():
 
 func _handle_model_failure():
 	is_revive_pending = false
+	Global.record_story_death(chapter_index)
 	if has_node("PostProcessingOverlay"):
 		$PostProcessingOverlay.set_critical_hull(false)
 	is_gameplay_active = false

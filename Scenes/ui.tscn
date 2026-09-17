@@ -17,13 +17,13 @@ border_width_left = 1
 border_width_top = 1
 border_width_right = 1
 border_width_bottom = 1
-border_color = Color(0.65, 0.4, 1, 0.55)
+border_color = Color(0.9, 0.93, 1, 0.75)
 corner_radius_top_left = 6
 corner_radius_top_right = 6
 corner_radius_bottom_right = 6
 corner_radius_bottom_left = 6
 shadow_color = Color(0, 0, 0, 0.5)
-shadow_size = 4
+shadow_size = 0
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_warp_banner"]
 content_margin_left = 20.0
@@ -35,13 +35,13 @@ border_width_left = 2
 border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
-border_color = Color(0.2, 0.9, 1, 0.9)
+border_color = Color(0.9, 0.93, 1, 0.9)
 corner_radius_top_left = 8
 corner_radius_top_right = 8
 corner_radius_bottom_right = 8
 corner_radius_bottom_left = 8
 shadow_color = Color(0, 0, 0, 0.75)
-shadow_size = 12
+shadow_size = 0
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_pod"]
 content_margin_left = 12.0
@@ -53,21 +53,28 @@ border_width_left = 1
 border_width_top = 1
 border_width_right = 1
 border_width_bottom = 1
-border_color = Color(0, 0.85, 0.95, 0.55)
+border_color = Color(0.9, 0.93, 1, 0.75)
 corner_radius_top_left = 6
 corner_radius_top_right = 6
 corner_radius_bottom_right = 6
 corner_radius_bottom_left = 6
 shadow_color = Color(0, 0, 0, 0.5)
-shadow_size = 6
+shadow_size = 0
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_cell_full"]
-bg_color = Color(0, 0.92, 0.95, 0.95)
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_health_bg"]
+bg_color = Color(0.02, 0.04, 0.08, 0.85)
 border_width_left = 1
 border_width_top = 1
 border_width_right = 1
 border_width_bottom = 1
-border_color = Color(0.75, 1, 1, 0.95)
+border_color = Color(0.9, 0.93, 1, 0.5)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_health_fill"]
+bg_color = Color(1, 1, 1, 0.95)
 corner_radius_top_left = 3
 corner_radius_top_right = 3
 corner_radius_bottom_right = 3
@@ -83,19 +90,20 @@ border_width_left = 1
 border_width_top = 1
 border_width_right = 1
 border_width_bottom = 1
-border_color = Color(0.15, 0.75, 1, 0.5)
+border_color = Color(0.9, 0.93, 1, 0.75)
 corner_radius_top_left = 8
 corner_radius_top_right = 8
 corner_radius_bottom_right = 8
 corner_radius_bottom_left = 8
 shadow_color = Color(0, 0, 0, 0.7)
-shadow_size = 10
+shadow_size = 0
 
 [node name="UI" type="CanvasLayer" groups=["ui"]]
 layer = 5
 script = ExtResource("1_k6eth")
 
 [node name="CanopyReticles" type="Control" parent="."]
+visible = false
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -104,82 +112,11 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 
-[node name="TopRight" type="VBoxContainer" parent="CanopyReticles"]
-layout_mode = 1
-anchors_preset = 1
-anchor_left = 1.0
-anchor_right = 1.0
-offset_left = -280.0
-offset_top = 74.0
-offset_right = -20.0
-offset_bottom = 118.0
-grow_horizontal = 0
-mouse_filter = 2
-theme_override_constants/separation = 1
-
-[node name="Coords" type="Label" parent="CanopyReticles/TopRight"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.3, 0.8, 1, 0.5)
-theme_override_fonts/font = ExtResource("3_font_inter")
-theme_override_font_sizes/font_size = 10
-text = "RA 18h 36m • DEC +38° 47' ⌝"
-horizontal_alignment = 2
-
-[node name="SurveySector" type="Label" parent="CanopyReticles/TopRight"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.65, 0.45, 0.95, 0.55)
-theme_override_fonts/font = ExtResource("3_font_inter")
-theme_override_font_sizes/font_size = 9
-text = "RECON SURVEY // SECTOR 0x7F"
-horizontal_alignment = 2
-
-[node name="BottomLeft" type="HBoxContainer" parent="CanopyReticles"]
-layout_mode = 1
-anchors_preset = 2
-anchor_top = 1.0
-anchor_bottom = 1.0
-offset_left = 20.0
-offset_top = -32.0
-offset_right = 280.0
-offset_bottom = -14.0
-grow_vertical = 0
-mouse_filter = 2
-
-[node name="SubEther" type="Label" parent="CanopyReticles/BottomLeft"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.2, 0.85, 0.7, 0.45)
-theme_override_fonts/font = ExtResource("3_font_inter")
-theme_override_font_sizes/font_size = 10
-text = "⌞ SUB-ETHER FREQ: LOCKED // SURVEY MODE"
-
-[node name="BottomRight" type="HBoxContainer" parent="CanopyReticles"]
-layout_mode = 1
-anchors_preset = 3
-anchor_left = 1.0
-anchor_top = 1.0
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = -280.0
-offset_top = -32.0
-offset_right = -20.0
-offset_bottom = -14.0
-grow_horizontal = 0
-grow_vertical = 0
-mouse_filter = 2
-alignment = 2
-
-[node name="FluxStatus" type="Label" parent="CanopyReticles/BottomRight"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.7, 0.6, 0.9, 0.45)
-theme_override_fonts/font = ExtResource("3_font_inter")
-theme_override_font_sizes/font_size = 10
-text = "COSMIC FLUX: UNSTABLE ⌟"
-
 [node name="PilotStatusPod" type="PanelContainer" parent="."]
 offset_left = 20.0
 offset_top = 10.0
 offset_right = 236.0
-offset_bottom = 64.0
+offset_bottom = 56.0
 theme_override_styles/panel = SubResource("StyleBoxFlat_pod")
 
 [node name="VBoxContainer" type="VBoxContainer" parent="PilotStatusPod"]
@@ -192,39 +129,19 @@ layout_mode = 2
 [node name="HullLabel" type="Label" parent="PilotStatusPod/VBoxContainer/Header"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_colors/font_color = Color(0.25, 0.95, 1, 0.95)
+theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_fonts/font = ExtResource("2_font")
 theme_override_font_sizes/font_size = 9
-text = "SYNAPTIC HULL"
+text = "HEALTH"
 
-[node name="StatusValue" type="Label" parent="PilotStatusPod/VBoxContainer/Header"]
+[node name="HealthBar" type="ProgressBar" parent="PilotStatusPod/VBoxContainer"]
+custom_minimum_size = Vector2(204, 12)
 layout_mode = 2
-theme_override_colors/font_color = Color(0.1, 1, 0.75, 1)
-theme_override_fonts/font = ExtResource("3_font_inter")
-theme_override_font_sizes/font_size = 9
-text = "100% [OPTIMAL]"
-
-[node name="HealthContainer" type="HBoxContainer" parent="PilotStatusPod/VBoxContainer"]
-layout_mode = 2
-theme_override_constants/separation = 6
-
-[node name="Cell1" type="Panel" parent="PilotStatusPod/VBoxContainer/HealthContainer"]
-custom_minimum_size = Vector2(62, 14)
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_styles/panel = SubResource("StyleBoxFlat_cell_full")
-
-[node name="Cell2" type="Panel" parent="PilotStatusPod/VBoxContainer/HealthContainer"]
-custom_minimum_size = Vector2(62, 14)
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_styles/panel = SubResource("StyleBoxFlat_cell_full")
-
-[node name="Cell3" type="Panel" parent="PilotStatusPod/VBoxContainer/HealthContainer"]
-custom_minimum_size = Vector2(62, 14)
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_styles/panel = SubResource("StyleBoxFlat_cell_full")
+theme_override_styles/background = SubResource("StyleBoxFlat_health_bg")
+theme_override_styles/fill = SubResource("StyleBoxFlat_health_fill")
+max_value = 3.0
+value = 3.0
+show_percentage = false
 
 [node name="ScorePod" type="PanelContainer" parent="."]
 anchors_preset = 5
@@ -244,7 +161,7 @@ alignment = 1
 
 [node name="ScoreHeader" type="Label" parent="ScorePod/VBoxContainer"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.3, 0.85, 1, 0.9)
+theme_override_colors/font_color = Color(1, 1, 1, 0.9)
 theme_override_fonts/font = ExtResource("2_font")
 theme_override_font_sizes/font_size = 9
 text = "SURVEY RECON // ANOMALY SCORE"
@@ -252,8 +169,8 @@ horizontal_alignment = 1
 
 [node name="Label" type="Label" parent="ScorePod/VBoxContainer"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.95, 0.98, 1, 1)
-theme_override_colors/font_shadow_color = Color(0, 0.8, 1, 0.45)
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.5)
 theme_override_constants/shadow_offset_x = 0
 theme_override_constants/shadow_offset_y = 1
 theme_override_fonts/font = ExtResource("2_font")
@@ -315,7 +232,7 @@ stretch_mode = 5
 
 [node name="KeyValue" type="Label" parent="EconomyPod/HBox/KeyItem"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.2, 0.9, 1, 1)
+theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_fonts/font = ExtResource("3_font_inter")
 theme_override_font_sizes/font_size = 13
 text = "3"

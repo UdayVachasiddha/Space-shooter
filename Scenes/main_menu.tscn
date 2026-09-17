@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://31ial5irb2jt"]
 
 [ext_resource type="Script" uid="uid://c88n8gx17hqj0" path="res://Scenes/main_menu.gd" id="1_menu_script"]
-[ext_resource type="Texture2D" uid="uid://l3uutq4lwb7o" path="res://Graphics/Backgrounds/darkPurple.png" id="2_bg_tex"]
+[ext_resource type="Texture2D" uid="uid://bq1hi07iv1dpl" path="res://Graphics/Backgrounds/black.png" id="2_bg_tex"]
 [ext_resource type="FontFile" uid="uid://f08gmc54tocy" path="res://Graphics/Bonus/kenvector_future.ttf" id="3_font"]
 [ext_resource type="FontFile" uid="uid://c4a3fvdx0stwj" path="res://Graphics/Bonus/kenvector_future_thin.ttf" id="4_font_thin"]
 [ext_resource type="Texture2D" uid="uid://6n8kkprnvsgd" path="res://Graphics/PNG/playerShip1_red.png" id="5_ship_tex"]
@@ -11,6 +11,7 @@
 [ext_resource type="PackedScene" path="res://Scenes/world_environment.tscn" id="9_worldenv"]
 [ext_resource type="PackedScene" path="res://Scenes/post_processing_overlay.tscn" id="10_postproc"]
 [ext_resource type="AudioStream" uid="uid://3lepomlhs2ug" path="res://Audio/space_ambient_theme.wav" id="11_menu_music"]
+[ext_resource type="FontFile" uid="uid://bomac6cjidglc" path="res://Graphics/Bonus/Starjedi.ttf" id="12_font_starwars"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_story_normal"]
 content_margin_left = 20.0
@@ -27,25 +28,26 @@ corner_radius_top_left = 6
 corner_radius_top_right = 6
 corner_radius_bottom_right = 6
 corner_radius_bottom_left = 6
-shadow_color = Color(0.302, 0.831, 0.953, 0.28)
-shadow_size = 5
+shadow_color = Color(0, 0, 0, 0)
+shadow_size = 0
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_hover"]
 content_margin_left = 20.0
 content_margin_top = 10.0
 content_margin_right = 20.0
 content_margin_bottom = 10.0
-bg_color = Color(0.07, 0.13, 0.23, 0.95)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0, 0.9, 1, 0.8)
+bg_color = Color(0.15, 0.18, 0.25, 0.92)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 1, 1, 1)
 corner_radius_top_left = 6
 corner_radius_top_right = 6
 corner_radius_bottom_right = 6
 corner_radius_bottom_left = 6
-
+shadow_color = Color(0, 0, 0, 0.5)
+shadow_size = 0
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_play_normal"]
 content_margin_left = 20.0
 content_margin_top = 10.0
@@ -61,58 +63,58 @@ corner_radius_top_left = 6
 corner_radius_top_right = 6
 corner_radius_bottom_right = 6
 corner_radius_bottom_left = 6
-shadow_color = Color(0.369, 0.682, 0.471, 0.28)
-shadow_size = 5
+shadow_color = Color(0, 0, 0, 0)
+shadow_size = 0
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_normal"]
 content_margin_left = 20.0
 content_margin_top = 10.0
 content_margin_right = 20.0
 content_margin_bottom = 10.0
-bg_color = Color(0.12, 0.14, 0.24, 0.85)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.3, 0.45, 0.75, 0.5)
-corner_radius_top_left = 8
-corner_radius_top_right = 8
-corner_radius_bottom_right = 8
-corner_radius_bottom_left = 8
-
+bg_color = Color(0.06, 0.08, 0.12, 0.85)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.9, 0.93, 1, 0.75)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+shadow_color = Color(0, 0, 0, 0.5)
+shadow_size = 0
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_modal"]
 content_margin_left = 32.0
 content_margin_top = 28.0
 content_margin_right = 32.0
 content_margin_bottom = 28.0
-bg_color = Color(0.08, 0.09, 0.16, 0.95)
+bg_color = Color(0.02, 0.04, 0.08, 0.96)
 border_width_left = 2
 border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
-border_color = Color(0.3, 0.6, 0.9, 0.6)
+border_color = Color(0.9, 0.93, 1, 0.75)
 corner_radius_top_left = 12
 corner_radius_top_right = 12
 corner_radius_bottom_right = 12
 corner_radius_bottom_left = 12
-shadow_size = 12
-
+shadow_color = Color(0, 0, 0, 0.5)
+shadow_size = 0
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_briefing"]
 content_margin_left = 20.0
 content_margin_top = 16.0
 content_margin_right = 20.0
 content_margin_bottom = 16.0
-bg_color = Color(0.04, 0.06, 0.12, 0.8)
+bg_color = Color(0.03, 0.05, 0.09, 0.88)
 border_width_left = 1
 border_width_top = 1
 border_width_right = 1
 border_width_bottom = 1
-border_color = Color(0.25, 0.5, 0.8, 0.4)
+border_color = Color(0.85, 0.9, 0.95, 0.45)
 corner_radius_top_left = 8
 corner_radius_top_right = 8
 corner_radius_bottom_right = 8
 corner_radius_bottom_left = 8
-
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_directive_card"]
 content_margin_left = 16.0
 content_margin_top = 10.0
@@ -161,6 +163,54 @@ corner_radius_top_right = 4
 corner_radius_bottom_right = 4
 corner_radius_bottom_left = 4
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_table_header"]
+content_margin_left = 10.0
+content_margin_top = 6.0
+content_margin_right = 10.0
+content_margin_bottom = 6.0
+bg_color = Color(0.12, 0.16, 0.24, 0.9)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.9, 0.93, 1, 0.6)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_table_cell"]
+content_margin_left = 10.0
+content_margin_top = 6.0
+content_margin_right = 10.0
+content_margin_bottom = 6.0
+bg_color = Color(0.04, 0.06, 0.1, 0.75)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.9, 0.93, 1, 0.2)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_table_cell_key"]
+content_margin_left = 10.0
+content_margin_top = 6.0
+content_margin_right = 10.0
+content_margin_bottom = 6.0
+bg_color = Color(0.08, 0.12, 0.2, 0.85)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.9, 0.93, 1, 0.45)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
 [node name="MainMenu" type="Control" unique_id=460368775]
 layout_mode = 3
 anchors_preset = 15
@@ -201,7 +251,7 @@ scale_amount_max = 3.5
 color = Color(0.8, 0.85, 1, 0.7)
 
 [node name="ShipPreview" type="Sprite2D" parent="." unique_id=479072843]
-position = Vector2(640, 192)
+position = Vector2(640, 232)
 scale = Vector2(1.15, 1.15)
 texture = ExtResource("5_ship_tex")
 
@@ -219,21 +269,21 @@ theme_override_constants/separation = 8
 
 [node name="TitleLabel" type="Label" parent="HeaderContainer" unique_id=2063703659]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.3, 0.85, 1, 1)
+theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_colors/font_shadow_color = Color(0.05, 0.2, 0.4, 0.8)
 theme_override_constants/shadow_offset_x = 3
 theme_override_constants/shadow_offset_y = 3
-theme_override_fonts/font = ExtResource("3_font")
+theme_override_fonts/font = ExtResource("12_font_starwars")
 theme_override_font_sizes/font_size = 54
-text = "SPACE SHOOTER"
+text = "Space Shooter"
 horizontal_alignment = 1
 
 [node name="SubtitleLabel" type="Label" parent="HeaderContainer" unique_id=519944005]
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.85, 0.3, 0.95)
-theme_override_fonts/font = ExtResource("4_font_thin")
+theme_override_fonts/font = ExtResource("12_font_starwars")
 theme_override_font_sizes/font_size = 18
-text = "★ GALAXY ASSAULT ★"
+text = "Galaxy Assault"
 horizontal_alignment = 1
 
 [node name="MainButtons" type="VBoxContainer" parent="." unique_id=567154293]
@@ -244,75 +294,48 @@ anchor_top = 1.0
 anchor_right = 0.5
 anchor_bottom = 1.0
 offset_left = -170.0
-offset_top = -460.0
+offset_top = -370.0
 offset_right = 170.0
-offset_bottom = -20.0
+offset_bottom = -110.0
 grow_horizontal = 2
 grow_vertical = 0
-theme_override_constants/separation = 10
-
-[node name="StoryBtn" type="Button" parent="MainButtons" unique_id=538962491]
-custom_minimum_size = Vector2(340, 44)
-layout_mode = 2
-theme_override_fonts/font = ExtResource("3_font")
-theme_override_font_sizes/font_size = 16
-theme_override_styles/normal = SubResource("StyleBoxFlat_story_normal")
-theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
-text = "STORY CAMPAIGN"
+theme_override_constants/separation = 12
 
 [node name="PlayBtn" type="Button" parent="MainButtons" unique_id=1215961955]
-custom_minimum_size = Vector2(340, 44)
+custom_minimum_size = Vector2(340, 46)
 layout_mode = 2
-theme_override_fonts/font = ExtResource("3_font")
+theme_override_fonts/font = ExtResource("12_font_starwars")
 theme_override_font_sizes/font_size = 16
-theme_override_styles/normal = SubResource("StyleBoxFlat_play_normal")
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
 theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
-text = "ENDLESS SIMULATION"
+text = "Start"
+
+[node name="StoryBtn" type="Button" parent="MainButtons" unique_id=538962491]
+custom_minimum_size = Vector2(340, 46)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("12_font_starwars")
+theme_override_font_sizes/font_size = 16
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+text = "Story Mode"
 
 [node name="HangarBtn" type="Button" parent="MainButtons" unique_id=987123456]
-custom_minimum_size = Vector2(340, 44)
+custom_minimum_size = Vector2(340, 46)
 layout_mode = 2
-theme_override_fonts/font = ExtResource("3_font")
+theme_override_fonts/font = ExtResource("12_font_starwars")
 theme_override_font_sizes/font_size = 16
 theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
 theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
-text = "STARFIGHTER HANGAR"
+text = "Spacecraft Hanger"
 
 [node name="SettingsBtn" type="Button" parent="MainButtons" unique_id=213619895]
-custom_minimum_size = Vector2(340, 44)
+custom_minimum_size = Vector2(340, 46)
 layout_mode = 2
-theme_override_fonts/font = ExtResource("3_font")
+theme_override_fonts/font = ExtResource("12_font_starwars")
 theme_override_font_sizes/font_size = 16
 theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
 theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
-text = "SYSTEM SETTINGS"
-
-[node name="HighScoreBtn" type="Button" parent="MainButtons" unique_id=135745033]
-custom_minimum_size = Vector2(340, 44)
-layout_mode = 2
-theme_override_fonts/font = ExtResource("3_font")
-theme_override_font_sizes/font_size = 16
-theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
-theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
-text = "RECORD ARCHIVES"
-
-[node name="HowToPlayBtn" type="Button" parent="MainButtons" unique_id=687593005]
-custom_minimum_size = Vector2(340, 44)
-layout_mode = 2
-theme_override_fonts/font = ExtResource("3_font")
-theme_override_font_sizes/font_size = 16
-theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
-theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
-text = "MISSION INTEL"
-
-[node name="QuitBtn" type="Button" parent="MainButtons" unique_id=361961368]
-custom_minimum_size = Vector2(340, 44)
-layout_mode = 2
-theme_override_fonts/font = ExtResource("3_font")
-theme_override_font_sizes/font_size = 16
-theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
-theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
-text = "EXIT GAME"
+text = "Settings"
 
 [node name="StoryModal" type="ColorRect" parent="." unique_id=352107666]
 visible = false
@@ -346,7 +369,7 @@ theme_override_constants/separation = 10
 
 [node name="Title" type="Label" parent="StoryModal/Panel/VBoxContainer" unique_id=161053916]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.2, 0.9, 1, 1)
+theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_fonts/font = ExtResource("3_font")
 theme_override_font_sizes/font_size = 24
 text = "PROTOCOL: ECHO-ZERO"
@@ -371,7 +394,7 @@ alignment = 1
 [node name="Ch1Btn" type="Button" parent="StoryModal/Panel/VBoxContainer/ChapterList" unique_id=1605880775]
 custom_minimum_size = Vector2(130, 42)
 layout_mode = 2
-theme_override_fonts/font = ExtResource("3_font")
+theme_override_fonts/font = ExtResource("12_font_starwars")
 theme_override_font_sizes/font_size = 13
 theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
 theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
@@ -380,7 +403,7 @@ text = "CH 01"
 [node name="Ch2Btn" type="Button" parent="StoryModal/Panel/VBoxContainer/ChapterList" unique_id=113419098]
 custom_minimum_size = Vector2(130, 42)
 layout_mode = 2
-theme_override_fonts/font = ExtResource("3_font")
+theme_override_fonts/font = ExtResource("12_font_starwars")
 theme_override_font_sizes/font_size = 13
 theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
 theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
@@ -389,7 +412,7 @@ text = "CH 02"
 [node name="Ch3Btn" type="Button" parent="StoryModal/Panel/VBoxContainer/ChapterList" unique_id=1374376939]
 custom_minimum_size = Vector2(130, 42)
 layout_mode = 2
-theme_override_fonts/font = ExtResource("3_font")
+theme_override_fonts/font = ExtResource("12_font_starwars")
 theme_override_font_sizes/font_size = 13
 theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
 theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
@@ -398,7 +421,7 @@ text = "CH 03"
 [node name="Ch4Btn" type="Button" parent="StoryModal/Panel/VBoxContainer/ChapterList" unique_id=2030944417]
 custom_minimum_size = Vector2(130, 42)
 layout_mode = 2
-theme_override_fonts/font = ExtResource("3_font")
+theme_override_fonts/font = ExtResource("12_font_starwars")
 theme_override_font_sizes/font_size = 13
 theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
 theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
@@ -407,7 +430,7 @@ text = "CH 04"
 [node name="Ch5Btn" type="Button" parent="StoryModal/Panel/VBoxContainer/ChapterList" unique_id=1762475765]
 custom_minimum_size = Vector2(130, 42)
 layout_mode = 2
-theme_override_fonts/font = ExtResource("3_font")
+theme_override_fonts/font = ExtResource("12_font_starwars")
 theme_override_font_sizes/font_size = 13
 theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
 theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
@@ -431,14 +454,14 @@ theme_override_constants/separation = 2
 
 [node name="ChNumberBadge" type="Label" parent="StoryModal/Panel/VBoxContainer/BriefingPanel/MarginContainer/VBoxContainer/DossierHeader" unique_id=1303642118]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.3, 0.85, 1, 0.85)
+theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_fonts/font = ExtResource("8_font_inter")
 theme_override_font_sizes/font_size = 11
 text = "CHAPTER 01 // 05"
 
 [node name="ChTitle" type="Label" parent="StoryModal/Panel/VBoxContainer/BriefingPanel/MarginContainer/VBoxContainer/DossierHeader" unique_id=1303642116]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.9, 0.96, 1, 1)
+theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_fonts/font = ExtResource("3_font")
 theme_override_font_sizes/font_size = 18
 text = "OPERATION: GROUNDHOG ORBIT"
@@ -454,7 +477,7 @@ theme_override_styles/panel = SubResource("StyleBoxFlat_telemetry_chip")
 
 [node name="SectorLabel" type="Label" parent="StoryModal/Panel/VBoxContainer/BriefingPanel/MarginContainer/VBoxContainer/TelemetryRow/SectorChip" unique_id=769566789]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.75, 0.88, 1, 0.9)
+theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_fonts/font = ExtResource("8_font_inter")
 theme_override_font_sizes/font_size = 11
 text = "SECTOR: GRID 01-A"
@@ -506,7 +529,7 @@ text = "PRIMARY MISSION DIRECTIVE"
 
 [node name="ChObjective" type="Label" parent="StoryModal/Panel/VBoxContainer/BriefingPanel/MarginContainer/VBoxContainer/DirectiveCard/Margin/DirectiveVBox" unique_id=294583168]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.92, 0.96, 1, 1)
+theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_fonts/font = ExtResource("8_font_inter")
 theme_override_font_sizes/font_size = 14
 text = "Survive the meteor barrage & calibrate thruster vectors"
@@ -554,7 +577,7 @@ alignment = 1
 [node name="LaunchBtn" type="Button" parent="StoryModal/Panel/VBoxContainer/ActionRow" unique_id=695292882]
 custom_minimum_size = Vector2(280, 48)
 layout_mode = 2
-theme_override_fonts/font = ExtResource("3_font")
+theme_override_fonts/font = ExtResource("12_font_starwars")
 theme_override_font_sizes/font_size = 15
 theme_override_styles/normal = SubResource("StyleBoxFlat_story_normal")
 theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
@@ -564,7 +587,7 @@ text = "LAUNCH MISSION"
 custom_minimum_size = Vector2(180, 48)
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.45, 0.45, 1)
-theme_override_fonts/font = ExtResource("3_font")
+theme_override_fonts/font = ExtResource("12_font_starwars")
 theme_override_font_sizes/font_size = 13
 theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
 theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
@@ -573,7 +596,7 @@ text = "RESET STORY"
 [node name="StoryBackBtn" type="Button" parent="StoryModal/Panel/VBoxContainer/ActionRow" unique_id=550663363]
 custom_minimum_size = Vector2(160, 48)
 layout_mode = 2
-theme_override_fonts/font = ExtResource("3_font")
+theme_override_fonts/font = ExtResource("12_font_starwars")
 theme_override_font_sizes/font_size = 14
 theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
 theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
@@ -587,150 +610,10 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0.03, 0.03, 0.07, 0.85)
+color = Color(0.02, 0.03, 0.06, 0.88)
 
 [node name="Panel" type="PanelContainer" parent="SettingsModal" unique_id=1837992131]
-custom_minimum_size = Vector2(520, 480)
-layout_mode = 1
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -260.0
-offset_top = -240.0
-offset_right = 260.0
-offset_bottom = 240.0
-grow_horizontal = 2
-grow_vertical = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_modal")
-
-[node name="VBoxContainer" type="VBoxContainer" parent="SettingsModal/Panel" unique_id=1498679448]
-layout_mode = 2
-theme_override_constants/separation = 14
-
-[node name="Title" type="Label" parent="SettingsModal/Panel/VBoxContainer" unique_id=1827420526]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.3, 0.8, 1, 1)
-theme_override_fonts/font = ExtResource("3_font")
-theme_override_font_sizes/font_size = 22
-text = "SYSTEM SETTINGS"
-horizontal_alignment = 1
-
-[node name="FontRow" type="VBoxContainer" parent="SettingsModal/Panel/VBoxContainer" unique_id=1102938475]
-layout_mode = 2
-theme_override_constants/separation = 4
-
-[node name="FontHeader" type="HBoxContainer" parent="SettingsModal/Panel/VBoxContainer/FontRow"]
-layout_mode = 2
-
-[node name="FontLabel" type="Label" parent="SettingsModal/Panel/VBoxContainer/FontRow/FontHeader"]
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_fonts/font = ExtResource("4_font_thin")
-theme_override_font_sizes/font_size = 14
-text = "INTERFACE TYPOGRAPHY"
-
-[node name="FontVibeLabel" type="Label" parent="SettingsModal/Panel/VBoxContainer/FontRow/FontHeader" unique_id=987123456]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.3, 0.8, 1, 0.85)
-theme_override_fonts/font = ExtResource("4_font_thin")
-theme_override_font_sizes/font_size = 12
-text = "[ Tactical Aerospace ]"
-
-[node name="FontOptionBtn" type="OptionButton" parent="SettingsModal/Panel/VBoxContainer/FontRow" unique_id=1982736450]
-custom_minimum_size = Vector2(0, 38)
-layout_mode = 2
-
-[node name="FontPreviewPanel" type="PanelContainer" parent="SettingsModal/Panel/VBoxContainer/FontRow"]
-layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_briefing")
-
-[node name="FontPreviewLabel" type="Label" parent="SettingsModal/Panel/VBoxContainer/FontRow/FontPreviewPanel" unique_id=876543219]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.85, 0.95, 1, 0.95)
-theme_override_font_sizes/font_size = 13
-text = "COLE VANCE // 100% CONVERGENCE [MACH-20]"
-horizontal_alignment = 1
-
-[node name="ThemeRow" type="HBoxContainer" parent="SettingsModal/Panel/VBoxContainer" unique_id=1627384950]
-layout_mode = 2
-theme_override_constants/separation = 12
-
-[node name="ThemeLabel" type="Label" parent="SettingsModal/Panel/VBoxContainer/ThemeRow"]
-custom_minimum_size = Vector2(160, 0)
-layout_mode = 2
-theme_override_fonts/font = ExtResource("4_font_thin")
-theme_override_font_sizes/font_size = 14
-text = "ACCENT THEME"
-
-[node name="ThemeOptionBtn" type="OptionButton" parent="SettingsModal/Panel/VBoxContainer/ThemeRow" unique_id=1472583690]
-layout_mode = 2
-size_flags_horizontal = 3
-custom_minimum_size = Vector2(0, 38)
-
-[node name="ThemeSwatch" type="ColorRect" parent="SettingsModal/Panel/VBoxContainer/ThemeRow" unique_id=1239874561]
-custom_minimum_size = Vector2(34, 34)
-layout_mode = 2
-size_flags_vertical = 4
-color = Color(0, 0.9, 1, 1)
-
-[node name="VolumeRow" type="HBoxContainer" parent="SettingsModal/Panel/VBoxContainer" unique_id=852765115]
-layout_mode = 2
-theme_override_constants/separation = 16
-
-[node name="Label" type="Label" parent="SettingsModal/Panel/VBoxContainer/VolumeRow" unique_id=849369378]
-custom_minimum_size = Vector2(100, 0)
-layout_mode = 2
-theme_override_fonts/font = ExtResource("4_font_thin")
-theme_override_font_sizes/font_size = 14
-text = "VOLUME"
-
-[node name="VolumeSlider" type="HSlider" parent="SettingsModal/Panel/VBoxContainer/VolumeRow" unique_id=1357643668]
-custom_minimum_size = Vector2(210, 0)
-layout_mode = 2
-size_flags_horizontal = 3
-size_flags_vertical = 4
-value = 80.0
-
-[node name="VolumeValue" type="Label" parent="SettingsModal/Panel/VBoxContainer/VolumeRow" unique_id=266809718]
-custom_minimum_size = Vector2(48, 0)
-layout_mode = 2
-theme_override_fonts/font = ExtResource("3_font")
-theme_override_font_sizes/font_size = 14
-text = "80%"
-horizontal_alignment = 2
-
-[node name="FullscreenBtn" type="Button" parent="SettingsModal/Panel/VBoxContainer" unique_id=1221797767]
-custom_minimum_size = Vector2(0, 40)
-layout_mode = 2
-theme_override_fonts/font = ExtResource("3_font")
-theme_override_font_sizes/font_size = 15
-theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
-theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
-text = "MODE: WINDOWED"
-
-[node name="SettingsBackBtn" type="Button" parent="SettingsModal/Panel/VBoxContainer" unique_id=743082089]
-custom_minimum_size = Vector2(0, 40)
-layout_mode = 2
-theme_override_fonts/font = ExtResource("3_font")
-theme_override_font_sizes/font_size = 15
-theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
-theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
-text = "◀  BACK"
-
-[node name="HighScoreModal" type="ColorRect" parent="." unique_id=1705591013]
-visible = false
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-color = Color(0.03, 0.03, 0.07, 0.85)
-
-[node name="Panel" type="PanelContainer" parent="HighScoreModal" unique_id=508535840]
-custom_minimum_size = Vector2(460, 320)
+custom_minimum_size = Vector2(460, 360)
 layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5
@@ -738,66 +621,107 @@ anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
 offset_left = -230.0
-offset_top = -160.0
+offset_top = -180.0
 offset_right = 230.0
-offset_bottom = 160.0
+offset_bottom = 180.0
 grow_horizontal = 2
 grow_vertical = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_modal")
 
-[node name="VBoxContainer" type="VBoxContainer" parent="HighScoreModal/Panel" unique_id=599356326]
+[node name="VBoxContainer" type="VBoxContainer" parent="SettingsModal/Panel" unique_id=1498679448]
 layout_mode = 2
 theme_override_constants/separation = 16
 
-[node name="Title" type="Label" parent="HighScoreModal/Panel/VBoxContainer" unique_id=1730745590]
+[node name="HeaderRow" type="HBoxContainer" parent="SettingsModal/Panel/VBoxContainer"]
 layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.85, 0.2, 1)
-theme_override_fonts/font = ExtResource("3_font")
-theme_override_font_sizes/font_size = 24
-text = "HALL OF FAME"
+alignment = 1
+
+[node name="SettingsBackBtn" type="Button" parent="SettingsModal/Panel/VBoxContainer/HeaderRow" unique_id=743082089]
+custom_minimum_size = Vector2(38, 38)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("8_font_inter")
+theme_override_font_sizes/font_size = 14
+
+text = "◀"
+
+[node name="Title" type="Label" parent="SettingsModal/Panel/VBoxContainer/HeaderRow" unique_id=1827420526]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_fonts/font = ExtResource("12_font_starwars")
+theme_override_font_sizes/font_size = 22
+text = "Settings"
 horizontal_alignment = 1
 
-[node name="Subtitle" type="Label" parent="HighScoreModal/Panel/VBoxContainer" unique_id=697939497]
+[node name="Spacer" type="Control" parent="SettingsModal/Panel/VBoxContainer/HeaderRow"]
+custom_minimum_size = Vector2(38, 38)
+layout_mode = 2
+
+[node name="HSeparator" type="HSeparator" parent="SettingsModal/Panel/VBoxContainer"]
+layout_mode = 2
+
+[node name="VolumeRow" type="HBoxContainer" parent="SettingsModal/Panel/VBoxContainer" unique_id=852765115]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="Label" type="Label" parent="SettingsModal/Panel/VBoxContainer/VolumeRow" unique_id=849369378]
+custom_minimum_size = Vector2(90, 0)
 layout_mode = 2
 theme_override_fonts/font = ExtResource("4_font_thin")
 theme_override_font_sizes/font_size = 14
-text = "ALL-TIME PERSONAL BEST"
-horizontal_alignment = 1
+text = "VOLUME"
 
-[node name="ScoreDisplay" type="Label" parent="HighScoreModal/Panel/VBoxContainer" unique_id=99732663]
+[node name="VolumeSlider" type="HSlider" parent="SettingsModal/Panel/VBoxContainer/VolumeRow" unique_id=1357643668]
+custom_minimum_size = Vector2(180, 0)
 layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.9, 0.35, 1)
+size_flags_horizontal = 3
+size_flags_vertical = 4
+value = 80.0
+
+[node name="VolumeValue" type="Label" parent="SettingsModal/Panel/VBoxContainer/VolumeRow" unique_id=266809718]
+custom_minimum_size = Vector2(46, 0)
+layout_mode = 2
 theme_override_fonts/font = ExtResource("3_font")
-theme_override_font_sizes/font_size = 46
-text = "0"
-horizontal_alignment = 1
+theme_override_font_sizes/font_size = 14
+text = "80%"
+horizontal_alignment = 2
 
-[node name="ResetConfirmLabel" type="Label" parent="HighScoreModal/Panel/VBoxContainer" unique_id=1590787808]
-custom_minimum_size = Vector2(0, 20)
+[node name="ModeRow" type="HBoxContainer" parent="SettingsModal/Panel/VBoxContainer"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.4, 0.9, 0.5, 1)
-theme_override_fonts/font = ExtResource("4_font_thin")
-theme_override_font_sizes/font_size = 13
-horizontal_alignment = 1
+theme_override_constants/separation = 14
 
-[node name="ResetScoreBtn" type="Button" parent="HighScoreModal/Panel/VBoxContainer" unique_id=1797276297]
+[node name="Label" type="Label" parent="SettingsModal/Panel/VBoxContainer/ModeRow"]
+custom_minimum_size = Vector2(90, 0)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("4_font_thin")
+theme_override_font_sizes/font_size = 14
+text = "MODE"
+
+[node name="ModeOptionBtn" type="OptionButton" parent="SettingsModal/Panel/VBoxContainer/ModeRow" unique_id=1221797767]
 custom_minimum_size = Vector2(0, 38)
 layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.4, 0.4, 1)
-theme_override_fonts/font = ExtResource("3_font")
+size_flags_horizontal = 3
+theme_override_fonts/font = ExtResource("8_font_inter")
 theme_override_font_sizes/font_size = 13
-theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
-theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
-text = "RESET RECORD"
 
-[node name="HighScoreBackBtn" type="Button" parent="HighScoreModal/Panel/VBoxContainer" unique_id=11950534]
-custom_minimum_size = Vector2(0, 44)
+[node name="SettingsHelpBtn" type="Button" parent="SettingsModal/Panel/VBoxContainer" unique_id=687593005]
+custom_minimum_size = Vector2(0, 42)
 layout_mode = 2
-theme_override_fonts/font = ExtResource("3_font")
+theme_override_fonts/font = ExtResource("12_font_starwars")
 theme_override_font_sizes/font_size = 15
 theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
 theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
-text = "◀  BACK"
+text = "Help Manual"
+
+[node name="SettingsQuitBtn" type="Button" parent="SettingsModal/Panel/VBoxContainer" unique_id=361961368]
+custom_minimum_size = Vector2(0, 42)
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.4, 0.4, 1)
+theme_override_fonts/font = ExtResource("12_font_starwars")
+theme_override_font_sizes/font_size = 15
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+text = "Exit"
 
 [node name="HowToPlayModal" type="ColorRect" parent="." unique_id=1314670787]
 visible = false
@@ -810,17 +734,17 @@ grow_vertical = 2
 color = Color(0.03, 0.03, 0.07, 0.85)
 
 [node name="Panel" type="PanelContainer" parent="HowToPlayModal" unique_id=285594655]
-custom_minimum_size = Vector2(620, 520)
+custom_minimum_size = Vector2(740, 560)
 layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -310.0
-offset_top = -260.0
-offset_right = 310.0
-offset_bottom = 260.0
+offset_left = -370.0
+offset_top = -280.0
+offset_right = 370.0
+offset_bottom = 280.0
 grow_horizontal = 2
 grow_vertical = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_modal")
@@ -831,66 +755,549 @@ theme_override_constants/separation = 12
 
 [node name="Title" type="Label" parent="HowToPlayModal/Panel/VBoxContainer" unique_id=1984291691]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.3, 0.85, 1, 1)
-theme_override_fonts/font = ExtResource("3_font")
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_fonts/font = ExtResource("12_font_starwars")
 theme_override_font_sizes/font_size = 22
-text = "MISSION INTEL"
+text = "Tactical Manual"
 horizontal_alignment = 1
 
-[node name="Sec1" type="Label" parent="HowToPlayModal/Panel/VBoxContainer" unique_id=1009407751]
+[node name="ScrollContainer" type="ScrollContainer" parent="HowToPlayModal/Panel/VBoxContainer"]
 layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.85, 0.2, 1)
+size_flags_vertical = 3
+
+[node name="ContentVBox" type="VBoxContainer" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 14
+
+[node name="ControlsHeader" type="Label" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.85, 0.3, 1)
 theme_override_fonts/font = ExtResource("3_font")
 theme_override_font_sizes/font_size = 14
-text = "--- FLIGHT CONTROLS ---"
+text = "[ 01 // FLIGHT CONTROLS ]"
 
-[node name="ControlsText" type="Label" parent="HowToPlayModal/Panel/VBoxContainer" unique_id=1840000837]
+[node name="ControlsGrid" type="GridContainer" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox"]
 layout_mode = 2
-theme_override_fonts/font = ExtResource("4_font_thin")
+theme_override_constants/h_separation = 4
+theme_override_constants/v_separation = 4
+columns = 3
+
+[node name="H1" type="PanelContainer" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/ControlsGrid"]
+custom_minimum_size = Vector2(160, 0)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_table_header")
+
+[node name="L" type="Label" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/ControlsGrid/H1"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_fonts/font = ExtResource("3_font")
+theme_override_font_sizes/font_size = 12
+text = "COMMAND"
+
+[node name="H2" type="PanelContainer" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/ControlsGrid"]
+custom_minimum_size = Vector2(180, 0)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_table_header")
+
+[node name="L" type="Label" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/ControlsGrid/H2"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_fonts/font = ExtResource("3_font")
+theme_override_font_sizes/font_size = 12
+text = "INPUT / KEY"
+
+[node name="H3" type="PanelContainer" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/ControlsGrid"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_table_header")
+
+[node name="L" type="Label" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/ControlsGrid/H3"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_fonts/font = ExtResource("3_font")
+theme_override_font_sizes/font_size = 12
+text = "FUNCTION"
+
+[node name="R1C1" type="PanelContainer" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/ControlsGrid"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_table_cell")
+
+[node name="L" type="Label" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/ControlsGrid/R1C1"]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("8_font_inter")
 theme_override_font_sizes/font_size = 13
-text = "• WASD / ARROW KEYS : Pilot Spaceship
-• LEFT CLICK : Fire Blaster Cannons
-• SPACEBAR : Detonate Screen-Clearing EMP Bomb"
+text = "Steer Vessel"
 
-[node name="Sec2" type="Label" parent="HowToPlayModal/Panel/VBoxContainer" unique_id=235224534]
+[node name="R1C2" type="PanelContainer" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/ControlsGrid"]
 layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.85, 0.2, 1)
+theme_override_styles/panel = SubResource("StyleBoxFlat_table_cell_key")
+
+[node name="L" type="Label" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/ControlsGrid/R1C2"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.3, 0.9, 1, 1)
+theme_override_fonts/font = ExtResource("8_font_inter")
+theme_override_font_sizes/font_size = 13
+text = "WASD / Arrow Keys"
+
+[node name="R1C3" type="PanelContainer" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/ControlsGrid"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_table_cell")
+
+[node name="L" type="Label" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/ControlsGrid/R1C3"]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("8_font_inter")
+theme_override_font_sizes/font_size = 13
+text = "8-directional omni-thruster vector maneuvering"
+
+[node name="R2C1" type="PanelContainer" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/ControlsGrid"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_table_cell")
+
+[node name="L" type="Label" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/ControlsGrid/R2C1"]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("8_font_inter")
+theme_override_font_sizes/font_size = 13
+text = "Fire Cannons"
+
+[node name="R2C2" type="PanelContainer" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/ControlsGrid"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_table_cell_key")
+
+[node name="L" type="Label" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/ControlsGrid/R2C2"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.3, 0.9, 1, 1)
+theme_override_fonts/font = ExtResource("8_font_inter")
+theme_override_font_sizes/font_size = 13
+text = "Left Click (Hold)"
+
+[node name="R2C3" type="PanelContainer" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/ControlsGrid"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_table_cell")
+
+[node name="L" type="Label" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/ControlsGrid/R2C3"]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("8_font_inter")
+theme_override_font_sizes/font_size = 13
+text = "Rapid-fire forward kinetic plasma lasers"
+
+[node name="R3C1" type="PanelContainer" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/ControlsGrid"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_table_cell")
+
+[node name="L" type="Label" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/ControlsGrid/R3C1"]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("8_font_inter")
+theme_override_font_sizes/font_size = 13
+text = "EMP Shockwave"
+
+[node name="R3C2" type="PanelContainer" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/ControlsGrid"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_table_cell_key")
+
+[node name="L" type="Label" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/ControlsGrid/R3C2"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.3, 0.9, 1, 1)
+theme_override_fonts/font = ExtResource("8_font_inter")
+theme_override_font_sizes/font_size = 13
+text = "Spacebar"
+
+[node name="R3C3" type="PanelContainer" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/ControlsGrid"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_table_cell")
+
+[node name="L" type="Label" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/ControlsGrid/R3C3"]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("8_font_inter")
+theme_override_font_sizes/font_size = 13
+text = "Detonates screen-clearing pulse (when bomb charged)"
+
+[node name="R4C1" type="PanelContainer" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/ControlsGrid"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_table_cell")
+
+[node name="L" type="Label" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/ControlsGrid/R4C1"]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("8_font_inter")
+theme_override_font_sizes/font_size = 13
+text = "Tactical Pause"
+
+[node name="R4C2" type="PanelContainer" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/ControlsGrid"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_table_cell_key")
+
+[node name="L" type="Label" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/ControlsGrid/R4C2"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.3, 0.9, 1, 1)
+theme_override_fonts/font = ExtResource("8_font_inter")
+theme_override_font_sizes/font_size = 13
+text = "ESC / P"
+
+[node name="R4C3" type="PanelContainer" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/ControlsGrid"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_table_cell")
+
+[node name="L" type="Label" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/ControlsGrid/R4C3"]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("8_font_inter")
+theme_override_font_sizes/font_size = 13
+text = "Pause combat, check directives or adjust audio/video"
+
+[node name="PowerupHeader" type="Label" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.85, 0.3, 1)
 theme_override_fonts/font = ExtResource("3_font")
 theme_override_font_sizes/font_size = 14
-text = "--- TACTICAL COMBAT SUBROUTINES ---"
+text = "[ 02 // TACTICAL SUBROUTINES & POWERUPS ]"
 
-[node name="PowerupText" type="Label" parent="HowToPlayModal/Panel/VBoxContainer" unique_id=429238984]
+[node name="PowerupGrid" type="GridContainer" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox"]
 layout_mode = 2
-theme_override_fonts/font = ExtResource("4_font_thin")
+theme_override_constants/h_separation = 4
+theme_override_constants/v_separation = 4
+columns = 3
+
+[node name="PH1" type="PanelContainer" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/PowerupGrid"]
+custom_minimum_size = Vector2(160, 0)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_table_header")
+
+[node name="L" type="Label" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/PowerupGrid/PH1"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_fonts/font = ExtResource("3_font")
+theme_override_font_sizes/font_size = 12
+text = "POWERUP"
+
+[node name="PH2" type="PanelContainer" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/PowerupGrid"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_table_header")
+
+[node name="L" type="Label" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/PowerupGrid/PH2"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_fonts/font = ExtResource("3_font")
+theme_override_font_sizes/font_size = 12
+text = "FIELD EFFECT"
+
+[node name="PH3" type="PanelContainer" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/PowerupGrid"]
+custom_minimum_size = Vector2(120, 0)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_table_header")
+
+[node name="L" type="Label" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/PowerupGrid/PH3"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_fonts/font = ExtResource("3_font")
+theme_override_font_sizes/font_size = 12
+text = "DURATION"
+
+[node name="PR1C1" type="PanelContainer" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/PowerupGrid"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_table_cell")
+
+[node name="L" type="Label" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/PowerupGrid/PR1C1"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.9, 0.4, 1)
+theme_override_fonts/font = ExtResource("8_font_inter")
 theme_override_font_sizes/font_size = 13
-text = "• TEMPORAL ACCELERATOR : 2.5x Firerate Hyper-Boost (5.0s)
-• DIMENSIONAL SCATTER : Angled Triple Plasma Spread (5.0s)
-• VOID HARMONIC SHIELD : Absorbs 1 Direct Kinetic/Laser Impact
-• SINGULARITY CHARGE : Screen-Clearing Micro-Blackhole EMP
-• REPAIR NANO-MATRIX : Cellular Nanite Hull Reconstruction (+1 HP)"
+text = "Temporal Accelerator"
 
-[node name="Sec3" type="Label" parent="HowToPlayModal/Panel/VBoxContainer" unique_id=999262659]
+[node name="PR1C2" type="PanelContainer" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/PowerupGrid"]
 layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.85, 0.2, 1)
+theme_override_styles/panel = SubResource("StyleBoxFlat_table_cell")
+
+[node name="L" type="Label" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/PowerupGrid/PR1C2"]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("8_font_inter")
+theme_override_font_sizes/font_size = 13
+text = "Increases blaster fire rate by 2.5x"
+
+[node name="PR1C3" type="PanelContainer" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/PowerupGrid"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_table_cell_key")
+
+[node name="L" type="Label" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/PowerupGrid/PR1C3"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.3, 0.9, 1, 1)
+theme_override_fonts/font = ExtResource("8_font_inter")
+theme_override_font_sizes/font_size = 13
+text = "5.0 Seconds"
+
+[node name="PR2C1" type="PanelContainer" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/PowerupGrid"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_table_cell")
+
+[node name="L" type="Label" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/PowerupGrid/PR2C1"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.4, 0.9, 1, 1)
+theme_override_fonts/font = ExtResource("8_font_inter")
+theme_override_font_sizes/font_size = 13
+text = "Dimensional Scatter"
+
+[node name="PR2C2" type="PanelContainer" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/PowerupGrid"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_table_cell")
+
+[node name="L" type="Label" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/PowerupGrid/PR2C2"]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("8_font_inter")
+theme_override_font_sizes/font_size = 13
+text = "Converts blasters into wide 3-way spread"
+
+[node name="PR2C3" type="PanelContainer" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/PowerupGrid"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_table_cell_key")
+
+[node name="L" type="Label" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/PowerupGrid/PR2C3"]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("8_font_inter")
+theme_override_font_sizes/font_size = 13
+text = "5.0 Seconds"
+
+[node name="PR3C1" type="PanelContainer" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/PowerupGrid"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_table_cell")
+
+[node name="L" type="Label" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/PowerupGrid/PR3C1"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.6, 1, 0.6, 1)
+theme_override_fonts/font = ExtResource("8_font_inter")
+theme_override_font_sizes/font_size = 13
+text = "Void Harmonic Shield"
+
+[node name="PR3C2" type="PanelContainer" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/PowerupGrid"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_table_cell")
+
+[node name="L" type="Label" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/PowerupGrid/PR3C2"]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("8_font_inter")
+theme_override_font_sizes/font_size = 13
+text = "Nullifies 1 direct kinetic or laser collision"
+
+[node name="PR3C3" type="PanelContainer" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/PowerupGrid"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_table_cell_key")
+
+[node name="L" type="Label" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/PowerupGrid/PR3C3"]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("8_font_inter")
+theme_override_font_sizes/font_size = 13
+text = "Until Depleted"
+
+[node name="PR4C1" type="PanelContainer" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/PowerupGrid"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_table_cell")
+
+[node name="L" type="Label" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/PowerupGrid/PR4C1"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.4, 0.4, 1)
+theme_override_fonts/font = ExtResource("8_font_inter")
+theme_override_font_sizes/font_size = 13
+text = "Singularity Charge"
+
+[node name="PR4C2" type="PanelContainer" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/PowerupGrid"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_table_cell")
+
+[node name="L" type="Label" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/PowerupGrid/PR4C2"]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("8_font_inter")
+theme_override_font_sizes/font_size = 13
+text = "Charges immediate screen-clearing EMP bomb"
+
+[node name="PR4C3" type="PanelContainer" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/PowerupGrid"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_table_cell_key")
+
+[node name="L" type="Label" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/PowerupGrid/PR4C3"]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("8_font_inter")
+theme_override_font_sizes/font_size = 13
+text = "Instant"
+
+[node name="PR5C1" type="PanelContainer" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/PowerupGrid"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_table_cell")
+
+[node name="L" type="Label" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/PowerupGrid/PR5C1"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.4, 1, 0.8, 1)
+theme_override_fonts/font = ExtResource("8_font_inter")
+theme_override_font_sizes/font_size = 13
+text = "Repair Nano-Matrix"
+
+[node name="PR5C2" type="PanelContainer" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/PowerupGrid"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_table_cell")
+
+[node name="L" type="Label" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/PowerupGrid/PR5C2"]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("8_font_inter")
+theme_override_font_sizes/font_size = 13
+text = "Reconstructs damaged hull plating (+1 Health)"
+
+[node name="PR5C3" type="PanelContainer" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/PowerupGrid"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_table_cell_key")
+
+[node name="L" type="Label" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/PowerupGrid/PR5C3"]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("8_font_inter")
+theme_override_font_sizes/font_size = 13
+text = "Permanent"
+
+[node name="ScoreHeader" type="Label" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.85, 0.3, 1)
 theme_override_fonts/font = ExtResource("3_font")
 theme_override_font_sizes/font_size = 14
-text = "--- SCORING & COMBOS ---"
+text = "[ 03 // COMBAT SCORING & COMBOS ]"
 
-[node name="ScoreText" type="Label" parent="HowToPlayModal/Panel/VBoxContainer" unique_id=221607396]
+[node name="ScoreGrid" type="GridContainer" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox"]
 layout_mode = 2
-theme_override_fonts/font = ExtResource("4_font_thin")
+theme_override_constants/h_separation = 4
+theme_override_constants/v_separation = 4
+columns = 3
+
+[node name="SH1" type="PanelContainer" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/ScoreGrid"]
+custom_minimum_size = Vector2(160, 0)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_table_header")
+
+[node name="L" type="Label" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/ScoreGrid/SH1"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_fonts/font = ExtResource("3_font")
+theme_override_font_sizes/font_size = 12
+text = "EVENT"
+
+[node name="SH2" type="PanelContainer" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/ScoreGrid"]
+custom_minimum_size = Vector2(180, 0)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_table_header")
+
+[node name="L" type="Label" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/ScoreGrid/SH2"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_fonts/font = ExtResource("3_font")
+theme_override_font_sizes/font_size = 12
+text = "BASE REWARD"
+
+[node name="SH3" type="PanelContainer" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/ScoreGrid"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_table_header")
+
+[node name="L" type="Label" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/ScoreGrid/SH3"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_fonts/font = ExtResource("3_font")
+theme_override_font_sizes/font_size = 12
+text = "TACTICAL NOTE"
+
+[node name="SR1C1" type="PanelContainer" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/ScoreGrid"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_table_cell")
+
+[node name="L" type="Label" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/ScoreGrid/SR1C1"]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("8_font_inter")
 theme_override_font_sizes/font_size = 13
-text = "• Meteor = 20 pts | Enemy Scout Ship = 100 pts
-• String kills within 1.6s for up to 5x Combo Multipliers!"
+text = "Meteor Destroyed"
+
+[node name="SR1C2" type="PanelContainer" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/ScoreGrid"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_table_cell_key")
+
+[node name="L" type="Label" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/ScoreGrid/SR1C2"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.85, 0.3, 1)
+theme_override_fonts/font = ExtResource("8_font_inter")
+theme_override_font_sizes/font_size = 13
+text = "+20 Points"
+
+[node name="SR1C3" type="PanelContainer" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/ScoreGrid"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_table_cell")
+
+[node name="L" type="Label" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/ScoreGrid/SR1C3"]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("8_font_inter")
+theme_override_font_sizes/font_size = 13
+text = "Drops credits & keeps combo alive"
+
+[node name="SR2C1" type="PanelContainer" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/ScoreGrid"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_table_cell")
+
+[node name="L" type="Label" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/ScoreGrid/SR2C1"]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("8_font_inter")
+theme_override_font_sizes/font_size = 13
+text = "Scout Craft Down"
+
+[node name="SR2C2" type="PanelContainer" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/ScoreGrid"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_table_cell_key")
+
+[node name="L" type="Label" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/ScoreGrid/SR2C2"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.85, 0.3, 1)
+theme_override_fonts/font = ExtResource("8_font_inter")
+theme_override_font_sizes/font_size = 13
+text = "+100 Points"
+
+[node name="SR2C3" type="PanelContainer" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/ScoreGrid"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_table_cell")
+
+[node name="L" type="Label" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/ScoreGrid/SR2C3"]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("8_font_inter")
+theme_override_font_sizes/font_size = 13
+text = "May drop rare powerups or keys"
+
+[node name="SR3C1" type="PanelContainer" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/ScoreGrid"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_table_cell")
+
+[node name="L" type="Label" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/ScoreGrid/SR3C1"]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("8_font_inter")
+theme_override_font_sizes/font_size = 13
+text = "Kill Multiplier"
+
+[node name="SR3C2" type="PanelContainer" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/ScoreGrid"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_table_cell_key")
+
+[node name="L" type="Label" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/ScoreGrid/SR3C2"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.3, 0.9, 1, 1)
+theme_override_fonts/font = ExtResource("8_font_inter")
+theme_override_font_sizes/font_size = 13
+text = "Up to 5.0x Combo"
+
+[node name="SR3C3" type="PanelContainer" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/ScoreGrid"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_table_cell")
+
+[node name="L" type="Label" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/ScoreGrid/SR3C3"]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("8_font_inter")
+theme_override_font_sizes/font_size = 13
+text = "Chain successive kills within 1.6 seconds"
 
 [node name="HowToPlayBackBtn" type="Button" parent="HowToPlayModal/Panel/VBoxContainer" unique_id=1847187891]
 custom_minimum_size = Vector2(0, 42)
 layout_mode = 2
-theme_override_fonts/font = ExtResource("3_font")
+theme_override_fonts/font = ExtResource("12_font_starwars")
 theme_override_font_sizes/font_size = 14
 theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
 theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
-text = "◀  BACK"
+text = "BACK"
 
 [node name="HoverSound" type="AudioStreamPlayer" parent="." unique_id=552329496]
 stream = ExtResource("6_hover_sfx")
@@ -908,9 +1315,6 @@ bus = &"Master"
 [connection signal="pressed" from="MainButtons/PlayBtn" to="." method="_on_play_btn_pressed"]
 [connection signal="pressed" from="MainButtons/HangarBtn" to="." method="_on_hangar_btn_pressed"]
 [connection signal="pressed" from="MainButtons/SettingsBtn" to="." method="_on_settings_btn_pressed"]
-[connection signal="pressed" from="MainButtons/HighScoreBtn" to="." method="_on_highscore_btn_pressed"]
-[connection signal="pressed" from="MainButtons/HowToPlayBtn" to="." method="_on_howtoplay_btn_pressed"]
-[connection signal="pressed" from="MainButtons/QuitBtn" to="." method="_on_quit_btn_pressed"]
 [connection signal="pressed" from="StoryModal/Panel/VBoxContainer/ChapterList/Ch1Btn" to="." method="_on_ch1_pressed"]
 [connection signal="pressed" from="StoryModal/Panel/VBoxContainer/ChapterList/Ch2Btn" to="." method="_on_ch2_pressed"]
 [connection signal="pressed" from="StoryModal/Panel/VBoxContainer/ChapterList/Ch3Btn" to="." method="_on_ch3_pressed"]
@@ -919,9 +1323,9 @@ bus = &"Master"
 [connection signal="pressed" from="StoryModal/Panel/VBoxContainer/ActionRow/LaunchBtn" to="." method="_on_launch_epoch_pressed"]
 [connection signal="pressed" from="StoryModal/Panel/VBoxContainer/ActionRow/ResetBtn" to="." method="_on_reset_story_pressed"]
 [connection signal="pressed" from="StoryModal/Panel/VBoxContainer/ActionRow/StoryBackBtn" to="." method="_on_story_back_pressed"]
+[connection signal="pressed" from="SettingsModal/Panel/VBoxContainer/HeaderRow/SettingsBackBtn" to="." method="_on_settings_back_pressed"]
 [connection signal="value_changed" from="SettingsModal/Panel/VBoxContainer/VolumeRow/VolumeSlider" to="." method="_on_volume_slider_value_changed"]
-[connection signal="pressed" from="SettingsModal/Panel/VBoxContainer/FullscreenBtn" to="." method="_on_fullscreen_btn_pressed"]
-[connection signal="pressed" from="SettingsModal/Panel/VBoxContainer/SettingsBackBtn" to="." method="_on_settings_back_pressed"]
-[connection signal="pressed" from="HighScoreModal/Panel/VBoxContainer/ResetScoreBtn" to="." method="_on_reset_score_btn_pressed"]
-[connection signal="pressed" from="HighScoreModal/Panel/VBoxContainer/HighScoreBackBtn" to="." method="_on_highscore_back_pressed"]
+[connection signal="item_selected" from="SettingsModal/Panel/VBoxContainer/ModeRow/ModeOptionBtn" to="." method="_on_mode_option_selected"]
+[connection signal="pressed" from="SettingsModal/Panel/VBoxContainer/SettingsHelpBtn" to="." method="_on_settings_help_btn_pressed"]
+[connection signal="pressed" from="SettingsModal/Panel/VBoxContainer/SettingsQuitBtn" to="." method="_on_settings_quit_btn_pressed"]
 [connection signal="pressed" from="HowToPlayModal/Panel/VBoxContainer/HowToPlayBackBtn" to="." method="_on_howtoplay_back_pressed"]

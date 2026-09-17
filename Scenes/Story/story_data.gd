@@ -53,7 +53,7 @@ const CHAPTERS = {
 			{"speaker": "COLE", "emotion": "DETERMINED", "text": "Targeting radar is going crazy, but I see the way through. Full throttle straight into the storm! Hang on, Maya... Daddy's coming home!"}
 		],
 		"outro": [
-			{"speaker": "COLE", "emotion": "PANICKED", "shake": true, "text": "Wait—a giant asteroid! Thrusters aren't responding! SARAH, I CAN'T TURN—"},
+			{"speaker": "COLE", "emotion": "PANICKED", "shake": true, "text": "What is that! A.. a giant asteroid heading towards me.."},
 			{"speaker": "ARIA", "emotion": "CALCULATING", "text": "Critical kinetic impact. Cockpit breached. Signal lost... Re-calibrating neural matrix."}
 		]
 	},

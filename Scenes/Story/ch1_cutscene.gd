@@ -60,7 +60,7 @@ func play_cutscene(target_player: CharacterBody2D, dialogue_box: Control, glitch
 	
 	# 3. Cole's panic dialogue line
 	var cole_lines = [
-		{"speaker": "COLE", "emotion": "PANICKED", "shake": true, "text": "Wait—a rogue asteroid! Thrusters aren't responding! SARAH, I CAN'T TURN—"}
+		{"speaker": "COLE", "emotion": "PANICKED", "shake": true, "text": "What is that! A.. a giant asteroid heading towards me.."}
 	]
 	dialogue_box.start_dialogue(cole_lines)
 	

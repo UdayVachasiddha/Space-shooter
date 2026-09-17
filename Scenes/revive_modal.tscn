@@ -47,13 +47,12 @@ border_width_left = 2
 border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
-border_color = Color(0.0, 0.9, 1.0, 1)
+border_color = Color(0.9, 0.93, 1, 0.75)
 corner_radius_top_left = 6
 corner_radius_top_right = 6
 corner_radius_bottom_right = 6
 corner_radius_bottom_left = 6
-shadow_color = Color(0.0, 0.9, 1.0, 0.35)
-shadow_size = 8
+shadow_size = 0
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_decline_btn"]
 content_margin_left = 16.0
@@ -148,7 +147,7 @@ show_percentage = false
 
 [node name="CostLabel" type="Label" parent="RootControl/CenterContainer/ModalPanel/VBox"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.2, 0.85, 1, 1)
+theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_font_sizes/font_size = 15
 text = "REVIVAL WARP COST: 1 QUANTUM KEY"
 horizontal_alignment = 1

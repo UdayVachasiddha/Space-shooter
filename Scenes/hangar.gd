@@ -1,5 +1,7 @@
 extends Control
 
+const STAR_WARS_FONT = preload("res://Graphics/Bonus/Starjedi.ttf")
+
 const SHIP_ORDER: Array[String] = ["vanguard", "phantom", "titan", "sovereign"]
 
 var current_ship_index: int = 0
@@ -7,6 +9,9 @@ var current_ship_id: String = "vanguard"
 
 @onready var credits_val_label: Label = $TopBar/ResourcesContainer/CreditsPod/HBox/CreditsValue
 @onready var keys_val_label: Label = $TopBar/ResourcesContainer/KeysPod/HBox/KeysValue
+@onready var score_val_label: Label = $TopBar/ResourcesContainer/ScorePod/HBox/ScoreValue
+@onready var reset_score_modal: ColorRect = $ResetScoreModal
+@onready var reset_score_highlight: Label = $ResetScoreModal/Panel/VBox/ScoreHighlight
 
 # Showcase Nodes
 @onready var ship_name_label: Label = $MainLayout/LeftShowcase/VesselCard/VBox/ShowcaseHeader/NavRow/ShipNameLabel
@@ -32,35 +37,35 @@ var current_ship_id: String = "vanguard"
 @onready var prev_ship_btn: Button = $MainLayout/LeftShowcase/VesselCard/VBox/ShowcaseHeader/NavRow/PrevBtn
 @onready var next_ship_btn: Button = $MainLayout/LeftShowcase/VesselCard/VBox/ShowcaseHeader/NavRow/NextBtn
 
-# Upgrade Card references
+# Upgrade Card references (Consolidated Avionics Subsystems Dashboard)
 @onready var upgrade_cards: Dictionary = {
 	"hull": {
-		"container": $MainLayout/RightMatrix/MatrixCard/VBox/UpgradeScroll/UpgradeList/HullCard,
-		"tier_label": $MainLayout/RightMatrix/MatrixCard/VBox/UpgradeScroll/UpgradeList/HullCard/VBox/Header/TierLabel,
-		"pips_container": $MainLayout/RightMatrix/MatrixCard/VBox/UpgradeScroll/UpgradeList/HullCard/VBox/PipsContainer,
-		"stat_label": $MainLayout/RightMatrix/MatrixCard/VBox/UpgradeScroll/UpgradeList/HullCard/VBox/StatLabel,
-		"btn": $MainLayout/RightMatrix/MatrixCard/VBox/UpgradeScroll/UpgradeList/HullCard/VBox/UpgradeBtn
+		"container": $MainLayout/RightMatrix/MatrixCard/VBox/SubsystemsList/HullCard,
+		"tier_label": $MainLayout/RightMatrix/MatrixCard/VBox/SubsystemsList/HullCard/VBox/Header/TierLabel,
+		"pips_container": $MainLayout/RightMatrix/MatrixCard/VBox/SubsystemsList/HullCard/VBox/Body/PipsContainer,
+		"stat_label": $MainLayout/RightMatrix/MatrixCard/VBox/SubsystemsList/HullCard/VBox/Body/StatLabel,
+		"btn": $MainLayout/RightMatrix/MatrixCard/VBox/SubsystemsList/HullCard/VBox/Body/UpgradeBtn
 	},
 	"cannons": {
-		"container": $MainLayout/RightMatrix/MatrixCard/VBox/UpgradeScroll/UpgradeList/CannonsCard,
-		"tier_label": $MainLayout/RightMatrix/MatrixCard/VBox/UpgradeScroll/UpgradeList/CannonsCard/VBox/Header/TierLabel,
-		"pips_container": $MainLayout/RightMatrix/MatrixCard/VBox/UpgradeScroll/UpgradeList/CannonsCard/VBox/PipsContainer,
-		"stat_label": $MainLayout/RightMatrix/MatrixCard/VBox/UpgradeScroll/UpgradeList/CannonsCard/VBox/StatLabel,
-		"btn": $MainLayout/RightMatrix/MatrixCard/VBox/UpgradeScroll/UpgradeList/CannonsCard/VBox/UpgradeBtn
+		"container": $MainLayout/RightMatrix/MatrixCard/VBox/SubsystemsList/CannonsCard,
+		"tier_label": $MainLayout/RightMatrix/MatrixCard/VBox/SubsystemsList/CannonsCard/VBox/Header/TierLabel,
+		"pips_container": $MainLayout/RightMatrix/MatrixCard/VBox/SubsystemsList/CannonsCard/VBox/Body/PipsContainer,
+		"stat_label": $MainLayout/RightMatrix/MatrixCard/VBox/SubsystemsList/CannonsCard/VBox/Body/StatLabel,
+		"btn": $MainLayout/RightMatrix/MatrixCard/VBox/SubsystemsList/CannonsCard/VBox/Body/UpgradeBtn
 	},
 	"thrusters": {
-		"container": $MainLayout/RightMatrix/MatrixCard/VBox/UpgradeScroll/UpgradeList/ThrustersCard,
-		"tier_label": $MainLayout/RightMatrix/MatrixCard/VBox/UpgradeScroll/UpgradeList/ThrustersCard/VBox/Header/TierLabel,
-		"pips_container": $MainLayout/RightMatrix/MatrixCard/VBox/UpgradeScroll/UpgradeList/ThrustersCard/VBox/PipsContainer,
-		"stat_label": $MainLayout/RightMatrix/MatrixCard/VBox/UpgradeScroll/UpgradeList/ThrustersCard/VBox/StatLabel,
-		"btn": $MainLayout/RightMatrix/MatrixCard/VBox/UpgradeScroll/UpgradeList/ThrustersCard/VBox/UpgradeBtn
+		"container": $MainLayout/RightMatrix/MatrixCard/VBox/SubsystemsList/ThrustersCard,
+		"tier_label": $MainLayout/RightMatrix/MatrixCard/VBox/SubsystemsList/ThrustersCard/VBox/Header/TierLabel,
+		"pips_container": $MainLayout/RightMatrix/MatrixCard/VBox/SubsystemsList/ThrustersCard/VBox/Body/PipsContainer,
+		"stat_label": $MainLayout/RightMatrix/MatrixCard/VBox/SubsystemsList/ThrustersCard/VBox/Body/StatLabel,
+		"btn": $MainLayout/RightMatrix/MatrixCard/VBox/SubsystemsList/ThrustersCard/VBox/Body/UpgradeBtn
 	},
 	"magnet": {
-		"container": $MainLayout/RightMatrix/MatrixCard/VBox/UpgradeScroll/UpgradeList/MagnetCard,
-		"tier_label": $MainLayout/RightMatrix/MatrixCard/VBox/UpgradeScroll/UpgradeList/MagnetCard/VBox/Header/TierLabel,
-		"pips_container": $MainLayout/RightMatrix/MatrixCard/VBox/UpgradeScroll/UpgradeList/MagnetCard/VBox/PipsContainer,
-		"stat_label": $MainLayout/RightMatrix/MatrixCard/VBox/UpgradeScroll/UpgradeList/MagnetCard/VBox/StatLabel,
-		"btn": $MainLayout/RightMatrix/MatrixCard/VBox/UpgradeScroll/UpgradeList/MagnetCard/VBox/UpgradeBtn
+		"container": $MainLayout/RightMatrix/MatrixCard/VBox/SubsystemsList/MagnetCard,
+		"tier_label": $MainLayout/RightMatrix/MatrixCard/VBox/SubsystemsList/MagnetCard/VBox/Header/TierLabel,
+		"pips_container": $MainLayout/RightMatrix/MatrixCard/VBox/SubsystemsList/MagnetCard/VBox/Body/PipsContainer,
+		"stat_label": $MainLayout/RightMatrix/MatrixCard/VBox/SubsystemsList/MagnetCard/VBox/Body/StatLabel,
+		"btn": $MainLayout/RightMatrix/MatrixCard/VBox/SubsystemsList/MagnetCard/VBox/Body/UpgradeBtn
 	}
 }
 
@@ -93,8 +98,72 @@ func _ready():
 	
 	_hook_button_sounds(self)
 	_start_ship_floating_anim()
+	_apply_star_wars_font()
+	_update_highscore_display()
 	_refresh_hangar_ui()
 	_apply_theme_colors()
+
+func _update_highscore_display():
+	var hs = Global.load_highscore()
+	if score_val_label:
+		score_val_label.text = "%s PTS" % str(hs)
+	if reset_score_highlight:
+		reset_score_highlight.text = "CURRENT RECORD: %s PTS" % str(hs)
+
+func _on_reset_score_btn_pressed():
+	play_click()
+	_update_highscore_display()
+	if reset_score_modal:
+		reset_score_modal.show()
+		var p = reset_score_modal.get_node_or_null("Panel")
+		if p:
+			p.scale = Vector2(0.92, 0.92)
+			p.modulate.a = 0.0
+			var tw = create_tween()
+			tw.parallel().tween_property(p, "scale", Vector2.ONE, 0.18).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+			tw.parallel().tween_property(p, "modulate:a", 1.0, 0.15)
+
+func _on_confirm_reset_score():
+	play_upgrade()
+	Global.reset_highscore()
+	_update_highscore_display()
+	if reset_score_modal:
+		reset_score_modal.hide()
+
+func _on_cancel_reset_score():
+	play_click()
+	if reset_score_modal:
+		reset_score_modal.hide()
+
+func _apply_star_wars_font():
+	var sw_font: Font = STAR_WARS_FONT
+	if sw_font:
+		var back_btn = get_node_or_null("TopBar/BackBtn")
+		if back_btn:
+			back_btn.add_theme_font_override("font", sw_font)
+			back_btn.text = "Main Menu"
+		var hangar_title = get_node_or_null("TopBar/TitleBox/Title")
+		if hangar_title:
+			hangar_title.add_theme_font_override("font", sw_font)
+			hangar_title.text = "Spacecraft Hangar"
+		var matrix_title = get_node_or_null("MainLayout/RightMatrix/MatrixCard/VBox/MatrixHeader/HeaderLabel")
+		if matrix_title:
+			matrix_title.add_theme_font_override("font", sw_font)
+			matrix_title.text = "Subsystems Matrix"
+		var reset_title = get_node_or_null("ResetScoreModal/Panel/VBox/Title")
+		if reset_title:
+			reset_title.add_theme_font_override("font", sw_font)
+			reset_title.text = "Reset High Score?"
+		if ship_name_label:
+			ship_name_label.add_theme_font_override("font", sw_font)
+		if ship_action_btn:
+			ship_action_btn.add_theme_font_override("font", sw_font)
+		if prev_ship_btn:
+			prev_ship_btn.add_theme_font_override("font", sw_font)
+			prev_ship_btn.text = "◀ Prev"
+		if next_ship_btn:
+			next_ship_btn.add_theme_font_override("font", sw_font)
+			next_ship_btn.text = "Next ▶"
 
 func _hook_button_sounds(node: Node):
 	if node is Button:
@@ -327,16 +396,16 @@ func _refresh_action_button():
 	
 	if is_equipped:
 		ship_action_btn.disabled = true
-		ship_action_btn.text = "★ CURRENTLY DEPLOYED IN ACTIVE SERVICE ★"
+		ship_action_btn.text = "CURRENTLY DEPLOYED IN ACTIVE SERVICE"
 		style.bg_color = Color(0.04, 0.16, 0.12, 0.95)
-		style.border_color = Color(0.2, 0.85, 0.5, 0.8)
-		style.set_border_width_all(1)
-		ship_action_btn.add_theme_color_override("font_disabled_color", Color(0.4, 0.95, 0.6))
+		style.border_color = Color(0.9, 0.93, 1.0, 0.75)
+		style.set_border_width_all(2)
+		ship_action_btn.add_theme_color_override("font_disabled_color", Color(0.9, 0.95, 1.0))
 	elif is_unlocked:
 		ship_action_btn.disabled = false
 		ship_action_btn.text = "DEPLOY THIS STARFIGHTER"
 		style.bg_color = Color(0.06, 0.12, 0.22, 0.95)
-		style.border_color = Global.get_current_theme_color()
+		style.border_color = Color(0.9, 0.93, 1.0, 0.85)
 		style.set_border_width_all(2)
 		ship_action_btn.add_theme_color_override("font_color", Color.WHITE)
 	else:

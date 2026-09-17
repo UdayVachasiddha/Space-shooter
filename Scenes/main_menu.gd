@@ -1,22 +1,24 @@
 extends Control
 
 const StoryData = preload("res://Scenes/Story/story_data.gd")
+const STAR_WARS_FONT = preload("res://Graphics/Bonus/Starjedi.ttf")
 
 var level_scene: PackedScene = preload("res://Scenes/level.tscn")
 var story_level_scene: PackedScene = preload("res://Scenes/Story/story_level.tscn")
+var prologue_cutscene_scene: PackedScene = preload("res://Scenes/Story/prologue_cutscene.tscn")
 var hangar_scene: PackedScene = preload("res://Scenes/hangar.tscn")
 
 @onready var main_buttons = $MainButtons
 @onready var story_modal = $StoryModal
 @onready var settings_modal = $SettingsModal
-@onready var highscore_modal = $HighScoreModal
 @onready var howto_modal = $HowToPlayModal
 
 @onready var volume_slider = $SettingsModal/Panel/VBoxContainer/VolumeRow/VolumeSlider
 @onready var volume_label = $SettingsModal/Panel/VBoxContainer/VolumeRow/VolumeValue
-@onready var fullscreen_btn = $SettingsModal/Panel/VBoxContainer/FullscreenBtn
-@onready var highscore_display = $HighScoreModal/Panel/VBoxContainer/ScoreDisplay
-@onready var reset_confirm_label = $HighScoreModal/Panel/VBoxContainer/ResetConfirmLabel
+@onready var mode_option_btn = $SettingsModal/Panel/VBoxContainer/ModeRow/ModeOptionBtn
+@onready var settings_help_btn = $SettingsModal/Panel/VBoxContainer/SettingsHelpBtn
+@onready var settings_quit_btn = $SettingsModal/Panel/VBoxContainer/SettingsQuitBtn
+@onready var settings_back_btn = $SettingsModal/Panel/VBoxContainer/HeaderRow/SettingsBackBtn
 
 # Story Modal nodes
 @onready var story_ch_tag = $StoryModal/Panel/VBoxContainer/BriefingPanel/MarginContainer/VBoxContainer/DossierHeader/ChNumberBadge
@@ -37,29 +39,18 @@ var hangar_scene: PackedScene = preload("res://Scenes/hangar.tscn")
 	$StoryModal/Panel/VBoxContainer/ChapterList/Ch5Btn
 ]
 
-# Settings Modal nodes
-@onready var font_option_btn = $SettingsModal/Panel/VBoxContainer/FontRow/FontOptionBtn
-@onready var font_vibe_label = $SettingsModal/Panel/VBoxContainer/FontRow/FontHeader/FontVibeLabel
-@onready var font_preview_label = $SettingsModal/Panel/VBoxContainer/FontRow/FontPreviewPanel/FontPreviewLabel
-@onready var theme_option_btn = $SettingsModal/Panel/VBoxContainer/ThemeRow/ThemeOptionBtn
-@onready var theme_swatch = $SettingsModal/Panel/VBoxContainer/ThemeRow/ThemeSwatch
+
 
 @onready var hover_sound = $HoverSound
 @onready var click_sound = $ClickSound
 @onready var menu_music = $MenuMusic
 
 var selected_chapter: int = 1
+var opened_from_settings: bool = false
 var reset_confirm_pending: bool = false
 var reset_confirm_timer: float = 0.0
 
-var font_keys_order: Array[String] = [
-	"agency", "bahnschrift", "consolas", "century_gothic", "impact",
-	"inter", "trebuchet", "garamond", "times"
-]
 
-var theme_keys_order: Array[String] = [
-	"cyan", "amber", "emerald", "violet", "crimson", "titanium"
-]
 
 func _ready():
 	Engine.time_scale = 1.0
@@ -76,18 +67,58 @@ func _ready():
 	# Load current settings into UI
 	volume_slider.value = Global.master_volume * 100.0
 	volume_label.text = str(int(volume_slider.value)) + "%"
-	_update_fullscreen_button_text()
-	_update_highscore_display()
 	
-	# Initialize typography and theme styling
+	if mode_option_btn:
+		mode_option_btn.clear()
+		mode_option_btn.add_item("Fullscreen", 0)
+		mode_option_btn.add_item("Windowed", 1)
+		mode_option_btn.selected = 0 if Global.is_fullscreen else 1
+		if not mode_option_btn.item_selected.is_connected(_on_mode_option_selected):
+			mode_option_btn.item_selected.connect(_on_mode_option_selected)
+	
+	# Initialize button styling
 	_update_button_theme_styles()
-	_setup_settings_controls()
-	
-	Global.theme_color_changed.connect(func(_c, _id): 
-		_update_button_theme_styles()
-		_update_theme_swatch()
-	)
-	Global.font_changed.connect(func(font, font_id): _on_global_font_changed(font, font_id))
+	if mode_option_btn:
+		var popup = mode_option_btn.get_popup()
+		if popup:
+			var empty_img = Image.create_empty(1, 1, false, Image.FORMAT_RGBA8)
+			var empty_tex = ImageTexture.create_from_image(empty_img)
+			popup.add_theme_icon_override("radio_checked", empty_tex)
+			popup.add_theme_icon_override("radio_unchecked", empty_tex)
+			popup.add_theme_icon_override("radio_checked_disabled", empty_tex)
+			popup.add_theme_icon_override("radio_unchecked_disabled", empty_tex)
+			popup.add_theme_icon_override("checked", empty_tex)
+			popup.add_theme_icon_override("unchecked", empty_tex)
+
+			var popup_panel = StyleBoxFlat.new()
+			popup_panel.bg_color = Color(0.04, 0.07, 0.13, 0.96)
+			popup_panel.border_width_left = 1
+			popup_panel.border_width_top = 1
+			popup_panel.border_width_right = 1
+			popup_panel.border_width_bottom = 1
+			popup_panel.border_color = Color(0.3, 0.85, 1.0, 0.75)
+			popup_panel.corner_radius_top_left = 6
+			popup_panel.corner_radius_top_right = 6
+			popup_panel.corner_radius_bottom_right = 6
+			popup_panel.corner_radius_bottom_left = 6
+			popup_panel.content_margin_left = 16
+			popup_panel.content_margin_right = 16
+			popup_panel.content_margin_top = 8
+			popup_panel.content_margin_bottom = 8
+
+			var popup_hover = StyleBoxFlat.new()
+			popup_hover.bg_color = Color(0.12, 0.2, 0.35, 0.95)
+			popup_hover.corner_radius_top_left = 4
+			popup_hover.corner_radius_top_right = 4
+			popup_hover.corner_radius_bottom_right = 4
+			popup_hover.corner_radius_bottom_left = 4
+
+			popup.add_theme_stylebox_override("panel", popup_panel)
+			popup.add_theme_stylebox_override("hover", popup_hover)
+			popup.add_theme_color_override("font_color", Color(0.9, 0.95, 1.0))
+			popup.add_theme_color_override("font_hover_color", Color(1.0, 1.0, 1.0))
+			if STAR_WARS_FONT:
+				popup.add_theme_font_override("font", STAR_WARS_FONT)
 	
 	# Gentle floating animation for the title ship (using player's active customized vessel)
 	if has_node("ShipPreview"):
@@ -95,9 +126,10 @@ func _ready():
 		if ResourceLoader.exists(equipped_tex):
 			$ShipPreview.texture = load(equipped_tex)
 		$ShipPreview.position.x = get_viewport_rect().size.x * 0.5
+		$ShipPreview.position.y = 232.0
 		var ship_tween = create_tween().set_loops()
-		ship_tween.tween_property($ShipPreview, "position:y", $ShipPreview.position.y - 12.0, 1.8).set_trans(Tween.TRANS_SINE)
-		ship_tween.tween_property($ShipPreview, "position:y", $ShipPreview.position.y + 12.0, 1.8).set_trans(Tween.TRANS_SINE)
+		ship_tween.tween_property($ShipPreview, "position:y", 224.0, 1.8).set_trans(Tween.TRANS_SINE)
+		ship_tween.tween_property($ShipPreview, "position:y", 240.0, 1.8).set_trans(Tween.TRANS_SINE)
 
 func play_hover():
 	if hover_sound:
@@ -144,14 +176,11 @@ func _on_settings_btn_pressed():
 	play_click()
 	_open_modal(settings_modal)
 
-func _on_highscore_btn_pressed():
-	play_click()
-	_update_highscore_display()
-	reset_confirm_label.text = ""
-	_open_modal(highscore_modal)
-
 func _on_howtoplay_btn_pressed():
 	play_click()
+	opened_from_settings = (settings_modal and settings_modal.visible)
+	if opened_from_settings:
+		_close_modal(settings_modal)
 	_open_modal(howto_modal)
 
 func _on_quit_btn_pressed():
@@ -209,7 +238,10 @@ func _on_launch_epoch_pressed():
 	play_click()
 	Global.is_story_mode = true
 	Global.current_story_chapter = selected_chapter
-	_transition_to_scene(story_level_scene)
+	if selected_chapter == 1:
+		_transition_to_scene(prologue_cutscene_scene)
+	else:
+		_transition_to_scene(story_level_scene)
 
 func _on_reset_story_pressed():
 	play_click()
@@ -265,406 +297,151 @@ func _close_modal(modal: Control):
 	tween.tween_property(modal, "scale", Vector2(0.95, 0.95), 0.15)
 	tween.chain().tween_callback(modal.hide)
 
-func _on_settings_back_pressed():
-	_close_modal(settings_modal)
-
-func _on_highscore_back_pressed():
-	_close_modal(highscore_modal)
 
 func _on_howtoplay_back_pressed():
+	play_click()
 	_close_modal(howto_modal)
+	if opened_from_settings:
+		_open_modal(settings_modal)
+		opened_from_settings = false
 
 # --- Settings Functionality ---
 func _on_volume_slider_value_changed(value: float):
 	volume_label.text = str(int(value)) + "%"
 	Global.save_settings(value / 100.0, Global.is_fullscreen)
 
-func _on_fullscreen_btn_pressed():
+func _on_mode_option_selected(idx: int):
 	play_click()
-	var new_fullscreen = not Global.is_fullscreen
-	Global.save_settings(Global.master_volume, new_fullscreen)
-	_update_fullscreen_button_text()
-
-func _update_fullscreen_button_text():
-	if Global.is_fullscreen:
-		fullscreen_btn.text = "MODE: FULLSCREEN"
+	var is_fs = (idx == 0)
+	Global.save_settings(Global.master_volume, is_fs)
+	if is_fs:
+		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
 	else:
-		fullscreen_btn.text = "MODE: WINDOWED"
+		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
 
-# --- High Score Functionality ---
-func _update_highscore_display():
-	highscore_display.text = str(Global.best_score)
-
-func _on_reset_score_btn_pressed():
+func _on_settings_help_btn_pressed():
 	play_click()
-	Global.reset_highscore()
-	_update_highscore_display()
-	reset_confirm_label.text = "Score reset successfully!"
+	opened_from_settings = true
+	_close_modal(settings_modal)
+	_open_modal(howto_modal)
 
-# --- Typography & Theme Settings Engine ---
-func _setup_settings_controls():
-	if font_option_btn:
-		font_option_btn.clear()
-		var selected_f_idx = 0
-		for i in range(font_keys_order.size()):
-			var key = font_keys_order[i]
-			var info = Global.FONTS[key]
-			font_option_btn.add_item("%s" % info.name, i)
-			if key == Global.current_font_id:
-				selected_f_idx = i
-		font_option_btn.selected = selected_f_idx
-		if not font_option_btn.item_selected.is_connected(_on_font_option_selected):
-			font_option_btn.item_selected.connect(_on_font_option_selected)
-		_update_font_preview(Global.current_font_id)
-
-	if theme_option_btn:
-		theme_option_btn.clear()
-		var selected_t_idx = 0
-		for i in range(theme_keys_order.size()):
-			var key = theme_keys_order[i]
-			var info = Global.THEME_COLORS[key]
-			theme_option_btn.add_item("%s" % info.name, i)
-			if key == Global.current_theme_color_id:
-				selected_t_idx = i
-		theme_option_btn.selected = selected_t_idx
-		if not theme_option_btn.item_selected.is_connected(_on_theme_option_selected):
-			theme_option_btn.item_selected.connect(_on_theme_option_selected)
-		_update_theme_swatch()
-
-func _on_font_option_selected(idx: int):
+func _on_settings_quit_btn_pressed():
 	play_click()
-	if idx >= 0 and idx < font_keys_order.size():
-		var key = font_keys_order[idx]
-		Global.set_global_font(key)
-		_update_font_preview(key)
+	get_tree().quit()
 
-func _update_font_preview(font_key: String):
-	var info = Global.FONTS.get(font_key, Global.FONTS["agency"])
-	if font_vibe_label:
-		font_vibe_label.text = "[ %s ]" % info.vibe
-		font_vibe_label.modulate = Global.get_current_theme_color()
-	var f = Global.get_current_font()
-	if f and font_preview_label:
-		font_preview_label.add_theme_font_override("font", f)
-
-func _on_global_font_changed(_font: FontFile, font_id: String):
-	if font_option_btn:
-		var idx = font_keys_order.find(font_id)
-		if idx != -1 and font_option_btn.selected != idx:
-			font_option_btn.selected = idx
-	_update_font_preview(font_id)
-
-func _on_theme_option_selected(idx: int):
+func _on_settings_back_pressed():
 	play_click()
-	if idx >= 0 and idx < theme_keys_order.size():
-		var key = theme_keys_order[idx]
-		Global.set_theme_color(key)
-		_update_theme_swatch()
-		_update_button_theme_styles()
-
-func _update_theme_swatch():
-	var col = Global.get_current_theme_color()
-	if theme_swatch:
-		theme_swatch.color = col
-	if font_vibe_label:
-		font_vibe_label.modulate = col
+	_close_modal(settings_modal)
 
 func _update_button_theme_styles():
-	var theme_color = Global.get_current_theme_color()
-	
-	# Normal style: clean, unified obsidian glass base for utility buttons
-	var normal_style = StyleBoxFlat.new()
-	normal_style.bg_color = Color(0.04, 0.07, 0.13, 0.88)
-	normal_style.border_width_left = 1
-	normal_style.border_width_top = 1
-	normal_style.border_width_right = 1
-	normal_style.border_width_bottom = 1
-	normal_style.border_color = Color(0.18, 0.26, 0.4, 0.45)
-	normal_style.corner_radius_top_left = 6
-	normal_style.corner_radius_top_right = 6
-	normal_style.corner_radius_bottom_right = 6
-	normal_style.corner_radius_bottom_left = 6
-	normal_style.content_margin_left = 20
-	normal_style.content_margin_right = 20
-	normal_style.content_margin_top = 10
-	normal_style.content_margin_bottom = 10
+	var sw_font: Font = STAR_WARS_FONT
 
-	# Hover style: minimal, crisp border in active theme color
-	var hover_style = StyleBoxFlat.new()
-	hover_style.bg_color = Color(0.07, 0.13, 0.23, 0.95)
-	hover_style.border_width_left = 1
-	hover_style.border_width_top = 1
-	hover_style.border_width_right = 1
-	hover_style.border_width_bottom = 1
-	hover_style.border_color = theme_color
-	hover_style.corner_radius_top_left = 6
-	hover_style.corner_radius_top_right = 6
-	hover_style.corner_radius_bottom_right = 6
-	hover_style.corner_radius_bottom_left = 6
-	hover_style.content_margin_left = 20
-	hover_style.content_margin_right = 20
-	hover_style.content_margin_top = 10
-	hover_style.content_margin_bottom = 10
-	hover_style.shadow_color = Color(theme_color.r, theme_color.g, theme_color.b, 0.3)
-	hover_style.shadow_size = 6
+	# Apply Star Wars typography to titles if available
+	if sw_font:
+		var title_node = get_node_or_null("HeaderContainer/TitleLabel")
+		if title_node:
+			title_node.add_theme_font_override("font", sw_font)
+			title_node.text = "Space Shooter"
+		var subtitle_node = get_node_or_null("HeaderContainer/SubtitleLabel")
+		if subtitle_node:
+			subtitle_node.add_theme_font_override("font", sw_font)
+			subtitle_node.text = "Galaxy Assault"
 
-	# Pressed style: solid feedback
-	var pressed_style = StyleBoxFlat.new()
-	pressed_style.bg_color = Color(0.05, 0.09, 0.17, 0.98)
-	pressed_style.border_width_left = 2
-	pressed_style.border_width_top = 2
-	pressed_style.border_width_right = 2
-	pressed_style.border_width_bottom = 2
-	pressed_style.border_color = theme_color
-	pressed_style.corner_radius_top_left = 6
-	pressed_style.corner_radius_top_right = 6
-	pressed_style.corner_radius_bottom_right = 6
-	pressed_style.corner_radius_bottom_left = 6
-	pressed_style.content_margin_left = 20
-	pressed_style.content_margin_right = 20
-	pressed_style.content_margin_top = 10
-	pressed_style.content_margin_bottom = 10
+	# Clean, crisp white / silver button styles (no blurry glow)
+	var normal_sb = StyleBoxFlat.new()
+	normal_sb.bg_color = Color(0.06, 0.08, 0.12, 0.85)
+	normal_sb.border_width_left = 2
+	normal_sb.border_width_top = 2
+	normal_sb.border_width_right = 2
+	normal_sb.border_width_bottom = 2
+	normal_sb.border_color = Color(0.9, 0.93, 1.0, 0.75)
+	normal_sb.corner_radius_top_left = 6
+	normal_sb.corner_radius_top_right = 6
+	normal_sb.corner_radius_bottom_right = 6
+	normal_sb.corner_radius_bottom_left = 6
+	normal_sb.content_margin_left = 20
+	normal_sb.content_margin_right = 20
+	normal_sb.content_margin_top = 10
+	normal_sb.content_margin_bottom = 10
+	normal_sb.shadow_size = 0
 
-	# --- Story Campaign Button (#4DD4F3 with subtle glow) ---
-	var story_color = Color("4dd4f3")
-	var story_normal = StyleBoxFlat.new()
-	story_normal.bg_color = Color(0.04, 0.08, 0.16, 0.90)
-	story_normal.border_width_left = 1
-	story_normal.border_width_top = 1
-	story_normal.border_width_right = 1
-	story_normal.border_width_bottom = 1
-	story_normal.border_color = story_color
-	story_normal.corner_radius_top_left = 6
-	story_normal.corner_radius_top_right = 6
-	story_normal.corner_radius_bottom_right = 6
-	story_normal.corner_radius_bottom_left = 6
-	story_normal.content_margin_left = 20
-	story_normal.content_margin_right = 20
-	story_normal.content_margin_top = 10
-	story_normal.content_margin_bottom = 10
-	story_normal.shadow_color = Color(story_color.r, story_color.g, story_color.b, 0.28)
-	story_normal.shadow_size = 5
+	var hover_sb = normal_sb.duplicate()
+	hover_sb.bg_color = Color(0.15, 0.18, 0.25, 0.92)
+	hover_sb.border_color = Color(1.0, 1.0, 1.0, 1.0)
+	hover_sb.shadow_size = 0
 
-	var story_hover = StyleBoxFlat.new()
-	story_hover.bg_color = Color(0.06, 0.13, 0.24, 0.96)
-	story_hover.border_width_left = 2
-	story_hover.border_width_top = 2
-	story_hover.border_width_right = 2
-	story_hover.border_width_bottom = 2
-	story_hover.border_color = story_color
-	story_hover.corner_radius_top_left = 6
-	story_hover.corner_radius_top_right = 6
-	story_hover.corner_radius_bottom_right = 6
-	story_hover.corner_radius_bottom_left = 6
-	story_hover.content_margin_left = 20
-	story_hover.content_margin_right = 20
-	story_hover.content_margin_top = 10
-	story_hover.content_margin_bottom = 10
-	story_hover.shadow_color = Color(story_color.r, story_color.g, story_color.b, 0.5)
-	story_hover.shadow_size = 9
-
-	var story_pressed = StyleBoxFlat.new()
-	story_pressed.bg_color = Color(0.03, 0.07, 0.14, 0.98)
-	story_pressed.border_width_left = 2
-	story_pressed.border_width_top = 2
-	story_pressed.border_width_right = 2
-	story_pressed.border_width_bottom = 2
-	story_pressed.border_color = Color.WHITE
-	story_pressed.corner_radius_top_left = 6
-	story_pressed.corner_radius_top_right = 6
-	story_pressed.corner_radius_bottom_right = 6
-	story_pressed.corner_radius_bottom_left = 6
-	story_pressed.content_margin_left = 20
-	story_pressed.content_margin_right = 20
-	story_pressed.content_margin_top = 10
-	story_pressed.content_margin_bottom = 10
-
-	# --- Endless Simulation Button (#5EAE78 with subtle glow) ---
-	var endless_color = Color("5eae78")
-	var endless_normal = StyleBoxFlat.new()
-	endless_normal.bg_color = Color(0.04, 0.09, 0.07, 0.90)
-	endless_normal.border_width_left = 1
-	endless_normal.border_width_top = 1
-	endless_normal.border_width_right = 1
-	endless_normal.border_width_bottom = 1
-	endless_normal.border_color = endless_color
-	endless_normal.corner_radius_top_left = 6
-	endless_normal.corner_radius_top_right = 6
-	endless_normal.corner_radius_bottom_right = 6
-	endless_normal.corner_radius_bottom_left = 6
-	endless_normal.content_margin_left = 20
-	endless_normal.content_margin_right = 20
-	endless_normal.content_margin_top = 10
-	endless_normal.content_margin_bottom = 10
-	endless_normal.shadow_color = Color(endless_color.r, endless_color.g, endless_color.b, 0.28)
-	endless_normal.shadow_size = 5
-
-	var endless_hover = StyleBoxFlat.new()
-	endless_hover.bg_color = Color(0.06, 0.16, 0.11, 0.96)
-	endless_hover.border_width_left = 2
-	endless_hover.border_width_top = 2
-	endless_hover.border_width_right = 2
-	endless_hover.border_width_bottom = 2
-	endless_hover.border_color = endless_color
-	endless_hover.corner_radius_top_left = 6
-	endless_hover.corner_radius_top_right = 6
-	endless_hover.corner_radius_bottom_right = 6
-	endless_hover.corner_radius_bottom_left = 6
-	endless_hover.content_margin_left = 20
-	endless_hover.content_margin_right = 20
-	endless_hover.content_margin_top = 10
-	endless_hover.content_margin_bottom = 10
-	endless_hover.shadow_color = Color(endless_color.r, endless_color.g, endless_color.b, 0.5)
-	endless_hover.shadow_size = 9
-
-	var endless_pressed = StyleBoxFlat.new()
-	endless_pressed.bg_color = Color(0.03, 0.08, 0.05, 0.98)
-	endless_pressed.border_width_left = 2
-	endless_pressed.border_width_top = 2
-	endless_pressed.border_width_right = 2
-	endless_pressed.border_width_bottom = 2
-	endless_pressed.border_color = Color.WHITE
-	endless_pressed.corner_radius_top_left = 6
-	endless_pressed.corner_radius_top_right = 6
-	endless_pressed.corner_radius_bottom_right = 6
-	endless_pressed.corner_radius_bottom_left = 6
-	endless_pressed.content_margin_left = 20
-	endless_pressed.content_margin_right = 20
-	endless_pressed.content_margin_top = 10
-	endless_pressed.content_margin_bottom = 10
-
-	# --- Starfighter Hangar Button (#F3B24D with warm amber glow) ---
-	var hangar_color = Color("f3b24d")
-	var hangar_normal = StyleBoxFlat.new()
-	hangar_normal.bg_color = Color(0.12, 0.09, 0.04, 0.90)
-	hangar_normal.border_width_left = 1
-	hangar_normal.border_width_top = 1
-	hangar_normal.border_width_right = 1
-	hangar_normal.border_width_bottom = 1
-	hangar_normal.border_color = hangar_color
-	hangar_normal.corner_radius_top_left = 6
-	hangar_normal.corner_radius_top_right = 6
-	hangar_normal.corner_radius_bottom_right = 6
-	hangar_normal.corner_radius_bottom_left = 6
-	hangar_normal.content_margin_left = 20
-	hangar_normal.content_margin_right = 20
-	hangar_normal.content_margin_top = 10
-	hangar_normal.content_margin_bottom = 10
-	hangar_normal.shadow_color = Color(hangar_color.r, hangar_color.g, hangar_color.b, 0.28)
-	hangar_normal.shadow_size = 5
-
-	var hangar_hover = StyleBoxFlat.new()
-	hangar_hover.bg_color = Color(0.2, 0.14, 0.05, 0.96)
-	hangar_hover.border_width_left = 2
-	hangar_hover.border_width_top = 2
-	hangar_hover.border_width_right = 2
-	hangar_hover.border_width_bottom = 2
-	hangar_hover.border_color = hangar_color
-	hangar_hover.corner_radius_top_left = 6
-	hangar_hover.corner_radius_top_right = 6
-	hangar_hover.corner_radius_bottom_right = 6
-	hangar_hover.corner_radius_bottom_left = 6
-	hangar_hover.content_margin_left = 20
-	hangar_hover.content_margin_right = 20
-	hangar_hover.content_margin_top = 10
-	hangar_hover.content_margin_bottom = 10
-	hangar_hover.shadow_color = Color(hangar_color.r, hangar_color.g, hangar_color.b, 0.5)
-	hangar_hover.shadow_size = 9
-
-	var hangar_pressed = StyleBoxFlat.new()
-	hangar_pressed.bg_color = Color(0.1, 0.07, 0.02, 0.98)
-	hangar_pressed.border_width_left = 2
-	hangar_pressed.border_width_top = 2
-	hangar_pressed.border_width_right = 2
-	hangar_pressed.border_width_bottom = 2
-	hangar_pressed.border_color = Color.WHITE
-	hangar_pressed.corner_radius_top_left = 6
-	hangar_pressed.corner_radius_top_right = 6
-	hangar_pressed.corner_radius_bottom_right = 6
-	hangar_pressed.corner_radius_bottom_left = 6
-	hangar_pressed.content_margin_left = 20
-	hangar_pressed.content_margin_right = 20
-	hangar_pressed.content_margin_top = 10
-	hangar_pressed.content_margin_bottom = 10
-
-	# --- Exit Game Button (#FF2E40 red border glow on hover/focus) ---
-	var quit_color = Color("ff2e40")
-	var quit_hover = StyleBoxFlat.new()
-	quit_hover.bg_color = Color(0.16, 0.04, 0.07, 0.96)
-	quit_hover.border_width_left = 2
-	quit_hover.border_width_top = 2
-	quit_hover.border_width_right = 2
-	quit_hover.border_width_bottom = 2
-	quit_hover.border_color = quit_color
-	quit_hover.corner_radius_top_left = 6
-	quit_hover.corner_radius_top_right = 6
-	quit_hover.corner_radius_bottom_right = 6
-	quit_hover.corner_radius_bottom_left = 6
-	quit_hover.content_margin_left = 20
-	quit_hover.content_margin_right = 20
-	quit_hover.content_margin_top = 10
-	quit_hover.content_margin_bottom = 10
-	quit_hover.shadow_color = Color(1.0, 0.18, 0.25, 0.45)
-	quit_hover.shadow_size = 9
-
-	var quit_pressed = StyleBoxFlat.new()
-	quit_pressed.bg_color = Color(0.10, 0.02, 0.03, 0.98)
-	quit_pressed.border_width_left = 2
-	quit_pressed.border_width_top = 2
-	quit_pressed.border_width_right = 2
-	quit_pressed.border_width_bottom = 2
-	quit_pressed.border_color = Color.WHITE
-	quit_pressed.corner_radius_top_left = 6
-	quit_pressed.corner_radius_top_right = 6
-	quit_pressed.corner_radius_bottom_right = 6
-	quit_pressed.corner_radius_bottom_left = 6
-	quit_pressed.content_margin_left = 20
-	quit_pressed.content_margin_right = 20
-	quit_pressed.content_margin_top = 10
-	quit_pressed.content_margin_bottom = 10
+	var pressed_sb = normal_sb.duplicate()
+	pressed_sb.bg_color = Color(0.2, 0.24, 0.32, 0.95)
+	pressed_sb.border_color = Color(1.0, 1.0, 1.0, 1.0)
+	pressed_sb.shadow_size = 0
 
 	if main_buttons:
 		for btn in main_buttons.get_children():
 			if btn is Button:
-				if btn.name == "StoryBtn":
-					btn.add_theme_stylebox_override("normal", story_normal)
-					btn.add_theme_stylebox_override("hover", story_hover)
-					btn.add_theme_stylebox_override("pressed", story_pressed)
-					btn.add_theme_stylebox_override("focus", story_hover)
-					btn.add_theme_color_override("font_color", Color(0.92, 0.97, 1.0, 1.0))
-					btn.add_theme_color_override("font_hover_color", Color.WHITE)
-					btn.add_theme_color_override("font_pressed_color", story_color)
-				elif btn.name == "PlayBtn":
-					btn.add_theme_stylebox_override("normal", endless_normal)
-					btn.add_theme_stylebox_override("hover", endless_hover)
-					btn.add_theme_stylebox_override("pressed", endless_pressed)
-					btn.add_theme_stylebox_override("focus", endless_hover)
-					btn.add_theme_color_override("font_color", Color(0.92, 1.0, 0.94, 1.0))
-					btn.add_theme_color_override("font_hover_color", Color.WHITE)
-					btn.add_theme_color_override("font_pressed_color", endless_color)
-				elif btn.name == "HangarBtn":
-					btn.add_theme_stylebox_override("normal", hangar_normal)
-					btn.add_theme_stylebox_override("hover", hangar_hover)
-					btn.add_theme_stylebox_override("pressed", hangar_pressed)
-					btn.add_theme_stylebox_override("focus", hangar_hover)
-					btn.add_theme_color_override("font_color", Color(1.0, 0.94, 0.85, 1.0))
-					btn.add_theme_color_override("font_hover_color", Color.WHITE)
-					btn.add_theme_color_override("font_pressed_color", hangar_color)
-				elif btn.name == "QuitBtn":
-					btn.add_theme_stylebox_override("normal", normal_style)
-					btn.add_theme_stylebox_override("hover", quit_hover)
-					btn.add_theme_stylebox_override("pressed", quit_pressed)
-					btn.add_theme_stylebox_override("focus", quit_hover)
-					btn.add_theme_color_override("font_color", Color(0.95, 0.85, 0.85, 0.95))
-					btn.add_theme_color_override("font_hover_color", Color.WHITE)
-					btn.add_theme_color_override("font_pressed_color", quit_color)
-				else:
-					btn.add_theme_stylebox_override("normal", normal_style)
-					btn.add_theme_stylebox_override("hover", hover_style)
-					btn.add_theme_stylebox_override("pressed", pressed_style)
-					btn.add_theme_stylebox_override("focus", hover_style)
-					btn.add_theme_color_override("font_color", Color(0.88, 0.94, 1.0, 0.95))
-					btn.add_theme_color_override("font_hover_color", Color.WHITE)
-					btn.add_theme_color_override("font_pressed_color", theme_color)
+				btn.add_theme_stylebox_override("normal", normal_sb)
+				btn.add_theme_stylebox_override("hover", hover_sb)
+				btn.add_theme_stylebox_override("pressed", pressed_sb)
+				btn.add_theme_stylebox_override("focus", hover_sb)
+				btn.add_theme_color_override("font_color", Color(1.0, 1.0, 1.0, 1.0))
+				btn.add_theme_color_override("font_hover_color", Color.WHITE)
+				btn.add_theme_color_override("font_pressed_color", Color.WHITE)
+				if sw_font:
+					btn.add_theme_font_override("font", sw_font)
 				if not btn.mouse_entered.is_connected(play_hover):
 					btn.mouse_entered.connect(play_hover)
+
+	# Action buttons across modals
+	var action_buttons = [
+		story_launch_btn,
+		story_reset_btn,
+		get_node_or_null("StoryModal/Panel/VBoxContainer/ActionRow/StoryBackBtn"),
+		settings_help_btn,
+		settings_quit_btn,
+		get_node_or_null("HowToPlayModal/Panel/VBoxContainer/HowToPlayBackBtn")
+	]
+
+	for btn in action_buttons:
+		if btn and btn is Button:
+			btn.add_theme_stylebox_override("normal", normal_sb)
+			btn.add_theme_stylebox_override("hover", hover_sb)
+			btn.add_theme_stylebox_override("pressed", pressed_sb)
+			btn.add_theme_color_override("font_color", Color(1.0, 1.0, 1.0, 1.0))
+			btn.add_theme_color_override("font_hover_color", Color.WHITE)
+			btn.add_theme_color_override("font_pressed_color", Color.WHITE)
+			if sw_font:
+				btn.add_theme_font_override("font", sw_font)
+			if not btn.mouse_entered.is_connected(play_hover):
+				btn.mouse_entered.connect(play_hover)
+
+	# Borderless Back Button for Settings Header
+	if settings_back_btn:
+		var empty_sb = StyleBoxEmpty.new()
+		settings_back_btn.add_theme_stylebox_override("normal", empty_sb)
+		settings_back_btn.add_theme_stylebox_override("hover", empty_sb)
+		settings_back_btn.add_theme_stylebox_override("pressed", empty_sb)
+		settings_back_btn.add_theme_stylebox_override("focus", empty_sb)
+		settings_back_btn.add_theme_color_override("font_color", Color(0.9, 0.95, 1.0, 0.85))
+		settings_back_btn.add_theme_color_override("font_hover_color", Color(1.0, 1.0, 1.0, 1.0))
+		settings_back_btn.add_theme_color_override("font_pressed_color", Color(0.3, 0.9, 1.0, 1.0))
+		if not settings_back_btn.mouse_entered.is_connected(play_hover):
+			settings_back_btn.mouse_entered.connect(play_hover)
+
+	# Chapter buttons Star Wars font
+	if ch_buttons:
+		for btn in ch_buttons:
+			if btn and btn is Button:
+				btn.add_theme_font_override("font", sw_font)
+				if not btn.mouse_entered.is_connected(play_hover):
+					btn.mouse_entered.connect(play_hover)
+
+	# Apply Star Wars typography to modal headers
+	if sw_font:
+		for path in [
+			"StoryModal/Panel/VBoxContainer/HeaderRow/Title",
+			"SettingsModal/Panel/VBoxContainer/HeaderRow/Title",
+			"HowToPlayModal/Panel/VBoxContainer/Title"
+		]:
+			var header = get_node_or_null(path)
+			if header:
+				header.add_theme_font_override("font", sw_font)
+				header.add_theme_color_override("font_color", Color(1, 1, 1, 1))

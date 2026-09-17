@@ -1,5 +1,7 @@
 extends Node
 
+const STAR_WARS_FONT = preload("res://Graphics/Bonus/Starjedi.ttf")
+
 const SAVE_PATH = "user://save_data.cfg"
 var config = ConfigFile.new()
 
@@ -7,6 +9,12 @@ signal font_changed(new_font: FontFile, font_id: String)
 signal theme_color_changed(new_color: Color, color_id: String)
 
 const FONTS: Dictionary = {
+	"starwars": {
+		"id": "starwars",
+		"name": "Star Wars / Star Jedi",
+		"vibe": "Galactic Space Opera",
+		"path": "res://Graphics/Bonus/Starjedi.ttf"
+	},
 	"agency": {
 		"id": "agency",
 		"name": "Agency FB",
@@ -106,7 +114,7 @@ var score := 0
 var best_score: int = 0
 var master_volume: float = 0.8
 var is_fullscreen: bool = false
-var current_font_id: String = "agency"
+var current_font_id: String = "starwars"
 var current_theme_color_id: String = "cyan"
 var loaded_font_cache: Dictionary = {}
 
@@ -115,6 +123,15 @@ var current_story_chapter: int = 1
 var max_unlocked_chapter: int = 1
 var story_completed: bool = false
 var is_story_mode: bool = false
+var chapter_deaths: Dictionary = {1: 0, 2: 0, 3: 0, 4: 0, 5: 0}
+
+func record_story_death(chapter: int):
+	if not chapter_deaths.has(chapter):
+		chapter_deaths[chapter] = 0
+	chapter_deaths[chapter] += 1
+
+func get_story_deaths(chapter: int) -> int:
+	return chapter_deaths.get(chapter, 0)
 
 # --- Economy & Subway Surfers Revive System ---
 var credits: int = 500
@@ -244,25 +261,15 @@ func _on_node_added(node: Node):
 	if f:
 		_apply_font_to_single_node(node, f)
 
-func get_current_font() -> FontFile:
-	if loaded_font_cache.has(current_font_id):
-		return loaded_font_cache[current_font_id]
-	if FONTS.has(current_font_id):
-		var path = FONTS[current_font_id].path
-		var font_res = load(path)
-		if font_res is FontFile:
-			loaded_font_cache[current_font_id] = font_res
-			return font_res
-	return null
+func get_current_font() -> Font:
+	return STAR_WARS_FONT
 
 func get_current_theme_color() -> Color:
 	var col_info = THEME_COLORS.get(current_theme_color_id, THEME_COLORS["cyan"])
 	return col_info.color
 
-func set_global_font(font_id: String):
-	if not FONTS.has(font_id):
-		return
-	current_font_id = font_id
+func set_global_font(_font_id: String):
+	current_font_id = "starwars"
 	config.set_value("Settings", "font_id", current_font_id)
 	config.save(SAVE_PATH)
 	var f = get_current_font()
@@ -281,15 +288,33 @@ func set_theme_color(color_id: String):
 	var col = get_current_theme_color()
 	theme_color_changed.emit(col, current_theme_color_id)
 
-func apply_font_to_tree(root_node: Node, font: FontFile):
+func apply_font_to_tree(root_node: Node, font: Font):
 	if not root_node or not font:
 		return
 	_apply_font_to_single_node(root_node, font)
 	for child in root_node.get_children():
 		apply_font_to_tree(child, font)
 
-func _apply_font_to_single_node(node: Node, font: FontFile):
-	if node is Label or node is Button:
+func _apply_font_to_single_node(node: Node, font: Font):
+	if node is Button:
+		if node.text == "◀" or node.text == "▶":
+			return
+		node.add_theme_font_override("font", font)
+	elif node is Label:
+		# Preserve technical & settings labels from Star Wars font mapping
+		if node.name in ["VolumeValue", "VolumeNumber", "PercentLabel", "VolumeLabel", "ModeLabel"] or node.text in ["VOLUME", "MODE", "Volume", "Mode"] or "%" in node.text:
+			return
+		var p = node.get_parent()
+		if p and p.name in ["VolumeRow", "ModeRow", "VolumeValueBox"]:
+			return
+		# Preserve Help Manual labels from unreadable Star Wars glyph conversion
+		var curr = node.get_parent()
+		while curr:
+			if curr.name == "HowToPlayModal":
+				if node.name != "Title":
+					return
+				break
+			curr = curr.get_parent()
 		node.add_theme_font_override("font", font)
 	elif node is RichTextLabel:
 		node.add_theme_font_override("normal_font", font)
@@ -334,7 +359,7 @@ func load_settings():
 	if err == OK:
 		master_volume = config.get_value("Settings", "master_volume", 0.8)
 		is_fullscreen = config.get_value("Settings", "fullscreen", false)
-		current_font_id = config.get_value("Settings", "font_id", "agency")
+		current_font_id = config.get_value("Settings", "font_id", "starwars")
 		if not FONTS.has(current_font_id):
 			current_font_id = "agency"
 		current_theme_color_id = config.get_value("Settings", "theme_color_id", "cyan")
@@ -385,6 +410,7 @@ func reset_story_progress():
 	max_unlocked_chapter = 1
 	story_completed = false
 	current_story_chapter = 1
+	chapter_deaths = {1: 0, 2: 0, 3: 0, 4: 0, 5: 0}
 	config.set_value("StoryData", "max_unlocked_chapter", 1)
 	config.set_value("StoryData", "story_completed", false)
 	config.save(SAVE_PATH)

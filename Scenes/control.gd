@@ -47,7 +47,7 @@ func update_displayed_score(val: int):
 	score_label.text = "Score: " + str(val)
 
 func flash_new_record():
-	personal_best_label.text = "★ NEW BEST: " + str(Global.best_score) + " ★"
+	personal_best_label.text = "NEW BEST: " + str(Global.best_score)
 	personal_best_label.modulate = Color(1.0, 0.85, 0.2)
 	var pulse_tween = create_tween().set_loops(4)
 	pulse_tween.tween_property(personal_best_label, "modulate:a", 0.3, 0.15)
