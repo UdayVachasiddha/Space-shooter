@@ -1,18 +1,70 @@
-[gd_scene load_steps=3 format=3 uid="uid://lobby_room_scene_uid"]
+[gd_scene load_steps=10 format=3 uid="uid://lobby_room_scene_uid"]
 
 [ext_resource type="Script" path="res://Scenes/Multiplayer/lobby_room.gd" id="1_lobby"]
+[ext_resource type="Texture2D" uid="uid://cxsnqu44xohi6" path="res://Graphics/UI/mode_keep_the_flag.png" id="2_mktf"]
+[ext_resource type="Texture2D" uid="uid://cg6n7a0wdshro" path="res://Graphics/UI/mode_team_battle.png" id="3_mtb"]
+[ext_resource type="Texture2D" uid="uid://c6m4yhqxer3rl" path="res://Graphics/UI/mode_deathmatch.png" id="4_mdm"]
+[ext_resource type="Texture2D" uid="uid://dbc1cobvvc2xf" path="res://Graphics/UI/mode_coop_swarm.png" id="5_mcs"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
-bg_color = Color(0.05, 0.08, 0.15, 0.95)
+bg_color = Color(0.035, 0.055, 0.1, 0.95)
 border_width_left = 2
 border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
-border_color = Color(0.18, 0.32, 0.52, 0.7)
+border_color = Color(0.18, 0.3, 0.48, 0.7)
 corner_radius_top_left = 10
 corner_radius_top_right = 10
 corner_radius_bottom_right = 10
 corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_yellow_badge"]
+content_margin_left = 14.0
+content_margin_top = 6.0
+content_margin_right = 14.0
+content_margin_bottom = 6.0
+bg_color = Color(0.12, 0.1, 0.04, 0.95)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 0.8, 0.25, 0.8)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_address_badge"]
+content_margin_left = 12.0
+content_margin_top = 6.0
+content_margin_right = 12.0
+content_margin_bottom = 6.0
+bg_color = Color(0.04, 0.08, 0.14, 0.95)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.2, 0.5, 0.75, 0.8)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_preset_display"]
+bg_color = Color(0.02, 0.03, 0.05, 0.95)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.18, 0.25, 0.38, 0.7)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+content_margin_left = 10.0
+content_margin_top = 6.0
+content_margin_right = 10.0
+content_margin_bottom = 6.0
 
 [node name="LobbyRoom" type="Control"]
 layout_mode = 3
@@ -30,7 +82,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0.02, 0.04, 0.08, 1)
+color = Color(0.02, 0.035, 0.07, 1)
 
 [node name="VBox" type="VBoxContainer" parent="."]
 layout_mode = 1
@@ -38,50 +90,46 @@ anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 offset_left = 24.0
-offset_top = 16.0
+offset_top = 14.0
 offset_right = -24.0
-offset_bottom = -16.0
+offset_bottom = -14.0
 grow_horizontal = 2
 grow_vertical = 2
 theme_override_constants/separation = 10
 
 [node name="TopBar" type="HBoxContainer" parent="VBox"]
 layout_mode = 2
-theme_override_constants/separation = 16
+theme_override_constants/separation = 14
 
 [node name="LeaveBtn" type="Button" parent="VBox/TopBar"]
-custom_minimum_size = Vector2(160, 36)
+custom_minimum_size = Vector2(170, 36)
 layout_mode = 2
 text = "◀ LEAVE SQUADRON"
 
-[node name="RoomBadgeBox" type="HBoxContainer" parent="VBox/TopBar"]
+[node name="SpacerLeft" type="Control" parent="VBox/TopBar"]
 layout_mode = 2
 size_flags_horizontal = 3
-alignment = 1
-theme_override_constants/separation = 12
 
-[node name="Title" type="Label" parent="VBox/TopBar/RoomBadgeBox"]
+[node name="RoomBadgeBox" type="PanelContainer" parent="VBox/TopBar"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.9, 0.95, 1, 1)
-theme_override_font_sizes/font_size = 18
-text = "TACTICAL STAGING DOCK"
+theme_override_styles/panel = SubResource("StyleBoxFlat_yellow_badge")
 
 [node name="RoomBadgeLabel" type="Label" parent="VBox/TopBar/RoomBadgeBox"]
 layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.8, 0.3, 1)
-theme_override_font_sizes/font_size = 16
-text = "ROOM CODE: [ WARP7X ]"
+theme_override_colors/font_color = Color(1, 0.85, 0.3, 1)
+theme_override_font_sizes/font_size = 14
+text = "LOCAL LAN SQUADRON"
+horizontal_alignment = 1
 
-[node name="CopyCodeBtn" type="Button" parent="VBox/TopBar/RoomBadgeBox"]
-custom_minimum_size = Vector2(80, 28)
+[node name="SpacerRight" type="Control" parent="VBox/TopBar"]
 layout_mode = 2
-text = "📋 COPY"
+size_flags_horizontal = 3
 
 [node name="PilotInfoLabel" type="Label" parent="VBox/TopBar"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.4, 0.75, 0.95, 1)
+theme_override_colors/font_color = Color(0.38, 0.82, 0.98, 1)
 theme_override_font_sizes/font_size = 13
-text = "PILOT: ACE | VANGUARD"
+text = "PILOT: PILOT_981 TITAN"
 
 [node name="MainSplit" type="HBoxContainer" parent="VBox"]
 layout_mode = 2
@@ -91,7 +139,7 @@ theme_override_constants/separation = 16
 [node name="TeamsSplit" type="VBoxContainer" parent="VBox/MainSplit"]
 layout_mode = 2
 size_flags_horizontal = 3
-size_flags_stretch_ratio = 1.3
+size_flags_stretch_ratio = 1.15
 theme_override_constants/separation = 8
 
 [node name="RedWingBox" type="PanelContainer" parent="VBox/MainSplit/TeamsSplit"]
@@ -105,29 +153,42 @@ theme_override_constants/separation = 6
 
 [node name="Margin" type="MarginContainer" parent="VBox/MainSplit/TeamsSplit/RedWingBox/VBox"]
 layout_mode = 2
-theme_override_constants/margin_left = 10
+theme_override_constants/margin_left = 12
 theme_override_constants/margin_top = 8
-theme_override_constants/margin_right = 10
+theme_override_constants/margin_right = 12
 
 [node name="HeaderRow" type="HBoxContainer" parent="VBox/MainSplit/TeamsSplit/RedWingBox/VBox/Margin"]
 layout_mode = 2
 
+[node name="Dot" type="Label" parent="VBox/MainSplit/TeamsSplit/RedWingBox/VBox/Margin/HeaderRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.25, 0.25, 1)
+theme_override_font_sizes/font_size = 14
+text = "🔴 "
+
 [node name="TeamTitle" type="Label" parent="VBox/MainSplit/TeamsSplit/RedWingBox/VBox/Margin/HeaderRow"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.95, 0.3, 0.3, 1)
+theme_override_colors/font_color = Color(0.95, 0.35, 0.35, 1)
 theme_override_font_sizes/font_size = 14
-text = "🔴 RED WING SQUADRON (MAX 3 PILOTS)"
+text = "RED WING SQUADRON"
 
 [node name="Spacer" type="Control" parent="VBox/MainSplit/TeamsSplit/RedWingBox/VBox/Margin/HeaderRow"]
 layout_mode = 2
 size_flags_horizontal = 3
 
 [node name="JoinRedBtn" type="Button" parent="VBox/MainSplit/TeamsSplit/RedWingBox/VBox/Margin/HeaderRow"]
-custom_minimum_size = Vector2(110, 26)
+custom_minimum_size = Vector2(95, 26)
 layout_mode = 2
 text = "JOIN RED"
 
-[node name="SlotsContainer" type="VBoxContainer" parent="VBox/MainSplit/TeamsSplit/RedWingBox/VBox"]
+[node name="MarginSlots" type="MarginContainer" parent="VBox/MainSplit/TeamsSplit/RedWingBox/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/margin_left = 10
+theme_override_constants/margin_right = 10
+theme_override_constants/margin_bottom = 8
+
+[node name="SlotsContainer" type="VBoxContainer" parent="VBox/MainSplit/TeamsSplit/RedWingBox/VBox/MarginSlots"]
 layout_mode = 2
 size_flags_vertical = 3
 theme_override_constants/separation = 4
@@ -143,194 +204,493 @@ theme_override_constants/separation = 6
 
 [node name="Margin" type="MarginContainer" parent="VBox/MainSplit/TeamsSplit/BlueWingBox/VBox"]
 layout_mode = 2
-theme_override_constants/margin_left = 10
+theme_override_constants/margin_left = 12
 theme_override_constants/margin_top = 8
-theme_override_constants/margin_right = 10
+theme_override_constants/margin_right = 12
 
 [node name="HeaderRow" type="HBoxContainer" parent="VBox/MainSplit/TeamsSplit/BlueWingBox/VBox/Margin"]
 layout_mode = 2
 
+[node name="Dot" type="Label" parent="VBox/MainSplit/TeamsSplit/BlueWingBox/VBox/Margin/HeaderRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.25, 0.6, 1, 1)
+theme_override_font_sizes/font_size = 14
+text = "🔵 "
+
 [node name="TeamTitle" type="Label" parent="VBox/MainSplit/TeamsSplit/BlueWingBox/VBox/Margin/HeaderRow"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.3, 0.65, 1, 1)
+theme_override_colors/font_color = Color(0.35, 0.7, 1, 1)
 theme_override_font_sizes/font_size = 14
-text = "🔵 BLUE WING SQUADRON (MAX 3 PILOTS)"
+text = "BLUE WING SQUADRON"
 
 [node name="Spacer" type="Control" parent="VBox/MainSplit/TeamsSplit/BlueWingBox/VBox/Margin/HeaderRow"]
 layout_mode = 2
 size_flags_horizontal = 3
 
 [node name="JoinBlueBtn" type="Button" parent="VBox/MainSplit/TeamsSplit/BlueWingBox/VBox/Margin/HeaderRow"]
-custom_minimum_size = Vector2(110, 26)
+custom_minimum_size = Vector2(95, 26)
 layout_mode = 2
 text = "JOIN BLUE"
 
-[node name="SlotsContainer" type="VBoxContainer" parent="VBox/MainSplit/TeamsSplit/BlueWingBox/VBox"]
+[node name="MarginSlots" type="MarginContainer" parent="VBox/MainSplit/TeamsSplit/BlueWingBox/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/margin_left = 10
+theme_override_constants/margin_right = 10
+theme_override_constants/margin_bottom = 8
+
+[node name="SlotsContainer" type="VBoxContainer" parent="VBox/MainSplit/TeamsSplit/BlueWingBox/VBox/MarginSlots"]
 layout_mode = 2
 size_flags_vertical = 3
 theme_override_constants/separation = 4
 
 [node name="SpectatorBox" type="PanelContainer" parent="VBox/MainSplit/TeamsSplit"]
-custom_minimum_size = Vector2(0, 48)
+custom_minimum_size = Vector2(0, 42)
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
 
-[node name="HBox" type="HBoxContainer" parent="VBox/MainSplit/TeamsSplit/SpectatorBox"]
+[node name="Margin" type="MarginContainer" parent="VBox/MainSplit/TeamsSplit/SpectatorBox"]
 layout_mode = 2
-theme_override_constants/separation = 12
+theme_override_constants/margin_left = 12
+theme_override_constants/margin_right = 12
 
-[node name="Title" type="Label" parent="VBox/MainSplit/TeamsSplit/SpectatorBox/HBox"]
+[node name="HBox" type="HBoxContainer" parent="VBox/MainSplit/TeamsSplit/SpectatorBox/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Title" type="Label" parent="VBox/MainSplit/TeamsSplit/SpectatorBox/Margin/HBox"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.65, 0.7, 0.8, 1)
 theme_override_font_sizes/font_size = 12
-text = " 👁️ RESERVE SPECTATORS: "
+text = "👁 RESERVE SPECTATORS:"
 
-[node name="SpecListLabel" type="Label" parent="VBox/MainSplit/TeamsSplit/SpectatorBox/HBox"]
+[node name="SpecListLabel" type="Label" parent="VBox/MainSplit/TeamsSplit/SpectatorBox/Margin/HBox"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_colors/font_color = Color(0.45, 0.55, 0.7, 1)
+theme_override_colors/font_color = Color(0.4, 0.65, 0.75, 1)
 theme_override_font_sizes/font_size = 12
-text = "None"
+text = "NO PILOTS IN RESERVE SPECTATOR ORBIT."
 
-[node name="JoinSpecBtn" type="Button" parent="VBox/MainSplit/TeamsSplit/SpectatorBox/HBox"]
-custom_minimum_size = Vector2(90, 26)
+[node name="JoinSpecBtn" type="Button" parent="VBox/MainSplit/TeamsSplit/SpectatorBox/Margin/HBox"]
+custom_minimum_size = Vector2(95, 26)
 layout_mode = 2
 text = "SPECTATE"
+
+[node name="BottomRowLeft" type="HBoxContainer" parent="VBox/MainSplit/TeamsSplit"]
+layout_mode = 2
+
+[node name="AddressBadge" type="PanelContainer" parent="VBox/MainSplit/TeamsSplit/BottomRowLeft"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_address_badge")
+
+[node name="AddressLabel" type="Label" parent="VBox/MainSplit/TeamsSplit/BottomRowLeft/AddressBadge"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.3, 0.9, 0.9, 1)
+theme_override_font_sizes/font_size = 12
+text = "ADDRESS: 192.168.0.1:8911"
+
+[node name="CopyAddrBtn" type="Button" parent="VBox/MainSplit/TeamsSplit/BottomRowLeft"]
+custom_minimum_size = Vector2(30, 26)
+layout_mode = 2
+text = "📋"
 
 [node name="SettingsCard" type="PanelContainer" parent="VBox/MainSplit"]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
 
-[node name="VBox" type="VBoxContainer" parent="VBox/MainSplit/SettingsCard"]
+[node name="Margin" type="MarginContainer" parent="VBox/MainSplit/SettingsCard"]
+layout_mode = 2
+theme_override_constants/margin_left = 14
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 14
+theme_override_constants/margin_bottom = 12
+
+[node name="MainSettingsVBox" type="VBoxContainer" parent="VBox/MainSplit/SettingsCard/Margin"]
 layout_mode = 2
 theme_override_constants/separation = 12
 
-[node name="Margin" type="MarginContainer" parent="VBox/MainSplit/SettingsCard/VBox"]
-layout_mode = 2
-theme_override_constants/margin_left = 12
-theme_override_constants/margin_top = 10
-theme_override_constants/margin_right = 12
-
-[node name="Header" type="VBoxContainer" parent="VBox/MainSplit/SettingsCard/VBox/Margin"]
+[node name="Header" type="VBoxContainer" parent="VBox/MainSplit/SettingsCard/Margin/MainSettingsVBox"]
 layout_mode = 2
 theme_override_constants/separation = 2
 
-[node name="Title" type="Label" parent="VBox/MainSplit/SettingsCard/VBox/Margin/Header"]
+[node name="Title" type="Label" parent="VBox/MainSplit/SettingsCard/Margin/MainSettingsVBox/Header"]
 layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.82, 0.3, 1)
-theme_override_font_sizes/font_size = 16
+theme_override_colors/font_color = Color(1, 0.85, 0.3, 1)
+theme_override_font_sizes/font_size = 15
 text = "TACTICAL ENGAGEMENT SETTINGS"
 
-[node name="HostBadge" type="Label" parent="VBox/MainSplit/SettingsCard/VBox/Margin/Header"]
+[node name="ModeRow" type="VBoxContainer" parent="VBox/MainSplit/SettingsCard/Margin/MainSettingsVBox"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.4, 0.7, 0.9, 1)
-theme_override_font_sizes/font_size = 11
-text = "TACTICAL SETTINGS (HOST OVERRIDE)"
+theme_override_constants/separation = 6
 
-[node name="ModeRow" type="VBoxContainer" parent="VBox/MainSplit/SettingsCard/VBox"]
+[node name="Label" type="Label" parent="VBox/MainSplit/SettingsCard/Margin/MainSettingsVBox/ModeRow"]
 layout_mode = 2
-theme_override_constants/separation = 4
-
-[node name="Label" type="Label" parent="VBox/MainSplit/SettingsCard/VBox/ModeRow"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.7, 0.8, 0.9, 1)
+theme_override_colors/font_color = Color(0.8, 0.88, 0.96, 1)
 theme_override_font_sizes/font_size = 12
 text = "ENGAGEMENT PROTOCOL / MODE:"
 
-[node name="ModeBtn" type="Button" parent="VBox/MainSplit/SettingsCard/VBox/ModeRow"]
-custom_minimum_size = Vector2(0, 36)
+[node name="CarouselHBox" type="HBoxContainer" parent="VBox/MainSplit/SettingsCard/Margin/MainSettingsVBox/ModeRow"]
 layout_mode = 2
-text = "KEEP THE FLAG (3v3)"
+theme_override_constants/separation = 6
 
-[node name="SectorRow" type="VBoxContainer" parent="VBox/MainSplit/SettingsCard/VBox"]
+[node name="PrevModeBtn" type="Button" parent="VBox/MainSplit/SettingsCard/Margin/MainSettingsVBox/ModeRow/CarouselHBox"]
+custom_minimum_size = Vector2(24, 80)
+layout_mode = 2
+text = "‹"
+
+[node name="CardsHBox" type="HBoxContainer" parent="VBox/MainSplit/SettingsCard/Margin/MainSettingsVBox/ModeRow/CarouselHBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+alignment = 1
+
+[node name="CardKeepTheFlag" type="Button" parent="VBox/MainSplit/SettingsCard/Margin/MainSettingsVBox/ModeRow/CarouselHBox/CardsHBox"]
+custom_minimum_size = Vector2(100, 100)
+layout_mode = 2
+size_flags_horizontal = 3
+icon_alignment = 1
+vertical_icon_alignment = 0
+expand_icon = true
+
+[node name="VBox" type="VBoxContainer" parent="VBox/MainSplit/SettingsCard/Margin/MainSettingsVBox/ModeRow/CarouselHBox/CardsHBox/CardKeepTheFlag"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 4
+
+[node name="TextureRect" type="TextureRect" parent="VBox/MainSplit/SettingsCard/Margin/MainSettingsVBox/ModeRow/CarouselHBox/CardsHBox/CardKeepTheFlag/VBox"]
+custom_minimum_size = Vector2(0, 60)
+layout_mode = 2
+size_flags_vertical = 3
+texture = ExtResource("2_mktf")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="Title" type="Label" parent="VBox/MainSplit/SettingsCard/Margin/MainSettingsVBox/ModeRow/CarouselHBox/CardsHBox/CardKeepTheFlag/VBox"]
+custom_minimum_size = Vector2(0, 32)
+layout_mode = 2
+theme_override_font_sizes/font_size = 9
+text = "KEEP THE FLAG (3V3)"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 2
+
+[node name="CardTeamBattle" type="Button" parent="VBox/MainSplit/SettingsCard/Margin/MainSettingsVBox/ModeRow/CarouselHBox/CardsHBox"]
+custom_minimum_size = Vector2(100, 100)
+layout_mode = 2
+size_flags_horizontal = 3
+icon_alignment = 1
+vertical_icon_alignment = 0
+expand_icon = true
+
+[node name="VBox" type="VBoxContainer" parent="VBox/MainSplit/SettingsCard/Margin/MainSettingsVBox/ModeRow/CarouselHBox/CardsHBox/CardTeamBattle"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 4
+
+[node name="TextureRect" type="TextureRect" parent="VBox/MainSplit/SettingsCard/Margin/MainSettingsVBox/ModeRow/CarouselHBox/CardsHBox/CardTeamBattle/VBox"]
+custom_minimum_size = Vector2(0, 60)
+layout_mode = 2
+size_flags_vertical = 3
+texture = ExtResource("3_mtb")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="Title" type="Label" parent="VBox/MainSplit/SettingsCard/Margin/MainSettingsVBox/ModeRow/CarouselHBox/CardsHBox/CardTeamBattle/VBox"]
+custom_minimum_size = Vector2(0, 32)
+layout_mode = 2
+theme_override_font_sizes/font_size = 9
+text = "TEAM WING ENGAGEMENT"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 2
+
+[node name="CardDeathmatch" type="Button" parent="VBox/MainSplit/SettingsCard/Margin/MainSettingsVBox/ModeRow/CarouselHBox/CardsHBox"]
+custom_minimum_size = Vector2(100, 100)
+layout_mode = 2
+size_flags_horizontal = 3
+icon_alignment = 1
+vertical_icon_alignment = 0
+expand_icon = true
+
+[node name="VBox" type="VBoxContainer" parent="VBox/MainSplit/SettingsCard/Margin/MainSettingsVBox/ModeRow/CarouselHBox/CardsHBox/CardDeathmatch"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 4
+
+[node name="TextureRect" type="TextureRect" parent="VBox/MainSplit/SettingsCard/Margin/MainSettingsVBox/ModeRow/CarouselHBox/CardsHBox/CardDeathmatch/VBox"]
+custom_minimum_size = Vector2(0, 60)
+layout_mode = 2
+size_flags_vertical = 3
+texture = ExtResource("4_mdm")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="Title" type="Label" parent="VBox/MainSplit/SettingsCard/Margin/MainSettingsVBox/ModeRow/CarouselHBox/CardsHBox/CardDeathmatch/VBox"]
+custom_minimum_size = Vector2(0, 32)
+layout_mode = 2
+theme_override_font_sizes/font_size = 9
+text = "FREE-FOR-ALL (NO TEAM)"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 2
+
+[node name="CardCoopSwarm" type="Button" parent="VBox/MainSplit/SettingsCard/Margin/MainSettingsVBox/ModeRow/CarouselHBox/CardsHBox"]
+custom_minimum_size = Vector2(100, 100)
+layout_mode = 2
+size_flags_horizontal = 3
+icon_alignment = 1
+vertical_icon_alignment = 0
+expand_icon = true
+
+[node name="VBox" type="VBoxContainer" parent="VBox/MainSplit/SettingsCard/Margin/MainSettingsVBox/ModeRow/CarouselHBox/CardsHBox/CardCoopSwarm"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 4
+
+[node name="TextureRect" type="TextureRect" parent="VBox/MainSplit/SettingsCard/Margin/MainSettingsVBox/ModeRow/CarouselHBox/CardsHBox/CardCoopSwarm/VBox"]
+custom_minimum_size = Vector2(0, 60)
+layout_mode = 2
+size_flags_vertical = 3
+texture = ExtResource("5_mcs")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="Title" type="Label" parent="VBox/MainSplit/SettingsCard/Margin/MainSettingsVBox/ModeRow/CarouselHBox/CardsHBox/CardCoopSwarm/VBox"]
+custom_minimum_size = Vector2(0, 32)
+layout_mode = 2
+theme_override_font_sizes/font_size = 9
+text = "CO-OP SWARM DEFENCE"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 2
+
+[node name="NextModeBtn" type="Button" parent="VBox/MainSplit/SettingsCard/Margin/MainSettingsVBox/ModeRow/CarouselHBox"]
+custom_minimum_size = Vector2(24, 80)
+layout_mode = 2
+text = "›"
+
+[node name="SectorRow" type="VBoxContainer" parent="VBox/MainSplit/SettingsCard/Margin/MainSettingsVBox"]
 layout_mode = 2
 theme_override_constants/separation = 4
 
-[node name="Label" type="Label" parent="VBox/MainSplit/SettingsCard/VBox/SectorRow"]
+[node name="Label" type="Label" parent="VBox/MainSplit/SettingsCard/Margin/MainSettingsVBox/SectorRow"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.7, 0.8, 0.9, 1)
+theme_override_colors/font_color = Color(0.8, 0.88, 0.96, 1)
 theme_override_font_sizes/font_size = 12
 text = "COMBAT SECTOR:"
 
-[node name="SectorBtn" type="Button" parent="VBox/MainSplit/SettingsCard/VBox/SectorRow"]
-custom_minimum_size = Vector2(0, 32)
-layout_mode = 2
-text = "SECTOR 1"
-
-[node name="HoldTimeRow" type="VBoxContainer" parent="VBox/MainSplit/SettingsCard/VBox"]
-layout_mode = 2
-theme_override_constants/separation = 4
-
-[node name="Label" type="Label" parent="VBox/MainSplit/SettingsCard/VBox/HoldTimeRow"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.7, 0.8, 0.9, 1)
-theme_override_font_sizes/font_size = 12
-text = "FLAG HOLD TARGET TIME (SECONDS):"
-
-[node name="PresetsHBox" type="HBoxContainer" parent="VBox/MainSplit/SettingsCard/VBox/HoldTimeRow"]
-layout_mode = 2
-theme_override_constants/separation = 4
-
-[node name="InputRow" type="HBoxContainer" parent="VBox/MainSplit/SettingsCard/VBox/HoldTimeRow"]
+[node name="SectorSelector" type="HBoxContainer" parent="VBox/MainSplit/SettingsCard/Margin/MainSettingsVBox/SectorRow"]
 layout_mode = 2
 theme_override_constants/separation = 8
 
-[node name="CustomInput" type="LineEdit" parent="VBox/MainSplit/SettingsCard/VBox/HoldTimeRow"]
-custom_minimum_size = Vector2(0, 32)
+[node name="SectorPrevBtn" type="Button" parent="VBox/MainSplit/SettingsCard/Margin/MainSettingsVBox/SectorRow/SectorSelector"]
+custom_minimum_size = Vector2(36, 32)
 layout_mode = 2
-text = "40"
-placeholder_text = "Custom seconds..."
+text = "‹"
 
-[node name="RespawnRow" type="VBoxContainer" parent="VBox/MainSplit/SettingsCard/VBox"]
+[node name="SectorLabel" type="Label" parent="VBox/MainSplit/SettingsCard/Margin/MainSettingsVBox/SectorRow/SectorSelector"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.9, 0.95, 1, 1)
+theme_override_font_sizes/font_size = 14
+text = "SECTOR 4"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="SectorNextBtn" type="Button" parent="VBox/MainSplit/SettingsCard/Margin/MainSettingsVBox/SectorRow/SectorSelector"]
+custom_minimum_size = Vector2(36, 32)
+layout_mode = 2
+text = "›"
+
+[node name="AdvanceToggleBtn" type="Button" parent="VBox/MainSplit/SettingsCard/Margin/MainSettingsVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.85, 0.92, 1, 1)
+theme_override_font_sizes/font_size = 12
+text = "ADVANCE SETTING ⌵"
+alignment = 0
+
+[node name="AdvanceSettingsPanel" type="VBoxContainer" parent="VBox/MainSplit/SettingsCard/Margin/MainSettingsVBox"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="GameplayTimeRow" type="VBoxContainer" parent="VBox/MainSplit/SettingsCard/Margin/MainSettingsVBox/AdvanceSettingsPanel"]
 layout_mode = 2
 theme_override_constants/separation = 4
 
-[node name="Label" type="Label" parent="VBox/MainSplit/SettingsCard/VBox/RespawnRow"]
+[node name="Label" type="Label" parent="VBox/MainSplit/SettingsCard/Margin/MainSettingsVBox/AdvanceSettingsPanel/GameplayTimeRow"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.7, 0.8, 0.9, 1)
-theme_override_font_sizes/font_size = 12
-text = "WARP RE-ENTRY RESPAWN DELAY:"
+theme_override_font_sizes/font_size = 11
+text = "GAMEPLAY TIME (MIN)"
 
-[node name="PresetsHBox" type="HBoxContainer" parent="VBox/MainSplit/SettingsCard/VBox/RespawnRow"]
+[node name="PresetsHBox" type="HBoxContainer" parent="VBox/MainSplit/SettingsCard/Margin/MainSettingsVBox/AdvanceSettingsPanel/GameplayTimeRow"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="DisplayBox" type="PanelContainer" parent="VBox/MainSplit/SettingsCard/Margin/MainSettingsVBox/AdvanceSettingsPanel/GameplayTimeRow"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_preset_display")
+
+[node name="DisplayLabel" type="Label" parent="VBox/MainSplit/SettingsCard/Margin/MainSettingsVBox/AdvanceSettingsPanel/GameplayTimeRow/DisplayBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.85, 0.92, 1, 1)
+theme_override_font_sizes/font_size = 12
+text = "20 MIN"
+
+[node name="RespawnRow" type="VBoxContainer" parent="VBox/MainSplit/SettingsCard/Margin/MainSettingsVBox/AdvanceSettingsPanel"]
 layout_mode = 2
 theme_override_constants/separation = 4
 
-[node name="CustomInput" type="LineEdit" parent="VBox/MainSplit/SettingsCard/VBox/RespawnRow"]
-custom_minimum_size = Vector2(0, 32)
+[node name="Label" type="Label" parent="VBox/MainSplit/SettingsCard/Margin/MainSettingsVBox/AdvanceSettingsPanel/RespawnRow"]
 layout_mode = 2
-text = "3"
-placeholder_text = "Custom seconds..."
+theme_override_colors/font_color = Color(0.7, 0.8, 0.9, 1)
+theme_override_font_sizes/font_size = 11
+text = "RESPONE DELAY (SEC)"
 
-[node name="FriendlyFireRow" type="HBoxContainer" parent="VBox/MainSplit/SettingsCard/VBox"]
+[node name="PresetsHBox" type="HBoxContainer" parent="VBox/MainSplit/SettingsCard/Margin/MainSettingsVBox/AdvanceSettingsPanel/RespawnRow"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="DisplayBox" type="PanelContainer" parent="VBox/MainSplit/SettingsCard/Margin/MainSettingsVBox/AdvanceSettingsPanel/RespawnRow"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_preset_display")
+
+[node name="DisplayLabel" type="Label" parent="VBox/MainSplit/SettingsCard/Margin/MainSettingsVBox/AdvanceSettingsPanel/RespawnRow/DisplayBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.85, 0.92, 1, 1)
+theme_override_font_sizes/font_size = 12
+text = "2 SEC"
+
+[node name="FriendlyFireRow" type="HBoxContainer" parent="VBox/MainSplit/SettingsCard/Margin/MainSettingsVBox/AdvanceSettingsPanel"]
 layout_mode = 2
 
-[node name="FriendlyFireCheck" type="CheckBox" parent="VBox/MainSplit/SettingsCard/VBox/FriendlyFireRow"]
+[node name="FriendlyFireCheck" type="CheckBox" parent="VBox/MainSplit/SettingsCard/Margin/MainSettingsVBox/AdvanceSettingsPanel/FriendlyFireRow"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 12
-text = "Squadron Friendly Fire"
+text = "SQUADRON FRIENDLY FIRE"
+
+[node name="ModeDetailModal" type="VBoxContainer" parent="VBox/MainSplit/SettingsCard/Margin"]
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="TopRow" type="HBoxContainer" parent="VBox/MainSplit/SettingsCard/Margin/ModeDetailModal"]
+layout_mode = 2
+
+[node name="Spacer" type="Control" parent="VBox/MainSplit/SettingsCard/Margin/ModeDetailModal/TopRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="CloseDetailBtn" type="Button" parent="VBox/MainSplit/SettingsCard/Margin/ModeDetailModal/TopRow"]
+custom_minimum_size = Vector2(28, 28)
+layout_mode = 2
+text = "✖"
+
+[node name="PreviewImage" type="TextureRect" parent="VBox/MainSplit/SettingsCard/Margin/ModeDetailModal"]
+custom_minimum_size = Vector2(0, 140)
+layout_mode = 2
+texture = ExtResource("2_mktf")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="ModeTitleLabel" type="Label" parent="VBox/MainSplit/SettingsCard/Margin/ModeDetailModal"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.95, 1, 1)
+theme_override_font_sizes/font_size = 16
+text = "KEEP THE FLAG (3U3)"
+horizontal_alignment = 1
+
+[node name="HoldTimeSection" type="VBoxContainer" parent="VBox/MainSplit/SettingsCard/Margin/ModeDetailModal"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Label" type="Label" parent="VBox/MainSplit/SettingsCard/Margin/ModeDetailModal/HoldTimeSection"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.8, 0.88, 0.96, 1)
+theme_override_font_sizes/font_size = 11
+text = "FLAG HOLD TARGET TIME (SECONDS):"
+
+[node name="PresetsHBox" type="HBoxContainer" parent="VBox/MainSplit/SettingsCard/Margin/ModeDetailModal/HoldTimeSection"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="DisplayBox" type="PanelContainer" parent="VBox/MainSplit/SettingsCard/Margin/ModeDetailModal/HoldTimeSection"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_preset_display")
+
+[node name="DisplayLabel" type="Label" parent="VBox/MainSplit/SettingsCard/Margin/ModeDetailModal/HoldTimeSection/DisplayBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9, 0.95, 1, 1)
+theme_override_font_sizes/font_size = 12
+text = "40"
+
+[node name="RespawnSection" type="VBoxContainer" parent="VBox/MainSplit/SettingsCard/Margin/ModeDetailModal"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Label" type="Label" parent="VBox/MainSplit/SettingsCard/Margin/ModeDetailModal/RespawnSection"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.8, 0.88, 0.96, 1)
+theme_override_font_sizes/font_size = 11
+text = "WARP RE-ENTRY RESPAWN DELAY:"
+
+[node name="PresetsHBox" type="HBoxContainer" parent="VBox/MainSplit/SettingsCard/Margin/ModeDetailModal/RespawnSection"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="DisplayBox" type="PanelContainer" parent="VBox/MainSplit/SettingsCard/Margin/ModeDetailModal/RespawnSection"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_preset_display")
+
+[node name="DisplayLabel" type="Label" parent="VBox/MainSplit/SettingsCard/Margin/ModeDetailModal/RespawnSection/DisplayBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9, 0.95, 1, 1)
+theme_override_font_sizes/font_size = 12
+text = "3"
 
 [node name="BottomBar" type="HBoxContainer" parent="VBox"]
 layout_mode = 2
-theme_override_constants/separation = 16
+theme_override_constants/separation = 14
 
 [node name="EventFeedBox" type="PanelContainer" parent="VBox/BottomBar"]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
 
-[node name="EventLabel" type="Label" parent="VBox/BottomBar/EventFeedBox"]
+[node name="Margin" type="MarginContainer" parent="VBox/BottomBar/EventFeedBox"]
+layout_mode = 2
+theme_override_constants/margin_left = 12
+theme_override_constants/margin_right = 12
+
+[node name="EventLabel" type="Label" parent="VBox/BottomBar/EventFeedBox/Margin"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.5, 0.85, 0.5, 1)
-theme_override_font_sizes/font_size = 13
-text = "Tactical staging dock established. Standby for squadron launch."
+theme_override_font_sizes/font_size = 12
+text = "TACTICAL STAGING DOCK ESTABLISHED. STANDBY FOR ENGAGEMENT LAUNCH."
 
 [node name="ReadyBtn" type="Button" parent="VBox/BottomBar"]
-custom_minimum_size = Vector2(160, 44)
+custom_minimum_size = Vector2(140, 42)
 layout_mode = 2
-text = "READY UP"
+text = "READY ✨"
 
 [node name="LaunchBtn" type="Button" parent="VBox/BottomBar"]
-custom_minimum_size = Vector2(220, 44)
+custom_minimum_size = Vector2(210, 42)
 layout_mode = 2
 text = "🚀 LAUNCH ENGAGEMENT ▶"

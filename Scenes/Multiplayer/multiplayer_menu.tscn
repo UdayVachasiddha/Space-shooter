@@ -1,46 +1,82 @@
-[gd_scene load_steps=3 format=3 uid="uid://multiplayer_menu_scene_uid"]
+[gd_scene load_steps=8 format=3 uid="uid://multiplayer_menu_scene_uid"]
 
 [ext_resource type="Script" path="res://Scenes/Multiplayer/multiplayer_menu.gd" id="1_menu"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_card"]
-bg_color = Color(0.05, 0.08, 0.15, 0.95)
+bg_color = Color(0.035, 0.06, 0.12, 0.95)
 border_width_left = 2
 border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
-border_color = Color(0.18, 0.32, 0.52, 0.7)
+border_color = Color(0.18, 0.32, 0.52, 0.75)
 corner_radius_top_left = 12
 corner_radius_top_right = 12
 corner_radius_bottom_right = 12
 corner_radius_bottom_left = 12
+shadow_color = Color(0, 0, 0, 0.4)
+shadow_size = 6
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_card_disabled"]
-bg_color = Color(0.04, 0.05, 0.1, 0.85)
+bg_color = Color(0.025, 0.04, 0.08, 0.9)
 border_width_left = 2
 border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
-border_color = Color(0.35, 0.28, 0.15, 0.6)
+border_color = Color(0.15, 0.22, 0.35, 0.5)
 corner_radius_top_left = 12
 corner_radius_top_right = 12
 corner_radius_bottom_right = 12
 corner_radius_bottom_left = 12
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_upcoming_badge"]
-content_margin_left = 12.0
-content_margin_top = 6.0
-content_margin_right = 12.0
-content_margin_bottom = 6.0
-bg_color = Color(0.18, 0.12, 0.04, 0.9)
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_pill_btn"]
+bg_color = Color(0.35, 0.49, 0.65, 1)
 border_width_left = 1
 border_width_top = 1
 border_width_right = 1
 border_width_bottom = 1
-border_color = Color(1.0, 0.75, 0.2, 0.75)
+border_color = Color(0.55, 0.72, 0.92, 0.8)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_pill_btn_hover"]
+bg_color = Color(0.42, 0.58, 0.76, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.7, 0.85, 1.0, 0.9)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_room_box"]
+bg_color = Color(0.04, 0.05, 0.07, 0.98)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.16, 0.28, 0.44, 0.7)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_input"]
+bg_color = Color(0.03, 0.04, 0.06, 0.95)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.2, 0.35, 0.55, 0.7)
 corner_radius_top_left = 6
 corner_radius_top_right = 6
 corner_radius_bottom_right = 6
 corner_radius_bottom_left = 6
+content_margin_left = 10.0
+content_margin_right = 10.0
 
 [node name="MultiplayerMenu" type="Control"]
 layout_mode = 3
@@ -58,30 +94,30 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0.03, 0.05, 0.1, 1)
+color = Color(0.02, 0.035, 0.07, 1)
 
 [node name="VBox" type="VBoxContainer" parent="."]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 40.0
-offset_top = 20.0
-offset_right = -40.0
-offset_bottom = -20.0
+offset_left = 32.0
+offset_top = 16.0
+offset_right = -32.0
+offset_bottom = -16.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_constants/separation = 12
+theme_override_constants/separation = 10
 
 [node name="Header" type="VBoxContainer" parent="VBox"]
 layout_mode = 2
-theme_override_constants/separation = 6
+theme_override_constants/separation = 4
 
 [node name="NavRow" type="HBoxContainer" parent="VBox/Header"]
 layout_mode = 2
 
 [node name="BackBtn" type="Button" parent="VBox/Header/NavRow"]
-custom_minimum_size = Vector2(160, 36)
+custom_minimum_size = Vector2(170, 34)
 layout_mode = 2
 text = "◀ RETURN TO BRIDGE"
 
@@ -90,7 +126,7 @@ layout_mode = 2
 size_flags_horizontal = 3
 
 [node name="CallsignBtn" type="Button" parent="VBox/Header/NavRow"]
-custom_minimum_size = Vector2(200, 36)
+custom_minimum_size = Vector2(200, 34)
 layout_mode = 2
 text = "CALLSIGN: PILOT ✏️"
 
@@ -101,211 +137,278 @@ theme_override_constants/separation = 2
 [node name="TitleLabel" type="Label" parent="VBox/Header/TitleBox"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.95, 0.98, 1, 1)
-theme_override_font_sizes/font_size = 28
+theme_override_font_sizes/font_size = 24
 text = "MULTIPLAYER SQUADRON PORTAL"
 horizontal_alignment = 1
 
 [node name="SubtitleLabel" type="Label" parent="VBox/Header/TitleBox"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.38, 0.72, 0.95, 1)
-theme_override_font_sizes/font_size = 13
-text = "DEPLOY VIA LOCAL LAN RADAR (BOMBSQUAD/MINI-MILITIA STYLE) OR SECURE 6-CHAR SECTOR CODE"
+theme_override_font_sizes/font_size = 12
+text = "DEPLOY VIA LOCAL LAN SQUADRON OR SECURE ONLINE CLOUD MATCHMAKING"
 horizontal_alignment = 1
-autowrap_mode = 2
 
 [node name="StatusBanner" type="Label" parent="VBox"]
-custom_minimum_size = Vector2(0, 22)
+custom_minimum_size = Vector2(0, 20)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.38, 0.76, 0.98, 1)
-theme_override_font_sizes/font_size = 13
-text = "STANDBY"
+theme_override_font_sizes/font_size = 12
+text = "RADAR SCANNER ACTIVE"
 horizontal_alignment = 1
 
 [node name="SplitCards" type="HBoxContainer" parent="VBox"]
 layout_mode = 2
 size_flags_vertical = 3
-theme_override_constants/separation = 24
+theme_override_constants/separation = 20
 
 [node name="LANCard" type="PanelContainer" parent="VBox/SplitCards"]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_styles/panel = SubResource("StyleBoxFlat_card")
 
-[node name="CardVBox" type="VBoxContainer" parent="VBox/SplitCards/LANCard"]
+[node name="Margin" type="MarginContainer" parent="VBox/SplitCards/LANCard"]
 layout_mode = 2
-theme_override_constants/separation = 12
-
-[node name="Margin" type="MarginContainer" parent="VBox/SplitCards/LANCard/CardVBox"]
-layout_mode = 2
-theme_override_constants/margin_left = 16
+theme_override_constants/margin_left = 18
 theme_override_constants/margin_top = 16
-theme_override_constants/margin_right = 16
+theme_override_constants/margin_right = 18
+theme_override_constants/margin_bottom = 16
 
-[node name="VBox" type="VBoxContainer" parent="VBox/SplitCards/LANCard/CardVBox/Margin"]
+[node name="CardVBox" type="VBoxContainer" parent="VBox/SplitCards/LANCard/Margin"]
 layout_mode = 2
-theme_override_constants/separation = 4
+theme_override_constants/separation = 10
 
-[node name="CardTitle" type="Label" parent="VBox/SplitCards/LANCard/CardVBox/Margin/VBox"]
+[node name="TitleBox" type="VBoxContainer" parent="VBox/SplitCards/LANCard/Margin/CardVBox"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.3, 0.85, 1, 1)
+theme_override_constants/separation = 2
+
+[node name="CardTitle" type="Label" parent="VBox/SplitCards/LANCard/Margin/CardVBox/TitleBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.98, 1, 1)
 theme_override_font_sizes/font_size = 18
-text = "🛰️ LOCAL LAN SQUADRON"
+text = "LOCAL LAN SQUADRON"
 
-[node name="CardDesc" type="Label" parent="VBox/SplitCards/LANCard/CardVBox/Margin/VBox"]
+[node name="CardDesc" type="Label" parent="VBox/SplitCards/LANCard/Margin/CardVBox/TitleBox"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.65, 0.75, 0.88, 1)
-theme_override_font_sizes/font_size = 12
-text = "Auto-scans Wi-Fi or Hotspot on UDP port 8910 without typing IP addresses."
-autowrap_mode = 2
+theme_override_colors/font_color = Color(0.4, 0.55, 0.72, 1)
+theme_override_font_sizes/font_size = 11
+text = "AUTO-SCANS WI-FI OR HOTSPOT ON UDP PORT 8910 WITHOUT TYPING IP"
 
-[node name="HostLANBtn" type="Button" parent="VBox/SplitCards/LANCard/CardVBox"]
+[node name="HostSection" type="VBoxContainer" parent="VBox/SplitCards/LANCard/Margin/CardVBox"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="HostLabel" type="Label" parent="VBox/SplitCards/LANCard/Margin/CardVBox/HostSection"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.85, 0.9, 0.98, 1)
+theme_override_font_sizes/font_size = 14
+text = "HOST"
+
+[node name="HostLANBtn" type="Button" parent="VBox/SplitCards/LANCard/Margin/CardVBox/HostSection"]
 custom_minimum_size = Vector2(0, 42)
 layout_mode = 2
 size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.95, 0.98, 1, 1)
+theme_override_font_sizes/font_size = 14
+theme_override_styles/normal = SubResource("StyleBoxFlat_pill_btn")
+theme_override_styles/hover = SubResource("StyleBoxFlat_pill_btn_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_pill_btn")
 text = "HOST LOCAL LAN SQUADRON"
 
-[node name="RadarHeader" type="HBoxContainer" parent="VBox/SplitCards/LANCard/CardVBox"]
-layout_mode = 2
-
-[node name="RadarIcon" type="Label" parent="VBox/SplitCards/LANCard/CardVBox/RadarHeader"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.3, 0.9, 0.5, 1)
-theme_override_font_sizes/font_size = 13
-text = "📡 ACTIVE SUBNET RADAR:"
-
-[node name="RoomScroll" type="ScrollContainer" parent="VBox/SplitCards/LANCard/CardVBox"]
+[node name="ConnectSection" type="VBoxContainer" parent="VBox/SplitCards/LANCard/Margin/CardVBox"]
 layout_mode = 2
 size_flags_vertical = 3
-
-[node name="RoomList" type="VBoxContainer" parent="VBox/SplitCards/LANCard/CardVBox/RoomScroll"]
-layout_mode = 2
-size_flags_horizontal = 3
 theme_override_constants/separation = 8
 
-[node name="EmptyLANLabel" type="Label" parent="VBox/SplitCards/LANCard/CardVBox/RoomScroll"]
+[node name="ConnectHeaderRow" type="HBoxContainer" parent="VBox/SplitCards/LANCard/Margin/CardVBox/ConnectSection"]
+layout_mode = 2
+
+[node name="ConnectLabel" type="Label" parent="VBox/SplitCards/LANCard/Margin/CardVBox/ConnectSection/ConnectHeaderRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.85, 0.9, 0.98, 1)
+theme_override_font_sizes/font_size = 14
+text = "CONNECT"
+
+[node name="Spacer" type="Control" parent="VBox/SplitCards/LANCard/Margin/CardVBox/ConnectSection/ConnectHeaderRow"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_colors/font_color = Color(0.5, 0.6, 0.75, 1)
-theme_override_font_sizes/font_size = 12
-text = "Scanning local subnet (UDP 8910)...
-Waiting for host broadcast beacons. All pilots on the same Wi-Fi/Hotspot will appear here automatically."
+
+[node name="RefreshBtn" type="Button" parent="VBox/SplitCards/LANCard/Margin/CardVBox/ConnectSection/ConnectHeaderRow"]
+custom_minimum_size = Vector2(36, 28)
+layout_mode = 2
+text = "⟳"
+
+[node name="RoomListBox" type="PanelContainer" parent="VBox/SplitCards/LANCard/Margin/CardVBox/ConnectSection"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_room_box")
+
+[node name="Margin" type="MarginContainer" parent="VBox/SplitCards/LANCard/Margin/CardVBox/ConnectSection/RoomListBox"]
+layout_mode = 2
+theme_override_constants/margin_left = 12
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 12
+theme_override_constants/margin_bottom = 10
+
+[node name="EmptyLANLabel" type="Label" parent="VBox/SplitCards/LANCard/Margin/CardVBox/ConnectSection/RoomListBox/Margin"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+theme_override_colors/font_color = Color(0.3, 0.75, 0.85, 1)
+theme_override_font_sizes/font_size = 13
+text = "NO HOST TO SHOW, REFRESH TO FIND"
 horizontal_alignment = 1
-autowrap_mode = 2
+vertical_alignment = 1
+
+[node name="RoomScroll" type="ScrollContainer" parent="VBox/SplitCards/LANCard/Margin/CardVBox/ConnectSection/RoomListBox/Margin"]
+visible = false
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="RoomList" type="VBoxContainer" parent="VBox/SplitCards/LANCard/Margin/CardVBox/ConnectSection/RoomListBox/Margin/RoomScroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 6
+
+[node name="ManualConnectSection" type="VBoxContainer" parent="VBox/SplitCards/LANCard/Margin/CardVBox"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="ManualLabel" type="Label" parent="VBox/SplitCards/LANCard/Margin/CardVBox/ManualConnectSection"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.85, 0.9, 0.98, 1)
+theme_override_font_sizes/font_size = 13
+text = "MANUALLY CONNECT (ENTER ADDRESS)"
+
+[node name="InputRow" type="HBoxContainer" parent="VBox/SplitCards/LANCard/Margin/CardVBox/ManualConnectSection"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="DirectIPInput" type="LineEdit" parent="VBox/SplitCards/LANCard/Margin/CardVBox/ManualConnectSection/InputRow"]
+custom_minimum_size = Vector2(0, 38)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.9, 0.95, 1, 1)
+theme_override_colors/placeholder_color = Color(0.4, 0.5, 0.65, 0.8)
+theme_override_font_sizes/font_size = 13
+theme_override_styles/normal = SubResource("StyleBoxFlat_input")
+placeholder_text = "EX. 192.168.0.1:8911"
+
+[node name="DirectJoinBtn" type="Button" parent="VBox/SplitCards/LANCard/Margin/CardVBox/ManualConnectSection/InputRow"]
+custom_minimum_size = Vector2(100, 38)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.98, 1, 1)
+theme_override_font_sizes/font_size = 13
+theme_override_styles/normal = SubResource("StyleBoxFlat_pill_btn")
+theme_override_styles/hover = SubResource("StyleBoxFlat_pill_btn_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_pill_btn")
+text = "CONNECT"
 
 [node name="OnlineCard" type="PanelContainer" parent="VBox/SplitCards"]
-modulate = Color(0.72, 0.75, 0.82, 0.7)
+modulate = Color(0.8, 0.85, 0.92, 0.8)
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_styles/panel = SubResource("StyleBoxFlat_card_disabled")
 
-[node name="CardVBox" type="VBoxContainer" parent="VBox/SplitCards/OnlineCard"]
+[node name="Margin" type="MarginContainer" parent="VBox/SplitCards/OnlineCard"]
 layout_mode = 2
-theme_override_constants/separation = 14
-
-[node name="Margin" type="MarginContainer" parent="VBox/SplitCards/OnlineCard/CardVBox"]
-layout_mode = 2
-theme_override_constants/margin_left = 16
+theme_override_constants/margin_left = 18
 theme_override_constants/margin_top = 16
-theme_override_constants/margin_right = 16
+theme_override_constants/margin_right = 18
+theme_override_constants/margin_bottom = 16
 
-[node name="VBox" type="VBoxContainer" parent="VBox/SplitCards/OnlineCard/CardVBox/Margin"]
+[node name="CardVBox" type="VBoxContainer" parent="VBox/SplitCards/OnlineCard/Margin"]
 layout_mode = 2
-theme_override_constants/separation = 4
+theme_override_constants/separation = 12
 
-[node name="CardTitle" type="Label" parent="VBox/SplitCards/OnlineCard/CardVBox/Margin/VBox"]
+[node name="TitleBox" type="VBoxContainer" parent="VBox/SplitCards/OnlineCard/Margin/CardVBox"]
 layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.78, 0.28, 1)
+theme_override_constants/separation = 2
+
+[node name="CardTitle" type="Label" parent="VBox/SplitCards/OnlineCard/Margin/CardVBox/TitleBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.75, 0.8, 0.9, 1)
 theme_override_font_sizes/font_size = 18
-text = "🚀 ONLINE ROOM CODE [ UPCOMING FEATURE ]"
+text = "ONLINE MULTIPLAYER"
 
-[node name="CardDesc" type="Label" parent="VBox/SplitCards/OnlineCard/CardVBox/Margin/VBox"]
+[node name="CardDesc" type="Label" parent="VBox/SplitCards/OnlineCard/Margin/CardVBox/TitleBox"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.65, 0.75, 0.88, 1)
-theme_override_font_sizes/font_size = 12
-text = "Online Cloud Relay matchmaking is currently in active development. For instant play today, deploy via Local LAN Squadron on the same Wi-Fi / Hotspot."
-autowrap_mode = 2
+theme_override_colors/font_color = Color(0.4, 0.48, 0.6, 1)
+theme_override_font_sizes/font_size = 11
+text = "CONNECT ACROSS THE INTERNET VIA CLOUD SECTOR CODE"
 
-[node name="UpcomingBadge" type="PanelContainer" parent="VBox/SplitCards/OnlineCard/CardVBox"]
+[node name="LockIcon" type="Label" parent="VBox/SplitCards/OnlineCard/Margin/CardVBox"]
 layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_upcoming_badge")
-
-[node name="UpcomingLabel" type="Label" parent="VBox/SplitCards/OnlineCard/CardVBox/UpcomingBadge"]
-layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.82, 0.3, 1)
-theme_override_font_sizes/font_size = 12
-text = "🔒 UPCOMING FEATURE — CLOUD MATCHMAKING"
+theme_override_font_sizes/font_size = 20
+text = "🔒"
 horizontal_alignment = 1
 
-[node name="CreateOnlineBtn" type="Button" parent="VBox/SplitCards/OnlineCard/CardVBox"]
+[node name="CreateOnlineBtn" type="Button" parent="VBox/SplitCards/OnlineCard/Margin/CardVBox"]
 custom_minimum_size = Vector2(0, 42)
 layout_mode = 2
 size_flags_horizontal = 3
 disabled = true
 text = "CREATE ONLINE ROOM (UPCOMING FEATURE)"
 
-[node name="HSeparator" type="HSeparator" parent="VBox/SplitCards/OnlineCard/CardVBox"]
+[node name="UpcomingCenter" type="Control" parent="VBox/SplitCards/OnlineCard/Margin/CardVBox"]
+custom_minimum_size = Vector2(0, 36)
 layout_mode = 2
 
-[node name="JoinCodeBox" type="VBoxContainer" parent="VBox/SplitCards/OnlineCard/CardVBox"]
-layout_mode = 2
-theme_override_constants/separation = 10
-
-[node name="JoinPrompt" type="Label" parent="VBox/SplitCards/OnlineCard/CardVBox/JoinCodeBox"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.7, 0.75, 0.85, 1)
+[node name="UpcomingLabel" type="Label" parent="VBox/SplitCards/OnlineCard/Margin/CardVBox/UpcomingCenter"]
+layout_mode = 1
+anchors_preset = 14
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_top = -12.0
+offset_bottom = 12.0
+grow_horizontal = 2
+grow_vertical = 2
+rotation = -0.0872665
+theme_override_colors/font_color = Color(0.3, 0.95, 0.5, 1)
 theme_override_font_sizes/font_size = 14
-text = "ENTER 6 OR 7-CHAR SECTOR CODE:"
+text = "UPCOMING FEATURE - CLOUD MATCHMAKING"
 horizontal_alignment = 1
 
-[node name="CodeInput" type="LineEdit" parent="VBox/SplitCards/OnlineCard/CardVBox/JoinCodeBox"]
-custom_minimum_size = Vector2(240, 48)
+[node name="JoinCodeBox" type="VBoxContainer" parent="VBox/SplitCards/OnlineCard/Margin/CardVBox"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="JoinPrompt" type="Label" parent="VBox/SplitCards/OnlineCard/Margin/CardVBox/JoinCodeBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.65, 0.7, 0.8, 1)
+theme_override_font_sizes/font_size = 13
+text = "ENTER 6-CHAR SECTOR CODE:"
+horizontal_alignment = 1
+
+[node name="CodeInput" type="LineEdit" parent="VBox/SplitCards/OnlineCard/Margin/CardVBox/JoinCodeBox"]
+custom_minimum_size = Vector2(260, 42)
 layout_mode = 2
 size_flags_horizontal = 4
 focus_mode = 0
-theme_override_colors/font_color = Color(0.7, 0.7, 0.7, 0.7)
-theme_override_font_sizes/font_size = 16
+theme_override_colors/font_color = Color(0.6, 0.65, 0.75, 0.7)
+theme_override_font_sizes/font_size = 14
+theme_override_styles/normal = SubResource("StyleBoxFlat_input")
 placeholder_text = "UPCOMING FEATURE"
 alignment = 1
-max_length = 12
 editable = false
 
-[node name="JoinCodeBtn" type="Button" parent="VBox/SplitCards/OnlineCard/CardVBox/JoinCodeBox"]
-custom_minimum_size = Vector2(240, 42)
+[node name="JoinCodeBtn" type="Button" parent="VBox/SplitCards/OnlineCard/Margin/CardVBox/JoinCodeBox"]
+custom_minimum_size = Vector2(260, 40)
 layout_mode = 2
 size_flags_horizontal = 4
 disabled = true
 text = "JOIN SECTOR ROOM (UPCOMING FEATURE)"
 
-[node name="GuideBtn" type="Button" parent="VBox/SplitCards/OnlineCard/CardVBox"]
-custom_minimum_size = Vector2(0, 34)
+[node name="Spacer" type="Control" parent="VBox/SplitCards/OnlineCard/Margin/CardVBox"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="GuideBtn" type="Button" parent="VBox/SplitCards/OnlineCard/Margin/CardVBox"]
+custom_minimum_size = Vector2(0, 32)
 layout_mode = 2
 disabled = true
 text = "ℹ️ CLOUD MATCHMAKING COMING SOON"
-
-[node name="BottomBar" type="HBoxContainer" parent="VBox"]
-layout_mode = 2
-
-[node name="DirectBox" type="HBoxContainer" parent="VBox/BottomBar"]
-layout_mode = 2
-theme_override_constants/separation = 8
-
-[node name="Label" type="Label" parent="VBox/BottomBar/DirectBox"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.45, 0.55, 0.7, 1)
-theme_override_font_sizes/font_size = 12
-text = "Direct Connect:"
-
-[node name="DirectIPInput" type="LineEdit" parent="VBox/BottomBar/DirectBox"]
-custom_minimum_size = Vector2(170, 30)
-layout_mode = 2
-theme_override_font_sizes/font_size = 12
-placeholder_text = "127.0.0.1:8911"
-
-[node name="DirectJoinBtn" type="Button" parent="VBox/BottomBar/DirectBox"]
-custom_minimum_size = Vector2(70, 30)
-layout_mode = 2
-theme_override_font_sizes/font_size = 12
-text = "CONNECT"
 
 [node name="CallsignModal" type="ColorRect" parent="."]
 visible = false
@@ -315,7 +418,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0, 0, 0, 0.7)
+color = Color(0, 0, 0, 0.75)
 
 [node name="Panel" type="PanelContainer" parent="CallsignModal"]
 layout_mode = 1
@@ -347,6 +450,7 @@ horizontal_alignment = 1
 custom_minimum_size = Vector2(0, 36)
 layout_mode = 2
 theme_override_font_sizes/font_size = 15
+theme_override_styles/normal = SubResource("StyleBoxFlat_input")
 placeholder_text = "Enter Call Sign..."
 alignment = 1
 max_length = 16
@@ -365,60 +469,3 @@ text = "SAVE"
 custom_minimum_size = Vector2(100, 34)
 layout_mode = 2
 text = "CANCEL"
-
-[node name="GuideModal" type="ColorRect" parent="."]
-visible = false
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-color = Color(0, 0, 0, 0.8)
-
-[node name="Panel" type="PanelContainer" parent="GuideModal"]
-layout_mode = 1
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -280.0
-offset_top = -200.0
-offset_right = 280.0
-offset_bottom = 200.0
-grow_horizontal = 2
-grow_vertical = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_card")
-
-[node name="VBox" type="VBoxContainer" parent="GuideModal/Panel"]
-layout_mode = 2
-theme_override_constants/separation = 12
-
-[node name="Title" type="Label" parent="GuideModal/Panel/VBox"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.3, 0.85, 1, 1)
-theme_override_font_sizes/font_size = 18
-text = "INTERNET PLAY & MULTIPLAYER GUIDE"
-horizontal_alignment = 1
-
-[node name="Desc" type="RichTextLabel" parent="GuideModal/Panel/VBox"]
-layout_mode = 2
-size_flags_vertical = 3
-bbcode_enabled = true
-text = "[b]HOW TO PLAY WITH MATES ACROSS DIFFERENT NETWORKS:[/b]
-
-[color=#55ddff]1. AUTOMATIC ONLINE CODE (RECOMMENDED):[/color]
-Click [b]Create Online Room[/b]. The game automatically queries your Public IP and attempts UPnP port forwarding (port 8911 UDP). Share the 7-character code with your friends!
-
-[color=#55ddff]2. VIRTUAL LAN (ZERO ROUTER SETUP):[/color]
-If your home router blocks UPnP, use a free mesh VPN like [b]Tailscale[/b] or [b]Radmin VPN[/b]. Have all pilots connect to the same virtual room and type the host's VPN IP into the Direct Address box.
-
-[color=#55ddff]3. LOCAL LAN / MOBILE HOTSPOT:[/color]
-If pilots are nearby, connect to the same Wi-Fi or phone hotspot! The Subnet Radar detects rooms instantly with 0 setup."
-
-[node name="CloseGuideBtn" type="Button" parent="GuideModal/Panel/VBox"]
-custom_minimum_size = Vector2(140, 36)
-layout_mode = 2
-size_flags_horizontal = 4
-text = "GOT IT ✓"

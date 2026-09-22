@@ -68,59 +68,70 @@ func _test_2_hangar_action_btn():
 	print("✓ Test 2 Passed!\n")
 
 func _test_3_2d_mouse_steering():
-	print("[TEST 3] Verifying 2D Mouse Drag Steering in Multiplayer Player...")
+	print("[TEST 3] Verifying Option B Virtual Reticle & Upright HUD in Multiplayer Player...")
 	var player_scene = load("res://Scenes/Multiplayer/multiplayer_player.tscn")
 	var player = player_scene.instantiate()
 	add_child(player)
+	player.global_position = Vector2(640.0, 360.0)
 	player.setup(1, {"callsign": "TEST_PILOT", "team": "red", "ship_id": "vanguard"})
 	await get_tree().process_frame
 	
 	# Force captured mode test
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	
-	# 1. Drag RIGHT (dx = 20, dy = 0)
-	var ev_right = InputEventMouseMotion.new()
-	ev_right.relative = Vector2(20.0, 0.0)
-	player._unhandled_input(ev_right)
-	# Vector2(1, 0).angle() = 0; + PI/2 = PI/2 (approx 1.5708)
-	var expected_right = PI / 2.0
-	assert(abs(player.desired_rot - expected_right) < 0.01, "Dragging right must point to PI/2 (facing right)")
-	print("  ✓ Drag Right -> desired_rot: ", player.desired_rot, " (Faces Right)")
+	# 0. Verify Overhead HUD remains strictly upright even when ship rotates
+	player.rotation = 1.25 # arbitrary tilt
+	player._process(0.016)
+	assert(player.hud_node != null and player.hud_node.global_rotation == 0.0, "HUD must remain strictly horizontal at rotation 0.0")
+	print("  ✓ Overhead HUD (Callsign & HealthBar) strictly upright with 0.0 rotation!")
 	
-	# 2. Drag LEFT (dx = -20, dy = 0)
-	var ev_left = InputEventMouseMotion.new()
-	ev_left.relative = Vector2(-20.0, 0.0)
-	player._unhandled_input(ev_left)
-	# Vector2(-1, 0).angle() = PI; + PI/2 = 3*PI/2 or -PI/2
+	# 1. Verify Virtual Reticle initialized
+	assert(player.reticle_node != null, "Virtual reticle node must exist for local authority")
+	print("  ✓ Virtual Reticle active for local authority!")
+	
+	# 2. Reticle to the RIGHT (dx = 150, dy = 0)
+	player.virtual_reticle_pos = player.global_position + Vector2(150.0, 0.0)
+	player._physics_process(0.016)
+	var expected_right = PI / 2.0
+	assert(abs(player.desired_rot - expected_right) < 0.01, "Reticle right must point to PI/2 (facing right)")
+	print("  ✓ Reticle Right -> desired_rot: ", player.desired_rot, " (Faces Right)")
+	
+	# 3. Reticle to the LEFT (dx = -150, dy = 0)
+	player.virtual_reticle_pos = player.global_position + Vector2(-150.0, 0.0)
+	player._physics_process(0.016)
 	var norm_left = wrapf(player.desired_rot, -PI, PI)
 	var expected_left = wrapf(-PI / 2.0, -PI, PI)
-	assert(abs(norm_left - expected_left) < 0.01, "Dragging left must point to -PI/2 (facing left)")
-	print("  ✓ Drag Left -> desired_rot: ", player.desired_rot, " (Faces Left)")
+	assert(abs(norm_left - expected_left) < 0.01, "Reticle left must point to -PI/2 (facing left)")
+	print("  ✓ Reticle Left -> desired_rot: ", player.desired_rot, " (Faces Left)")
 	
-	# 3. Drag UP (dx = 0, dy = -20)
-	var ev_up = InputEventMouseMotion.new()
-	ev_up.relative = Vector2(0.0, -20.0)
-	player._unhandled_input(ev_up)
-	# Vector2(0, -1).angle() = -PI/2; + PI/2 = 0
-	assert(abs(player.desired_rot - 0.0) < 0.01, "Dragging up must point to 0.0 (facing up)")
-	print("  ✓ Drag Up -> desired_rot: ", player.desired_rot, " (Faces Up)")
+	# 4. Reticle UP (dx = 0, dy = -150)
+	player.virtual_reticle_pos = player.global_position + Vector2(0.0, -150.0)
+	player._physics_process(0.016)
+	assert(abs(player.desired_rot - 0.0) < 0.01, "Reticle up must point to 0.0 (facing up)")
+	print("  ✓ Reticle Up -> desired_rot: ", player.desired_rot, " (Faces Up)")
 	
-	# 4. Drag DOWN (dx = 0, dy = 20)
-	var ev_down = InputEventMouseMotion.new()
-	ev_down.relative = Vector2(0.0, 20.0)
-	player._unhandled_input(ev_down)
-	# Vector2(0, 1).angle() = PI/2; + PI/2 = PI
+	# 5. Reticle DOWN (dx = 0, dy = 150)
+	player.virtual_reticle_pos = player.global_position + Vector2(0.0, 150.0)
+	player._physics_process(0.016)
 	var norm_down = wrapf(player.desired_rot, -PI, PI)
 	var expected_down = wrapf(PI, -PI, PI)
-	assert(abs(abs(norm_down) - abs(expected_down)) < 0.01, "Dragging down must point to PI (facing down)")
-	print("  ✓ Drag Down -> desired_rot: ", player.desired_rot, " (Faces Down)")
+	assert(abs(abs(norm_down) - abs(expected_down)) < 0.01, "Reticle down must point to PI (facing down)")
+	print("  ✓ Reticle Down -> desired_rot: ", player.desired_rot, " (Faces Down)")
 	
-	# 5. Stop dragging (no input) -> desired_rot must hold position and not spin!
+	# 6. Mouse relative motion moves reticle
+	var initial_reticle = player.virtual_reticle_pos
+	var ev_motion = InputEventMouseMotion.new()
+	ev_motion.relative = Vector2(25.0, -15.0)
+	player._unhandled_input(ev_motion)
+	assert(player.virtual_reticle_pos == initial_reticle + Vector2(25.0, -15.0), "Mouse relative event must translate virtual reticle smoothly")
+	print("  ✓ Mouse motion translates virtual reticle smoothly")
+	
+	# 7. Stop dragging (no input) -> desired_rot must hold position and not spin!
 	var held_rot = player.desired_rot
 	player._physics_process(0.016)
 	player._physics_process(0.016)
 	assert(player.desired_rot == held_rot, "Mouse stopping must maintain desired_rot without continuous spinning")
-	print("  ✓ Mouse stopped -> desired_rot firmly held without spinning")
+	print("  ✓ Mouse stopped -> desired_rot firmly held without spinning or jitter")
 	
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	player.queue_free()

@@ -8,6 +8,38 @@
 > 3. Also update `MEMORY.md` if the state of completed/pending tasks or active files has changed.
 > 4. **Never** omit updating this file after completing a code change.
 
+## [2026-09-22] - Local LAN Squadron Discovery & Direct Connect Fix + Complete UI Overhaul (Mockup Alignment)
+- **Files**:
+  - `.gitignore`
+  - `Global/lan_discovery.gd`
+  - `Global/multiplayer_manager.gd`
+  - `Scenes/Multiplayer/multiplayer_menu.tscn`
+  - `Scenes/Multiplayer/multiplayer_menu.gd`
+  - `Scenes/Multiplayer/lobby_room.tscn`
+  - `Scenes/Multiplayer/lobby_room.gd`
+  - `Graphics/UI/mode_keep_the_flag.png` [NEW]
+  - `Graphics/UI/mode_team_battle.png` [NEW]
+  - `Graphics/UI/mode_deathmatch.png` [NEW]
+  - `Graphics/UI/mode_coop_swarm.png` [NEW]
+- **Details**:
+  - **Local LAN Discovery & Direct IP Connection Fixes**:
+    - Identified that Godot's `IP.get_local_addresses()` picked internal WSL/vEthernet adapter `172.29.224.1` on Windows rather than the physical Wi-Fi adapter `172.16.252.94`, causing host beacons and manual IP connections to time out.
+    - Implemented smart interface ranking in `MultiplayerManager.get_local_lan_ip()` prioritizing Wi-Fi (100) and Hotspot (85) over virtual adapters.
+    - Upgraded `LANDiscovery` to multi-subnet directed broadcasting (subnets + `255.255.255.255` + loopback) ensuring packets reach the physical Wi-Fi network.
+    - Adopted BombSquad / Mini-Militia discovery standard: clients use `udp_peer.get_packet_ip()` as the true host address and can trigger manual member refresh (`LANDiscovery.refresh()`).
+    - Added input sanitization to `join_game()` (trimming whitespace, stripping URI schemes, auto-appending port 8911).
+  - **Multiplayer Menu UI Overhaul (`multiplayer_menu.tscn`)**:
+    - Realigned strictly with attached design Image 1:
+      - Left Card: `LOCAL LAN SQUADRON` with `HOST` pill button, `CONNECT` section with member Refresh button `⟳`, dark room list box with empty state `"NO HOST TO SHOW, REFRESH TO FIND"`, and embedded manual connect input + `CONNECT` button.
+      - Right Card: `ONLINE MULTIPLAYER` with lock icon, upcoming feature label, disabled fields, and coming soon badge.
+  - **Tactical Staging Dock (Lobby) UI Overhaul (`lobby_room.tscn`)**:
+    - Realigned strictly with attached design Image 2 and Image 3:
+      - Top bar with `< LEAVE SQUADRON`, center yellow badge `LOCAL LAN SQUADRON`, and right cyan `PILOT: [CALLSIGN] [SHIP]`.
+      - Left column with Red Wing (3 slots with glowing red occupied berth), Blue Wing (3 slots), Reserve Spectators, and clickable `ADDRESS: [HOST_IP]:8911` badge.
+      - Right column with `TACTICAL ENGAGEMENT SETTINGS`: mode carousel (`<` / `>`) with 4 graphical mode preview cards, sector selector (`<` `SECTOR 4` `>`), collapsible `ADVANCE SETTING ⌵` dropdown (gameplay time, respawn delay, friendly fire checkbox).
+      - Mode detail modal overlay matching Image 2 with large preview image, close button `✖`, flag hold target time presets (10S-90S), and warp respawn presets (2S-10S).
+  - Added `scratch/` to `.gitignore`.
+
 ## [2026-09-17] - Fix Debugger Errors & Warnings + Full UI Font Readability Overhaul
 - **Files**:
   - `Global/Global.gd`

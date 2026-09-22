@@ -26,6 +26,7 @@ var target_rot: float = 0.0
 
 @onready var ship_sprite: Sprite2D = $ShipSprite
 @onready var collision_shape: CollisionShape2D = $CollisionShape2D
+@onready var hud_node: Node2D = $HUD
 @onready var callsign_label: Label = $HUD/CallsignLabel
 @onready var health_bar: ProgressBar = $HUD/HealthBar
 @onready var carrier_booster: Node2D = $CarrierBooster
@@ -33,6 +34,10 @@ var target_rot: float = 0.0
 
 var desired_rot: float = 0.0
 var mouse_sensitivity: float = 0.0055
+
+# Option B: Virtual Reticle for captured mouse aiming
+var virtual_reticle_pos: Vector2 = Vector2.ZERO
+var reticle_node: Node2D = null
 
 func _ready():
 	add_to_group("multiplayer_players")
@@ -43,8 +48,32 @@ func _ready():
 	# Load ship texture & stats
 	_apply_pilot_setup()
 	
+	if _is_local_authority():
+		_init_virtual_reticle()
+	
 	MultiplayerManager.flag_status_changed.connect(_on_flag_status_changed)
 	MultiplayerManager.player_eliminated.connect(_on_player_eliminated)
+
+func _init_virtual_reticle():
+	if virtual_reticle_pos == Vector2.ZERO:
+		var forward = Vector2.UP.rotated(rotation)
+		virtual_reticle_pos = global_position + forward * 160.0
+	_setup_virtual_reticle_node()
+
+func _setup_virtual_reticle_node():
+	if reticle_node != null and is_instance_valid(reticle_node):
+		return
+	reticle_node = Node2D.new()
+	reticle_node.name = "VirtualReticle"
+	reticle_node.top_level = true
+	reticle_node.z_index = 60
+	
+	var sprite = Sprite2D.new()
+	sprite.name = "CrosshairSprite"
+	if ResourceLoader.exists("res://Graphics/UI/reticle.svg"):
+		sprite.texture = load("res://Graphics/UI/reticle.svg")
+	reticle_node.add_child(sprite)
+	add_child(reticle_node)
 
 func setup(p_id: int, p_info: Dictionary):
 	peer_id = p_id
@@ -120,6 +149,11 @@ func _process(_delta: float):
 	# Update ceasefire visual modulate
 	_update_ceasefire_modulate()
 	
+	# Keep overhead HUD strictly horizontal and centered directly above the ship
+	if hud_node:
+		hud_node.global_rotation = 0.0
+		hud_node.global_position = global_position
+	
 	# Update overhead HUD
 	health_bar.value = hull
 
@@ -167,14 +201,26 @@ func _handle_local_movement(delta: float):
 	position.x = clampf(position.x, 32.0, 1248.0)
 	position.y = clampf(position.y, 32.0, 688.0)
 	
-	# Aim and steering
+	# Aim and steering with Virtual Reticle (Option B)
 	var is_captured = (Input.mouse_mode == Input.MOUSE_MODE_CAPTURED) or (DisplayServer.get_name() == "headless")
 	if is_captured:
-		rotation = lerp_angle(rotation, desired_rot, delta * 22.0)
+		if virtual_reticle_pos == Vector2.ZERO:
+			virtual_reticle_pos = global_position + Vector2.UP.rotated(rotation) * 160.0
+		var diff = virtual_reticle_pos - global_position
+		if diff.length_squared() > 16.0:
+			desired_rot = diff.angle() + PI / 2.0
+		rotation = lerp_angle(rotation, desired_rot, delta * 24.0)
+		if reticle_node:
+			reticle_node.global_position = virtual_reticle_pos
+			reticle_node.visible = is_alive
 	else:
 		var mouse_pos = get_global_mouse_position()
-		desired_rot = (mouse_pos - global_position).angle() + PI / 2.0
+		var diff = mouse_pos - global_position
+		if diff.length_squared() > 16.0:
+			desired_rot = diff.angle() + PI / 2.0
 		rotation = lerp_angle(rotation, desired_rot, delta * 18.0)
+		if reticle_node:
+			reticle_node.visible = false
 
 func _handle_local_shooting():
 	if Input.is_action_pressed("shoot") and fire_timer <= 0.0:
@@ -193,11 +239,18 @@ func _unhandled_input(event: InputEvent):
 	if not _is_local_authority() or not is_alive:
 		return
 	
-	# 2D mouse drag steering when captured (faces direction of drag)
+	# Option B: 2D Virtual Reticle motion when mouse is captured
 	var is_captured = (Input.mouse_mode == Input.MOUSE_MODE_CAPTURED) or (DisplayServer.get_name() == "headless")
 	if event is InputEventMouseMotion and is_captured:
-		if event.relative.length_squared() > 4.0:
-			desired_rot = event.relative.angle() + PI / 2.0
+		if virtual_reticle_pos == Vector2.ZERO:
+			virtual_reticle_pos = global_position + Vector2.UP.rotated(rotation) * 160.0
+		virtual_reticle_pos += event.relative
+		virtual_reticle_pos.x = clampf(virtual_reticle_pos.x, 24.0, 1256.0)
+		virtual_reticle_pos.y = clampf(virtual_reticle_pos.y, 24.0, 696.0)
+		
+		var diff = virtual_reticle_pos - global_position
+		if diff.length_squared() > 16.0:
+			desired_rot = diff.angle() + PI / 2.0
 	
 	# Manual Flag Release Key (Default: Shift)
 	if event.is_action_pressed("drop_flag") or (event is InputEventKey and event.pressed and event.keycode == KEY_SHIFT):
@@ -275,11 +328,18 @@ func _respawn():
 	# Spawn at team home zone
 	if team == "red":
 		position = Vector2(160.0, randf_range(200.0, 520.0))
+		rotation = PI / 2.0
 	else:
 		position = Vector2(1120.0, randf_range(200.0, 520.0))
+		rotation = -PI / 2.0
 	
 	velocity = Vector2.ZERO
 	target_pos = position
+	if _is_local_authority():
+		virtual_reticle_pos = global_position + Vector2.UP.rotated(rotation) * 160.0
+		if reticle_node:
+			reticle_node.global_position = virtual_reticle_pos
+			reticle_node.visible = true
 
 func _on_flag_status_changed(data: Dictionary):
 	var carrier = data.get("carrier_peer", 0)
@@ -290,4 +350,6 @@ func _on_player_eliminated(victim_id: int, _killer_id: int):
 		is_alive = false
 		visible = false
 		collision_shape.set_deferred("disabled", true)
+		if reticle_node:
+			reticle_node.visible = false
 		respawn_timer = float(MultiplayerManager.match_settings.get("respawn_delay", 3))

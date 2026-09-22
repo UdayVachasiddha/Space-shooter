@@ -9,20 +9,20 @@ const UI_FONT = preload("res://Graphics/Fonts/kenney_future.ttf")
 @onready var status_banner: Label = $VBox/StatusBanner
 
 # Card A (LAN)
-@onready var host_lan_btn: Button = $VBox/SplitCards/LANCard/CardVBox/HostLANBtn
-@onready var lan_room_list: VBoxContainer = $VBox/SplitCards/LANCard/CardVBox/RoomScroll/RoomList
-@onready var lan_empty_label: Label = $VBox/SplitCards/LANCard/CardVBox/RoomScroll/EmptyLANLabel
-@onready var radar_pulse_icon: Label = $VBox/SplitCards/LANCard/CardVBox/RadarHeader/RadarIcon
+@onready var host_lan_btn: Button = $VBox/SplitCards/LANCard/Margin/CardVBox/HostSection/HostLANBtn
+@onready var refresh_btn: Button = $VBox/SplitCards/LANCard/Margin/CardVBox/ConnectSection/ConnectHeaderRow/RefreshBtn
+@onready var room_scroll: ScrollContainer = $VBox/SplitCards/LANCard/Margin/CardVBox/ConnectSection/RoomListBox/Margin/RoomScroll
+@onready var lan_room_list: VBoxContainer = $VBox/SplitCards/LANCard/Margin/CardVBox/ConnectSection/RoomListBox/Margin/RoomScroll/RoomList
+@onready var lan_empty_label: Label = $VBox/SplitCards/LANCard/Margin/CardVBox/ConnectSection/RoomListBox/Margin/EmptyLANLabel
+
+@onready var direct_ip_input: LineEdit = $VBox/SplitCards/LANCard/Margin/CardVBox/ManualConnectSection/InputRow/DirectIPInput
+@onready var direct_join_btn: Button = $VBox/SplitCards/LANCard/Margin/CardVBox/ManualConnectSection/InputRow/DirectJoinBtn
 
 # Card B (Online)
-@onready var create_online_btn: Button = $VBox/SplitCards/OnlineCard/CardVBox/CreateOnlineBtn
-@onready var room_code_input: LineEdit = $VBox/SplitCards/OnlineCard/CardVBox/JoinCodeBox/CodeInput
-@onready var join_code_btn: Button = $VBox/SplitCards/OnlineCard/CardVBox/JoinCodeBox/JoinCodeBtn
-@onready var guide_btn: Button = get_node_or_null("VBox/SplitCards/OnlineCard/CardVBox/GuideBtn")
-
-# Guide Modal
-@onready var guide_modal: ColorRect = get_node_or_null("GuideModal")
-@onready var close_guide_btn: Button = get_node_or_null("GuideModal/Panel/VBox/CloseGuideBtn")
+@onready var create_online_btn: Button = $VBox/SplitCards/OnlineCard/Margin/CardVBox/CreateOnlineBtn
+@onready var room_code_input: LineEdit = $VBox/SplitCards/OnlineCard/Margin/CardVBox/JoinCodeBox/CodeInput
+@onready var join_code_btn: Button = $VBox/SplitCards/OnlineCard/Margin/CardVBox/JoinCodeBox/JoinCodeBtn
+@onready var guide_btn: Button = get_node_or_null("VBox/SplitCards/OnlineCard/Margin/CardVBox/GuideBtn")
 
 # Callsign Modal
 @onready var callsign_modal: ColorRect = $CallsignModal
@@ -30,13 +30,9 @@ const UI_FONT = preload("res://Graphics/Fonts/kenney_future.ttf")
 @onready var callsign_save_btn: Button = $CallsignModal/Panel/VBox/InputRow/SaveBtn
 @onready var callsign_cancel_btn: Button = $CallsignModal/Panel/VBox/InputRow/CancelBtn
 
-# Direct IP foldout
-@onready var direct_ip_input: LineEdit = $VBox/BottomBar/DirectBox/DirectIPInput
-@onready var direct_join_btn: Button = $VBox/BottomBar/DirectBox/DirectJoinBtn
-
 var connecting_timer: float = 0.0
 var is_connecting: bool = false
-var last_attempted_code: String = ""
+var last_attempted_target: String = ""
 var discovered_rooms: Dictionary = {}
 
 func _ready():
@@ -44,11 +40,11 @@ func _ready():
 	_update_callsign_display()
 	status_banner.text = ""
 	callsign_modal.visible = false
-	if guide_modal:
-		guide_modal.visible = false
 	
-	# Pre-fetch public IP in background
-	MultiplayerManager.fetch_public_ip()
+	# Dynamically hint manual connect placeholder with active subnet
+	var my_lan = MultiplayerManager.get_local_lan_ip()
+	if direct_ip_input:
+		direct_ip_input.placeholder_text = "EX. %s:8911" % my_lan
 	
 	# Online Card controls disabled as Upcoming Feature
 	create_online_btn.disabled = true
@@ -61,15 +57,12 @@ func _ready():
 	back_btn.pressed.connect(_on_back_btn_pressed)
 	callsign_btn.pressed.connect(_on_callsign_btn_pressed)
 	host_lan_btn.pressed.connect(_on_host_lan_pressed)
+	refresh_btn.pressed.connect(_on_refresh_pressed)
 	create_online_btn.pressed.connect(_on_create_online_pressed)
 	join_code_btn.pressed.connect(_on_join_code_pressed)
 	room_code_input.text_submitted.connect(func(_t): _on_join_code_pressed())
 	direct_join_btn.pressed.connect(_on_direct_join_pressed)
-	
-	if guide_btn:
-		guide_btn.pressed.connect(func(): if guide_modal: guide_modal.visible = true)
-	if close_guide_btn:
-		close_guide_btn.pressed.connect(func(): if guide_modal: guide_modal.visible = false)
+	direct_ip_input.text_submitted.connect(func(_t): _on_direct_join_pressed())
 	
 	callsign_save_btn.pressed.connect(_on_save_callsign_pressed)
 	callsign_cancel_btn.pressed.connect(func(): callsign_modal.visible = false)
@@ -92,7 +85,13 @@ func _ready():
 func _setup_fonts():
 	if UI_FONT:
 		title_label.add_theme_font_override("font", UI_FONT)
-		title_label.add_theme_font_size_override("font_size", 26)
+		title_label.add_theme_font_size_override("font_size", 24)
+		$VBox/SplitCards/LANCard/Margin/CardVBox/TitleBox/CardTitle.add_theme_font_override("font", UI_FONT)
+		$VBox/SplitCards/LANCard/Margin/CardVBox/TitleBox/CardTitle.add_theme_font_size_override("font_size", 18)
+		$VBox/SplitCards/OnlineCard/Margin/CardVBox/TitleBox/CardTitle.add_theme_font_override("font", UI_FONT)
+		$VBox/SplitCards/OnlineCard/Margin/CardVBox/TitleBox/CardTitle.add_theme_font_size_override("font_size", 18)
+		lan_empty_label.add_theme_font_override("font", UI_FONT)
+		lan_empty_label.add_theme_font_size_override("font_size", 13)
 
 func _update_callsign_display():
 	var callsign = MultiplayerManager._get_local_callsign()
@@ -102,11 +101,18 @@ func _process(delta: float):
 	if is_connecting:
 		connecting_timer += delta
 		var dots = ".".repeat(int(connecting_timer * 3.0) % 4)
-		status_banner.text = "CONNECTING TO SQUADRON%s" % dots
-		if connecting_timer > 10.0:
+		status_banner.text = "CONNECTING TO %s%s" % [last_attempted_target, dots]
+		if connecting_timer > 8.0:
 			_on_connection_failed()
 
-# --- LAN Discovery Handler ---
+# --- LAN Discovery & Refresh ---
+
+func _on_refresh_pressed():
+	_show_status("REFRESHING LOCAL RADAR... SCANNING WI-FI / HOTSPOT", Color(0.38, 0.76, 0.98))
+	if LANDiscovery:
+		LANDiscovery.refresh()
+	discovered_rooms.clear()
+	_render_lan_rooms()
 
 func _on_lan_room_discovered(room_data: Dictionary):
 	var key = "%s:%d" % [room_data.get("host_ip", ""), room_data.get("port", 8911)]
@@ -124,9 +130,12 @@ func _render_lan_rooms():
 	
 	if discovered_rooms.is_empty():
 		lan_empty_label.visible = true
+		room_scroll.visible = false
 		return
 	
 	lan_empty_label.visible = false
+	room_scroll.visible = true
+	
 	for key in discovered_rooms.keys():
 		var room = discovered_rooms[key]
 		var item = _create_lan_room_item(room)
@@ -135,57 +144,54 @@ func _render_lan_rooms():
 func _create_lan_room_item(room: Dictionary) -> PanelContainer:
 	var panel = PanelContainer.new()
 	var sb = StyleBoxFlat.new()
-	sb.bg_color = Color(0.08, 0.12, 0.22, 0.9)
-	sb.border_width_bottom = 2
-	sb.border_width_left = 2
-	sb.border_width_right = 2
-	sb.border_width_top = 2
-	sb.border_color = Color(0.2, 0.45, 0.7, 0.6)
-	sb.corner_radius_bottom_left = 8
-	sb.corner_radius_bottom_right = 8
-	sb.corner_radius_top_left = 8
-	sb.corner_radius_top_right = 8
-	sb.content_margin_bottom = 8
-	sb.content_margin_left = 12
-	sb.content_margin_right = 12
-	sb.content_margin_top = 8
+	sb.bg_color = Color(0.06, 0.09, 0.16, 0.95)
+	sb.border_width_bottom = 1
+	sb.border_width_left = 1
+	sb.border_width_right = 1
+	sb.border_width_top = 1
+	sb.border_color = Color(0.2, 0.38, 0.6, 0.7)
+	sb.corner_radius_bottom_left = 6
+	sb.corner_radius_bottom_right = 6
+	sb.corner_radius_top_left = 6
+	sb.corner_radius_top_right = 6
+	sb.content_margin_bottom = 6
+	sb.content_margin_left = 10
+	sb.content_margin_right = 10
+	sb.content_margin_top = 6
 	panel.add_theme_stylebox_override("panel", sb)
 	
 	var hbox = HBoxContainer.new()
 	hbox.alignment = BoxContainer.ALIGNMENT_CENTER
-	hbox.add_theme_constant_override("separation", 14)
+	hbox.add_theme_constant_override("separation", 10)
 	
 	var vbox = VBoxContainer.new()
 	vbox.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	
 	var title = Label.new()
 	title.text = room.get("room_name", "Squadron Wing")
-	title.add_theme_font_size_override("font_size", 16)
+	title.add_theme_font_size_override("font_size", 14)
 	title.add_theme_color_override("font_color", Color(0.9, 0.95, 1.0))
 	vbox.add_child(title)
 	
 	var sub = Label.new()
-	var mode_name = MultiplayerManager.MODE_NAMES.get(room.get("mode", "keep_the_flag"), "KEEP THE FLAG (3v3)")
-	sub.text = "%s • SECTOR %d • HOST: %s" % [mode_name, room.get("sector", 1), room.get("host_name", "Host")]
-	sub.add_theme_font_size_override("font_size", 12)
+	var mode_name = MultiplayerManager.MODE_NAMES.get(room.get("mode", "keep_the_flag"), "KEEP THE FLAG (3V3)")
+	sub.text = "%s • SECTOR %d • HOST: %s" % [mode_name, room.get("sector", 4), room.get("host_name", "Host")]
+	sub.add_theme_font_size_override("font_size", 11)
 	sub.add_theme_color_override("font_color", Color(0.4, 0.75, 0.95))
 	vbox.add_child(sub)
-	
 	hbox.add_child(vbox)
 	
-	# Capacity badge
 	var count_lbl = Label.new()
 	count_lbl.text = "%d / %d PILOTS" % [room.get("players_count", 1), room.get("max_players", 6)]
-	count_lbl.add_theme_font_size_override("font_size", 13)
+	count_lbl.add_theme_font_size_override("font_size", 12)
 	count_lbl.add_theme_color_override("font_color", Color(0.3, 0.9, 0.6))
 	hbox.add_child(count_lbl)
 	
-	# Join button
 	var j_btn = Button.new()
-	j_btn.text = "JOIN ➔"
-	j_btn.custom_minimum_size = Vector2(85, 36)
+	j_btn.text = "CONNECT"
+	j_btn.custom_minimum_size = Vector2(85, 32)
 	var btn_sb = StyleBoxFlat.new()
-	btn_sb.bg_color = Color(0.06, 0.35, 0.55, 0.9)
+	btn_sb.bg_color = Color(0.35, 0.49, 0.65, 1.0)
 	btn_sb.corner_radius_bottom_left = 6
 	btn_sb.corner_radius_bottom_right = 6
 	btn_sb.corner_radius_top_left = 6
@@ -201,7 +207,8 @@ func _create_lan_room_item(room: Dictionary) -> PanelContainer:
 	return panel
 
 func _join_lan_target(ip: String, port: int):
-	_set_connecting("JOINING LAN SQUADRON AT %s:%d..." % [ip, port])
+	last_attempted_target = "%s:%d" % [ip, port]
+	_set_connecting("CONNECTING TO %s..." % last_attempted_target)
 	var err = MultiplayerManager.join_game(ip, port)
 	if err != OK:
 		_show_error("Could not initiate connection (Err: %d)" % err)
@@ -229,13 +236,13 @@ func _on_join_code_pressed():
 func _on_direct_join_pressed():
 	var addr = direct_ip_input.text.strip_edges()
 	if addr.is_empty():
-		_show_error("Enter a valid IP address:port")
+		_show_error("Enter a valid Host IP address (e.g. 192.168.1.5:8911)")
 		return
-	last_attempted_code = addr
+	last_attempted_target = addr
 	_set_connecting("CONNECTING TO %s..." % addr)
 	var err = MultiplayerManager.join_game(addr)
 	if err != OK:
-		_show_error("Failed to connect to %s" % addr)
+		_show_error("Failed to initiate connection to %s" % addr)
 
 func _set_connecting(msg: String):
 	is_connecting = true
@@ -259,10 +266,7 @@ func _on_connection_succeeded():
 
 func _on_connection_failed():
 	is_connecting = false
-	if last_attempted_code.begins_with("N") or last_attempted_code.begins_with("A") or last_attempted_code.begins_with("B"):
-		_show_error("Connection timed out. Note: Code '%s' is a Local LAN room. Both pilots must be on the same Wi-Fi/Hotspot or use Tailscale/Radmin." % last_attempted_code)
-	else:
-		_show_error("Connection timed out. Verify host availability and room code, or click 'Internet Play Guide'.")
+	_show_error("Connection timed out to %s. Ensure both devices are connected to the same Wi-Fi/Hotspot." % last_attempted_target)
 
 func _on_back_btn_pressed():
 	if LANDiscovery:

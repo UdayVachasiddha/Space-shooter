@@ -28,10 +28,10 @@ enum GameMode {
 }
 
 const MODE_NAMES: Dictionary = {
-	"keep_the_flag": "KEEP THE FLAG (3v3)",
+	"keep_the_flag": "KEEP THE FLAG (3V3)",
 	"team_battle": "TEAM WING ENGAGEMENT",
-	"deathmatch": "FREE-FOR-ALL COMBAT",
-	"coop_survival": "CO-OP SWARM DEFENSE"
+	"deathmatch": "FREE-FOR-ALL (NO TEAM)",
+	"coop_survival": "CO-OP SWARM DEFENCE"
 }
 
 # Network state
@@ -67,9 +67,10 @@ var players: Dictionary = {}
 # Lobby / Match Settings
 var match_settings: Dictionary = {
 	"game_mode": "keep_the_flag",
-	"sector": 1,
-	"flag_hold_time": 40, # Seconds: configurable via custom LineEdit or templates (10s, 20s, 30s, 40s, 50s, 60s, 90s)
-	"respawn_delay": 3,   # Seconds: configurable via custom LineEdit or templates (2s, 3s, 5s, 8s, 10s)
+	"sector": 4,
+	"gameplay_time": 20, # Minutes: 15, 20, 30, 40
+	"flag_hold_time": 40, # Seconds: 10s, 20s, 30s, 40s, 50s, 60s, 90s
+	"respawn_delay": 2,   # Seconds: 2s, 3s, 5s, 8s, 10s
 	"friendly_fire": false
 }
 
@@ -330,11 +331,89 @@ func _generate_random_code() -> String:
 	return code
 
 func get_local_lan_ip() -> String:
-	var addrs = IP.get_local_addresses()
-	for a in addrs:
+	var candidates: Array[Dictionary] = []
+	var ifaces = IP.get_local_interfaces()
+	
+	for iface in ifaces:
+		var friendly: String = str(iface.get("friendly", "")).to_lower()
+		var addresses: Array = iface.get("addresses", [])
+		
+		# Exclude virtual / bridge / tunnel adapters that don't reach LAN devices
+		if friendly.contains("wsl") or friendly.contains("vethernet") or friendly.contains("virtualbox") \
+		   or friendly.contains("vmware") or friendly.contains("bluetooth") or friendly.contains("loopback") \
+		   or friendly.contains("hyper-v") or friendly.contains("default switch"):
+			continue
+			
+		for a in addresses:
+			var addr = str(a).strip_edges()
+			if not addr.contains("."):
+				continue # skip IPv6
+			if addr.begins_with("127.") or addr.begins_with("169.254."):
+				continue # skip loopback and APIPA
+				
+			var score = 10
+			if friendly.contains("wi-fi") or friendly.contains("wifi") or friendly.contains("wireless") or friendly.contains("wlan"):
+				score = 100
+			elif addr == "192.168.137.1":
+				score = 85 # Windows Mobile Hotspot adapter
+			elif friendly == "ethernet":
+				score = 80
+			elif friendly.contains("ethernet"):
+				score = 70
+			elif friendly.contains("local area"):
+				score = 60
+			elif addr.begins_with("192.168.") or addr.begins_with("10.") or (addr.begins_with("172.") and not friendly.contains("wsl")):
+				score = 50
+				
+			candidates.append({"ip": addr, "score": score, "friendly": iface.get("friendly", "")})
+			
+	if not candidates.is_empty():
+		candidates.sort_custom(func(a, b): return a["score"] > b["score"])
+		return candidates[0]["ip"]
+		
+	# Fallback if no specific interface matched
+	var fallback_addrs = IP.get_local_addresses()
+	for a in fallback_addrs:
 		if a.contains(".") and not a.begins_with("127.") and not a.begins_with("169.254."):
 			return a
 	return "127.0.0.1"
+
+func get_broadcast_addresses() -> Array[String]:
+	var targets: Array[String] = ["255.255.255.255"]
+	var ifaces = IP.get_local_interfaces()
+	
+	for iface in ifaces:
+		var friendly: String = str(iface.get("friendly", "")).to_lower()
+		if friendly.contains("wsl") or friendly.contains("vethernet") or friendly.contains("virtualbox") \
+		   or friendly.contains("vmware") or friendly.contains("bluetooth") or friendly.contains("loopback") \
+		   or friendly.contains("hyper-v") or friendly.contains("default switch"):
+			continue
+		for a in iface.get("addresses", []):
+			var addr = str(a).strip_edges()
+			if not addr.contains(".") or addr.begins_with("127.") or addr.begins_with("169.254."):
+				continue
+			var parts = addr.split(".")
+			if parts.size() == 4:
+				# /24 broadcast (e.g. 192.168.1.255, 172.16.252.255)
+				var b24 = "%s.%s.%s.255" % [parts[0], parts[1], parts[2]]
+				if not targets.has(b24):
+					targets.append(b24)
+				# /16 broadcast (e.g. 172.16.255.255)
+				if parts[0] == "172":
+					var b16 = "%s.%s.255.255" % [parts[0], parts[1]]
+					if not targets.has(b16):
+						targets.append(b16)
+				# /8 broadcast (e.g. 10.255.255.255)
+				if parts[0] == "10":
+					var b8 = "10.255.255.255"
+					if not targets.has(b8):
+						targets.append(b8)
+						
+	# Loopback for same-machine local testing
+	if not targets.has("127.0.0.1"):
+		targets.append("127.0.0.1")
+		
+	return targets
 
 # --- Host / Join Operations ---
 
@@ -415,9 +494,12 @@ func host_game(is_lan: bool, room_name: String = "", port: int = DEFAULT_PORT) -
 	}
 	
 	# Reset match settings & runtime
-	match_settings["flag_hold_time"] = 40
-	match_settings["respawn_delay"] = 3
 	match_settings["game_mode"] = "keep_the_flag"
+	match_settings["sector"] = 4
+	match_settings["gameplay_time"] = 20
+	match_settings["flag_hold_time"] = 40
+	match_settings["respawn_delay"] = 2
+	match_settings["friendly_fire"] = false
 	is_match_running = false
 	is_ceasefire_active = true
 	
@@ -444,11 +526,13 @@ func join_game(address: String, port: int = DEFAULT_PORT) -> Error:
 	disconnect_game()
 	
 	var clean_addr = address.strip_edges()
+	clean_addr = clean_addr.trim_prefix("http://").trim_prefix("https://").trim_prefix("udp://")
 	var target_port = port
 	if clean_addr.contains(":"):
 		var parts = clean_addr.split(":")
-		clean_addr = parts[0]
-		target_port = parts[1].to_int()
+		clean_addr = parts[0].strip_edges()
+		if parts.size() > 1 and parts[1].strip_edges().is_valid_int():
+			target_port = parts[1].strip_edges().to_int()
 	
 	enet_peer = ENetMultiplayerPeer.new()
 	var err = enet_peer.create_client(clean_addr, target_port)

@@ -1,188 +1,110 @@
-extends SceneTree
+extends Node
 
-func _init():
-	print("Generating 3 mode preview thumbnail PNGs in engine...")
-	_generate_endless_preview()
-	_generate_story_preview()
-	_generate_multiplayer_preview()
-	print("✓ All 3 preview PNGs successfully generated and saved to Graphics/UI/!")
-	quit(0)
+func _ready():
+	print("Generating 4 mode preview images...")
+	_generate_keep_the_flag()
+	_generate_team_battle()
+	_generate_deathmatch()
+	_generate_coop_swarm()
+	print("Done generating mode preview images!")
+	get_tree().quit()
 
-func _generate_endless_preview():
-	var vp = SubViewport.new()
-	vp.size = Vector2i(320, 180)
-	vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
-	root.add_child(vp)
+func _create_base_space_img() -> Image:
+	var img = Image.create(320, 180, false, Image.FORMAT_RGBA8)
+	img.fill(Color(0.02, 0.04, 0.08, 1.0))
 	
-	# Background (deep purple space matching Image 3)
-	var bg = ColorRect.new()
-	bg.size = Vector2(320, 180)
-	bg.color = Color(0.12, 0.08, 0.18, 1.0)
-	vp.add_child(bg)
-	
-	# Stars
-	for i in range(40):
-		var star = ColorRect.new()
-		star.size = Vector2(randf_range(1.0, 2.5), randf_range(1.0, 2.5))
-		star.position = Vector2(randf_range(5, 315), randf_range(5, 175))
-		star.color = Color(0.85, 0.9, 1.0, randf_range(0.4, 0.9))
-		vp.add_child(star)
-		
-	# Meteors
-	var meteor_tex = load("res://Graphics/PNG/Meteors/meteorBrown_med1.png")
-	var m_pos = [Vector2(80, 50), Vector2(100, 120), Vector2(230, 40), Vector2(250, 130)]
-	var m_scales = [Vector2(0.7, 0.7), Vector2(0.55, 0.55), Vector2(0.65, 0.65), Vector2(0.5, 0.5)]
-	for i in range(m_pos.size()):
-		var spr = Sprite2D.new()
-		spr.texture = meteor_tex
-		spr.position = m_pos[i]
-		spr.scale = m_scales[i]
-		spr.rotation = randf_range(0, TAU)
-		vp.add_child(spr)
-		
-	# Laser bolts
-	var laser_tex = load("res://Graphics/PNG/Lasers/laserRed01.png")
-	var l1 = Sprite2D.new()
-	l1.texture = laser_tex
-	l1.position = Vector2(150, 60)
-	l1.scale = Vector2(0.7, 0.7)
-	vp.add_child(l1)
-	
-	var l2 = Sprite2D.new()
-	l2.texture = laser_tex
-	l2.position = Vector2(170, 60)
-	l2.scale = Vector2(0.7, 0.7)
-	vp.add_child(l2)
-	
-	# Player Ship in center (matching Image 3 drawing!)
-	var ship_tex = load("res://Graphics/PNG/playerShip1_orange.png")
-	var ship = Sprite2D.new()
-	ship.texture = ship_tex
-	ship.position = Vector2(160, 115)
-	ship.scale = Vector2(0.6, 0.6)
-	vp.add_child(ship)
-	
-	# Render frame
-	RenderingServer.frame_post_draw.connect(func(): pass)
-	# Force render
-	var img = vp.get_texture().get_image()
-	img.save_png("res://Graphics/UI/preview_endless_mode.png")
-	vp.queue_free()
-
-func _generate_story_preview():
-	var vp = SubViewport.new()
-	vp.size = Vector2i(320, 180)
-	vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
-	root.add_child(vp)
-	
-	# Background (deep navy cosmos with cold violet singularity)
-	var bg = ColorRect.new()
-	bg.size = Vector2(320, 180)
-	bg.color = Color(0.04, 0.05, 0.12, 1.0)
-	vp.add_child(bg)
-	
-	# Cosmic dust / nebula patch
-	var dust = ColorRect.new()
-	dust.size = Vector2(180, 120)
-	dust.position = Vector2(70, 30)
-	dust.color = Color(0.18, 0.12, 0.35, 0.45)
-	vp.add_child(dust)
-	
+	# Draw grid lines
+	var grid_col = Color(0.12, 0.18, 0.28, 0.4)
+	for x in range(0, 320, 32):
+		for y in range(180):
+			img.set_pixel(x, y, grid_col)
+	for y in range(0, 180, 32):
+		for x in range(320):
+			img.set_pixel(x, y, grid_col)
+			
+	# Draw random star dots
+	var rng = RandomNumberGenerator.new()
+	rng.seed = 12345
 	for i in range(45):
-		var star = ColorRect.new()
-		star.size = Vector2(randf_range(1.0, 2.0), randf_range(1.0, 2.0))
-		star.position = Vector2(randf_range(5, 315), randf_range(5, 175))
-		star.color = Color(0.75, 0.85, 1.0, randf_range(0.3, 0.85))
-		vp.add_child(star)
+		var sx = rng.randi_range(2, 317)
+		var sy = rng.randi_range(2, 177)
+		var b = rng.randf_range(0.4, 0.9)
+		img.set_pixel(sx, sy, Color(b, b, b + 0.1, 1.0))
 		
-	# Stargate / Wormhole ring
-	var wormhole_bg = ColorRect.new()
-	wormhole_bg.size = Vector2(70, 70)
-	wormhole_bg.position = Vector2(125, 25)
-	wormhole_bg.color = Color(0.3, 0.75, 1.0, 0.3)
-	vp.add_child(wormhole_bg)
-	
-	# Story Ship
-	var ship_tex = load("res://Graphics/PNG/playerShip1_blue.png")
-	var ship = Sprite2D.new()
-	ship.texture = ship_tex
-	ship.position = Vector2(160, 115)
-	ship.scale = Vector2(0.6, 0.6)
-	vp.add_child(ship)
-	
-	# Enemy scout in distance
-	var enemy_tex = load("res://Graphics/PNG/Enemies/enemyBlack1.png")
-	if ResourceLoader.exists("res://Graphics/PNG/Enemies/enemyBlack1.png"):
-		var enemy = Sprite2D.new()
-		enemy.texture = load("res://Graphics/PNG/Enemies/enemyBlack1.png")
-		enemy.position = Vector2(160, 50)
-		enemy.scale = Vector2(0.4, 0.4)
-		enemy.rotation = PI
-		vp.add_child(enemy)
-		
-	var img = vp.get_texture().get_image()
-	img.save_png("res://Graphics/UI/preview_story_mode.png")
-	vp.queue_free()
+	return img
 
-func _generate_multiplayer_preview():
-	var vp = SubViewport.new()
-	vp.size = Vector2i(320, 180)
-	vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
-	root.add_child(vp)
+func _generate_keep_the_flag():
+	var base = _create_base_space_img()
+	# Existing preview_multiplayer_mode.png has the flag setup
+	var existing = Image.load_from_file("res://Graphics/UI/preview_multiplayer_mode.png")
+	if existing:
+		existing.save_png("res://Graphics/UI/mode_keep_the_flag.png")
+	else:
+		base.save_png("res://Graphics/UI/mode_keep_the_flag.png")
+
+func _generate_team_battle():
+	var img = _create_base_space_img()
+	# Load red and blue ships
+	var red_ship = Image.load_from_file("res://Graphics/PNG/playerShip1_red.png")
+	var blue_ship = Image.load_from_file("res://Graphics/PNG/playerShip1_blue.png")
+	var laser_red = Image.load_from_file("res://Graphics/PNG/Lasers/laserRed01.png")
+	var laser_blue = Image.load_from_file("res://Graphics/PNG/Lasers/laserBlue01.png")
 	
-	# Tactical dark grid background
-	var bg = ColorRect.new()
-	bg.size = Vector2(320, 180)
-	bg.color = Color(0.03, 0.06, 0.12, 1.0)
-	vp.add_child(bg)
-	
-	# Subtle grid lines
-	for x in range(40, 320, 40):
-		var line = ColorRect.new()
-		line.size = Vector2(1, 180)
-		line.position = Vector2(x, 0)
-		line.color = Color(0.12, 0.22, 0.36, 0.3)
-		vp.add_child(line)
-	for y in range(30, 180, 30):
-		var line = ColorRect.new()
-		line.size = Vector2(320, 1)
-		line.position = Vector2(0, y)
-		line.color = Color(0.12, 0.22, 0.36, 0.3)
-		vp.add_child(line)
+	if red_ship and blue_ship:
+		red_ship.resize(48, 38)
+		blue_ship.resize(48, 38)
+		# Red ship on left facing right
+		red_ship.rotate_90(CLOCKWISE)
+		# Blue ship on right facing left
+		blue_ship.rotate_90(COUNTERCLOCKWISE)
 		
-	# Central Ceasefire Zone / Quantum Flag Radius
-	var radius_zone = ColorRect.new()
-	radius_zone.size = Vector2(80, 80)
-	radius_zone.position = Vector2(120, 50)
-	radius_zone.color = Color(0.2, 0.5, 0.8, 0.25)
-	vp.add_child(radius_zone)
+		img.blend_rect(red_ship, Rect2i(0, 0, 38, 48), Vector2i(70, 66))
+		img.blend_rect(blue_ship, Rect2i(0, 0, 38, 48), Vector2i(212, 66))
+		
+	if laser_red and laser_blue:
+		laser_red.resize(24, 6)
+		laser_blue.resize(24, 6)
+		img.blend_rect(laser_red, Rect2i(0, 0, 24, 6), Vector2i(130, 80))
+		img.blend_rect(laser_blue, Rect2i(0, 0, 24, 6), Vector2i(166, 94))
+		
+	img.save_png("res://Graphics/UI/mode_team_battle.png")
+
+func _generate_deathmatch():
+	var img = _create_base_space_img()
+	var red_ship = Image.load_from_file("res://Graphics/PNG/playerShip1_red.png")
+	var green_ship = Image.load_from_file("res://Graphics/PNG/playerShip1_green.png")
+	var orange_ship = Image.load_from_file("res://Graphics/PNG/playerShip1_orange.png")
 	
-	# Quantum Flag in Center
-	var flag_tex = load("res://Graphics/UI/quantum_flag.svg")
-	var flag = Sprite2D.new()
-	flag.texture = flag_tex
-	flag.position = Vector2(160, 90)
-	flag.scale = Vector2(0.8, 0.8)
-	vp.add_child(flag)
+	if red_ship and green_ship and orange_ship:
+		red_ship.resize(40, 32)
+		green_ship.resize(40, 32)
+		orange_ship.resize(40, 32)
+		
+		img.blend_rect(red_ship, Rect2i(0, 0, 40, 32), Vector2i(80, 100))
+		img.blend_rect(green_ship, Rect2i(0, 0, 40, 32), Vector2i(200, 100))
+		img.blend_rect(orange_ship, Rect2i(0, 0, 40, 32), Vector2i(140, 40))
+		
+	img.save_png("res://Graphics/UI/mode_deathmatch.png")
+
+func _generate_coop_swarm():
+	var img = _create_base_space_img()
+	var blue_ship = Image.load_from_file("res://Graphics/PNG/playerShip1_blue.png")
+	var green_ship = Image.load_from_file("res://Graphics/PNG/playerShip1_green.png")
+	var meteor = Image.load_from_file("res://Graphics/PNG/Meteors/meteorBrown_med1.png")
+	var meteor2 = Image.load_from_file("res://Graphics/PNG/Meteors/meteorGrey_small1.png")
 	
-	# Red Wing Fighter (Top Left)
-	var red_tex = load("res://Graphics/PNG/playerShip1_red.png")
-	var red_ship = Sprite2D.new()
-	red_ship.texture = red_tex
-	red_ship.position = Vector2(80, 60)
-	red_ship.scale = Vector2(0.5, 0.5)
-	red_ship.rotation = 0.6
-	vp.add_child(red_ship)
-	
-	# Blue Wing Fighter (Bottom Right)
-	var blue_tex = load("res://Graphics/PNG/playerShip1_blue.png")
-	var blue_ship = Sprite2D.new()
-	blue_ship.texture = blue_tex
-	blue_ship.position = Vector2(240, 120)
-	blue_ship.scale = Vector2(0.5, 0.5)
-	blue_ship.rotation = -2.5
-	vp.add_child(blue_ship)
-	
-	var img = vp.get_texture().get_image()
-	img.save_png("res://Graphics/UI/preview_multiplayer_mode.png")
-	vp.queue_free()
+	if blue_ship and green_ship:
+		blue_ship.resize(42, 34)
+		green_ship.resize(42, 34)
+		img.blend_rect(blue_ship, Rect2i(0, 0, 42, 34), Vector2i(110, 110))
+		img.blend_rect(green_ship, Rect2i(0, 0, 42, 34), Vector2i(168, 110))
+		
+	if meteor:
+		meteor.resize(36, 36)
+		img.blend_rect(meteor, Rect2i(0, 0, 36, 36), Vector2i(142, 30))
+	if meteor2:
+		meteor2.resize(24, 24)
+		img.blend_rect(meteor2, Rect2i(0, 0, 24, 24), Vector2i(85, 45))
+		img.blend_rect(meteor2, Rect2i(0, 0, 24, 24), Vector2i(210, 50))
+		
+	img.save_png("res://Graphics/UI/mode_coop_swarm.png")

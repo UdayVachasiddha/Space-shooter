@@ -66,13 +66,27 @@ func _process(delta: float) -> void:
 		_receive_packets()
 		_clean_stale_rooms()
 
+func refresh() -> void:
+	discovered_rooms.clear()
+	if not is_listening:
+		start_listening()
+	elif udp_peer:
+		while udp_peer.get_available_packet_count() > 0:
+			udp_peer.get_packet()
+
 func _send_broadcast_packet() -> void:
 	if not udp_peer:
 		return
 	var json_str = JSON.stringify(broadcast_payload)
 	var bytes = json_str.to_utf8_buffer()
-	udp_peer.set_dest_address("255.255.255.255", BROADCAST_PORT)
-	udp_peer.put_packet(bytes)
+	
+	var targets: Array[String] = ["255.255.255.255", "127.0.0.1"]
+	if MultiplayerManager and MultiplayerManager.has_method("get_broadcast_addresses"):
+		targets = MultiplayerManager.get_broadcast_addresses()
+		
+	for target_ip in targets:
+		udp_peer.set_dest_address(target_ip, BROADCAST_PORT)
+		udp_peer.put_packet(bytes)
 
 func _receive_packets() -> void:
 	if not udp_peer:
@@ -85,8 +99,13 @@ func _receive_packets() -> void:
 		
 		var parsed = JSON.parse_string(json_str)
 		if parsed is Dictionary and parsed.get("game", "") == "SpaceShooter":
-			# Inject sender IP if not provided
-			if not parsed.has("host_ip") or parsed["host_ip"] == "" or parsed["host_ip"] == "127.0.0.1":
+			# BombSquad/Mini-Militia standard: Use sender_ip as the direct reachable address
+			if sender_ip != "" and sender_ip != "0.0.0.0" and not sender_ip.begins_with("169.254."):
+				if sender_ip != "127.0.0.1":
+					parsed["host_ip"] = sender_ip
+				elif not parsed.has("host_ip") or parsed["host_ip"] == "":
+					parsed["host_ip"] = sender_ip
+			elif not parsed.has("host_ip") or parsed["host_ip"] == "":
 				parsed["host_ip"] = sender_ip
 			
 			var room_key = "%s:%d" % [parsed.get("host_ip", sender_ip), parsed.get("port", sender_port)]
