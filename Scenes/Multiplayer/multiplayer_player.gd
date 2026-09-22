@@ -127,8 +127,12 @@ func _physics_process(delta: float):
 		fire_timer -= delta
 	
 	if _is_local_authority():
-		_handle_local_movement(delta)
-		_handle_local_shooting()
+		if not MultiplayerManager.is_countdown_active:
+			_handle_local_movement(delta)
+			_handle_local_shooting()
+		else:
+			velocity = Vector2.ZERO
+			move_and_slide()
 		
 		# Broadcast state to other peers
 		if multiplayer != null and multiplayer.multiplayer_peer != null:
@@ -301,14 +305,16 @@ func _die(killer_peer_id: int):
 	is_alive = false
 	visible = false
 	collision_shape.set_deferred("disabled", true)
+	if reticle_node:
+		reticle_node.visible = false
 	
-	# Spawn explosion effect
+	# Spawn explosion effect safely (CanvasLayer uses explosion_position)
 	var exp_inst = EXPLOSION_SCENE.instantiate()
-	exp_inst.global_position = global_position
+	exp_inst.explosion_position = global_position
 	get_parent().add_child(exp_inst)
 	
 	if _is_local_authority():
-		MultiplayerManager.register_elimination(peer_id, killer_peer_id)
+		MultiplayerManager.request_register_elimination(peer_id, killer_peer_id)
 	
 	var delay = float(MultiplayerManager.match_settings.get("respawn_delay", 3))
 	respawn_timer = delay

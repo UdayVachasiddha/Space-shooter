@@ -149,6 +149,7 @@ text = "DEPLOY VIA LOCAL LAN SQUADRON OR SECURE ONLINE CLOUD MATCHMAKING"
 horizontal_alignment = 1
 
 [node name="StatusBanner" type="Label" parent="VBox"]
+visible = false
 custom_minimum_size = Vector2(0, 20)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.38, 0.76, 0.98, 1)

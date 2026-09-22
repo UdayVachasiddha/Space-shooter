@@ -16,6 +16,7 @@ signal team_hold_time_updated(team: String, remaining_time: float)
 signal ceasefire_status_changed(is_active: bool)
 signal player_eliminated(victim_id: int, killer_id: int)
 signal event_feed_posted(message: String, color_hex: String)
+signal return_to_lobby_requested
 
 const DEFAULT_PORT: int = 8911
 const MAX_PLAYERS: int = 6 # 3v3 Red Wing vs Blue Wing
@@ -49,33 +50,27 @@ var upnp: UPNP = null
 var is_upnp_active: bool = false
 
 # Player roster: peer_id -> PlayerInfo
-# {
-#   "peer_id": int,
-#   "callsign": String,
-#   "ship_id": String,
-#   "skin_id": String,
-#   "team": String ("red", "blue", "spectator"),
-#   "is_ready": bool,
-#   "is_host": bool,
-#   "ping": int,
-#   "kills": int,
-#   "deaths": int,
-#   "flag_hold_time": float
-# }
 var players: Dictionary = {}
 
 # Lobby / Match Settings
 var match_settings: Dictionary = {
 	"game_mode": "keep_the_flag",
 	"sector": 4,
-	"gameplay_time": 20, # Minutes: 15, 20, 30, 40
-	"flag_hold_time": 40, # Seconds: 10s, 20s, 30s, 40s, 50s, 60s, 90s
-	"respawn_delay": 2,   # Seconds: 2s, 3s, 5s, 8s, 10s
-	"friendly_fire": false
+	"gameplay_time": 20, # Minutes
+	"flag_hold_time": 40, # Seconds
+	"respawn_delay": 2,   # Seconds
+	"friendly_fire": false,
+	# Mode-specific settings
+	"team_target_kills": 20,
+	"ffa_target_kills": 15,
+	"coop_waves": 10,
+	"flag_damage_radius": 220.0,
+	"flag_carrier_penalty": 0.85
 }
 
-# Runtime Match Variables (Mode 4: Keep the Flag)
+# Runtime Match Variables
 var is_match_running: bool = false
+var is_countdown_active: bool = false
 var is_ceasefire_active: bool = true
 var team_remaining_hold: Dictionary = {"red": 40.0, "blue": 40.0}
 var current_flag_carrier_peer: int = 0
@@ -485,7 +480,7 @@ func host_game(is_lan: bool, room_name: String = "", port: int = DEFAULT_PORT) -
 		"ship_id": my_ship,
 		"skin_id": my_skin,
 		"team": "red", # Host defaults to Red Wing
-		"is_ready": true,
+		"is_ready": false,
 		"is_host": true,
 		"ping": 0,
 		"kills": 0,
@@ -888,6 +883,17 @@ func rpc_request_drop_flag():
 	if current_flag_carrier_peer == sender_id:
 		drop_flag(flag_pos, false)
 
+func request_register_elimination(victim_peer: int, killer_peer: int):
+	if is_host:
+		register_elimination(victim_peer, killer_peer)
+	elif multiplayer.multiplayer_peer != null:
+		rpc_id(1, "rpc_request_elimination", victim_peer, killer_peer)
+
+@rpc("any_peer", "call_remote", "reliable")
+func rpc_request_elimination(victim_peer: int, killer_peer: int):
+	if is_host:
+		register_elimination(victim_peer, killer_peer)
+
 func register_elimination(victim_peer: int, killer_peer: int):
 	if not is_host:
 		return
@@ -911,6 +917,24 @@ func register_elimination(victim_peer: int, killer_peer: int):
 @rpc("authority", "call_local", "reliable")
 func rpc_broadcast_elimination(victim_peer: int, killer_peer: int):
 	player_eliminated.emit(victim_peer, killer_peer)
+
+func request_return_to_lobby():
+	if is_host:
+		rpc("rpc_return_to_lobby")
+	elif multiplayer.multiplayer_peer != null:
+		rpc_id(1, "rpc_client_request_lobby_return")
+
+@rpc("any_peer", "call_remote", "reliable")
+func rpc_client_request_lobby_return():
+	if is_host:
+		rpc("rpc_return_to_lobby")
+
+@rpc("authority", "call_local", "reliable")
+func rpc_return_to_lobby():
+	is_match_running = false
+	is_countdown_active = false
+	return_to_lobby_requested.emit()
+	get_tree().change_scene_to_file("res://Scenes/Multiplayer/lobby_room.tscn")
 
 func end_match(winning_team: String):
 	if not is_host:

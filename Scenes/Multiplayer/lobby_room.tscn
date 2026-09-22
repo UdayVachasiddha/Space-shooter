@@ -125,11 +125,12 @@ horizontal_alignment = 1
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="PilotInfoLabel" type="Label" parent="VBox/TopBar"]
+[node name="PilotInfoBtn" type="Button" parent="VBox/TopBar"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.38, 0.82, 0.98, 1)
 theme_override_font_sizes/font_size = 13
-text = "PILOT: PILOT_981 TITAN"
+text = "PILOT: PILOT_981 TITAN ✏️"
+flat = true
 
 [node name="MainSplit" type="HBoxContainer" parent="VBox"]
 layout_mode = 2
@@ -481,10 +482,53 @@ horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 2
 
+[node name="CardRandomMode" type="Button" parent="VBox/MainSplit/SettingsCard/Margin/MainSettingsVBox/ModeRow/CarouselHBox/CardsHBox"]
+custom_minimum_size = Vector2(100, 100)
+layout_mode = 2
+size_flags_horizontal = 3
+icon_alignment = 1
+vertical_icon_alignment = 0
+expand_icon = true
+
+[node name="VBox" type="VBoxContainer" parent="VBox/MainSplit/SettingsCard/Margin/MainSettingsVBox/ModeRow/CarouselHBox/CardsHBox/CardRandomMode"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 4
+
+[node name="IconLabel" type="Label" parent="VBox/MainSplit/SettingsCard/Margin/MainSettingsVBox/ModeRow/CarouselHBox/CardsHBox/CardRandomMode/VBox"]
+custom_minimum_size = Vector2(0, 60)
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_font_sizes/font_size = 32
+text = "🎲"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Title" type="Label" parent="VBox/MainSplit/SettingsCard/Margin/MainSettingsVBox/ModeRow/CarouselHBox/CardsHBox/CardRandomMode/VBox"]
+custom_minimum_size = Vector2(0, 32)
+layout_mode = 2
+theme_override_font_sizes/font_size = 9
+text = "RANDOM PROTOCOL"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 2
+
 [node name="NextModeBtn" type="Button" parent="VBox/MainSplit/SettingsCard/Margin/MainSettingsVBox/ModeRow/CarouselHBox"]
 custom_minimum_size = Vector2(24, 80)
 layout_mode = 2
 text = "›"
+
+[node name="ModeEditContextBtn" type="Button" parent="VBox/MainSplit/SettingsCard/Margin/MainSettingsVBox/ModeRow"]
+visible = false
+custom_minimum_size = Vector2(0, 30)
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.85, 0.3, 1)
+theme_override_font_sizes/font_size = 11
+text = "⚙️ EDIT MODE SETTINGS"
 
 [node name="SectorRow" type="VBoxContainer" parent="VBox/MainSplit/SettingsCard/Margin/MainSettingsVBox"]
 layout_mode = 2
@@ -544,15 +588,13 @@ text = "GAMEPLAY TIME (MIN)"
 layout_mode = 2
 theme_override_constants/separation = 6
 
-[node name="DisplayBox" type="PanelContainer" parent="VBox/MainSplit/SettingsCard/Margin/MainSettingsVBox/AdvanceSettingsPanel/GameplayTimeRow"]
+[node name="GameplayTimeInput" type="LineEdit" parent="VBox/MainSplit/SettingsCard/Margin/MainSettingsVBox/AdvanceSettingsPanel/GameplayTimeRow"]
+custom_minimum_size = Vector2(80, 28)
 layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_preset_display")
-
-[node name="DisplayLabel" type="Label" parent="VBox/MainSplit/SettingsCard/Margin/MainSettingsVBox/AdvanceSettingsPanel/GameplayTimeRow/DisplayBox"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.85, 0.92, 1, 1)
 theme_override_font_sizes/font_size = 12
-text = "20 MIN"
+text = "20"
+placeholder_text = "Minutes"
+alignment = 1
 
 [node name="RespawnRow" type="VBoxContainer" parent="VBox/MainSplit/SettingsCard/Margin/MainSettingsVBox/AdvanceSettingsPanel"]
 layout_mode = 2
@@ -562,21 +604,19 @@ theme_override_constants/separation = 4
 layout_mode = 2
 theme_override_colors/font_color = Color(0.7, 0.8, 0.9, 1)
 theme_override_font_sizes/font_size = 11
-text = "RESPONE DELAY (SEC)"
+text = "RESPAWN DELAY (SEC)"
 
 [node name="PresetsHBox" type="HBoxContainer" parent="VBox/MainSplit/SettingsCard/Margin/MainSettingsVBox/AdvanceSettingsPanel/RespawnRow"]
 layout_mode = 2
 theme_override_constants/separation = 6
 
-[node name="DisplayBox" type="PanelContainer" parent="VBox/MainSplit/SettingsCard/Margin/MainSettingsVBox/AdvanceSettingsPanel/RespawnRow"]
+[node name="RespawnDelayInput" type="LineEdit" parent="VBox/MainSplit/SettingsCard/Margin/MainSettingsVBox/AdvanceSettingsPanel/RespawnRow"]
+custom_minimum_size = Vector2(80, 28)
 layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_preset_display")
-
-[node name="DisplayLabel" type="Label" parent="VBox/MainSplit/SettingsCard/Margin/MainSettingsVBox/AdvanceSettingsPanel/RespawnRow/DisplayBox"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.85, 0.92, 1, 1)
 theme_override_font_sizes/font_size = 12
-text = "2 SEC"
+text = "2"
+placeholder_text = "Seconds"
+alignment = 1
 
 [node name="FriendlyFireRow" type="HBoxContainer" parent="VBox/MainSplit/SettingsCard/Margin/MainSettingsVBox/AdvanceSettingsPanel"]
 layout_mode = 2
@@ -589,7 +629,7 @@ text = "SQUADRON FRIENDLY FIRE"
 [node name="ModeDetailModal" type="VBoxContainer" parent="VBox/MainSplit/SettingsCard/Margin"]
 visible = false
 layout_mode = 2
-theme_override_constants/separation = 10
+theme_override_constants/separation = 8
 
 [node name="TopRow" type="HBoxContainer" parent="VBox/MainSplit/SettingsCard/Margin/ModeDetailModal"]
 layout_mode = 2
@@ -604,7 +644,7 @@ layout_mode = 2
 text = "✖"
 
 [node name="PreviewImage" type="TextureRect" parent="VBox/MainSplit/SettingsCard/Margin/ModeDetailModal"]
-custom_minimum_size = Vector2(0, 140)
+custom_minimum_size = Vector2(0, 110)
 layout_mode = 2
 texture = ExtResource("2_mktf")
 expand_mode = 1
@@ -613,33 +653,118 @@ stretch_mode = 6
 [node name="ModeTitleLabel" type="Label" parent="VBox/MainSplit/SettingsCard/Margin/ModeDetailModal"]
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.95, 1, 1)
-theme_override_font_sizes/font_size = 16
-text = "KEEP THE FLAG (3U3)"
+theme_override_font_sizes/font_size = 15
+text = "KEEP THE FLAG (3V3)"
 horizontal_alignment = 1
 
-[node name="HoldTimeSection" type="VBoxContainer" parent="VBox/MainSplit/SettingsCard/Margin/ModeDetailModal"]
+[node name="KTFSection" type="VBoxContainer" parent="VBox/MainSplit/SettingsCard/Margin/ModeDetailModal"]
 layout_mode = 2
-theme_override_constants/separation = 4
+theme_override_constants/separation = 6
 
-[node name="Label" type="Label" parent="VBox/MainSplit/SettingsCard/Margin/ModeDetailModal/HoldTimeSection"]
+[node name="HoldTimeLabel" type="Label" parent="VBox/MainSplit/SettingsCard/Margin/ModeDetailModal/KTFSection"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.8, 0.88, 0.96, 1)
 theme_override_font_sizes/font_size = 11
 text = "FLAG HOLD TARGET TIME (SECONDS):"
 
-[node name="PresetsHBox" type="HBoxContainer" parent="VBox/MainSplit/SettingsCard/Margin/ModeDetailModal/HoldTimeSection"]
+[node name="HoldPresetsHBox" type="HBoxContainer" parent="VBox/MainSplit/SettingsCard/Margin/ModeDetailModal/KTFSection"]
 layout_mode = 2
 theme_override_constants/separation = 4
 
-[node name="DisplayBox" type="PanelContainer" parent="VBox/MainSplit/SettingsCard/Margin/ModeDetailModal/HoldTimeSection"]
+[node name="HoldTimeInput" type="LineEdit" parent="VBox/MainSplit/SettingsCard/Margin/ModeDetailModal/KTFSection"]
+custom_minimum_size = Vector2(80, 26)
 layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_preset_display")
-
-[node name="DisplayLabel" type="Label" parent="VBox/MainSplit/SettingsCard/Margin/ModeDetailModal/HoldTimeSection/DisplayBox"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.9, 0.95, 1, 1)
-theme_override_font_sizes/font_size = 12
+theme_override_font_sizes/font_size = 11
 text = "40"
+placeholder_text = "Seconds"
+alignment = 1
+
+[node name="RadiusLabel" type="Label" parent="VBox/MainSplit/SettingsCard/Margin/ModeDetailModal/KTFSection"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.8, 0.88, 0.96, 1)
+theme_override_font_sizes/font_size = 11
+text = "SAFE BOUNDARY RADIUS (PIXELS):"
+
+[node name="RadiusPresetsHBox" type="HBoxContainer" parent="VBox/MainSplit/SettingsCard/Margin/ModeDetailModal/KTFSection"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="RadiusInput" type="LineEdit" parent="VBox/MainSplit/SettingsCard/Margin/ModeDetailModal/KTFSection"]
+custom_minimum_size = Vector2(80, 26)
+layout_mode = 2
+theme_override_font_sizes/font_size = 11
+text = "220"
+placeholder_text = "Radius"
+alignment = 1
+
+[node name="TeamBattleSection" type="VBoxContainer" parent="VBox/MainSplit/SettingsCard/Margin/ModeDetailModal"]
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="TeamKillLabel" type="Label" parent="VBox/MainSplit/SettingsCard/Margin/ModeDetailModal/TeamBattleSection"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.8, 0.88, 0.96, 1)
+theme_override_font_sizes/font_size = 11
+text = "ELIMINATION TARGET (KILLS):"
+
+[node name="TeamKillPresetsHBox" type="HBoxContainer" parent="VBox/MainSplit/SettingsCard/Margin/ModeDetailModal/TeamBattleSection"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="TeamKillInput" type="LineEdit" parent="VBox/MainSplit/SettingsCard/Margin/ModeDetailModal/TeamBattleSection"]
+custom_minimum_size = Vector2(80, 26)
+layout_mode = 2
+theme_override_font_sizes/font_size = 11
+text = "20"
+placeholder_text = "Target Kills"
+alignment = 1
+
+[node name="FFASection" type="VBoxContainer" parent="VBox/MainSplit/SettingsCard/Margin/ModeDetailModal"]
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="FFAKillLabel" type="Label" parent="VBox/MainSplit/SettingsCard/Margin/ModeDetailModal/FFASection"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.8, 0.88, 0.96, 1)
+theme_override_font_sizes/font_size = 11
+text = "FREE-FOR-ALL SCORE LIMIT (KILLS):"
+
+[node name="FFAKillPresetsHBox" type="HBoxContainer" parent="VBox/MainSplit/SettingsCard/Margin/ModeDetailModal/FFASection"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="FFAKillInput" type="LineEdit" parent="VBox/MainSplit/SettingsCard/Margin/ModeDetailModal/FFASection"]
+custom_minimum_size = Vector2(80, 26)
+layout_mode = 2
+theme_override_font_sizes/font_size = 11
+text = "15"
+placeholder_text = "Score Limit"
+alignment = 1
+
+[node name="CoopSection" type="VBoxContainer" parent="VBox/MainSplit/SettingsCard/Margin/ModeDetailModal"]
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="WavesLabel" type="Label" parent="VBox/MainSplit/SettingsCard/Margin/ModeDetailModal/CoopSection"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.8, 0.88, 0.96, 1)
+theme_override_font_sizes/font_size = 11
+text = "SWARM INVASION WAVES:"
+
+[node name="WavesPresetsHBox" type="HBoxContainer" parent="VBox/MainSplit/SettingsCard/Margin/ModeDetailModal/CoopSection"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="WavesInput" type="LineEdit" parent="VBox/MainSplit/SettingsCard/Margin/ModeDetailModal/CoopSection"]
+custom_minimum_size = Vector2(80, 26)
+layout_mode = 2
+theme_override_font_sizes/font_size = 11
+text = "10"
+placeholder_text = "Waves"
+alignment = 1
 
 [node name="RespawnSection" type="VBoxContainer" parent="VBox/MainSplit/SettingsCard/Margin/ModeDetailModal"]
 layout_mode = 2
@@ -649,21 +774,19 @@ theme_override_constants/separation = 4
 layout_mode = 2
 theme_override_colors/font_color = Color(0.8, 0.88, 0.96, 1)
 theme_override_font_sizes/font_size = 11
-text = "WARP RE-ENTRY RESPAWN DELAY:"
+text = "WARP RE-ENTRY RESPAWN DELAY (SEC):"
 
 [node name="PresetsHBox" type="HBoxContainer" parent="VBox/MainSplit/SettingsCard/Margin/ModeDetailModal/RespawnSection"]
 layout_mode = 2
 theme_override_constants/separation = 4
 
-[node name="DisplayBox" type="PanelContainer" parent="VBox/MainSplit/SettingsCard/Margin/ModeDetailModal/RespawnSection"]
+[node name="RespawnInput" type="LineEdit" parent="VBox/MainSplit/SettingsCard/Margin/ModeDetailModal/RespawnSection"]
+custom_minimum_size = Vector2(80, 26)
 layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_preset_display")
-
-[node name="DisplayLabel" type="Label" parent="VBox/MainSplit/SettingsCard/Margin/ModeDetailModal/RespawnSection/DisplayBox"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.9, 0.95, 1, 1)
-theme_override_font_sizes/font_size = 12
-text = "3"
+theme_override_font_sizes/font_size = 11
+text = "2"
+placeholder_text = "Seconds"
+alignment = 1
 
 [node name="BottomBar" type="HBoxContainer" parent="VBox"]
 layout_mode = 2
@@ -688,9 +811,68 @@ text = "TACTICAL STAGING DOCK ESTABLISHED. STANDBY FOR ENGAGEMENT LAUNCH."
 [node name="ReadyBtn" type="Button" parent="VBox/BottomBar"]
 custom_minimum_size = Vector2(140, 42)
 layout_mode = 2
-text = "READY ✨"
+text = "READY UP"
 
 [node name="LaunchBtn" type="Button" parent="VBox/BottomBar"]
 custom_minimum_size = Vector2(210, 42)
 layout_mode = 2
-text = "🚀 LAUNCH ENGAGEMENT ▶"
+text = "PLAY ▶"
+
+[node name="CallsignModal" type="ColorRect" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.75)
+
+[node name="Panel" type="PanelContainer" parent="CallsignModal"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -180.0
+offset_top = -80.0
+offset_right = 180.0
+offset_bottom = 80.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+
+[node name="VBox" type="VBoxContainer" parent="CallsignModal/Panel"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Title" type="Label" parent="CallsignModal/Panel/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.3, 0.85, 1, 1)
+theme_override_font_sizes/font_size = 15
+text = "EDIT PILOT CALLSIGN"
+horizontal_alignment = 1
+
+[node name="CallsignInput" type="LineEdit" parent="CallsignModal/Panel/VBox"]
+custom_minimum_size = Vector2(0, 36)
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+placeholder_text = "Enter Call Sign..."
+alignment = 1
+max_length = 16
+
+[node name="InputRow" type="HBoxContainer" parent="CallsignModal/Panel/VBox"]
+layout_mode = 2
+alignment = 1
+theme_override_constants/separation = 12
+
+[node name="SaveBtn" type="Button" parent="CallsignModal/Panel/VBox/InputRow"]
+custom_minimum_size = Vector2(90, 32)
+layout_mode = 2
+text = "SAVE"
+
+[node name="CancelBtn" type="Button" parent="CallsignModal/Panel/VBox/InputRow"]
+custom_minimum_size = Vector2(90, 32)
+layout_mode = 2
+text = "CANCEL"

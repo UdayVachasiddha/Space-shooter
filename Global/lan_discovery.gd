@@ -92,23 +92,25 @@ func _receive_packets() -> void:
 	if not udp_peer:
 		return
 	while udp_peer.get_available_packet_count() > 0:
+		var packet = udp_peer.get_packet()
 		var sender_ip = udp_peer.get_packet_ip()
 		var sender_port = udp_peer.get_packet_port()
-		var packet = udp_peer.get_packet()
 		var json_str = packet.get_string_from_utf8()
 		
 		var parsed = JSON.parse_string(json_str)
 		if parsed is Dictionary and parsed.get("game", "") == "SpaceShooter":
-			# BombSquad/Mini-Militia standard: Use sender_ip as the direct reachable address
-			if sender_ip != "" and sender_ip != "0.0.0.0" and not sender_ip.begins_with("169.254."):
-				if sender_ip != "127.0.0.1":
-					parsed["host_ip"] = sender_ip
-				elif not parsed.has("host_ip") or parsed["host_ip"] == "":
-					parsed["host_ip"] = sender_ip
-			elif not parsed.has("host_ip") or parsed["host_ip"] == "":
-				parsed["host_ip"] = sender_ip
+			# Determine reachable host IP
+			var host_ip: String = str(parsed.get("host_ip", "")).strip_edges()
+			if host_ip.is_empty() or host_ip == "0.0.0.0":
+				host_ip = sender_ip
+			elif sender_ip != "" and not sender_ip.begins_with("127.") and not sender_ip.begins_with("169.254."):
+				# Prefer real network sender_ip if broadcast payload had localhost
+				if host_ip.begins_with("127."):
+					host_ip = sender_ip
+			parsed["host_ip"] = host_ip
 			
-			var room_key = "%s:%d" % [parsed.get("host_ip", sender_ip), parsed.get("port", sender_port)]
+			var host_port: int = int(parsed.get("port", 8911))
+			var room_key = "%s:%d" % [host_ip, host_port]
 			discovered_rooms[room_key] = {
 				"data": parsed,
 				"last_seen": Time.get_ticks_msec() / 1000.0

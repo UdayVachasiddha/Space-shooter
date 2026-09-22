@@ -97,18 +97,35 @@ func _update_callsign_display():
 	var callsign = MultiplayerManager._get_local_callsign()
 	callsign_btn.text = "CALLSIGN: %s ✏️" % callsign.to_upper()
 
+var scan_dot_timer: float = 0.0
+var scan_dots: int = 1
+
 func _process(delta: float):
 	if is_connecting:
 		connecting_timer += delta
-		var dots = ".".repeat(int(connecting_timer * 3.0) % 4)
+		var dots = ".".repeat((int(connecting_timer * 3.0) % 3) + 1)
+		if lan_empty_label.visible:
+			lan_empty_label.text = "CONNECTING TO %s%s" % [last_attempted_target, dots]
 		status_banner.text = "CONNECTING TO %s%s" % [last_attempted_target, dots]
 		if connecting_timer > 8.0:
 			_on_connection_failed()
+	elif discovered_rooms.is_empty():
+		scan_dot_timer += delta
+		if scan_dot_timer >= 0.45:
+			scan_dot_timer = 0.0
+			scan_dots = (scan_dots % 3) + 1
+			lan_empty_label.text = "SCANNING LOCAL RADAR " + ".".repeat(scan_dots)
 
 # --- LAN Discovery & Refresh ---
 
 func _on_refresh_pressed():
-	_show_status("REFRESHING LOCAL RADAR... SCANNING WI-FI / HOTSPOT", Color(0.38, 0.76, 0.98))
+	scan_dots = 1
+	scan_dot_timer = 0.0
+	lan_empty_label.text = "SCANNING LOCAL RADAR ."
+	lan_empty_label.modulate.a = 0.1
+	var tw = create_tween()
+	tw.tween_property(lan_empty_label, "modulate:a", 1.0, 0.35).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	
 	if LANDiscovery:
 		LANDiscovery.refresh()
 	discovered_rooms.clear()
@@ -129,6 +146,7 @@ func _render_lan_rooms():
 		c.queue_free()
 	
 	if discovered_rooms.is_empty():
+		lan_empty_label.text = "SCANNING LOCAL RADAR " + ".".repeat(scan_dots)
 		lan_empty_label.visible = true
 		room_scroll.visible = false
 		return

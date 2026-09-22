@@ -83,9 +83,48 @@ func _ready():
 	red_progress.max_value = max_hold_target
 	blue_progress.max_value = max_hold_target
 	_update_timer_display("red", max_hold_target)
-	_update_timer_display("blue", max_hold_target)
-	
 	_on_ceasefire_status_changed(MultiplayerManager.is_ceasefire_active)
+	_start_prematch_countdown()
+
+func _start_prematch_countdown():
+	var overlay = get_node_or_null("HUD/CountdownOverlay")
+	if not overlay:
+		MultiplayerManager.is_countdown_active = false
+		return
+	
+	var mode_key = MultiplayerManager.match_settings.get("game_mode", "keep_the_flag")
+	var mode_title = MultiplayerManager.MODE_NAMES.get(mode_key, "KEEP THE FLAG (3V3)")
+	var sec_num = MultiplayerManager.match_settings.get("sector", 4)
+	
+	var mode_lbl = overlay.get_node_or_null("CenterBox/ModeName")
+	var sec_lbl = overlay.get_node_or_null("CenterBox/SectorSubtitle")
+	var count_lbl = overlay.get_node_or_null("CenterBox/CountdownNumber")
+	
+	if mode_lbl: mode_lbl.text = mode_title
+	if sec_lbl: sec_lbl.text = "COMBAT SECTOR %d • TACTICAL ENGAGEMENT" % sec_num
+	
+	overlay.visible = true
+	MultiplayerManager.is_countdown_active = true
+	
+	if count_lbl:
+		count_lbl.text = "3"
+		await get_tree().create_timer(1.0).timeout
+		if not is_inside_tree(): return
+		count_lbl.text = "2"
+		await get_tree().create_timer(1.0).timeout
+		if not is_inside_tree(): return
+		count_lbl.text = "1"
+		await get_tree().create_timer(1.0).timeout
+		if not is_inside_tree(): return
+		count_lbl.text = "ENGAGE!"
+		count_lbl.add_theme_color_override("font_color", Color(0.3, 1.0, 0.5))
+		MultiplayerManager.is_countdown_active = false
+		await get_tree().create_timer(0.6).timeout
+		if not is_inside_tree(): return
+		overlay.visible = false
+	else:
+		MultiplayerManager.is_countdown_active = false
+		overlay.visible = false
 
 func _setup_fonts():
 	if UI_FONT:
@@ -225,8 +264,7 @@ func _on_volume_changed(val: float):
 
 func _on_leave_pressed():
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	MultiplayerManager.disconnect_game()
-	get_tree().change_scene_to_file("res://Scenes/Multiplayer/multiplayer_menu.tscn")
+	MultiplayerManager.request_return_to_lobby()
 
 func _on_match_ended(winner_team: String, stats: Dictionary):
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
@@ -256,10 +294,7 @@ func _on_match_ended(winner_team: String, stats: Dictionary):
 
 func _on_return_to_lobby_pressed():
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	if MultiplayerManager.is_host:
-		get_tree().change_scene_to_file("res://Scenes/Multiplayer/lobby_room.tscn")
-	else:
-		get_tree().change_scene_to_file("res://Scenes/Multiplayer/lobby_room.tscn")
+	MultiplayerManager.request_return_to_lobby()
 
 func _on_return_to_menu_pressed():
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
