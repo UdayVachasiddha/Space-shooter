@@ -9,7 +9,7 @@
 [ext_resource type="PackedScene" path="res://Scenes/post_processing_overlay.tscn" id="7_postproc"]
 [ext_resource type="PackedScene" path="res://Scenes/pause_menu.tscn" id="8_pause"]
 [ext_resource type="AudioStream" uid="uid://c5153yog7fuqa" path="res://Audio/chiphead64 - endgame.mp3" id="9_music"]
-[ext_resource type="FontFile" uid="uid://b00gux6x1x3ve" path="res://Graphics/Fonts/kenney_future.ttf" id="10_font"]
+[ext_resource type="FontFile" uid="uid://bucuuq7o40uwi" path="res://Graphics/Fonts/kenney_future.ttf" id="10_font"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_banner"]
 bg_color = Color(0.04, 0.1, 0.22, 0.9)
@@ -43,8 +43,28 @@ script = ExtResource("2_cam")
 
 [node name="RealitySeam" type="Line2D" parent="."]
 points = PackedVector2Array(640, 0, 640, 720)
-width = 2.0
-default_color = Color(0.3, 0.8, 1, 0.3)
+width = 3.0
+default_color = Color(0.4, 0.9, 1, 0.8)
+
+[node name="RealitySeamGlow" type="Line2D" parent="RealitySeam"]
+points = PackedVector2Array(640, 0, 640, 720)
+width = 14.0
+default_color = Color(0.15, 0.6, 1, 0.22)
+
+[node name="SeamParticles" type="CPUParticles2D" parent="RealitySeam"]
+position = Vector2(640, 360)
+amount = 35
+lifetime = 2.0
+emission_shape = 3
+emission_rect_extents = Vector2(4, 360)
+direction = Vector2(1, 0)
+spread = 180.0
+gravity = Vector2(0, 0)
+initial_velocity_min = 10.0
+initial_velocity_max = 35.0
+scale_amount_min = 1.5
+scale_amount_max = 3.5
+color = Color(0.4, 0.9, 1, 0.6)
 
 [node name="Player" parent="." instance=ExtResource("4_player")]
 position = Vector2(400, 520)

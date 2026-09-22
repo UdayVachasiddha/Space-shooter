@@ -11,7 +11,7 @@
 [ext_resource type="PackedScene" path="res://Scenes/pause_menu.tscn" id="9_pause"]
 [ext_resource type="AudioStream" uid="uid://c5153yog7fuqa" path="res://Audio/chiphead64 - endgame.mp3" id="10_music"]
 [ext_resource type="AudioStream" uid="uid://h4dc8ll1rkkw" path="res://Audio/sfx_zap.ogg" id="11_alarm"]
-[ext_resource type="FontFile" uid="uid://b00gux6x1x3ve" path="res://Graphics/Fonts/kenney_future.ttf" id="12_font"]
+[ext_resource type="FontFile" uid="uid://bucuuq7o40uwi" path="res://Graphics/Fonts/kenney_future.ttf" id="12_font"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_debuff"]
 bg_color = Color(0.14, 0.02, 0.04, 0.9)

@@ -1,9 +1,9 @@
 [gd_scene load_steps=6 format=3 uid="uid://ghost_ship_scene_001"]
 
 [ext_resource type="Script" path="res://Scenes/Endless/ghost_ship.gd" id="1_script"]
-[ext_resource type="Texture2D" uid="uid://clvy20j16e0n5" path="res://Graphics/PNG/playerShip2_blue.png" id="2_tex"]
-[ext_resource type="AudioStream" uid="uid://h4dc8ll1rkkw" path="res://Audio/sfx_laser1.ogg" id="3_sfx"]
-[ext_resource type="AudioStream" uid="uid://h4dc8ll1rkkw" path="res://Audio/sfx_shieldUp.ogg" id="4_displace"]
+[ext_resource type="Texture2D" uid="uid://yb88h086thls" path="res://Graphics/PNG/playerShip2_blue.png" id="2_tex"]
+[ext_resource type="AudioStream" uid="uid://c4axgf2hi0ali" path="res://Audio/sfx_laser1.ogg" id="3_sfx"]
+[ext_resource type="AudioStream" uid="uid://7elgffcwvwmj" path="res://Audio/sfx_shieldUp.ogg" id="4_displace"]
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_ghost"]
 radius = 36.0

@@ -1,24 +1,24 @@
-[gd_scene load_steps=15 format=3 uid="uid://map2_depth_001"]
+[gd_scene load_steps=16 format=3 uid="uid://map2_depth_001"]
 
 [ext_resource type="Script" path="res://Scenes/Endless/map2_depth.gd" id="1_script"]
 [ext_resource type="Script" path="res://Scenes/camera.gd" id="2_cam"]
 [ext_resource type="PackedScene" path="res://Scenes/space_background.tscn" id="3_bg"]
-[ext_resource type="Script" path="res://Scenes/Endless/perspective_grid.gd" id="4_grid"]
+[ext_resource type="PackedScene" uid="uid://map2_space_depth_001" path="res://Scenes/Endless/map2_space_depth.tscn" id="4_space_depth"]
 [ext_resource type="PackedScene" uid="uid://h7k6dcolbkf1" path="res://Scenes/player.tscn" id="5_player"]
 [ext_resource type="PackedScene" uid="uid://6k2t8yyhpvx8" path="res://Scenes/ui.tscn" id="6_ui"]
 [ext_resource type="PackedScene" path="res://Scenes/world_environment.tscn" id="7_worldenv"]
 [ext_resource type="PackedScene" path="res://Scenes/post_processing_overlay.tscn" id="8_postproc"]
 [ext_resource type="PackedScene" path="res://Scenes/pause_menu.tscn" id="9_pause"]
 [ext_resource type="AudioStream" uid="uid://c5153yog7fuqa" path="res://Audio/chiphead64 - endgame.mp3" id="10_music"]
-[ext_resource type="FontFile" uid="uid://b00gux6x1x3ve" path="res://Graphics/Fonts/kenney_future.ttf" id="11_font"]
+[ext_resource type="FontFile" uid="uid://bucuuq7o40uwi" path="res://Graphics/Fonts/kenney_future.ttf" id="11_font"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_banner"]
-bg_color = Color(0.02, 0.08, 0.18, 0.9)
+bg_color = Color(0.04, 0.08, 0.18, 0.92)
 border_width_left = 2
 border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
-border_color = Color(0.15, 0.85, 1, 1)
+border_color = Color(0.2, 0.8, 1, 1)
 corner_radius_top_left = 6
 corner_radius_top_right = 6
 corner_radius_bottom_right = 6
@@ -42,8 +42,7 @@ script = ExtResource("2_cam")
 
 [node name="SpaceBackground" parent="." instance=ExtResource("3_bg")]
 
-[node name="PerspectiveGrid" type="Node2D" parent="."]
-script = ExtResource("4_grid")
+[node name="SpaceDepth" parent="." instance=ExtResource("4_space_depth")]
 
 [node name="Player" parent="." instance=ExtResource("5_player")]
 position = Vector2(640, 520)
@@ -79,7 +78,7 @@ position = Vector2(640, 761)
 shape = SubResource("RectangleShape2D_w3")
 
 [node name="MeteorTimer" type="Timer" parent="."]
-wait_time = 0.3
+wait_time = 0.4
 autostart = true
 
 [node name="PowerupTimer" type="Timer" parent="."]
@@ -87,7 +86,7 @@ wait_time = 7.5
 autostart = true
 
 [node name="EnemyTimer" type="Timer" parent="."]
-wait_time = 6.0
+wait_time = 6.5
 autostart = true
 
 [node name="Meteors" type="Node2D" parent="."]
@@ -101,9 +100,9 @@ visible = false
 anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5
-offset_left = 340.0
+offset_left = 300.0
 offset_top = 70.0
-offset_right = 940.0
+offset_right = 980.0
 offset_bottom = 120.0
 grow_horizontal = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_banner")
@@ -112,8 +111,8 @@ theme_override_styles/panel = SubResource("StyleBoxFlat_banner")
 layout_mode = 2
 theme_override_colors/font_color = Color(0.2, 0.9, 1, 1)
 theme_override_fonts/font = ExtResource("11_font")
-theme_override_font_sizes/font_size = 14
-text = "MAP 02: DEPTH ILLUSION // 2.5D PERSPECTIVE ACTIVE"
+theme_override_font_sizes/font_size = 13
+text = "MAP 02: DEPTH ILLUSION // MULTI-TIER SPACE PARALLAX"
 horizontal_alignment = 1
 vertical_alignment = 1
 
@@ -127,7 +126,6 @@ volume_db = -10.0
 
 [node name="PauseMenu" parent="." instance=ExtResource("9_pause")]
 
-[connection signal="laser" from="Player" to="." method="_on_player_laser"]
 [connection signal="timeout" from="MeteorTimer" to="." method="_on_meteor_timer_timeout"]
 [connection signal="timeout" from="PowerupTimer" to="." method="_on_powerup_timer_timeout"]
 [connection signal="timeout" from="EnemyTimer" to="." method="_on_enemy_timer_timeout"]

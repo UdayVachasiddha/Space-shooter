@@ -25,6 +25,7 @@ const COMBO_TIMEOUT: float = 1.6
 var current_drift_velocity: Vector2 = Vector2.ZERO
 const ACCELERATION_RATE: float = 3.2
 const INERTIA_FRICTION: float = 1.1
+var drift_ghost_timer: float = 0.0
 
 @onready var player = $Player
 @onready var meteors_container = $Meteors
@@ -84,6 +85,27 @@ func _physics_process(delta):
 		# Apply drift velocity to character body
 		player.velocity = current_drift_velocity
 		player.move_and_slide()
+		
+		# Spawn subtle momentum afterimages when sliding
+		if current_drift_velocity.length() > 140.0:
+			drift_ghost_timer += delta
+			if drift_ghost_timer > 0.08:
+				drift_ghost_timer = 0.0
+				_spawn_drift_ghost()
+
+func _spawn_drift_ghost():
+	if not player or not player.has_node("PlayerImage"):
+		return
+	var ghost = Sprite2D.new()
+	ghost.texture = player.get_node("PlayerImage").texture
+	ghost.global_position = player.global_position
+	ghost.rotation = player.rotation
+	ghost.scale = player.scale
+	ghost.modulate = Color(0.2, 0.7, 1.0, 0.35)
+	add_child(ghost)
+	var t = create_tween()
+	t.tween_property(ghost, "modulate:a", 0.0, 0.28)
+	t.tween_callback(ghost.queue_free)
 
 func _process(delta):
 	if combo_timer > 0.0:

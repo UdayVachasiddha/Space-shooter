@@ -9,7 +9,7 @@
 [ext_resource type="PackedScene" path="res://Scenes/post_processing_overlay.tscn" id="7_postproc"]
 [ext_resource type="PackedScene" path="res://Scenes/pause_menu.tscn" id="8_pause"]
 [ext_resource type="AudioStream" uid="uid://c5153yog7fuqa" path="res://Audio/chiphead64 - endgame.mp3" id="9_music"]
-[ext_resource type="FontFile" uid="uid://b00gux6x1x3ve" path="res://Graphics/Fonts/kenney_future.ttf" id="10_font"]
+[ext_resource type="FontFile" uid="uid://bucuuq7o40uwi" path="res://Graphics/Fonts/kenney_future.ttf" id="10_font"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_banner"]
 bg_color = Color(0.04, 0.1, 0.2, 0.9)
@@ -40,6 +40,23 @@ position = Vector2(640, 360)
 script = ExtResource("2_cam")
 
 [node name="SpaceBackground" parent="." instance=ExtResource("3_bg")]
+position = Vector2(0, 0)
+
+[node name="StasisFieldParticles" type="CPUParticles2D" parent="."]
+position = Vector2(640, -10)
+amount = 45
+lifetime = 6.0
+preprocess = 3.0
+emission_shape = 3
+emission_rect_extents = Vector2(640, 10)
+direction = Vector2(0, 1)
+spread = 5.0
+gravity = Vector2(0, 0)
+initial_velocity_min = 45.0
+initial_velocity_max = 95.0
+scale_amount_min = 1.5
+scale_amount_max = 3.5
+color = Color(0.4, 0.9, 1, 0.35)
 
 [node name="Player" parent="." instance=ExtResource("4_player")]
 position = Vector2(640, 520)

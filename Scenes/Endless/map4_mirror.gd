@@ -87,6 +87,10 @@ func _process(delta):
 		if player.has_node("PlayerImage"):
 			mirror_echo.rotation = -player.get_node("PlayerImage").rotation
 		mirror_echo.visible = player.visible
+		
+	# Subtle energy oscillation along the reality seam
+	if has_node("RealitySeam/RealitySeamGlow"):
+		$RealitySeam/RealitySeamGlow.modulate.a = 0.55 + sin(Time.get_ticks_msec() * 0.005) * 0.35
 
 func _on_meteor_timer_timeout():
 	var spawn_x = randf_range(60.0, SEAM_X - 60.0)

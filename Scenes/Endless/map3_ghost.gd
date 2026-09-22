@@ -78,6 +78,17 @@ func _process(delta):
 	if is_ghost_active and player:
 		player.modulate.a = 0.42 + sin(Time.get_ticks_msec() * 0.008) * 0.08
 		player.is_invulnerable = true
+		
+	# Update neural Quantum Tether between original body and Ghost avatar
+	if has_node("QuantumTether"):
+		var tether: Line2D = $QuantumTether
+		if is_ghost_active and active_ghost and is_instance_valid(active_ghost) and player:
+			tether.visible = true
+			tether.points = PackedVector2Array([player.global_position, active_ghost.global_position])
+			var pulse = 0.55 + sin(Time.get_ticks_msec() * 0.018) * 0.35
+			tether.default_color = Color(1.8, 0.4, 3.2, pulse)
+		else:
+			tether.visible = false
 
 func _on_meteor_timer_timeout():
 	var roll = randf()
