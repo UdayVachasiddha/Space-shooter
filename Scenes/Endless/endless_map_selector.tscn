@@ -1,0 +1,298 @@
+[gd_scene load_steps=7 format=3 uid="uid://endless_map_selector_001"]
+
+[ext_resource type="Script" path="res://Scenes/Endless/endless_map_selector.gd" id="1_script"]
+[ext_resource type="FontFile" uid="uid://b00gux6x1x3ve" path="res://Graphics/Fonts/kenney_future.ttf" id="2_font"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_modal"]
+bg_color = Color(0.05, 0.07, 0.12, 0.96)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.25, 0.7, 1, 0.9)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+shadow_color = Color(0, 0, 0, 0.7)
+shadow_size = 16
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_card"]
+bg_color = Color(0.08, 0.11, 0.18, 0.95)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.2, 0.5, 0.8, 0.6)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_norm"]
+bg_color = Color(0.12, 0.22, 0.36, 0.9)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.3, 0.7, 1, 0.8)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_hov"]
+bg_color = Color(0.18, 0.35, 0.58, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.5, 0.9, 1, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[node name="EndlessMapSelector" type="ColorRect"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.02, 0.03, 0.06, 0.85)
+script = ExtResource("1_script")
+
+[node name="Panel" type="PanelContainer" parent="."]
+custom_minimum_size = Vector2(860, 580)
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -430.0
+offset_top = -290.0
+offset_right = 430.0
+offset_bottom = 290.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_modal")
+
+[node name="VBoxContainer" type="VBoxContainer" parent="Panel"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="HeaderRow" type="HBoxContainer" parent="Panel/VBoxContainer"]
+layout_mode = 2
+
+[node name="CloseBtn" type="Button" parent="Panel/VBoxContainer/HeaderRow"]
+custom_minimum_size = Vector2(36, 36)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 14
+text = "◀"
+
+[node name="Title" type="Label" parent="Panel/VBoxContainer/HeaderRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 18
+text = "ENDLESS RUNNER // SECTOR MAPS"
+horizontal_alignment = 1
+
+[node name="Spacer" type="Control" parent="Panel/VBoxContainer/HeaderRow"]
+custom_minimum_size = Vector2(36, 0)
+layout_mode = 2
+
+[node name="HSeparator" type="HSeparator" parent="Panel/VBoxContainer"]
+layout_mode = 2
+
+[node name="GridContainer" type="GridContainer" parent="Panel/VBoxContainer"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/h_separation = 14
+theme_override_constants/v_separation = 14
+columns = 2
+
+[node name="Card1" type="PanelContainer" parent="Panel/VBoxContainer/GridContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_card")
+
+[node name="VBox" type="VBoxContainer" parent="Panel/VBoxContainer/GridContainer/Card1"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Title" type="Label" parent="Panel/VBoxContainer/GridContainer/Card1/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.3, 0.9, 1, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 13
+text = "MAP 01: INERTIA & TIME"
+
+[node name="Desc" type="Label" parent="Panel/VBoxContainer/GridContainer/Card1/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.7, 0.85, 1, 0.8)
+theme_override_font_sizes/font_size = 11
+text = "Slippery momentum-based spacecraft drift with low friction drag, facing explicitly slowed asteroid stasis fields."
+autowrap_mode = 2
+
+[node name="ScoreLabel" type="Label" parent="Panel/VBoxContainer/GridContainer/Card1/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.8, 0.2, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 11
+text = "BEST: 0"
+
+[node name="Spacer" type="Control" parent="Panel/VBoxContainer/GridContainer/Card1/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="LaunchBtn" type="Button" parent="Panel/VBoxContainer/GridContainer/Card1/VBox"]
+custom_minimum_size = Vector2(0, 36)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 12
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_norm")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hov")
+text = "LAUNCH MAP 01"
+
+[node name="Card2" type="PanelContainer" parent="Panel/VBoxContainer/GridContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_card")
+
+[node name="VBox" type="VBoxContainer" parent="Panel/VBoxContainer/GridContainer/Card2"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Title" type="Label" parent="Panel/VBoxContainer/GridContainer/Card2/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.2, 0.9, 1, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 13
+text = "MAP 02: DEPTH ILLUSION"
+
+[node name="Desc" type="Label" parent="Panel/VBoxContainer/GridContainer/Card2/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.7, 0.85, 1, 0.8)
+theme_override_font_sizes/font_size = 11
+text = "2.5D visual depth perspective on a 2D plane: hazards descend from deep space, expanding as they breach your plane."
+autowrap_mode = 2
+
+[node name="ScoreLabel" type="Label" parent="Panel/VBoxContainer/GridContainer/Card2/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.8, 0.2, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 11
+text = "BEST: 0"
+
+[node name="Spacer" type="Control" parent="Panel/VBoxContainer/GridContainer/Card2/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="LaunchBtn" type="Button" parent="Panel/VBoxContainer/GridContainer/Card2/VBox"]
+custom_minimum_size = Vector2(0, 36)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 12
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_norm")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hov")
+text = "LAUNCH MAP 02"
+
+[node name="Card3" type="PanelContainer" parent="Panel/VBoxContainer/GridContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_card")
+
+[node name="VBox" type="VBoxContainer" parent="Panel/VBoxContainer/GridContainer/Card3"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Title" type="Label" parent="Panel/VBoxContainer/GridContainer/Card3/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.85, 0.4, 1, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 13
+text = "MAP 03: THE GHOST MAP"
+
+[node name="Desc" type="Label" parent="Panel/VBoxContainer/GridContainer/Card3/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.85, 0.75, 1, 0.8)
+theme_override_font_sizes/font_size = 11
+text = "Ghost Meteor spawns spectral avatar: Ghost takes damage while original body utilizes displaced powerups. Features fake hazards."
+autowrap_mode = 2
+
+[node name="ScoreLabel" type="Label" parent="Panel/VBoxContainer/GridContainer/Card3/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.8, 0.2, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 11
+text = "BEST: 0"
+
+[node name="Spacer" type="Control" parent="Panel/VBoxContainer/GridContainer/Card3/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="LaunchBtn" type="Button" parent="Panel/VBoxContainer/GridContainer/Card3/VBox"]
+custom_minimum_size = Vector2(0, 36)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 12
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_norm")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hov")
+text = "LAUNCH MAP 03"
+
+[node name="Card4" type="PanelContainer" parent="Panel/VBoxContainer/GridContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_card")
+
+[node name="VBox" type="VBoxContainer" parent="Panel/VBoxContainer/GridContainer/Card4"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Title" type="Label" parent="Panel/VBoxContainer/GridContainer/Card4/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.4, 0.85, 1, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 13
+text = "MAP 04: QUANTUM MIRROR"
+
+[node name="Desc" type="Label" parent="Panel/VBoxContainer/GridContainer/Card4/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.7, 0.85, 1, 0.8)
+theme_override_font_sizes/font_size = 11
+text = "Simulation reality seam splits space. Mirrored asteroid echoes and inverted quantum hazards challenge sensory perception."
+autowrap_mode = 2
+
+[node name="ScoreLabel" type="Label" parent="Panel/VBoxContainer/GridContainer/Card4/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.8, 0.2, 1)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 11
+text = "BEST: 0"
+
+[node name="Spacer" type="Control" parent="Panel/VBoxContainer/GridContainer/Card4/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="LaunchBtn" type="Button" parent="Panel/VBoxContainer/GridContainer/Card4/VBox"]
+custom_minimum_size = Vector2(0, 36)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 12
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_norm")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hov")
+text = "LAUNCH MAP 04"
+
+[connection signal="pressed" from="Panel/VBoxContainer/HeaderRow/CloseBtn" to="." method="_on_close_btn_pressed"]
+[connection signal="pressed" from="Panel/VBoxContainer/GridContainer/Card1/VBox/LaunchBtn" to="." method="_on_map1_launch_pressed"]
+[connection signal="pressed" from="Panel/VBoxContainer/GridContainer/Card2/VBox/LaunchBtn" to="." method="_on_map2_launch_pressed"]
+[connection signal="pressed" from="Panel/VBoxContainer/GridContainer/Card3/VBox/LaunchBtn" to="." method="_on_map3_launch_pressed"]
+[connection signal="pressed" from="Panel/VBoxContainer/GridContainer/Card4/VBox/LaunchBtn" to="." method="_on_map4_launch_pressed"]

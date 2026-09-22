@@ -1,0 +1,45 @@
+[gd_scene load_steps=6 format=3 uid="uid://ghost_ship_scene_001"]
+
+[ext_resource type="Script" path="res://Scenes/Endless/ghost_ship.gd" id="1_script"]
+[ext_resource type="Texture2D" uid="uid://clvy20j16e0n5" path="res://Graphics/PNG/playerShip2_blue.png" id="2_tex"]
+[ext_resource type="AudioStream" uid="uid://h4dc8ll1rkkw" path="res://Audio/sfx_laser1.ogg" id="3_sfx"]
+[ext_resource type="AudioStream" uid="uid://h4dc8ll1rkkw" path="res://Audio/sfx_shieldUp.ogg" id="4_displace"]
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_ghost"]
+radius = 36.0
+height = 76.0
+
+[node name="GhostShip" type="CharacterBody2D"]
+collision_layer = 1
+collision_mask = 6
+script = ExtResource("1_script")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+modulate = Color(1.6, 0.5, 3.2, 0.88)
+texture = ExtResource("2_tex")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("CapsuleShape2D_ghost")
+
+[node name="LaserTimer" type="Timer" parent="."]
+one_shot = true
+
+[node name="LaserSound" type="AudioStreamPlayer2D" parent="."]
+stream = ExtResource("3_sfx")
+
+[node name="DisplaceSound" type="AudioStreamPlayer2D" parent="."]
+stream = ExtResource("4_displace")
+
+[node name="DeathParticles" type="CPUParticles2D" parent="."]
+emitting = false
+amount = 40
+lifetime = 0.5
+one_shot = true
+explosiveness = 0.95
+spread = 180.0
+gravity = Vector2(0, 0)
+initial_velocity_min = 120.0
+initial_velocity_max = 280.0
+scale_amount_min = 3.0
+scale_amount_max = 6.0
+color = Color(1.8, 0.4, 3.2, 1)

@@ -1,0 +1,43 @@
+[gd_scene load_steps=5 format=3 uid="uid://fake_meteor_001"]
+
+[ext_resource type="Script" path="res://Scenes/Endless/fake_meteor.gd" id="1_script"]
+[ext_resource type="Texture2D" uid="uid://dg2s32qa8dbqc" path="res://Graphics/PNG/Meteors/meteorBrown_big1.png" id="2_tex"]
+[ext_resource type="AudioStream" uid="uid://h4dc8ll1rkkw" path="res://Audio/sfx_zap.ogg" id="3_sfx"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_fake"]
+radius = 46.0
+
+[node name="FakeMeteor" type="Area2D"]
+collision_layer = 2
+collision_mask = 9
+script = ExtResource("1_script")
+
+[node name="Sprite" type="Sprite2D" parent="."]
+modulate = Color(0.85, 0.9, 1.2, 0.75)
+position = Vector2(1, 2)
+texture = ExtResource("2_tex")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("CircleShape2D_fake")
+
+[node name="RippleSound" type="AudioStreamPlayer2D" parent="."]
+stream = ExtResource("3_sfx")
+pitch_scale = 1.8
+volume_db = -8.0
+
+[node name="HoloParticles" type="CPUParticles2D" parent="."]
+emitting = false
+amount = 20
+lifetime = 0.4
+one_shot = true
+explosiveness = 0.9
+spread = 180.0
+gravity = Vector2(0, 0)
+initial_velocity_min = 80.0
+initial_velocity_max = 200.0
+scale_amount_min = 2.0
+scale_amount_max = 5.0
+color = Color(0.7, 0.4, 1, 0.8)
+
+[connection signal="area_entered" from="." to="." method="_on_area_entered"]
+[connection signal="body_entered" from="." to="." method="_on_body_entered"]

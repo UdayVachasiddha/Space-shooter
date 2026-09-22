@@ -1,0 +1,46 @@
+[gd_scene load_steps=6 format=3 uid="uid://glitched_meteor_scene_001"]
+
+[ext_resource type="Script" path="res://Scenes/Story/glitched_meteor.gd" id="1_script"]
+[ext_resource type="Texture2D" uid="uid://dg2s32qa8dbqc" path="res://Graphics/PNG/Meteors/meteorBrown_big1.png" id="2_tex"]
+[ext_resource type="AudioStream" uid="uid://h4dc8ll1rkkw" path="res://Audio/sfx_zap.ogg" id="3_audio"]
+[ext_resource type="AudioStream" uid="uid://h4dc8ll1rkkw" path="res://Audio/sfx_laser1.ogg" id="4_sfx_laser"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_glitch"]
+radius = 46.0
+
+[node name="GlitchedMeteor" type="Area2D"]
+collision_layer = 2
+collision_mask = 9
+script = ExtResource("1_script")
+
+[node name="Sprite" type="Sprite2D" parent="."]
+modulate = Color(0.2, 2.2, 1.4, 0.95)
+position = Vector2(1, 2)
+texture = ExtResource("2_tex")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("CircleShape2D_glitch")
+
+[node name="ExplosionSound" type="AudioStreamPlayer2D" parent="."]
+stream = ExtResource("3_audio")
+
+[node name="GlitchSound" type="AudioStreamPlayer2D" parent="."]
+stream = ExtResource("4_sfx_laser")
+volume_db = -6.0
+
+[node name="DigitalDebris" type="CPUParticles2D" parent="."]
+emitting = false
+amount = 26
+lifetime = 0.45
+one_shot = true
+explosiveness = 0.95
+spread = 180.0
+gravity = Vector2(0, 0)
+initial_velocity_min = 100.0
+initial_velocity_max = 280.0
+scale_amount_min = 3.0
+scale_amount_max = 6.0
+color = Color(0.2, 2.5, 1.6, 1)
+
+[connection signal="area_entered" from="." to="." method="_on_area_entered"]
+[connection signal="body_entered" from="." to="." method="_on_body_entered"]

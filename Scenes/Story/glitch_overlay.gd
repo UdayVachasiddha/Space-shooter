@@ -27,6 +27,9 @@ func flash_glitch(intensity: float = 0.8, duration: float = 0.3):
 func trigger_heavy_glitch(intensity: float = 1.0, duration: float = 0.5):
 	flash_glitch(intensity, duration)
 
+func trigger_damage_glitch(intensity: float = 0.85, duration: float = 0.28):
+	flash_glitch(intensity, duration)
+
 func set_matrix_mode(active: bool):
 	if glitch_material:
 		glitch_material.set_shader_parameter("matrix_mode", active)

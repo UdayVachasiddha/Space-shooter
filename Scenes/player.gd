@@ -19,6 +19,12 @@ signal bomb_collected
 signal bomb_used
 signal powerup_collected(powerup_type: int)
 
+@export var matrix_lag_enabled: bool = false
+var lag_projection: Sprite2D = null
+var pos_history: Array[Vector2] = []
+var rot_history: Array[float] = []
+const LAG_FRAMES: int = 7
+
 # Called when the node enters the scene tree for the first time.
 func _ready():
 	add_to_group("player")
@@ -34,6 +40,26 @@ func _ready():
 		$PlayerImage.texture = load(tex_path)
 	if has_node("LaserTimer"):
 		$LaserTimer.wait_time = default_fire_rate
+	
+	if Global.is_story_mode or matrix_lag_enabled:
+		enable_matrix_lag(true)
+
+func enable_matrix_lag(enable: bool) -> void:
+	matrix_lag_enabled = enable
+	if enable:
+		if not lag_projection:
+			lag_projection = Sprite2D.new()
+			lag_projection.name = "MatrixLagProjection"
+			lag_projection.top_level = true
+			lag_projection.z_index = max(0, z_index - 1)
+			if has_node("PlayerImage"):
+				lag_projection.texture = $PlayerImage.texture
+			lag_projection.modulate = Color(0.2, 1.8, 1.1, 0.42)
+			add_child(lag_projection)
+		lag_projection.show()
+	else:
+		if lag_projection:
+			lag_projection.hide()
 
 func set_control_enabled(enabled: bool) -> void:
 	can_control = enabled
@@ -56,6 +82,23 @@ func _process(_delta):
 	var half_h: float = 40.0
 	position.x = clampf(position.x, half_w, view_size.x - half_w)
 	position.y = clampf(position.y, half_h, view_size.y - half_h)
+	
+	# Update Matrix Lag visual projection
+	if lag_projection and matrix_lag_enabled:
+		if visible:
+			pos_history.push_back(global_position)
+			var img_rot = $PlayerImage.rotation if has_node("PlayerImage") else 0.0
+			rot_history.push_back(img_rot)
+			if pos_history.size() > LAG_FRAMES:
+				pos_history.pop_front()
+				rot_history.pop_front()
+			if pos_history.size() >= 3:
+				lag_projection.global_position = pos_history[0]
+				lag_projection.rotation = rot_history[0]
+				lag_projection.modulate.a = 0.38 + sin(Time.get_ticks_msec() * 0.012) * 0.1
+				lag_projection.show()
+		else:
+			lag_projection.hide()
 	
 	# Dynamic banking tilt when moving laterally
 	if has_node("PlayerImage"):

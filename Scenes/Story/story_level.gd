@@ -3,6 +3,7 @@ extends Node2D
 const StoryData = preload("res://Scenes/Story/story_data.gd")
 
 var meteor_scene: PackedScene = preload("res://Scenes/meteor.tscn")
+var glitched_meteor_scene: PackedScene = preload("res://Scenes/Story/glitched_meteor.tscn")
 var laser_scene: PackedScene = preload("res://Scenes/laser.tscn")
 var enemy_scene: PackedScene = preload("res://Scenes/enemy.tscn")
 var popup_scene: PackedScene = preload("res://Scenes/score_popup.tscn")
@@ -98,6 +99,8 @@ func _ready():
 	# Lock player controls during pre-flight briefing
 	if player and player.has_method("set_control_enabled"):
 		player.set_control_enabled(false)
+	if player and player.has_method("enable_matrix_lag"):
+		player.enable_matrix_lag(true)
 		
 	# Pause spawners during pre-flight briefing
 	_pause_spawners()
@@ -312,8 +315,8 @@ func _on_meteor_collision():
 		hit_stop(0.04)
 		if has_node("PostProcessingOverlay"):
 			$PostProcessingOverlay.trigger_hit_flash(0.45, 0.14)
-		if chapter_index >= 2:
-			glitch_overlay.flash_glitch(0.5, 0.2)
+		if glitch_overlay:
+			glitch_overlay.trigger_damage_glitch(0.65, 0.22)
 	else:
 		var dmg = Global.get_effective_meteor_damage()
 		health = maxf(0.0, health - dmg)
@@ -331,9 +334,9 @@ func _on_meteor_collision():
 			if health <= 30.0 and health > 0.0:
 				$PostProcessingOverlay.set_critical_hull(true)
 		
-		# Glitch progression on impact
-		if chapter_index >= 2:
-			glitch_overlay.flash_glitch(0.8, 0.3)
+		# Simulation Matrix Damage Glitch
+		if glitch_overlay:
+			glitch_overlay.trigger_damage_glitch(0.95, 0.32)
 			
 		if health <= 0.0:
 			_handle_model_failure()
@@ -407,10 +410,17 @@ func _on_player_laser(pos, custom_color = Color(1, 1, 1), dir = Vector2.UP):
 	$Lasers.add_child(laser)
 
 func _on_meteor_timer_timeout():
-	var meteor = meteor_scene.instantiate()
-	meteor.speed = meteor.speed + (chapter_index * 25)
-	$Meteors.add_child(meteor)
-	meteor.connect("collision", _on_meteor_collision)
+	var glitch_chance = 0.22 + (chapter_index * 0.04)
+	if randf() < glitch_chance:
+		var g_meteor = glitched_meteor_scene.instantiate()
+		g_meteor.speed = g_meteor.speed + (chapter_index * 20)
+		$Meteors.add_child(g_meteor)
+		g_meteor.connect("collision", _on_meteor_collision)
+	else:
+		var meteor = meteor_scene.instantiate()
+		meteor.speed = meteor.speed + (chapter_index * 25)
+		$Meteors.add_child(meteor)
+		meteor.connect("collision", _on_meteor_collision)
 
 func _on_enemy_timer_timeout():
 	var enemy = enemy_scene.instantiate()

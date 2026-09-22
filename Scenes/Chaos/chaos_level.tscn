@@ -1,0 +1,152 @@
+[gd_scene load_steps=14 format=3 uid="uid://chaos_level_001"]
+
+[ext_resource type="Script" path="res://Scenes/Chaos/chaos_level.gd" id="1_script"]
+[ext_resource type="Script" path="res://Scenes/camera.gd" id="2_cam"]
+[ext_resource type="PackedScene" path="res://Scenes/space_background.tscn" id="3_bg"]
+[ext_resource type="PackedScene" uid="uid://h7k6dcolbkf1" path="res://Scenes/player.tscn" id="4_player"]
+[ext_resource type="PackedScene" uid="uid://6k2t8yyhpvx8" path="res://Scenes/ui.tscn" id="5_ui"]
+[ext_resource type="PackedScene" path="res://Scenes/Story/glitch_overlay.tscn" id="6_glitch"]
+[ext_resource type="PackedScene" path="res://Scenes/world_environment.tscn" id="7_worldenv"]
+[ext_resource type="PackedScene" path="res://Scenes/post_processing_overlay.tscn" id="8_postproc"]
+[ext_resource type="PackedScene" path="res://Scenes/pause_menu.tscn" id="9_pause"]
+[ext_resource type="AudioStream" uid="uid://c5153yog7fuqa" path="res://Audio/chiphead64 - endgame.mp3" id="10_music"]
+[ext_resource type="AudioStream" uid="uid://h4dc8ll1rkkw" path="res://Audio/sfx_zap.ogg" id="11_alarm"]
+[ext_resource type="FontFile" uid="uid://b00gux6x1x3ve" path="res://Graphics/Fonts/kenney_future.ttf" id="12_font"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_debuff"]
+bg_color = Color(0.14, 0.02, 0.04, 0.9)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 0.2, 0.25, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+shadow_color = Color(1, 0.1, 0.1, 0.4)
+shadow_size = 8
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_w1"]
+size = Vector2(399, 731.5)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_w2"]
+size = Vector2(291, 707.5)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_w3"]
+size = Vector2(1280, 80)
+
+[node name="ChaosLevel" type="Node2D"]
+script = ExtResource("1_script")
+
+[node name="Camera2D" type="Camera2D" parent="."]
+position = Vector2(640, 360)
+script = ExtResource("2_cam")
+
+[node name="SpaceBackground" parent="." instance=ExtResource("3_bg")]
+
+[node name="Player" parent="." instance=ExtResource("4_player")]
+position = Vector2(640, 520)
+
+[node name="Border" type="Node2D" parent="."]
+
+[node name="StaticBody2D" type="StaticBody2D" parent="Border"]
+collision_layer = 4
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Border/StaticBody2D"]
+position = Vector2(1480, 358.75)
+shape = SubResource("RectangleShape2D_w1")
+
+[node name="StaticBody2D2" type="StaticBody2D" parent="Border"]
+collision_layer = 4
+
+[node name="CollisionShape2D2" type="CollisionShape2D" parent="Border/StaticBody2D2"]
+position = Vector2(-146.5, 355.25)
+shape = SubResource("RectangleShape2D_w2")
+
+[node name="StaticBody2D3" type="StaticBody2D" parent="Border"]
+collision_layer = 4
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Border/StaticBody2D3"]
+position = Vector2(640, -41)
+shape = SubResource("RectangleShape2D_w3")
+
+[node name="StaticBody2D4" type="StaticBody2D" parent="Border"]
+collision_layer = 4
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Border/StaticBody2D4"]
+position = Vector2(640, 761)
+shape = SubResource("RectangleShape2D_w3")
+
+[node name="MeteorTimer" type="Timer" parent="."]
+wait_time = 0.22
+autostart = true
+
+[node name="PowerupTimer" type="Timer" parent="."]
+wait_time = 6.0
+autostart = true
+
+[node name="EnemyTimer" type="Timer" parent="."]
+wait_time = 5.0
+autostart = true
+
+[node name="Meteors" type="Node2D" parent="."]
+
+[node name="Lasers" type="Node2D" parent="."]
+
+[node name="UI" parent="." instance=ExtResource("5_ui")]
+
+[node name="GlitchOverlay" parent="." instance=ExtResource("6_glitch")]
+
+[node name="HUD" type="CanvasLayer" parent="."]
+layer = 5
+
+[node name="DebuffBanner" type="PanelContainer" parent="HUD"]
+visible = false
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -300.0
+offset_top = 70.0
+offset_right = 300.0
+offset_bottom = 120.0
+grow_horizontal = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_debuff")
+
+[node name="VBox" type="VBoxContainer" parent="HUD/DebuffBanner"]
+layout_mode = 2
+theme_override_constants/separation = 4
+alignment = 1
+
+[node name="Title" type="Label" parent="HUD/DebuffBanner/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.3, 0.35, 1)
+theme_override_fonts/font = ExtResource("12_font")
+theme_override_font_sizes/font_size = 13
+text = "CHAOS DEBUFF: INVERTED FLIGHT AXIS"
+horizontal_alignment = 1
+
+[node name="ProgressBar" type="ProgressBar" parent="HUD/DebuffBanner/VBox"]
+custom_minimum_size = Vector2(0, 5)
+layout_mode = 2
+value = 100.0
+show_percentage = false
+
+[node name="DebuffAlarmSound" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("11_alarm")
+volume_db = -4.0
+
+[node name="Music" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("10_music")
+volume_db = -10.0
+
+[node name="WorldEnvironment" parent="." instance=ExtResource("7_worldenv")]
+
+[node name="PostProcessingOverlay" parent="." instance=ExtResource("8_postproc")]
+
+[node name="PauseMenu" parent="." instance=ExtResource("9_pause")]
+
+[connection signal="laser" from="Player" to="." method="_on_player_laser"]
+[connection signal="timeout" from="MeteorTimer" to="." method="_on_meteor_timer_timeout"]
+[connection signal="timeout" from="PowerupTimer" to="." method="_on_powerup_timer_timeout"]
+[connection signal="timeout" from="EnemyTimer" to="." method="_on_enemy_timer_timeout"]

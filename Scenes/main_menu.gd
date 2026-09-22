@@ -9,6 +9,7 @@ var prologue_cutscene_scene: PackedScene = preload("res://Scenes/Story/prologue_
 var hangar_scene: PackedScene = preload("res://Scenes/hangar.tscn")
 var multiplayer_menu_scene: PackedScene = preload("res://Scenes/Multiplayer/multiplayer_menu.tscn")
 var practice_scene: PackedScene = preload("res://Scenes/practice_mode.tscn")
+var chaos_scene: PackedScene = preload("res://Scenes/Chaos/chaos_level.tscn")
 
 @onready var bottom_bar = get_node_or_null("BottomBar")
 @onready var store_btn = get_node_or_null("BottomBar/StoreBtn")
@@ -23,9 +24,11 @@ var current_mode: String = "endless"
 @onready var mode_popup = get_node_or_null("ModeSelectionPopup")
 @onready var story_card = get_node_or_null("ModeSelectionPopup/HBox/StoryCard")
 @onready var endless_card = get_node_or_null("ModeSelectionPopup/HBox/EndlessCard")
+@onready var chaos_card = get_node_or_null("ModeSelectionPopup/HBox/ChaosCard")
 @onready var mp_card = get_node_or_null("ModeSelectionPopup/HBox/MultiplayerCard")
 @onready var story_card_btn = get_node_or_null("ModeSelectionPopup/HBox/StoryCard/VBox/Btn")
 @onready var endless_card_btn = get_node_or_null("ModeSelectionPopup/HBox/EndlessCard/VBox/Btn")
+@onready var chaos_card_btn = get_node_or_null("ModeSelectionPopup/HBox/ChaosCard/VBox/Btn")
 @onready var mp_card_btn = get_node_or_null("ModeSelectionPopup/HBox/MultiplayerCard/VBox/Btn")
 @onready var practice_card = get_node_or_null("ModeSelectionPopup/HBox/PracticeCard")
 @onready var practice_card_btn = get_node_or_null("ModeSelectionPopup/HBox/PracticeCard/VBox/Btn")
@@ -33,6 +36,7 @@ var current_mode: String = "endless"
 @onready var story_modal = $StoryModal
 @onready var settings_modal = $SettingsModal
 @onready var howto_modal = $HowToPlayModal
+@onready var endless_map_modal = get_node_or_null("EndlessMapSelector")
 
 @onready var volume_slider = $SettingsModal/Panel/VBoxContainer/VolumeRow/VolumeSlider
 @onready var volume_label = $SettingsModal/Panel/VBoxContainer/VolumeRow/VolumeValue
@@ -101,6 +105,8 @@ func _ready():
 		story_card_btn.pressed.connect(func(): _select_game_mode("story"))
 	if endless_card_btn:
 		endless_card_btn.pressed.connect(func(): _select_game_mode("endless"))
+	if chaos_card_btn:
+		chaos_card_btn.pressed.connect(func(): _select_game_mode("chaos"))
 	if mp_card_btn:
 		mp_card_btn.pressed.connect(func(): _select_game_mode("multiplayer"))
 	if practice_card_btn:
@@ -108,8 +114,12 @@ func _ready():
 	
 	_setup_mode_card_events(story_card, "story")
 	_setup_mode_card_events(endless_card, "endless")
+	_setup_mode_card_events(chaos_card, "chaos")
 	_setup_mode_card_events(mp_card, "multiplayer")
 	_setup_mode_card_events(practice_card, "practice")
+	
+	if endless_map_modal and endless_map_modal.has_signal("closed"):
+		endless_map_modal.closed.connect(func(): _close_modal(endless_map_modal))
 	
 	if mode_option_btn:
 		mode_option_btn.clear()
@@ -283,6 +293,11 @@ func _update_mode_button_text():
 				store_btn.visible = false
 			if has_node("ShipPreview"):
 				$ShipPreview.texture = load("res://Graphics/PNG/playerShip1_red.png")
+		"chaos":
+			mode_btn.text = "CHAOS MODE"
+			if store_btn:
+				store_btn.visible = true
+			_refresh_ship_preview()
 		"multiplayer":
 			mode_btn.text = "MULTIPLAYER SQUAD"
 			if store_btn:
@@ -309,6 +324,7 @@ func _highlight_selected_mode_card():
 	var cards = {
 		"story": story_card,
 		"endless": endless_card,
+		"chaos": chaos_card,
 		"multiplayer": mp_card,
 		"practice": practice_card
 	}
@@ -335,11 +351,13 @@ func _highlight_selected_mode_card():
 func _on_practice_btn_pressed():
 	play_click()
 	Global.is_story_mode = false
+	Global.is_chaos_mode = false
 	_transition_to_scene(practice_scene)
 
 func _on_story_btn_pressed():
 	play_click()
 	Global.is_story_mode = true
+	Global.is_chaos_mode = false
 	_cancel_reset_confirmation()
 	story_reset_label.text = ""
 	selected_chapter = clampi(Global.max_unlocked_chapter, 1, 5)
@@ -350,14 +368,28 @@ func _on_play_btn_pressed():
 	play_click()
 	if current_mode == "story":
 		_on_story_btn_pressed()
+	elif current_mode == "chaos":
+		Global.is_story_mode = false
+		Global.is_chaos_mode = true
+		_transition_to_scene(chaos_scene)
+	elif current_mode == "endless":
+		Global.is_story_mode = false
+		Global.is_chaos_mode = false
+		if endless_map_modal:
+			_open_modal(endless_map_modal)
+		else:
+			_transition_to_scene(level_scene)
 	elif current_mode == "multiplayer":
 		Global.is_story_mode = false
+		Global.is_chaos_mode = false
 		_transition_to_scene(multiplayer_menu_scene)
 	elif current_mode == "practice":
 		Global.is_story_mode = false
+		Global.is_chaos_mode = false
 		_transition_to_scene(practice_scene)
 	else:
 		Global.is_story_mode = false
+		Global.is_chaos_mode = false
 		_transition_to_scene(level_scene)
 
 func _on_hangar_btn_pressed():

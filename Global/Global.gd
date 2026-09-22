@@ -133,6 +133,50 @@ var story_completed: bool = false
 var is_story_mode: bool = false
 var chapter_deaths: Dictionary = {1: 0, 2: 0, 3: 0, 4: 0, 5: 0}
 
+# Chaos Mode: Debuff Roulette state
+var is_chaos_mode: bool = false
+var chaos_best_score: int = 0
+
+# Endless Runner: 4-Map System
+var current_endless_map: String = "map1_inertia"
+var map_highscores: Dictionary = {
+	"map1_inertia": 0,
+	"map2_depth": 0,
+	"map3_ghost": 0,
+	"map4_mirror": 0
+}
+
+const ENDLESS_MAPS: Dictionary = {
+	"map1_inertia": {
+		"id": "map1_inertia",
+		"name": "MAP 1: INERTIA & TIME",
+		"subtitle": "KINETIC DRIFT // SLOWED ASTEROID VELOCITY",
+		"scene": "res://Scenes/Endless/map1_inertia.tscn",
+		"description": "Momentum-based spacecraft movement with low drag, contrasting against slowed asteroid drift in deep temporal stasis."
+	},
+	"map2_depth": {
+		"id": "map2_depth",
+		"name": "MAP 2: DEPTH ILLUSION",
+		"subtitle": "2.5D PERSPECTIVE // SPATIAL FORESHORTENING",
+		"scene": "res://Scenes/Endless/map2_depth.tscn",
+		"description": "Visual depth perspective on a 2D plane: meteors and alien hazards descend from deep space, expanding as they breach your plane."
+	},
+	"map3_ghost": {
+		"id": "map3_ghost",
+		"name": "MAP 3: THE GHOST MAP",
+		"subtitle": "GHOST SHIFT // POWERUP DISPLACEMENT // PHANTOM HAZARDS",
+		"scene": "res://Scenes/Endless/map3_ghost.tscn",
+		"description": "Colliding with the Ghost Meteor spawns your spectral avatar. The Ghost takes damage while the original body uses displaced powerups."
+	},
+	"map4_mirror": {
+		"id": "map4_mirror",
+		"name": "MAP 4: QUANTUM MIRROR",
+		"subtitle": "REALITY INVERSION // SYMMETRIC ECHOES",
+		"scene": "res://Scenes/Endless/map4_mirror.tscn",
+		"description": "The simulation reality seam splits space. Mirrored asteroid echoes and inverted hazards challenge sensory perception."
+	}
+}
+
 # Practice Mode: Flight Academy state
 var practice_completed: bool = false
 signal practice_completed_reward_claimed(credits_amount: int, keys_amount: int)
@@ -144,6 +188,27 @@ func record_story_death(chapter: int):
 
 func get_story_deaths(chapter: int) -> int:
 	return chapter_deaths.get(chapter, 0)
+
+func save_map_highscore(map_id: String, new_score: int):
+	if new_score > map_highscores.get(map_id, 0):
+		map_highscores[map_id] = new_score
+		config.set_value("ScoreData", "map_hs_" + map_id, new_score)
+		config.save(SAVE_PATH)
+
+func get_map_highscore(map_id: String) -> int:
+	if not map_highscores.has(map_id):
+		map_highscores[map_id] = config.get_value("ScoreData", "map_hs_" + map_id, 0)
+	return map_highscores.get(map_id, 0)
+
+func save_chaos_highscore(new_score: int):
+	if new_score > chaos_best_score:
+		chaos_best_score = new_score
+		config.set_value("ScoreData", "chaos_highscore", new_score)
+		config.save(SAVE_PATH)
+
+func get_chaos_highscore() -> int:
+	chaos_best_score = config.get_value("ScoreData", "chaos_highscore", chaos_best_score)
+	return chaos_best_score
 
 # --- Economy & Subway Surfers Revive System ---
 var credits: int = 500
@@ -369,6 +434,9 @@ func save_highscore(new_score: int):
 func load_highscore() -> int:
 	var err = config.load(SAVE_PATH)
 	if err == OK:
+		chaos_best_score = config.get_value("ScoreData", "chaos_highscore", 0)
+		for map_id in ENDLESS_MAPS.keys():
+			map_highscores[map_id] = config.get_value("ScoreData", "map_hs_" + map_id, 0)
 		return config.get_value("ScoreData", "highscore", 0)
 	return 0
 

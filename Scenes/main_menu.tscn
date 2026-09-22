@@ -19,6 +19,7 @@
 [ext_resource type="Texture2D" path="res://Graphics/UI/preview_endless_mode.png" id="18_prev_endless"]
 [ext_resource type="Texture2D" path="res://Graphics/UI/preview_multiplayer_mode.png" id="19_prev_mp"]
 [ext_resource type="Texture2D" path="res://Graphics/UI/preview_practice_mode.png" id="20_prev_practice"]
+[ext_resource type="PackedScene" path="res://Scenes/Endless/endless_map_selector.tscn" id="21_endless_modal"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_mode_popup"]
 content_margin_left = 12.0
@@ -564,6 +565,31 @@ theme_override_fonts/font = ExtResource("3_font")
 theme_override_font_sizes/font_size = 12
 text = "ENDLESS MODE"
 
+[node name="ChaosCard" type="PanelContainer" parent="ModeSelectionPopup/HBox"]
+custom_minimum_size = Vector2(200, 186)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_mode_card_normal")
+
+[node name="VBox" type="VBoxContainer" parent="ModeSelectionPopup/HBox/ChaosCard"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Preview" type="TextureRect" parent="ModeSelectionPopup/HBox/ChaosCard/VBox"]
+custom_minimum_size = Vector2(184, 115)
+layout_mode = 2
+size_flags_vertical = 3
+texture = ExtResource("18_prev_endless")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="Btn" type="Button" parent="ModeSelectionPopup/HBox/ChaosCard/VBox"]
+custom_minimum_size = Vector2(0, 36)
+layout_mode = 2
+focus_mode = 0
+theme_override_fonts/font = ExtResource("3_font")
+theme_override_font_sizes/font_size = 12
+text = "CHAOS MODE"
+
 [node name="MultiplayerCard" type="PanelContainer" parent="ModeSelectionPopup/HBox"]
 custom_minimum_size = Vector2(212, 186)
 layout_mode = 2
@@ -993,12 +1019,15 @@ text = "Help Manual"
 [node name="SettingsQuitBtn" type="Button" parent="SettingsModal/Panel/VBoxContainer" unique_id=361961368]
 custom_minimum_size = Vector2(0, 42)
 layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.4, 0.4, 1)
 theme_override_fonts/font = ExtResource("3_font")
 theme_override_font_sizes/font_size = 15
 theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
 theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
 text = "Exit"
+
+[node name="EndlessMapSelector" parent="." instance=ExtResource("21_endless_modal")]
+visible = false
+layout_mode = 1
 
 [node name="HowToPlayModal" type="ColorRect" parent="." unique_id=1314670787]
 visible = false
