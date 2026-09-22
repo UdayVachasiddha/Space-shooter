@@ -41,6 +41,7 @@ position = Vector2(640, 360)
 script = ExtResource("2_cam")
 
 [node name="SpaceBackground" parent="." instance=ExtResource("3_bg")]
+visible = false
 
 [node name="SpaceDepth" parent="." instance=ExtResource("4_space_depth")]
 
