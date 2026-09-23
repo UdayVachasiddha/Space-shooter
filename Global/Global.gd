@@ -747,6 +747,22 @@ func get_effective_magnet_radius(ship_id: String = "") -> float:
 	var lvl = get_ship_subsystem_level(sid, "magnet")
 	return base_mag + ((lvl - 1) * 45.0)
 
+func get_equipped_ship_data() -> Dictionary:
+	var sid = equipped_ship
+	if not SHIPS.has(sid):
+		sid = "vanguard"
+	var ship_obj = SHIPS[sid]
+	var dmg_mult = get_effective_damage_taken_mult(sid)
+	return {
+		"id": sid,
+		"name": ship_obj.name,
+		"class": ship_obj.ship_class,
+		"speed": get_effective_speed(sid),
+		"fire_rate": get_effective_fire_rate(sid),
+		"damage_reduction": maxf(0.0, 1.0 - dmg_mult),
+		"effective_hp": get_effective_max_health(sid)
+	}
+
 func save_hangar():
 	config.set_value("Hangar", "equipped_ship", equipped_ship)
 	config.set_value("Hangar", "unlocked_ships", unlocked_ships)
