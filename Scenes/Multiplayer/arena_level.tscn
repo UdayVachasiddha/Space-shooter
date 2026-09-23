@@ -47,7 +47,49 @@ script = ExtResource("1_arena")
 
 [node name="HUD" type="CanvasLayer" parent="."]
 
+[node name="BombSquadScoreHUD" type="VBoxContainer" parent="HUD"]
+offset_left = 24.0
+offset_top = 16.0
+offset_right = 240.0
+offset_bottom = 220.0
+theme_override_constants/separation = 4
+
+[node name="ModeHeaderLabel" type="Label" parent="HUD/BombSquadScoreHUD"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.85)
+theme_override_constants/shadow_offset_x = 1
+theme_override_constants/shadow_offset_y = 1
+theme_override_font_sizes/font_size = 15
+text = "CHOSEN ONE"
+
+[node name="ScoreBarsVBox" type="VBoxContainer" parent="HUD/BombSquadScoreHUD"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="MatchTimerContainer" type="HBoxContainer" parent="HUD"]
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -100.0
+offset_top = 14.0
+offset_right = 100.0
+offset_bottom = 42.0
+grow_horizontal = 2
+alignment = 1
+
+[node name="MatchTimerLabel" type="Label" parent="HUD/MatchTimerContainer"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.85, 0.92, 1, 0.9)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.85)
+theme_override_constants/shadow_offset_x = 1
+theme_override_constants/shadow_offset_y = 1
+theme_override_font_sizes/font_size = 14
+text = "4m 28s"
+horizontal_alignment = 1
+
 [node name="TopBar" type="MarginContainer" parent="HUD"]
+visible = false
 anchors_preset = 10
 anchor_right = 1.0
 offset_left = 24.0
@@ -347,4 +389,78 @@ layout_mode = 2
 theme_override_colors/font_color = Color(1.0, 0.95, 0.4, 1)
 theme_override_font_sizes/font_size = 64
 text = "3"
+horizontal_alignment = 1
+
+[node name="TabScoreboardModal" type="ColorRect" parent="HUD"]
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.02, 0.03, 0.06, 0.88)
+
+[node name="Panel" type="PanelContainer" parent="HUD/TabScoreboardModal"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -440.0
+offset_top = -240.0
+offset_right = 440.0
+offset_bottom = 240.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+
+[node name="Margin" type="MarginContainer" parent="HUD/TabScoreboardModal/Panel"]
+layout_mode = 2
+theme_override_constants/margin_left = 20
+theme_override_constants/margin_top = 16
+theme_override_constants/margin_right = 20
+theme_override_constants/margin_bottom = 16
+
+[node name="VBox" type="VBoxContainer" parent="HUD/TabScoreboardModal/Panel/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="HeaderBox" type="HBoxContainer" parent="HUD/TabScoreboardModal/Panel/Margin/VBox"]
+layout_mode = 2
+
+[node name="TitleLabel" type="Label" parent="HUD/TabScoreboardModal/Panel/Margin/VBox/HeaderBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.35, 0.85, 1.0, 1)
+theme_override_font_sizes/font_size = 18
+text = "TACTICAL ENGAGEMENT TELEMETRY"
+
+[node name="Spacer" type="Control" parent="HUD/TabScoreboardModal/Panel/Margin/VBox/HeaderBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="SectorLabel" type="Label" parent="HUD/TabScoreboardModal/Panel/Margin/VBox/HeaderBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1.0, 0.85, 0.3, 1)
+theme_override_font_sizes/font_size = 13
+text = "SECTOR 4 • LIVE ROSTER"
+
+[node name="HSeparator" type="HSeparator" parent="HUD/TabScoreboardModal/Panel/Margin/VBox"]
+layout_mode = 2
+
+[node name="ScoreboardScroll" type="ScrollContainer" parent="HUD/TabScoreboardModal/Panel/Margin/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="ContentVBox" type="VBoxContainer" parent="HUD/TabScoreboardModal/Panel/Margin/VBox/ScoreboardScroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+
+[node name="FooterLabel" type="Label" parent="HUD/TabScoreboardModal/Panel/Margin/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.5, 0.65, 0.8, 1)
+theme_override_font_sizes/font_size = 11
+text = "[ HOLD TAB TO INSPECT ROSTER TELEMETRY • RELEASE TO DISMISS ]"
 horizontal_alignment = 1
