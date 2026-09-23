@@ -1,7 +1,7 @@
 class_name SectorData
 extends RefCounted
 
-const SECTOR_IDS: Array[String] = ["debris", "cygnus", "corona", "void"]
+const SECTOR_IDS: Array[String] = ["debris", "cygnus", "corona", "void", "ghost", "chaos"]
 
 const SECTORS: Dictionary = {
 	"debris": {
@@ -79,6 +79,44 @@ const SECTORS: Dictionary = {
 		"combo_cap": 10,
 		"modifier_desc": "SINGULARITY DANGER: +60% SALVAGE // MAX AGGRESSION",
 		"beacon_tag": "[ 04 // SINGULARITY TESSERACT ➔ CYBER VOID ]"
+	},
+	"ghost": {
+		"id": "ghost",
+		"name": "PHANTOM NEBULA",
+		"code": "SECTOR 05",
+		"bg_tex": "res://Graphics/Backgrounds/darkPurple.png",
+		"nebula_color": Color(0.1, 0.6, 0.4, 0.3),
+		"theme_color": Color(0.2, 1.0, 0.5),
+		"star_color": Color(0.5, 1.0, 0.7, 0.8),
+		"wind_color": Color(0.2, 0.8, 0.5, 0.25),
+		"risk_level": "UNKNOWN RISK",
+		"reward_level": "ILLUSION PROTOCOL",
+		"credit_mult": 1.20,
+		"key_chance_mult": 1.10,
+		"meteor_speed_mult": 1.0,
+		"meteor_spawn_mult": 1.0,
+		"combo_cap": 5,
+		"modifier_desc": "ILLUSION MATRIX // BEWARE THE SHADOWS",
+		"beacon_tag": "[ 05 // SPECTRAL RIFT ➔ PHANTOM NEBULA ]"
+	},
+	"chaos": {
+		"id": "chaos",
+		"name": "CHAOS DIMENSION",
+		"code": "SECTOR 06",
+		"bg_tex": "res://Graphics/Backgrounds/purple.png",
+		"nebula_color": Color(0.8, 0.1, 0.1, 0.4),
+		"theme_color": Color(1.0, 0.2, 0.2),
+		"star_color": Color(1.0, 0.4, 0.4, 0.9),
+		"wind_color": Color(1.0, 0.2, 0.2, 0.4),
+		"risk_level": "CHAOS RISK",
+		"reward_level": "INVERTED REALITY",
+		"credit_mult": 1.50,
+		"key_chance_mult": 1.50,
+		"meteor_speed_mult": 1.2,
+		"meteor_spawn_mult": 1.5,
+		"combo_cap": 8,
+		"modifier_desc": "INVERTED LAWS // ENEMIES ARE METEORS",
+		"beacon_tag": "[ 06 // DIMENSIONAL FRACTURE ➔ CHAOS DIMENSION ]"
 	}
 }
 

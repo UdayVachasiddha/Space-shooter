@@ -1718,6 +1718,32 @@ CYBER VOID
 
 [OVERDRIVE]"
 
+[node name="Map5Btn" type="Button" parent="RunnerMapSelectModal/Panel/VBoxContainer/MapCardsHBox" unique_id=987112250]
+custom_minimum_size = Vector2(190, 160)
+layout_mode = 2
+focus_mode = 0
+theme_override_fonts/font = ExtResource("3_font")
+theme_override_font_sizes/font_size = 11
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+text = "MAP 05
+PHANTOM NEBULA
+
+[PHANTOM]"
+
+[node name="Map6Btn" type="Button" parent="RunnerMapSelectModal/Panel/VBoxContainer/MapCardsHBox" unique_id=987112251]
+custom_minimum_size = Vector2(190, 160)
+layout_mode = 2
+focus_mode = 0
+theme_override_fonts/font = ExtResource("3_font")
+theme_override_font_sizes/font_size = 11
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+text = "MAP 06
+CHAOS DIMENSION
+
+[CHAOS]"
+
 [node name="MapDetailsPanel" type="PanelContainer" parent="RunnerMapSelectModal/Panel/VBoxContainer" unique_id=987112243]
 custom_minimum_size = Vector2(0, 150)
 layout_mode = 2

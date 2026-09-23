@@ -6,13 +6,34 @@ var direction_x: float
 
 signal collision 
 var can_collide := true
+var is_special_ghost := false
+var is_illusion := false
+var is_chaos_meteor := false
+var chaos_time_passed: float = 0.0
 
 func _ready():
 	var rng := RandomNumberGenerator.new()
 	
-	#texture
+	# texture & behavior flags
+	is_special_ghost = false
+	is_illusion = false
+	is_chaos_meteor = false
+	
 	var path: String = "res://Graphics/PNG/Meteors/" + str(rng.randi_range(1,4)) + ".png"
-	$MeteorBrownBig1.texture = load (path)
+	
+	if Global.current_sector_id == "ghost":
+		if rng.randf() < 0.1: # 10% chance to be the special ghost meteor
+			is_special_ghost = true
+			modulate = Color(0.2, 1.0, 0.5, 0.9)
+		elif rng.randf() < 0.4: # 40% chance to be illusion
+			is_illusion = true
+			modulate = Color(1.0, 1.0, 1.0, 0.3)
+	elif Global.current_sector_id == "chaos":
+		is_chaos_meteor = true
+		var enemy_colors = ["Black", "Blue", "Green", "Red"]
+		path = "res://Graphics/PNG/Enemies/enemy" + enemy_colors.pick_random() + str(rng.randi_range(1, 5)) + ".png"
+		
+	$MeteorBrownBig1.texture = load(path)
 	
 	#start positon
 	var width = get_viewport().get_visible_rect().size[0]
@@ -34,13 +55,26 @@ func _ready():
 		modulate = Color(0.85, 0.65, 1.25) # Cyber void crystallized obsidian
 	elif sec == "cygnus":
 		modulate = Color(0.85, 1.1, 1.25) # Radiant ionized dust
-	else:
+	elif not is_special_ghost and not is_illusion and not is_chaos_meteor:
 		modulate = Color(1.0, 1.0, 1.0)
 	
 func _process(delta):
-	var move_dir = Vector2(direction_x, 1.0).normalized()
-	position += move_dir * speed * delta
-	rotation_degrees += rotation_speed * delta
+	if is_chaos_meteor:
+		chaos_time_passed += delta
+		position.x += sin(chaos_time_passed * 2.0) * 150.0 * delta # side-to-side
+		position.y += speed * delta
+		rotation_degrees += rotation_speed * delta
+		
+		# Blast when close to player
+		var level = get_tree().current_scene
+		if level and level.has_node("Player"):
+			var dist = global_position.distance_to(level.get_node("Player").global_position)
+			if dist < 180.0 and global_position.y < level.get_node("Player").global_position.y:
+				explode() # self destruct damages player via AoE or just acts as hit if close enough
+	else:
+		var move_dir = Vector2(direction_x, 1.0).normalized()
+		position += move_dir * speed * delta
+		rotation_degrees += rotation_speed * delta
 	
 	# Despawn when far off-screen to avoid leaking memory
 	var view_size = get_viewport_rect().size
@@ -48,6 +82,20 @@ func _process(delta):
 		queue_free()
 
 func _on_body_entered(_body):
+	if not can_collide:
+		return
+	if is_illusion:
+		return # pass through without damage
+		
+	if _body.name == "GhostShip":
+		return # ghost ship is invincible to meteors
+	
+	if is_special_ghost:
+		if _body.name == "Player" and _body.has_method("activate_ghost_state"):
+			_body.activate_ghost_state()
+		queue_free()
+		return
+
 	if can_collide:
 		collision.emit()
 		explode()
