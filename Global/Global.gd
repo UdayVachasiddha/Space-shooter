@@ -567,6 +567,9 @@ func get_next_revive_cost() -> int:
 func can_revive() -> bool:
 	return run_revives_used < MAX_RUN_REVIVES and keys >= get_next_revive_cost()
 
+func can_prompt_revive() -> bool:
+	return can_revive()
+
 func reset_run_economy():
 	run_credits_collected = 0
 	run_revives_used = 0

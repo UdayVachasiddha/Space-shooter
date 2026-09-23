@@ -287,7 +287,7 @@ func _on_meteor_collision():
 			$PostProcessingOverlay.set_critical_hull(true)
 			
 	if health <= 0:
-		if Global.can_prompt_revive() and not is_revive_pending:
+		if Global.can_revive() and not is_revive_pending:
 			_prompt_revive()
 		else:
 			_execute_player_death()
@@ -298,8 +298,12 @@ func _prompt_revive():
 	is_revive_pending = true
 	active_revive_modal = revive_modal_scene.instantiate()
 	add_child(active_revive_modal)
-	active_revive_modal.revive_accepted.connect(_on_revive_accepted)
-	active_revive_modal.revive_declined.connect(_on_revive_declined)
+	if active_revive_modal.has_signal("revive_confirmed"):
+		active_revive_modal.revive_confirmed.connect(_on_revive_accepted)
+	elif active_revive_modal.has_signal("revive_accepted"):
+		active_revive_modal.revive_accepted.connect(_on_revive_accepted)
+	if active_revive_modal.has_signal("revive_declined"):
+		active_revive_modal.revive_declined.connect(_on_revive_declined)
 	active_revive_modal.show_revive_prompt()
 
 func _on_revive_accepted():
@@ -384,8 +388,12 @@ func _on_player_health_collected():
 		popup.setup("+30 HP", Color(0.2, 1.0, 0.4))
 
 func _on_player_bomb_used():
-	_trigger_emp_screen_clear()
+	var screen_pos = $Player.get_global_transform_with_canvas().origin if has_node("Player") else Vector2(640, 360)
 	var explosion = explosion_scene.instantiate()
-	explosion.global_position = Vector2(640, 360)
+	explosion.explosion_position = screen_pos
 	add_child(explosion)
-	explosion.trigger_massive_bomb()
+	
+	if has_node("PostProcessingOverlay"):
+		$PostProcessingOverlay.trigger_emp_shockwave(screen_pos, 0.7)
+		
+	_trigger_emp_screen_clear()

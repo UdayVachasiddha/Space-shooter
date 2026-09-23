@@ -8,6 +8,49 @@
 > 3. Also update `MEMORY.md` if the state of completed/pending tasks or active files has changed.
 > 4. **Never** omit updating this file after completing a code change.
 
+## [2026-09-24] - Bugfix: Nonexistent Function 'trigger_massive_bomb' on Explosion CanvasLayer
+- **Files**:
+  - `Scenes/Endless/runner_level.gd`
+  - `Scenes/explosion.gd`
+  - `Explosion.gd`
+  - `scratch/test_points_3_and_4.gd`
+- **Details**:
+  - **'trigger_massive_bomb' Resolution**:
+    - Identified error: `Invalid call. Nonexistent function 'trigger_massive_bomb' in base 'CanvasLayer (explosion.gd)'` when triggering bombs in runner mode.
+    - Cause: `_on_player_bomb_used` called `explosion.trigger_massive_bomb()`, but `explosion.tscn` detonate automatically inside `_ready()` without this method.
+    - Fix: Updated `runner_level.gd` `_on_player_bomb_used` to follow standard bomb sequence (spawning at player screen position, triggering post-processing EMP shockwave, and clearing screen).
+    - Added fallback implementation `func trigger_massive_bomb() -> void` to both `Scenes/explosion.gd` and `Explosion.gd` to safeguard any other potential callers.
+    - Added direct call assertion in `scratch/test_points_3_and_4.gd` testing `_on_player_bomb_used()` and `trigger_massive_bomb()`.
+
+## [2026-09-24] - Bugfix: 'revive_accepted' Signal Mismatch on ReviveModal
+- **Files**:
+  - `Scenes/revive_modal.gd`
+  - `Scenes/Endless/runner_level.gd`
+  - `scratch/test_points_3_and_4.gd`
+- **Details**:
+  - **'revive_accepted' Signal Fix**:
+    - Identified error: `SCRIPT ERROR: Invalid access to property or key 'revive_accepted' on a base object of type 'CanvasLayer (revive_modal.gd)'` occurring in `_prompt_revive` during fatal collision.
+    - Cause: `revive_modal.gd` defined `signal revive_confirmed`, whereas `runner_level.gd` attempted to connect to `active_revive_modal.revive_accepted`.
+    - Fix: Added `signal revive_accepted` alias to `Scenes/revive_modal.gd` and emitted it alongside `revive_confirmed.emit()`.
+    - Updated `runner_level.gd` `_prompt_revive()` to safely check `has_signal` for both `revive_confirmed` and `revive_accepted`.
+    - Added direct call assertion in `scratch/test_points_3_and_4.gd` testing `_prompt_revive()`, verified 100% pass in headless Godot 4.7.2.
+
+## [2026-09-24] - Bugfix: 'can_prompt_revive' Global Method & Explosion 'global_position' CanvasLayer Compatibility
+- **Files**:
+  - `Global/Global.gd`
+  - `Scenes/Endless/runner_level.gd`
+  - `Scenes/explosion.gd`
+  - `Explosion.gd`
+  - `scratch/test_points_3_and_4.gd`
+- **Details**:
+  - **'can_prompt_revive' Method**:
+    - Resolved `Nonexistent function 'can_prompt_revive' in base 'Node (Global.gd)'` when taking fatal damage in runner mode.
+    - Added `can_prompt_revive() -> bool` helper in `Global.gd` forwarding to `can_revive()`, and updated `runner_level.gd` to use `Global.can_revive()`.
+  - **CanvasLayer Explosion 'global_position' Assignment**:
+    - Resolved `Invalid assignment of property or key 'global_position' with value of type 'Vector2' on a base object of type 'CanvasLayer (explosion.gd)'` when using bombs in runner mode.
+    - Changed `runner_level.gd` bomb usage to set `explosion.explosion_position = Vector2(640, 360)`.
+    - Added a getter/setter property for `global_position` directly in `Scenes/explosion.gd` and `Explosion.gd` so any script assigning or reading `global_position` on CanvasLayer explosions works without crashing.
+
 ## [2026-09-24] - Bugfix: Laser Hit Effect 'is_grazed' Error & Removed Blue Frost Overlay
 - **Files**:
   - `Scenes/Endless/runner_level.gd`
