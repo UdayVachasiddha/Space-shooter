@@ -133,6 +133,11 @@ var story_completed: bool = false
 var is_story_mode: bool = false
 var chapter_deaths: Dictionary = {1: 0, 2: 0, 3: 0, 4: 0, 5: 0}
 
+# Endless Runner Mode state
+var is_runner_mode: bool = false
+var selected_runner_map: int = 1
+var last_played_scene: String = "res://Scenes/level.tscn"
+
 # Practice Mode: Flight Academy state
 var practice_completed: bool = false
 signal practice_completed_reward_claimed(credits_amount: int, keys_amount: int)
@@ -376,6 +381,16 @@ func reset_highscore():
 	best_score = 0
 	save_highscore(0)
 
+func save_runner_highscore(map_idx: int, new_score: int):
+	config.set_value("RunnerScoreData", "highscore_map_%d" % map_idx, new_score)
+	config.save(SAVE_PATH)
+
+func load_runner_highscore(map_idx: int) -> int:
+	var err = config.load(SAVE_PATH)
+	if err == OK:
+		return config.get_value("RunnerScoreData", "highscore_map_%d" % map_idx, 0)
+	return 0
+
 func set_master_volume(vol: float):
 	master_volume = clampf(vol, 0.0, 1.0)
 	var master_bus_idx = AudioServer.get_bus_index("Master")
@@ -434,9 +449,13 @@ func load_settings():
 			current_font_id = "kenney"
 		current_theme_color_id = config.get_value("Settings", "theme_color_id", "cyan")
 		last_selected_mode = config.get_value("Settings", "last_selected_mode", "practice")
+		if last_selected_mode == "endless":
+			last_selected_mode = "chaos"
 
 func set_last_selected_mode(mode: String):
-	if mode in ["endless", "story", "multiplayer", "practice"]:
+	if mode == "endless":
+		mode = "chaos"
+	if mode in ["chaos", "runner", "story", "multiplayer", "practice"]:
 		last_selected_mode = mode
 		config.set_value("Settings", "last_selected_mode", last_selected_mode)
 		config.save(SAVE_PATH)

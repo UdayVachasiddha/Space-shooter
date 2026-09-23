@@ -8,6 +8,35 @@
 > 3. Also update `MEMORY.md` if the state of completed/pending tasks or active files has changed.
 > 4. **Never** omit updating this file after completing a code change.
 
+## [2026-09-23] - Point 1: Chaos Mode Rebranding & Dedicated Endless Runner with 4-Map Hub
+- **Files**:
+  - `Global/Global.gd`
+  - `Scenes/main_menu.tscn`
+  - `Scenes/main_menu.gd`
+  - `Scenes/control.gd`
+  - `Scenes/practice_mode.tscn`
+  - `Scenes/Story/story_ending.tscn`
+  - `Scenes/Endless/runner_map_data.gd` [NEW]
+  - `Scenes/Endless/runner_level.gd` [NEW]
+  - `Scenes/Endless/runner_level.tscn` [NEW]
+- **Details**:
+  - **Chaos Mode Rebranding**:
+    - Renamed survival mode from Endless Mode to **Chaos Mode** across main menu bottom pill bar, mode cards, graduation modal in Practice mode, and Story Mode unlock celebration.
+    - Updated `Global.gd` to store and load `"chaos"` mode with automated migration mapping legacy `"endless"` save data to `"chaos"`.
+  - **Dedicated Endless Runner Mode**:
+    - Implemented a 5th card in `ModeSelectionPopup` for **ENDLESS RUNNER** and expanded popup bounds to cleanly accommodate 5 mode options.
+    - Created **`RunnerMapSelectModal`** in `main_menu.tscn` featuring 4 distinct environmental deployment maps:
+      - **Map 01: Orbital Debris Field** (Classic zero-G drift, 0.50x sub-light hazard velocity).
+      - **Map 02: Cygnus Radiant Trench** (2.5D deep space matrix foundation, 0.50x speed).
+      - **Map 03: Solar Corona Hazard** (Thermal solar flare, 0.55x speed).
+      - **Map 04: Sovereign Cyber Void** (Singularity overdrive, uncapped full asteroid speed).
+    - Built interactive map card selection with dynamic environmental badges, telemetry indicators, personal best scores per map, and a `LAUNCH RUNNER ▶` action button.
+  - **Runner Game Scene & Loop (`Scenes/Endless/runner_level.*`)**:
+    - Built dedicated `runner_level.tscn` scene and `runner_level.gd` controller that reads `Global.selected_runner_map` and configures the environment, asteroid speed, and spawn intervals.
+  - **Game Over & High Score Isolation (`control.gd`)**:
+    - Added independent high-score tracking per runner map in `user://save_data.cfg` (`[RunnerScoreData]`).
+    - Game Over screen dynamically displays whether the run was in Chaos Mode or an Endless Runner map and automatically restarts the appropriate mode on spacebar press.
+
 ## [2026-09-22] - Local LAN Squadron Discovery & Direct Connect Fix + Complete UI Overhaul (Mockup Alignment)
 - **Files**:
   - `.gitignore`

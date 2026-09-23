@@ -347,6 +347,16 @@
 | [MEMORY.md](file:///d:/Ansh/Git_Repos/SpaceShooter/Space-shooter/MEMORY.md) | Active development roadmap and milestone log |
 | [CHANGES.md](file:///d:/Ansh/Git_Repos/SpaceShooter/Space-shooter/CHANGES.md) | Complete changelog of all project edits |
 
+### 22. Chaos Mode Rebranding & Dedicated Endless Runner Mode (4-Map Hub)
+- [x] **Chaos Mode Rebranding**: Renamed survival mode from Endless Mode to Chaos Mode across `main_menu.tscn`, `main_menu.gd`, `control.gd`, `practice_mode.tscn`, and `story_ending.tscn`. Updated `Global.gd` with automated backward-compatibility mapping `"endless"` to `"chaos"`.
+- [x] **Endless Runner Mode Selection**: Added dedicated 5th mode card to `ModeSelectionPopup` in `main_menu.tscn` and expanded container bounds.
+- [x] **4-Map Tactical Hub (`RunnerMapSelectModal`)**: Created interactive modal in `main_menu.tscn` supporting 4 distinct environments:
+  - Map 01: Orbital Debris Field (Classic zero-G drift, 0.50x sub-light hazard velocity).
+  - Map 02: Cygnus Radiant Trench (2.5D deep space matrix foundation, 0.50x speed).
+  - Map 03: Solar Corona Hazard (Thermal solar flare, 0.55x speed).
+  - Map 04: Sovereign Cyber Void (Singularity overdrive, uncapped full asteroid speed).
+- [x] **Runner Level & Flow (`Scenes/Endless/runner_level.*`, `runner_map_data.gd`)**: Built dedicated runner level architecture reading map parameters and isolating high scores per map in `user://save_data.cfg`. Game over screen dynamically routes restarts to the active mode.
+
 ---
 
 ## 🚀 Potential Future Enhancements (Phase 4 & Beyond)
