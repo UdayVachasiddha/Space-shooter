@@ -113,19 +113,19 @@ const CHAPTERS = {
 		"sector": "GRID 07-Ω // DEEP VOID PERIMETER",
 		"threat": "CLASS-4 DREADNOUGHT VANGUARD",
 		"intel": "Heavy forward laser arrays. Recommended Arsenal: Dimensional Scatter & Void Harmonic Shield.",
-		"objective": "Shatter the automated dreadnought vanguard surrounding the Mothership",
+		"objective": "Shatter the dreadnought vanguard surrounding the alien Mothership",
 		"target_score": 2000,
 		"intro": [
-			{"speaker": "COLE", "emotion": "RESOLUTE", "text": "Cheyenne Command, systems are green. All five combat power-ups—shields, spread blasters, singularity bombs, and nanite repairs—are locked into my ship. The alien Mothership has deployed its entire war fleet to protect its main cannon."},
-			{"speaker": "REYES", "emotion": "RESOLUTE", "text": "Flight training is at [color=#00e5ff]98.4%[/color]! You are dodging and reacting millions of times faster than their targeting computers. You're flying circles around them, Cole!"},
-			{"speaker": "COLE", "emotion": "DETERMINED", "text": "I remember every single way they tried to kill me across two thousand flights. I know every move they're going to make! Sarah, tell launch control to start fueling the real missile in Silo 04. I'm wiping out their fleet!"},
-			{"speaker": "ARIA", "emotion": "CALCULATING", "text": "Safety limits disabled. Combat simulation boosted to maximum speed."}
+			{"speaker": "COLE", "emotion": "RESOLUTE", "text": "Command, all weapon subroutines are green. Shields, spread blasters, singularity bombs, and nanite repairs are locked into my ship. I have visual on the alien dreadnought vanguard guarding the perimeter."},
+			{"speaker": "REYES", "emotion": "RESOLUTE", "text": "Your flight telemetry is incredible, Cole! You're reading their attack patterns and reacting faster than any pilot in history! Keep pushing!"},
+			{"speaker": "COLE", "emotion": "DETERMINED", "text": "I can feel the ship responding before I even touch the controls... It's like my hands know every move before it happens. Sarah, tell Earth to hold the line. I'm tearing a hole right through their fleet!"},
+			{"speaker": "ARIA", "emotion": "CALCULATING", "text": "Vanguard defense grid detected. Hostile interceptors inbound at maximum burn."}
 		],
 		"outro": [
 			{"speaker": "COLE", "emotion": "RESOLUTE", "text": "Their entire escort fleet is wiped out! The path to the Mothership is wide open!"},
-			{"speaker": "REYES", "emotion": "RESOLUTE", "text": "Warning: the [color=#ff3333]Sovereign Leviathan[/color] is charging its main super-laser! Earth has less than three minutes before it fires!"},
-			{"speaker": "COLE", "emotion": "RESOLUTE", "text": "The real missile is waiting on the launch pad. Load the Mothership boss simulation, Reyes. Let's finish this fight once and for all."},
-			{"speaker": "REYES", "emotion": "RESOLUTE", "text": "Loading the Sovereign Leviathan boss fight. Cole... this is the run that decides the fate of our world."}
+			{"speaker": "REYES", "emotion": "RESOLUTE", "text": "Warning: the [color=#ff3333]Sovereign Leviathan[/color] has entered the sector! Its main super-laser is charging to full power! Earth has less than three minutes before it fires!"},
+			{"speaker": "COLE", "emotion": "RESOLUTE", "text": "I see the beast. It's massive... but this ends today. Sarah, keep my channel open. I'm going in for the kill!"},
+			{"speaker": "REYES", "emotion": "TENDER", "text": "Cole... everything rests on you. We're tracking your signal all the way. Bring us victory."}
 		]
 	},
 	5: {
@@ -135,18 +135,17 @@ const CHAPTERS = {
 		"sector": "GRID 09-CORE // MOTHERSHIP APEX",
 		"threat": "CLASS-5 EXTINCTION (SOVEREIGN LEVIATHAN)",
 		"intel": "Target vulnerable exhaust vents. Combine Singularity Charges with high-velocity evasive loops.",
-		"objective": "Destroy the Sovereign Leviathan simulation & export the winning vector to the real world",
+		"objective": "Destroy the Sovereign Leviathan flagship before its planetary cannon fires",
 		"target_score": 3500,
 		"intro": [
-			{"speaker": "ARIA", "emotion": "CALCULATING", "text": "WARNING: Sovereign Leviathan flagship loaded. Alien super-laser charging to full power!"},
-			{"speaker": "REYES", "emotion": "DESPERATE", "text": "Aim for the glowing exhaust port under its belly armor, Cole! The real missile launch window opens in two minutes!"},
-			{"speaker": "COLE", "emotion": "RESOLUTE", "text": "Every meteor in this sky... every time I died... every memory of Maya... it all comes down to this! THIS IS FOR MAYA! FOR EVERYONE ON EARTH!"}
+			{"speaker": "ARIA", "emotion": "CALCULATING", "text": "WARNING: Sovereign Leviathan dreadnought engaged. Planetary annihilation laser charging to 100%!"},
+			{"speaker": "REYES", "emotion": "DESPERATE", "text": "Aim for the exposed exhaust port beneath its belly armor, Cole! If that super-laser fires, Earth is gone!"},
+			{"speaker": "COLE", "emotion": "RESOLUTE", "text": "I won't let them touch our world! Every mile I flew, every scar on this ship, every memory of Maya... it all comes down to this! THIS IS FOR EARTH! THIS IS FOR MAYA!"}
 		],
 		"boss_defeat": [
-			{"speaker": "COLE", "emotion": "ROAR", "shake": true, "text": "Direct hit on their main core! Their shields are blowing apart!"},
-			{"speaker": "ARIA", "emotion": "CALCULATING", "text": "Simulation 100% complete! [color=#00e5ff]99.999%[/color] accuracy reached. The winning flight path is locked into the missile."},
-			{"speaker": "REYES", "emotion": "HEARTBROKEN", "text": "Cole... you did it! The simulator is closing. We're uploading your mind to the real [color=#ffd700]Mach-20 missile[/color] in Silo 04 right now!"},
-			{"speaker": "COLE", "emotion": "RESOLUTE", "text": "The cockpit... the stars... it's all turning into golden light. Sarah... tell the launch crew I'm ready. Let me fly for my little girl."}
+			{"speaker": "COLE", "emotion": "ROAR", "shake": true, "text": "Direct hit on their main reactor! Their shields are shattering!"},
+			{"speaker": "REYES", "emotion": "RESOLUTE", "text": "Confirmed hit! Leviathan core is collapsing! Cole, you did it! The mothership is going down!"},
+			{"speaker": "COLE", "emotion": "CONFUSED", "text": "Wait... what's happening to my ship?! The cockpit... the stars... they're dissolving into green light... Sarah?!"}
 		]
 	}
 }

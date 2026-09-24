@@ -71,15 +71,10 @@ func _ready():
 	
 	hud.setup_chapter(chapter_index, chapter_data.title, chapter_data.epoch)
 	
-	var sector_for_chapter = "debris"
-	match chapter_index:
-		1: sector_for_chapter = "debris"
-		2: sector_for_chapter = "cygnus"
-		3: sector_for_chapter = "corona"
-		4, 5: sector_for_chapter = "void"
-	Global.set_current_sector(sector_for_chapter)
+	# Keep background uniform dark blue across all 5 story chapters
+	Global.set_current_sector("debris")
 	if has_node("SpaceBackground"):
-		$SpaceBackground.set_sector_instant(sector_for_chapter)
+		$SpaceBackground.set_story_uniform_dark_blue()
 		
 	max_health = Global.get_effective_max_health()
 	health = max_health

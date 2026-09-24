@@ -41,6 +41,8 @@ func _ready():
 	is_chaos_meteor = false
 	
 	var path: String = "res://Graphics/PNG/Meteors/" + str(rng.randi_range(1,4)) + ".png"
+	if Global.is_story_mode:
+		path = "res://Graphics/PNG/Meteors/meteorGrey_big" + str(rng.randi_range(1, 4)) + ".png"
 	
 	if Global.current_sector_id == "ghost":
 		if rng.randf() < 0.1: # 10% chance to be the special ghost meteor
@@ -75,15 +77,18 @@ func _ready():
 	rotation_speed = rng.randi_range(40,100)
 	
 	# Sector-thematic meteor visual adaptation
-	var sec = Global.current_sector_id
-	if sec == "corona":
-		modulate = Color(1.25, 0.75, 0.45) # Solar baked glowing rock
-	elif sec == "void":
-		modulate = Color(0.85, 0.65, 1.25) # Cyber void crystallized obsidian
-	elif sec == "cygnus":
-		modulate = Color(0.85, 1.1, 1.25) # Radiant ionized dust
-	elif not is_special_ghost and not is_illusion and not is_chaos_meteor:
-		modulate = Color(1.0, 1.0, 1.0)
+	if Global.is_story_mode:
+		modulate = Color(1.15, 1.15, 1.15, 1.0) # Always uniform white across all 5 story chapters
+	else:
+		var sec = Global.current_sector_id
+		if sec == "corona":
+			modulate = Color(1.25, 0.75, 0.45) # Solar baked glowing rock
+		elif sec == "void":
+			modulate = Color(0.85, 0.65, 1.25) # Cyber void crystallized obsidian
+		elif sec == "cygnus":
+			modulate = Color(0.85, 1.1, 1.25) # Radiant ionized dust
+		elif not is_special_ghost and not is_illusion and not is_chaos_meteor:
+			modulate = Color(1.0, 1.0, 1.0)
 	
 func _process(delta):
 	if is_chaos_meteor:
