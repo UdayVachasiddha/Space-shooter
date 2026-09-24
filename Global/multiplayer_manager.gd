@@ -622,6 +622,9 @@ func disconnect_game():
 	multiplayer.multiplayer_peer = null
 	is_host = false
 	is_match_running = false
+	is_playlist_active = false
+	active_playlist_data = {}
+	current_round_index = 0
 	is_ceasefire_active = true
 	players.clear()
 
@@ -893,9 +896,27 @@ func advance_playlist_round():
 	current_round_index += 1
 	if current_round_index < active_playlist_data.get("rounds", []).size():
 		_apply_playlist_round(current_round_index)
-		start_match()
+		# Reset match stats
+		for p in players.values():
+			p["kills"] = 0
+			p["deaths"] = 0
+			p["flag_hold_time"] = 0.0
+			p["score"] = 0
+		var hold_time = float(match_settings.get("flag_hold_time", 40))
+		team_remaining_hold["red"] = hold_time
+		team_remaining_hold["blue"] = hold_time
+		target_hold_time = hold_time
+		var cat = match_settings.get("match_category", "ffa")
+		is_match_running = true
+		is_ceasefire_active = (match_settings.get("game_mode", "") == "keep_the_flag" and cat == "team")
+		current_flag_carrier_peer = 0
+		flag_state = "neutral_center"
+		flag_pos = Vector2(640, 360)
+		rpc("rpc_start_match", match_settings, players)
 	else:
 		is_playlist_active = false
+		active_playlist_data = {}
+		current_round_index = 0
 		request_return_to_lobby()
 
 func get_team_count(team: String) -> int:
@@ -929,7 +950,7 @@ func start_match():
 			pool = ["team_battle", "keep_the_flag", "coop_survival"]
 		match_settings["game_mode"] = pool[randi() % pool.size()]
 		match_settings["sector"] = (randi() % 4) + 1
-	elif match_settings.get("game_mode", "") == "custom" and not is_playlist_active:
+	elif match_settings.get("game_mode", "") == "custom":
 		var pid = match_settings.get("active_playlist_id", "")
 		var plist = get_playlist_by_id(cat, pid)
 		if plist.is_empty():
@@ -983,7 +1004,7 @@ func rpc_start_match(final_settings: Dictionary, synced_players: Dictionary = {}
 				players[pid]["team"] = synced_players[pid].get("team", "solo")
 	
 	match_started.emit(match_settings)
-	get_tree().change_scene_to_file("res://Scenes/Multiplayer/arena_level.tscn")
+	get_tree().change_scene_to_file.call_deferred("res://Scenes/Multiplayer/arena_level.tscn")
 
 # --- Mode 4: Keep The Flag Core Mechanics ---
 
@@ -1200,8 +1221,11 @@ func rpc_client_request_lobby_return():
 func rpc_return_to_lobby():
 	is_match_running = false
 	is_countdown_active = false
+	is_playlist_active = false
+	active_playlist_data = {}
+	current_round_index = 0
 	return_to_lobby_requested.emit()
-	get_tree().change_scene_to_file("res://Scenes/Multiplayer/lobby_room.tscn")
+	get_tree().change_scene_to_file.call_deferred("res://Scenes/Multiplayer/lobby_room.tscn")
 
 func end_match(winning_team: String):
 	if not is_host:

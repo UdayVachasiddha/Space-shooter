@@ -619,6 +619,15 @@ func _setup_card_input(btn: Button, mode_key: String):
 func _on_card_left_clicked(mode_key: String):
 	mode_edit_context_btn.visible = false
 	if MultiplayerManager.is_host:
+		if mode_key == "custom":
+			var cat = MultiplayerManager.match_settings.get("match_category", "ffa")
+			var cur_pid = MultiplayerManager.match_settings.get("active_playlist_id", "")
+			var cur_p = MultiplayerManager.get_playlist_by_id(cat, cur_pid)
+			if cur_p.is_empty():
+				var lists = MultiplayerManager.get_playlists(cat)
+				if not lists.is_empty():
+					MultiplayerManager.match_settings["active_playlist_id"] = lists[0].get("id", "")
+					MultiplayerManager.update_match_setting("active_playlist_id", lists[0].get("id", ""))
 		MultiplayerManager.update_match_setting("game_mode", mode_key)
 
 func _on_card_right_clicked(mode_key: String):
@@ -711,6 +720,20 @@ func _sync_settings_to_ui(settings: Dictionary):
 	if current_mode_index == -1:
 		current_mode_index = 0
 	_highlight_selected_mode_card(m)
+	
+	if card_custom_mode:
+		var custom_title = card_custom_mode.get_node_or_null("VBox/Title")
+		if custom_title:
+			var cur_pid = settings.get("active_playlist_id", "")
+			var p_info = MultiplayerManager.get_playlist_by_id(cat, cur_pid)
+			if p_info.is_empty():
+				var lists = MultiplayerManager.get_playlists(cat)
+				if not lists.is_empty(): p_info = lists[0]
+			if not p_info.is_empty():
+				var rounds_count = p_info.get("rounds", []).size()
+				custom_title.text = "%s\n(%d ROUNDS)" % [p_info.get("name", "CUSTOM"), rounds_count]
+			else:
+				custom_title.text = "CUSTOM PLAYLIST"
 	
 	var sec = settings.get("sector", 4)
 	sector_label.text = "SECTOR %d" % sec
@@ -922,7 +945,11 @@ func _on_playlist_dropdown_selected(idx: int):
 	var cat = MultiplayerManager.match_settings.get("match_category", "ffa")
 	var lists = MultiplayerManager.get_playlists(cat)
 	if idx >= 0 and idx < lists.size():
-		_load_playlist_for_editing(lists[idx])
+		var sel_p = lists[idx]
+		_load_playlist_for_editing(sel_p)
+		if MultiplayerManager.is_host:
+			MultiplayerManager.match_settings["active_playlist_id"] = sel_p.get("id", "")
+			MultiplayerManager.update_match_setting("active_playlist_id", sel_p.get("id", ""))
 
 func _load_playlist_for_editing(p_data: Dictionary):
 	_editing_playlist = p_data.duplicate(true)
@@ -934,6 +961,7 @@ func _render_rounds_editor():
 	if not rounds_vbox:
 		return
 	for c in rounds_vbox.get_children():
+		rounds_vbox.remove_child(c)
 		c.queue_free()
 	
 	var rounds = _editing_playlist.get("rounds", [])
@@ -1085,14 +1113,16 @@ func _on_new_playlist_pressed():
 	var def_mode = "deathmatch" if cat == "ffa" else "team_battle"
 	_editing_playlist = {
 		"id": "playlist_%d" % Time.get_ticks_msec(),
-		"name": "Custom %s Gauntlet" % cat.to_upper(),
+		"name": "Custom %s Series" % cat.to_upper(),
 		"rounds": [
-			{"mode": def_mode, "sector": 1, "target": 25, "respawn": 2},
-			{"mode": "keep_the_flag", "sector": 2, "target": 25, "respawn": 3}
+			{"mode": def_mode, "sector": 1, "target": 25, "respawn": 2}
 		]
 	}
 	if playlist_name_input:
 		playlist_name_input.text = _editing_playlist["name"]
+	if playlist_dropdown:
+		playlist_dropdown.add_item("★ " + _editing_playlist["name"])
+		playlist_dropdown.selected = playlist_dropdown.item_count - 1
 	_render_rounds_editor()
 
 func _on_delete_playlist_pressed():
@@ -1112,6 +1142,7 @@ func _on_save_playlist_pressed():
 	MultiplayerManager.match_settings["active_playlist_id"] = _editing_playlist["id"]
 	MultiplayerManager.update_match_setting("active_playlist_id", _editing_playlist["id"])
 	MultiplayerManager.update_match_setting("game_mode", "custom")
+	_refresh_playlist_dropdown()
 	if playlist_modal:
 		playlist_modal.visible = false
 	_sync_settings_to_ui(MultiplayerManager.match_settings)

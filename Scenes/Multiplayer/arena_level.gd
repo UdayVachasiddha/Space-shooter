@@ -134,7 +134,14 @@ func _start_prematch_countdown():
 	var count_lbl = overlay.get_node_or_null("CenterBox/CountdownNumber")
 	
 	if mode_lbl: mode_lbl.text = mode_title
-	if sec_lbl: sec_lbl.text = "COMBAT SECTOR %d • TACTICAL ENGAGEMENT" % sec_num
+	if sec_lbl:
+		if MultiplayerManager.is_playlist_active:
+			var p_name = MultiplayerManager.active_playlist_data.get("name", "CUSTOM PLAYLIST").to_upper()
+			var r_idx = MultiplayerManager.current_round_index + 1
+			var total_r = MultiplayerManager.active_playlist_data.get("rounds", []).size()
+			sec_lbl.text = "%s • ROUND %d/%d (SECTOR %d)" % [p_name, r_idx, total_r, sec_num]
+		else:
+			sec_lbl.text = "COMBAT SECTOR %d • TACTICAL ENGAGEMENT" % sec_num
 	
 	overlay.visible = true
 	MultiplayerManager.is_countdown_active = true
@@ -335,7 +342,12 @@ func _render_bombsquad_score_hud():
 	var cat = MultiplayerManager.match_settings.get("match_category", "ffa")
 	
 	if mode_header_label:
-		mode_header_label.text = MultiplayerManager.get_mode_display_name(mode_key, cat)
+		if MultiplayerManager.is_playlist_active:
+			var r_idx = MultiplayerManager.current_round_index + 1
+			var total_r = MultiplayerManager.active_playlist_data.get("rounds", []).size()
+			mode_header_label.text = "[R%d/%d] %s" % [r_idx, total_r, MultiplayerManager.get_mode_display_name(mode_key, cat)]
+		else:
+			mode_header_label.text = MultiplayerManager.get_mode_display_name(mode_key, cat)
 	
 	for c in score_bars_vbox.get_children():
 		score_bars_vbox.remove_child(c)
@@ -938,10 +950,26 @@ func _on_match_ended(winner_team: String, stats: Dictionary):
 	bb += "[/table]"
 	
 	victory_stats_label.text = bb
+	
+	if MultiplayerManager.is_playlist_active:
+		var total_rounds = MultiplayerManager.active_playlist_data.get("rounds", []).size()
+		var next_idx = MultiplayerManager.current_round_index + 1
+		if next_idx < total_rounds:
+			return_lobby_btn.text = "NEXT ROUND (%d/%d) ▶" % [next_idx + 1, total_rounds]
+		else:
+			return_lobby_btn.text = "RETURN TO LOBBY"
+	else:
+		return_lobby_btn.text = "RETURN TO STAGING DOCK"
+	
 	victory_modal.visible = true
 
 func _on_return_to_lobby_pressed():
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	if MultiplayerManager.is_playlist_active and MultiplayerManager.is_host:
+		var total_rounds = MultiplayerManager.active_playlist_data.get("rounds", []).size()
+		if MultiplayerManager.current_round_index + 1 < total_rounds:
+			MultiplayerManager.advance_playlist_round()
+			return
 	MultiplayerManager.request_return_to_lobby()
 
 func _on_return_to_menu_pressed():
