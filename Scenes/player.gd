@@ -570,4 +570,3 @@ func deactivate_ghost_state():
 	if is_instance_valid(active_ghost_instance):
 		active_ghost_instance.queue_free()
 	active_ghost_instance = null
-

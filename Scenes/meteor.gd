@@ -68,16 +68,6 @@ func _ready():
 	direction_x = rng.randf_range(-1, 1)
 	rotation_speed = rng.randi_range(40,100)
 	
-	# Sector-thematic meteor visual adaptation
-	var sec = Global.current_sector_id
-	if sec == "corona":
-		modulate = Color(1.25, 0.75, 0.45) # Solar baked glowing rock
-	elif sec == "void":
-		modulate = Color(0.85, 0.65, 1.25) # Cyber void crystallized obsidian
-	elif sec == "cygnus":
-		modulate = Color(0.85, 1.1, 1.25) # Radiant ionized dust
-	elif not is_special_ghost and not is_illusion and not is_chaos_meteor:
-		modulate = Color(1.0, 1.0, 1.0)
 	# Story Mode Glitched Meteoroids
 	if Global.is_story_mode:
 		is_story_glitched = true
@@ -101,7 +91,7 @@ func _ready():
 			modulate = Color(0.85, 0.65, 1.25) # Cyber void crystallized obsidian
 		elif sec == "cygnus":
 			modulate = Color(0.85, 1.1, 1.25) # Radiant ionized dust
-		else:
+		elif not is_special_ghost and not is_illusion and not is_chaos_meteor:
 			modulate = Color(1.0, 1.0, 1.0)
 	
 func _process(delta):
@@ -151,15 +141,15 @@ func _on_body_entered(_body):
 		return
 	if is_illusion:
 		return # pass through without damage
-	if is_bumper and body.is_in_group("player"):
-		_handle_bumper_ricochet(body)
+	if is_bumper and _body.is_in_group("player"):
+		_handle_bumper_ricochet(_body)
 		return
 	if _body.name == "GhostShip":
 		return # ghost ship is invincible to meteors
 	
 	if is_special_ghost:
 		if _body.name == "Player" and _body.has_method("activate_ghost_state"):
-			_body.activate_ghost_state()
+			_body.call_deferred("activate_ghost_state")
 		queue_free()
 		return
 

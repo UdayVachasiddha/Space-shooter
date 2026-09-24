@@ -196,10 +196,6 @@ func _on_meteor_timer_timeout():
 		
 	if not meteor.is_connected("collision", _on_meteor_collision):
 		meteor.connect("collision", _on_meteor_collision)
-	$Meteors.add_child(meteor)
-	
-	var raw_speed = randi_range(220, 460)
-	meteor.speed = int(raw_speed * map_speed_multiplier) + mini(int(Global.score * 0.04), 100)
 	
 	# In Map 1: 28% chance of spawning Frozen Magnetic Bumper Asteroids
 	if is_map_1_drift and randf() < 0.28:
