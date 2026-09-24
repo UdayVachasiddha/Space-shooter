@@ -24,6 +24,32 @@
 
 ## ✅ Completed Milestones
 
+### 0. Chaos Mode, Endless Runner (4 Maps), 2.5D Cosmic Highway & Story Matrix Glitches
+- [x] **Point 1: Chaos Mode & Dedicated Endless Runner (4 Maps)**:
+  - Rebranded survival mode from Endless Mode to Chaos Mode across menus, modals, and progression.
+  - Implemented 5th mode card in `ModeSelectionPopup` and dedicated `RunnerMapSelectModal` with 4 environmental deployment maps and per-map high-score tracking.
+- [x] **Point 2: Unified 2.5D Deep Space Environment (Cygnus Trench - Map 2)**:
+  - Solo player flight across the entire screen (companion drone, corridor borders, and bottom rocks removed).
+  - Full-screen volumetric light rays (`volumetric_light_rays.gdshader`) and 3-tier parallax stardust responding to steering.
+  - Faux-3D directional lighting on asteroids (`asteroid_25d.gdshader`) with spherical normal estimation, Blinn-Phong specular glints, and Cygnus rim lighting.
+  - Deep space $Z$-depth emergence: asteroids spawn in deep space and scale/fade in as they hurtle toward the combat plane.
+  - Pseudo-3D ship rolling foreshortening and dynamic altitude drop shadows.
+  - Glowing energy anomaly vortex cores (`energy_anomaly.*`) awarding +150 score on collection.
+- [x] **Point 3: Enhanced Ultra-Slippery Spacecraft Movement (Map 1 Exclusive) & Drift Suite**:
+  - Implemented force-additive zero-G thruster mechanics and ultra-low coasting friction (`drift_friction = 0.55`) in `Scenes/player.gd`.
+  - **Exclusively restricted to Map 1 of Endless Runner**; Maps 2, 3, and 4 as well as Chaos Mode and Story Mode use crisp, instantaneous arcade controls.
+  - Ships in Map 1 slide smoothly ~400+ pixels across the screen after letting go of controls, with soft elastic wall deflection (`wall_bounce = 0.35`) and deep banking tilt (`0.32` rad ~ 18 deg).
+  - **Drift Scoring & Multiplier**: Angle-based drift detection driving $\times 1.0 - \times 5.0$ multiplier gauge in `drift_hud.tscn` and continuous drift style score.
+  - **Near-Miss Asteroid Grazing**: Powersliding within $55\text{px} - 125\text{px}$ of rocks without colliding awards `CLOSE SHAVE! +250` with audio chime.
+  - **Wingtip RCS Thrusters & Dual Skid Ribbon Trails**: Counter-steering cyan cold-gas puffs and glowing space tire-skid marks (`Line2D`).
+  - **Retro-Thruster Space Handbrake**: Spacebar/Shift emergency brake stopping the ship dead in $< 0.2\text{s}$ with forward plasma blasts.
+  - **Frozen Magnetic Bumper Asteroids**: $\sim 28\%$ of rocks spawn as crystalline cyan bumpers that elastically ricochet the player for `BUMPER +100!` with zero damage.
+  - Calibrated asteroid velocities in `runner_map_data.gd` & `runner_level.gd`: Maps 1, 2, and 3 are slowed (0.50x, 0.50x, 0.55x), and Map 4 is full overdrive (1.25x).
+- [x] **Point 4: Story Mode Matrix Glitch Systems**:
+  - Screen damage chromatic slice glitch flash (`glitch_overlay.flash_glitch(0.88, 0.38)`), digital audio static buzz SFX, and player sprite chromatic phosphor surge upon damage across all story chapters.
+  - Glitched matrix meteoroids with `glitched_meteor.gdshader` (slice displacement, RGB split, scanlines), spatial micro-stutters, and matrix green phosphor voxel debris.
+  - Delayed player craft projection (`delayed_craft_projection.*` with `hologram_projection.gdshader`) trailing player with ~11-frame (~0.18s) historical lag and violent desync on damage, signifying the glitch in the matrix.
+
 ### 1. Godot 4.7 Migration & Debugger Error Resolution
 - [x] **Runtime Scene Null Error**: Resolved `Parameter 'data.tree' is null` / `Cannot call method 'change_scene_to_file' on a null value` by removing duplicate signal emission from `host_game()` and using `call_deferred` scene changing.
 - [x] **Compiler & Linter Warnings**: Fixed 4x integer division warnings via bitwise ops, removed unused variable `assigned_team` in `multiplayer_manager.gd`, unused parameter `duration` in `space_background.gd`, and unused variables `is_unlocked`, `is_equipped`, `eff_hp` in `hangar.gd`.
@@ -346,6 +372,16 @@
 | [to do.md](file:///d:/Ansh/Git_Repos/SpaceShooter/Space-shooter/to%20do.md) | Master roadmap and backlog tracking all 5 expansion pillars |
 | [MEMORY.md](file:///d:/Ansh/Git_Repos/SpaceShooter/Space-shooter/MEMORY.md) | Active development roadmap and milestone log |
 | [CHANGES.md](file:///d:/Ansh/Git_Repos/SpaceShooter/Space-shooter/CHANGES.md) | Complete changelog of all project edits |
+
+### 22. Chaos Mode Rebranding & Dedicated Endless Runner Mode (4-Map Hub)
+- [x] **Chaos Mode Rebranding**: Renamed survival mode from Endless Mode to Chaos Mode across `main_menu.tscn`, `main_menu.gd`, `control.gd`, `practice_mode.tscn`, and `story_ending.tscn`. Updated `Global.gd` with automated backward-compatibility mapping `"endless"` to `"chaos"`.
+- [x] **Endless Runner Mode Selection**: Added dedicated 5th mode card to `ModeSelectionPopup` in `main_menu.tscn` and expanded container bounds.
+- [x] **4-Map Tactical Hub (`RunnerMapSelectModal`)**: Created interactive modal in `main_menu.tscn` supporting 4 distinct environments:
+  - Map 01: Orbital Debris Field (Classic zero-G drift, 0.50x sub-light hazard velocity).
+  - Map 02: Cygnus Radiant Trench (2.5D deep space matrix foundation, 0.50x speed).
+  - Map 03: Solar Corona Hazard (Thermal solar flare, 0.55x speed).
+  - Map 04: Sovereign Cyber Void (Singularity overdrive, uncapped full asteroid speed).
+- [x] **Runner Level & Flow (`Scenes/Endless/runner_level.*`, `runner_map_data.gd`)**: Built dedicated runner level architecture reading map parameters and isolating high scores per map in `user://save_data.cfg`. Game over screen dynamically routes restarts to the active mode.
 
 ---
 

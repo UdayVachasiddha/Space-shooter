@@ -460,7 +460,7 @@ theme_override_styles/normal = SubResource("StyleBoxFlat_pill_normal")
 theme_override_styles/hover = SubResource("StyleBoxFlat_pill_hover")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_pill_pressed")
 icon = ExtResource("14_icon_chevron")
-text = "ENDLESS MODE"
+text = "CHAOS MODE"
 alignment = 1
 
 [node name="Spacer" type="Control" parent="BottomBar"]
@@ -505,7 +505,7 @@ anchor_top = 1.0
 anchor_bottom = 1.0
 offset_left = 40.0
 offset_top = -322.0
-offset_right = 968.0
+offset_right = 1184.0
 offset_bottom = -110.0
 grow_vertical = 0
 theme_override_styles/panel = SubResource("StyleBoxFlat_mode_popup")
@@ -539,16 +539,16 @@ theme_override_fonts/font = ExtResource("3_font")
 theme_override_font_sizes/font_size = 12
 text = "STORY MODE"
 
-[node name="EndlessCard" type="PanelContainer" parent="ModeSelectionPopup/HBox"]
+[node name="ChaosCard" type="PanelContainer" parent="ModeSelectionPopup/HBox"]
 custom_minimum_size = Vector2(212, 186)
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_mode_card_active")
 
-[node name="VBox" type="VBoxContainer" parent="ModeSelectionPopup/HBox/EndlessCard"]
+[node name="VBox" type="VBoxContainer" parent="ModeSelectionPopup/HBox/ChaosCard"]
 layout_mode = 2
 theme_override_constants/separation = 8
 
-[node name="Preview" type="TextureRect" parent="ModeSelectionPopup/HBox/EndlessCard/VBox"]
+[node name="Preview" type="TextureRect" parent="ModeSelectionPopup/HBox/ChaosCard/VBox"]
 custom_minimum_size = Vector2(196, 115)
 layout_mode = 2
 size_flags_vertical = 3
@@ -556,13 +556,38 @@ texture = ExtResource("18_prev_endless")
 expand_mode = 1
 stretch_mode = 6
 
-[node name="Btn" type="Button" parent="ModeSelectionPopup/HBox/EndlessCard/VBox"]
+[node name="Btn" type="Button" parent="ModeSelectionPopup/HBox/ChaosCard/VBox"]
 custom_minimum_size = Vector2(0, 36)
 layout_mode = 2
 focus_mode = 0
 theme_override_fonts/font = ExtResource("3_font")
 theme_override_font_sizes/font_size = 12
-text = "ENDLESS MODE"
+text = "CHAOS MODE"
+
+[node name="RunnerCard" type="PanelContainer" parent="ModeSelectionPopup/HBox"]
+custom_minimum_size = Vector2(212, 186)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_mode_card_normal")
+
+[node name="VBox" type="VBoxContainer" parent="ModeSelectionPopup/HBox/RunnerCard"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Preview" type="TextureRect" parent="ModeSelectionPopup/HBox/RunnerCard/VBox"]
+custom_minimum_size = Vector2(196, 115)
+layout_mode = 2
+size_flags_vertical = 3
+texture = ExtResource("18_prev_endless")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="Btn" type="Button" parent="ModeSelectionPopup/HBox/RunnerCard/VBox"]
+custom_minimum_size = Vector2(0, 36)
+layout_mode = 2
+focus_mode = 0
+theme_override_fonts/font = ExtResource("3_font")
+theme_override_font_sizes/font_size = 12
+text = "ENDLESS RUNNER"
 
 [node name="MultiplayerCard" type="PanelContainer" parent="ModeSelectionPopup/HBox"]
 custom_minimum_size = Vector2(212, 186)
@@ -1589,6 +1614,195 @@ theme_override_font_sizes/font_size = 14
 theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
 theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
 text = "BACK"
+
+[node name="RunnerMapSelectModal" type="ColorRect" parent="." unique_id=987112233]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.03, 0.03, 0.07, 0.9)
+
+[node name="Panel" type="PanelContainer" parent="RunnerMapSelectModal" unique_id=987112234]
+custom_minimum_size = Vector2(860, 560)
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -430.0
+offset_top = -280.0
+offset_right = 430.0
+offset_bottom = 280.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_modal")
+
+[node name="VBoxContainer" type="VBoxContainer" parent="RunnerMapSelectModal/Panel" unique_id=987112235]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Title" type="Label" parent="RunnerMapSelectModal/Panel/VBoxContainer" unique_id=987112236]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_fonts/font = ExtResource("3_font")
+theme_override_font_sizes/font_size = 22
+text = "ENDLESS RUNNER // SECTOR RECON"
+horizontal_alignment = 1
+
+[node name="Subtitle" type="Label" parent="RunnerMapSelectModal/Panel/VBoxContainer" unique_id=987112237]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.3, 0.85, 1, 0.9)
+theme_override_fonts/font = ExtResource("4_font_thin")
+theme_override_font_sizes/font_size = 12
+text = "SELECT DEPLOYMENT MAP // 4 DISTINCT ENVIRONMENTS"
+horizontal_alignment = 1
+
+[node name="MapCardsHBox" type="HBoxContainer" parent="RunnerMapSelectModal/Panel/VBoxContainer" unique_id=987112238]
+layout_mode = 2
+theme_override_constants/separation = 10
+alignment = 1
+
+[node name="Map1Btn" type="Button" parent="RunnerMapSelectModal/Panel/VBoxContainer/MapCardsHBox" unique_id=987112239]
+custom_minimum_size = Vector2(190, 160)
+layout_mode = 2
+focus_mode = 0
+theme_override_fonts/font = ExtResource("3_font")
+theme_override_font_sizes/font_size = 11
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+text = "MAP 01
+ORBITAL DEBRIS
+
+[CLASSIC DRIFT]"
+
+[node name="Map2Btn" type="Button" parent="RunnerMapSelectModal/Panel/VBoxContainer/MapCardsHBox" unique_id=987112240]
+custom_minimum_size = Vector2(190, 160)
+layout_mode = 2
+focus_mode = 0
+theme_override_fonts/font = ExtResource("3_font")
+theme_override_font_sizes/font_size = 11
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+text = "MAP 02
+CYGNUS TRENCH
+
+[2.5D MATRIX]"
+
+[node name="Map3Btn" type="Button" parent="RunnerMapSelectModal/Panel/VBoxContainer/MapCardsHBox" unique_id=987112241]
+custom_minimum_size = Vector2(190, 160)
+layout_mode = 2
+focus_mode = 0
+theme_override_fonts/font = ExtResource("3_font")
+theme_override_font_sizes/font_size = 11
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+text = "MAP 03
+SOLAR CORONA
+
+[SOLAR FLARE]"
+
+[node name="Map4Btn" type="Button" parent="RunnerMapSelectModal/Panel/VBoxContainer/MapCardsHBox" unique_id=987112242]
+custom_minimum_size = Vector2(190, 160)
+layout_mode = 2
+focus_mode = 0
+theme_override_fonts/font = ExtResource("3_font")
+theme_override_font_sizes/font_size = 11
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+text = "MAP 04
+CYBER VOID
+
+[OVERDRIVE]"
+
+[node name="MapDetailsPanel" type="PanelContainer" parent="RunnerMapSelectModal/Panel/VBoxContainer" unique_id=987112243]
+custom_minimum_size = Vector2(0, 150)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_mode_card_normal")
+
+[node name="DetailsVBox" type="VBoxContainer" parent="RunnerMapSelectModal/Panel/VBoxContainer/MapDetailsPanel" unique_id=987112244]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="MapHeaderHBox" type="HBoxContainer" parent="RunnerMapSelectModal/Panel/VBoxContainer/MapDetailsPanel/DetailsVBox" unique_id=987112245]
+layout_mode = 2
+
+[node name="SelectedMapName" type="Label" parent="RunnerMapSelectModal/Panel/VBoxContainer/MapDetailsPanel/DetailsVBox/MapHeaderHBox" unique_id=987112246]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_fonts/font = ExtResource("3_font")
+theme_override_font_sizes/font_size = 15
+text = "MAP 01: ORBITAL DEBRIS FIELD"
+
+[node name="ModifierBadge" type="Label" parent="RunnerMapSelectModal/Panel/VBoxContainer/MapDetailsPanel/DetailsVBox/MapHeaderHBox" unique_id=987112247]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.2, 0.9, 1, 1)
+theme_override_fonts/font = ExtResource("4_font_thin")
+theme_override_font_sizes/font_size = 12
+text = "[ LOW-FRICTION DRIFT // 0.5x ASTEROID SPEED ]"
+
+[node name="MapDesc" type="Label" parent="RunnerMapSelectModal/Panel/VBoxContainer/MapDetailsPanel/DetailsVBox" unique_id=987112248]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.85, 0.9, 0.95, 0.9)
+theme_override_fonts/font = ExtResource("8_font_inter")
+theme_override_font_sizes/font_size = 13
+text = "Calibrated zero-G drift mechanics through an asteroid belt. Reduced meteor velocity allows precise evasion."
+autowrap_mode = 3
+
+[node name="TelemetryHBox" type="HBoxContainer" parent="RunnerMapSelectModal/Panel/VBoxContainer/MapDetailsPanel/DetailsVBox" unique_id=987112249]
+layout_mode = 2
+theme_override_constants/separation = 20
+
+[node name="SpeedLabel" type="Label" parent="RunnerMapSelectModal/Panel/VBoxContainer/MapDetailsPanel/DetailsVBox/TelemetryHBox" unique_id=987112250]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.3, 0.85, 1, 0.8)
+theme_override_fonts/font = ExtResource("4_font_thin")
+theme_override_font_sizes/font_size = 11
+text = "HAZARD VELOCITY: 0.50x SUB-LIGHT"
+
+[node name="PerspectiveLabel" type="Label" parent="RunnerMapSelectModal/Panel/VBoxContainer/MapDetailsPanel/DetailsVBox/TelemetryHBox" unique_id=987112251]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.4, 0.95, 0.6, 0.8)
+theme_override_fonts/font = ExtResource("4_font_thin")
+theme_override_font_sizes/font_size = 11
+text = "ENVIRONMENT: TOP-DOWN INERTIAL"
+
+[node name="HighScoreLabel" type="Label" parent="RunnerMapSelectModal/Panel/VBoxContainer/MapDetailsPanel/DetailsVBox/TelemetryHBox" unique_id=987112252]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(1, 0.85, 0.2, 1)
+theme_override_fonts/font = ExtResource("3_font")
+theme_override_font_sizes/font_size = 12
+text = "PERSONAL BEST: 0"
+horizontal_alignment = 2
+
+[node name="ActionRow" type="HBoxContainer" parent="RunnerMapSelectModal/Panel/VBoxContainer" unique_id=987112253]
+layout_mode = 2
+theme_override_constants/separation = 20
+alignment = 2
+
+[node name="RunnerBackBtn" type="Button" parent="RunnerMapSelectModal/Panel/VBoxContainer/ActionRow" unique_id=987112254]
+custom_minimum_size = Vector2(140, 42)
+layout_mode = 2
+focus_mode = 0
+theme_override_fonts/font = ExtResource("3_font")
+theme_override_font_sizes/font_size = 13
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+text = "RETURN"
+
+[node name="RunnerLaunchBtn" type="Button" parent="RunnerMapSelectModal/Panel/VBoxContainer/ActionRow" unique_id=987112255]
+custom_minimum_size = Vector2(220, 42)
+layout_mode = 2
+focus_mode = 0
+theme_override_fonts/font = ExtResource("3_font")
+theme_override_font_sizes/font_size = 13
+theme_override_styles/normal = SubResource("StyleBoxFlat_play_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+text = "LAUNCH RUNNER ▶"
 
 [node name="HoverSound" type="AudioStreamPlayer" parent="." unique_id=552329496]
 stream = ExtResource("6_hover_sfx")
