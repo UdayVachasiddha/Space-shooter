@@ -8,6 +8,43 @@
 > 3. Also update `MEMORY.md` if the state of completed/pending tasks or active files has changed.
 > 4. **Never** omit updating this file after completing a code change.
 
+## [2026-09-24] - Comprehensive Project Audit & Bugfix Pass
+- **Files**:
+  - `Scenes/Endless/runner_level.gd`
+  - `Scenes/Story/dialogue_box.gd`
+  - `Scenes/ghost_ship.gd`
+  - `Scenes/ghost_ship.tscn`
+  - `Scenes/level.gd`
+  - `Scenes/ui.gd`
+  - `Scenes/Story/story_hud.gd`
+  - `Scenes/Story/ch1_cutscene.gd`
+- **Details**:
+  - **Duplicate `add_child` Spawn Bug in `runner_level.gd`**:
+    - Identified error: `Can't add child 'Meteor' to 'Meteors', already has a parent 'Meteors'` logged on every single meteor spawn in Endless Runner mode.
+    - Cause: `_on_meteor_timer_timeout` called `$Meteors.add_child(meteor)` twice on lines 193 and 199.
+    - Solution: Removed duplicate `add_child` call and streamlined meteor speed calculation.
+  - **Input Leak & Skip Button Bug in `dialogue_box.gd`**:
+    - Identified bug: Clicking the "Skip All" button was intercepted by `_input(event)` before the button pressed event fired, causing text fast-forwarding or line advancing instead of skipping.
+    - In addition, dialogue advancement inputs were not calling `get_viewport().set_input_as_handled()`, leaking Spacebar / mouse clicks to ship actions.
+    - Solution: Added check in `_input(event)` to ignore clicks located on `skip_all_btn`, and called `set_input_as_handled()` on handled advancement events.
+  - **Undefined Input Actions in `ghost_ship.gd`**:
+    - Identified error: `Input.is_action_pressed` was called with undefined action strings (`move_up`, `move_down`, `move_left`, `move_right`) that did not exist in `project.godot` `InputMap`.
+    - Solution: Cleaned up input checking to use standard Godot mapped actions (`Up`, `Down`, `Left`, `Right`, `ui_*`).
+  - **Divide-by-Zero Safeguards & Signal Hardening in `level.gd`**:
+    - Added defensive minimum bounds to `Global.get_sector_spawn_multiplier()` when setting `$MeteorTimer.wait_time`.
+    - Added duplicate connection check before connecting meteor `collision` signal.
+  - **Upgraded Ship Hull Percentage Calculation in `ui.gd` and `story_hud.gd`**:
+    - Identified bug: `hull_pct_label` and `style_health_fill` color thresholds were comparing raw health values or assuming 100.0 max health, causing upgraded ships (e.g. 130 or 150 HP) to display `150%` or incorrect warning colors.
+    - Solution: Refactored to calculate true `hp_pct = (current_health / max_hp) * 100.0` where `max_hp` is queried dynamically from `Global.get_effective_max_health()`.
+    - Added `maxf(1.0, float(max_hp))` zero-division protection to `story_hud.gd` boss bar percentage calculation.
+  - **Dialogue Reset in `ch1_cutscene.gd`**:
+    - Properly called `finish_dialogue()` on `dialogue_box` when the rogue comet impacts the player ship, cleanly resetting typewriter typing timers, audio players, and queue states.
+  - **Ghost Ship UID Cleanup**:
+    - Cleaned up broken/stale UID reference in `Scenes/ghost_ship.tscn`.
+  - **Runtime Validation**:
+    - Executed live headless simulation on all 53 production scenes across 10-20 frames each with 0 crashes.
+    - Ran full static AST cross-checker and regression test suite with 100% pass rate.
+
 ## [2026-09-24] - Bugfix: Nonexistent Function 'trigger_massive_bomb' on Explosion CanvasLayer
 - **Files**:
   - `Scenes/Endless/runner_level.gd`

@@ -63,14 +63,15 @@ func _on_meteor_timer_timeout():
 	var spawn_mult = Global.get_sector_spawn_multiplier()
 	# Gradually increase spawn rate as score climbs, scaled by sector density
 	var base_wait = clampf(0.45 - (Global.score * 0.00025), 0.16, 0.45)
-	$MeteorTimer.wait_time = base_wait / spawn_mult
+	$MeteorTimer.wait_time = base_wait / maxf(0.1, spawn_mult)
 	
 	var meteor = meteor_scene.instantiate()
 	meteor.speed = meteor.speed + mini(int(Global.score * 0.1), 160)
 	$Meteors.add_child(meteor)
 
 	#connect the signal
-	meteor.connect('collision', _on_meteor_collision)
+	if not meteor.is_connected('collision', _on_meteor_collision):
+		meteor.connect('collision', _on_meteor_collision)
 
 func _on_enemy_timer_timeout():
 	if Global.current_sector_id == "chaos":

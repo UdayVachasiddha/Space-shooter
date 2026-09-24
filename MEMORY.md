@@ -24,6 +24,24 @@
 
 ## ✅ Completed Milestones
 
+### -1. Comprehensive Codebase Script Audit & Bugfix Pass
+- [x] **Full 58-Script & 53-Scene Live Runtime Audit**:
+  - Implemented live simulation and static verification suites (`scratch/runtime_simulation.tscn`, `scratch/test_points_3_and_4.tscn`, `scratch/audit_runner.tscn`, and `scratch/deep_audit.tscn`).
+  - Tested all 53 production scenes across 10-20 frames each in headless Godot 4.7.2 with **0 errors and 0 crashes**.
+- [x] **Fixed Runner Mode Duplicate Add Child**:
+  - Eliminated duplicate `$Meteors.add_child(meteor)` in `Scenes/Endless/runner_level.gd` which threw `Can't add child 'Meteor' to 'Meteors', already has a parent` on every single rock spawn.
+- [x] **Dialogue Box Input Leak & Skip All Button Fix**:
+  - In `Scenes/Story/dialogue_box.gd`, prevented `_input(event)` from intercepting left-clicks meant for the `skip_all_btn`.
+  - Added `get_viewport().set_input_as_handled()` to prevent Spacebar and mouse clicks from firing ship lasers/weapons during dialogue.
+- [x] **Ghost Ship Undefined Input Actions**:
+  - Removed undefined action strings (`move_up`, `move_down`, `move_left`, `move_right`) in `Scenes/ghost_ship.gd` that triggered `InputMap::has_action: Action doesn't exist` console errors.
+- [x] **Hull Percentage Calculation Across Upgraded Ships**:
+  - In `Scenes/ui.gd` and `Scenes/Story/story_hud.gd`, refactored hull percentage to use `(current_health / max_hp) * 100.0` with `Global.get_effective_max_health()`, properly supporting ships with upgraded max HP (e.g. 130 or 150 HP).
+- [x] **Story Cutscene Dialogue Reset**:
+  - Cleaned up `Scenes/Story/ch1_cutscene.gd` to invoke `finish_dialogue()` on `dialogue_box` when the rogue comet impacts the cockpit.
+- [x] **Level Math Safeguards**:
+  - Safeguarded `Scenes/level.gd` against zero division in spawn timing and guarded against duplicate signal connections.
+
 ### 0. Chaos Mode, Endless Runner (4 Maps), 2.5D Cosmic Highway & Story Matrix Glitches
 - [x] **Point 1: Chaos Mode & Dedicated Endless Runner (4 Maps)**:
   - Rebranded survival mode from Endless Mode to Chaos Mode across menus, modals, and progression.

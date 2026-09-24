@@ -137,18 +137,20 @@ func _set_health(amount: Variant):
 	if not style_health_fill:
 		_init_styles()
 		
+	var max_hp = Global.get_effective_max_health()
 	var prev_health = current_health
-	current_health = clampf(float(amount), 0.0, 100.0)
+	current_health = clampf(float(amount), 0.0, max_hp)
+	var hp_pct = (current_health / maxf(1.0, max_hp)) * 100.0
 	
 	if health_bar:
-		health_bar.max_value = 100.0
+		health_bar.max_value = float(max_hp)
 		var tw = create_tween()
 		tw.tween_property(health_bar, "value", float(current_health), 0.25).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	
 	if style_health_fill:
-		if current_health > 55.0:
+		if hp_pct > 55.0:
 			style_health_fill.bg_color = Color(1.0, 1.0, 1.0, 0.95)
-		elif current_health <= 30.0:
+		elif hp_pct <= 30.0:
 			style_health_fill.bg_color = Color(1.0, 0.2, 0.25, 0.95)
 		else:
 			style_health_fill.bg_color = Color(1.0, 0.72, 0.15, 0.95)
@@ -188,7 +190,7 @@ func update_boss_health(current_hp: int, max_hp: int):
 		var tw = create_tween()
 		tw.tween_property(boss_health_bar, "value", float(current_hp), 0.15)
 	if boss_pct_label:
-		var pct = int((float(current_hp) / float(max_hp)) * 100.0)
+		var pct = int((float(current_hp) / maxf(1.0, float(max_hp))) * 100.0)
 		boss_pct_label.text = "%d%%" % clampi(pct, 0, 100)
 
 func hide_boss_bar():

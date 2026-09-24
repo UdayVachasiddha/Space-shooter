@@ -215,12 +215,13 @@ func _set_health(amount: Variant):
 	var max_hp = Global.get_effective_max_health()
 	var prev_health = current_health
 	current_health = clampf(float(amount), 0.0, max_hp)
+	var hp_pct = (current_health / maxf(1.0, max_hp)) * 100.0
 	
 	if hull_pct_label:
-		hull_pct_label.text = "%d%%" % int(round(current_health))
-		if current_health <= 30.0:
+		hull_pct_label.text = "%d%%" % int(round(hp_pct))
+		if hp_pct <= 30.0:
 			hull_pct_label.modulate = Color(1.0, 0.25, 0.25)
-		elif current_health <= 55.0:
+		elif hp_pct <= 55.0:
 			hull_pct_label.modulate = Color(1.0, 0.75, 0.2)
 		else:
 			hull_pct_label.modulate = Color(0.3, 0.9, 1.0)
@@ -231,9 +232,9 @@ func _set_health(amount: Variant):
 		tw.tween_property(health_bar, "value", float(current_health), 0.25).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 		
 	if style_health_fill:
-		if current_health > 55.0:
+		if hp_pct > 55.0:
 			style_health_fill.bg_color = Color(1.0, 1.0, 1.0, 0.95)
-		elif current_health <= 30.0:
+		elif hp_pct <= 30.0:
 			style_health_fill.bg_color = Color(1.0, 0.2, 0.25, 0.95)
 		else:
 			style_health_fill.bg_color = Color(1.0, 0.72, 0.15, 0.95)

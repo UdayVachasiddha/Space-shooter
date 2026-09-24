@@ -277,6 +277,9 @@ func _input(event):
 	if not is_active or not can_advance:
 		return
 	if event.is_action_pressed("ui_accept") or event.is_action_pressed("ui_select") or (event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT) or (event is InputEventKey and event.pressed and event.keycode == KEY_SPACE):
+		if event is InputEventMouseButton and skip_all_btn and skip_all_btn.is_visible_in_tree() and skip_all_btn.get_global_rect().has_point(event.position):
+			return
+		get_viewport().set_input_as_handled()
 		if is_typing:
 			# Fast-forward typing
 			is_typing = false

@@ -182,24 +182,17 @@ func _trigger_near_miss_graze(meteor_pos: Vector2):
 
 func _on_meteor_timer_timeout():
 	var meteor = meteor_scene.instantiate()
-	var base_speed = meteor.get("speed")
-	if base_speed == null or base_speed == 0:
-		base_speed = randi_range(200, 480)
-		
-	var final_speed = int(base_speed * map_speed_multiplier) + int(min(Global.score * 0.04, 100))
-	meteor.set("speed", final_speed)
+	var raw_speed = randi_range(220, 460)
+	var final_speed = int(raw_speed * map_speed_multiplier) + mini(int(Global.score * 0.04), 100)
+	meteor.speed = final_speed
 	
+	if not meteor.is_connected("collision", _on_meteor_collision):
+		meteor.connect("collision", _on_meteor_collision)
+		
 	if has_node("Meteors"):
 		$Meteors.add_child(meteor)
 	else:
 		add_child(meteor)
-		
-	if not meteor.is_connected("collision", _on_meteor_collision):
-		meteor.connect("collision", _on_meteor_collision)
-	$Meteors.add_child(meteor)
-	
-	var raw_speed = randi_range(220, 460)
-	meteor.speed = int(raw_speed * map_speed_multiplier) + mini(int(Global.score * 0.04), 100)
 	
 	# In Map 1: 28% chance of spawning Frozen Magnetic Bumper Asteroids
 	if is_map_1_drift and randf() < 0.28:

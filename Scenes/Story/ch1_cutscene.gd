@@ -120,8 +120,11 @@ func play_cutscene(target_player: CharacterBody2D, dialogue_box: Control, glitch
 	# Hide warning
 	warning_label.hide()
 	
-	# Close Cole's dialogue line if still open
-	dialogue_box.hide()
+	# Close Cole's dialogue line cleanly if still open
+	if dialogue_box.has_method("finish_dialogue"):
+		dialogue_box.finish_dialogue()
+	else:
+		dialogue_box.hide()
 	
 	# 6. A.R.I.A. terminal intervention over the smoking wreckage
 	await get_tree().create_timer(0.8).timeout
