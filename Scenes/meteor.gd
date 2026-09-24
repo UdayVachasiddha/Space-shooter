@@ -158,10 +158,7 @@ func _process(delta):
 		queue_free()
 
 func _on_body_entered(_body):
-	if is_story_glitched and _body.name == "Player":
-		var level = get_tree().current_scene
-		if level and level.has_method("trigger_glitched_meteor_dialogue"):
-			level.trigger_glitched_meteor_dialogue()
+	if is_story_glitched:
 		return
 	
 	if not can_collide:
@@ -247,7 +244,7 @@ func _on_area_entered(area):
 	explode()
 
 func explode():
-	if not can_collide:
+	if is_story_glitched or not can_collide:
 		return
 	can_collide = false
 	$CollisionShape2D.set_deferred("disabled", true)

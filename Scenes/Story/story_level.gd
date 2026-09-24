@@ -259,68 +259,127 @@ func _trigger_chapter_3_ghost_ship_event():
 func _trigger_chapter_2_meteor_cutscene():
 	mid_event_triggered = true
 	
-	if player and player.has_method("set_control_enabled"):
-		player.set_control_enabled(false)
-		
-	# Slow down time to make it cinematic
-	Engine.time_scale = 0.5
+	# Stop spawners 2 seconds before the cutscene begins
+	_pause_spawners()
+	if not ch2_pre_event_triggered:
+		ch2_pre_event_triggered = true
+		await get_tree().create_timer(2.0).timeout
+	else:
+		await get_tree().create_timer(0.5).timeout
 	
-	# Wait a tiny bit in slow motion
-	await get_tree().create_timer(1.0).timeout
+	# Clear hazards so the screen is clear for the cinematic event
+	_clear_all_hazards()
+	
+	if player:
+		if player.has_method("set_control_enabled"):
+			player.set_control_enabled(false)
+		if "velocity" in player:
+			player.velocity = Vector2.ZERO
+			
+	# Dramatic slow-motion
+	Engine.time_scale = 0.55
+	await get_tree().create_timer(0.35, true, false, true).timeout
 	
 	var meteor = meteor_scene.instantiate()
-	meteor.speed = meteor.speed + (chapter_index * 25)
-	
 	$Meteors.add_child(meteor)
 	
-	var width = ProjectSettings.get_setting("display/window/size/viewport_width")
-	if player:
-		meteor.position = Vector2(player.position.x, -50)
-	else:
-		meteor.position = Vector2(width / 2.0, -50)
-		
 	meteor.is_story_glitched = true
 	meteor.can_collide = false
 	meteor.set_deferred("collision_layer", 0)
 	meteor.set_deferred("collision_mask", 0)
+	meteor.z_index = 25 # Render clearly in front of the player ship
+	
+	var target_x = player.global_position.x if player else (get_viewport_rect().size.x / 2.0)
+	var player_y = player.global_position.y if player else 650.0
+	
+	meteor.global_position = Vector2(target_x, -100.0)
+	meteor.direction_x = 0.0
+	meteor.set_process(false) # Let the deterministic tween guide it cleanly
 	
 	var shader_res = load("res://Scenes/Story/glitched_meteor.gdshader")
-	if shader_res:
+	if shader_res and meteor.has_node("MeteorBrownBig1"):
 		var mat = ShaderMaterial.new()
 		mat.shader = shader_res
-		mat.set_shader_parameter("glitch_intensity", 0.4)
-		mat.set_shader_parameter("matrix_tint", Color(0.25, 1.0, 0.65, 1.0))
+		mat.set_shader_parameter("glitch_intensity", 0.65)
+		mat.set_shader_parameter("matrix_tint", Color(0.2, 1.0, 0.65, 1.0))
 		meteor.get_node("MeteorBrownBig1").material = mat
 		
-	meteor.connect("collision", _on_meteor_collision)
+	var screen_h = get_viewport_rect().size.y
+	var end_y = maxf(screen_h + 150.0, player_y + 350.0)
+	var total_dist = end_y - (-100.0)
+	var travel_duration = 1.7 # Total travel duration across the screen
 	
-	# Auto resume if they somehow dodge it (unlikely due to cutscene freeze)
-	get_tree().create_timer(4.0).timeout.connect(func():
-		if not glitched_meteor_hint_played:
-			if player and player.has_method("set_control_enabled"):
-				player.set_control_enabled(true)
-			Engine.time_scale = 1.0
-			_resume_spawners()
+	var tw = create_tween()
+	
+	# Phase 1: Descend towards the player's cockpit
+	var dist_to_cockpit = player_y - (-100.0)
+	var time_to_cockpit = travel_duration * (dist_to_cockpit / total_dist)
+	tw.tween_property(meteor, "global_position:y", player_y, time_to_cockpit)
+	tw.parallel().tween_property(meteor, "rotation_degrees", 55.0, time_to_cockpit)
+	
+	# Touch & pass-through start: trigger digital glitch burst & audio zap
+	tw.tween_callback(func():
+		if is_instance_valid(meteor):
+			glitch_overlay.flash_glitch(0.7, 0.35)
+			trigger_camera_shake(0.4)
+			var sfx = AudioStreamPlayer.new()
+			sfx.stream = preload("res://Audio/sfx_zap.ogg")
+			sfx.pitch_scale = 1.45
+			add_child(sfx)
+			sfx.play()
+			sfx.finished.connect(sfx.queue_free)
+	)
+	
+	# Phase 2: Pass completely through the player ship
+	var pass_dist = 90.0 # Height of player ship + clearance
+	var pass_time = travel_duration * (pass_dist / total_dist)
+	tw.tween_property(meteor, "global_position:y", player_y + pass_dist, pass_time)
+	tw.parallel().tween_property(meteor, "rotation_degrees", 95.0, pass_time)
+	
+	# Passed through callback: restore time scale & trigger shocked reaction dialogue!
+	tw.tween_callback(func():
+		Engine.time_scale = 1.0
+		trigger_glitched_meteor_dialogue()
+	)
+	
+	# Phase 3: Exit off bottom of screen
+	var exit_dist = end_y - (player_y + pass_dist)
+	var exit_time = travel_duration * (exit_dist / total_dist)
+	tw.tween_property(meteor, "global_position:y", end_y, exit_time)
+	tw.parallel().tween_property(meteor, "rotation_degrees", 180.0, exit_time)
+	tw.tween_callback(func():
+		if is_instance_valid(meteor):
+			meteor.queue_free()
 	)
 
 var glitched_meteor_hint_played = false
 func trigger_glitched_meteor_dialogue():
 	if not glitched_meteor_hint_played:
 		glitched_meteor_hint_played = true
-		glitch_overlay.flash_glitch(0.7, 0.4)
-		var sfx = AudioStreamPlayer.new()
-		sfx.stream = preload("res://Audio/sfx_zap.ogg")
-		sfx.pitch_scale = 1.3
-		add_child(sfx)
-		sfx.play()
-		sfx.finished.connect(sfx.queue_free)
-		
-		# Play a minor hint dialogue
-		var hint_lines = [
-			{"speaker": "COLE", "emotion": "PANICKED", "text": "What the hell?! That asteroid... it just phased right through my hull! My scopes are going crazy!"}
-		]
 		Engine.time_scale = 1.0
-		dialogue_box.start_dialogue(hint_lines)
+		
+		glitch_overlay.flash_glitch(0.5, 0.3)
+		
+		var reaction_lines = [
+			{
+				"speaker": "COLE",
+				"emotion": "PANICKED",
+				"shake": true,
+				"text": "WHAT THE HELL?! That asteroid... it just passed straight through my ship! I didn't even feel an impact!"
+			},
+			{
+				"speaker": "COLE",
+				"emotion": "SHOCKED",
+				"text": "My shields didn't trip, the hull didn't dent... It was like flying through a ghost! What the hell is going on?!"
+			},
+			{
+				"speaker": "REYES",
+				"emotion": "NERVOUS",
+				"text": "Cole, breathe! Our telemetry registered an anomaly, but your hull integrity is at 100%. Just keep flying—we'll analyze the sensor data once you clear the perimeter!"
+			}
+		]
+		
+		dialogue_box.start_dialogue(reaction_lines)
 		dialogue_box.dialogue_finished.connect(func():
 			if player and player.has_method("set_control_enabled"):
 				player.set_control_enabled(true)
