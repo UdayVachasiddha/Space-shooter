@@ -9,6 +9,9 @@ var has_rapid_fire = false
 var has_spread_fire = false
 var can_control: bool = true
 var is_invulnerable: bool = false
+var ghost_state_active: bool = false
+var ghost_ship_scene = preload("res://Scenes/ghost_ship.tscn")
+var active_ghost_instance: Node = null
 
 var sfx_shield_up: AudioStream = preload("res://Audio/sfx_shieldUp.ogg")
 var sfx_powerup: AudioStream = preload("res://Audio/sfx_twoTone.ogg")
@@ -414,6 +417,9 @@ func _process(_delta):
 			$ShieldSprite/ShieldInner.rotation -= _delta * 2.8
 		var breath = 1.2 + sin(Time.get_ticks_msec() * 0.006) * 0.05
 		$ShieldSprite.scale = Vector2(breath, breath)
+		
+		# Shield stays on the main player body to protect it
+		$ShieldSprite.position = Vector2.ZERO
 	
 	# Shoot input 
 	if can_control and Input.is_action_pressed("shoot") and $LaserTimer.is_stopped():
@@ -534,3 +540,34 @@ func grant_revive_shield(duration: float = 3.5):
 	is_invulnerable = false
 	if has_node("PlayerImage"):
 		$PlayerImage.modulate.a = 1.0
+
+func activate_ghost_state():
+	if ghost_state_active:
+		return
+	ghost_state_active = true
+	can_control = false
+	
+	if ghost_ship_scene:
+		active_ghost_instance = ghost_ship_scene.instantiate()
+		get_parent().add_child(active_ghost_instance)
+		active_ghost_instance.global_position = global_position + Vector2(60, 0)
+		if has_node("PlayerImage"):
+			active_ghost_instance.setup(self, $PlayerImage.texture)
+		
+	# Play ghost sound
+	var ghost_sfx = AudioStreamPlayer.new()
+	ghost_sfx.stream = preload("res://Audio/sfx_twoTone.ogg")
+	ghost_sfx.pitch_scale = 0.5
+	add_child(ghost_sfx)
+	ghost_sfx.play()
+	ghost_sfx.finished.connect(ghost_sfx.queue_free)
+
+func deactivate_ghost_state():
+	if not ghost_state_active:
+		return
+	ghost_state_active = false
+	can_control = true
+	if is_instance_valid(active_ghost_instance):
+		active_ghost_instance.queue_free()
+	active_ghost_instance = null
+

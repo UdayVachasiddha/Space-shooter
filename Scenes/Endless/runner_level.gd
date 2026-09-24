@@ -80,6 +80,9 @@ func _ready():
 		$MeteorTimer.wait_time = map_wait_time
 		$MeteorTimer.start()
 		
+	if has_node("EnemyTimer"):
+		$EnemyTimer.start()
+		
 	if has_node("Music"):
 		if not $Music.finished.is_connected($Music.play):
 			$Music.finished.connect($Music.play)
@@ -179,6 +182,20 @@ func _trigger_near_miss_graze(meteor_pos: Vector2):
 
 func _on_meteor_timer_timeout():
 	var meteor = meteor_scene.instantiate()
+	var base_speed = meteor.get("speed")
+	if base_speed == null or base_speed == 0:
+		base_speed = randi_range(200, 480)
+		
+	var final_speed = int(base_speed * map_speed_multiplier) + int(min(Global.score * 0.04, 100))
+	meteor.set("speed", final_speed)
+	
+	if has_node("Meteors"):
+		$Meteors.add_child(meteor)
+	else:
+		add_child(meteor)
+		
+	if not meteor.is_connected("collision", _on_meteor_collision):
+		meteor.connect("collision", _on_meteor_collision)
 	$Meteors.add_child(meteor)
 	
 	var raw_speed = randi_range(220, 460)
@@ -216,7 +233,7 @@ func _on_meteor_timer_timeout():
 		z_tween.tween_property(meteor, "scale", Vector2(1.0, 1.0), 0.7).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 		z_tween.parallel().tween_property(meteor, "modulate:a", 1.0, 0.7)
 	
-	meteor.connect('collision', _on_meteor_collision)
+
 
 func _on_anomaly_timer_timeout():
 	if not energy_anomaly_scene or not is_25d:
@@ -231,7 +248,9 @@ func _on_anomaly_timer_timeout():
 func _on_enemy_timer_timeout():
 	var enemy = enemy_scene.instantiate()
 	add_child(enemy)
-	$EnemyTimer.wait_time = clampf(9.0 - (Global.score * 0.001), 5.5, 9.0)
+	if has_node("EnemyTimer"):
+		$EnemyTimer.wait_time = clampf(9.0 - (Global.score * 0.001), 5.5, 9.0)
+		$EnemyTimer.start()
 
 func register_kill(pos: Vector2, base_points: int, _kill_type: String):
 	combo_timer = COMBO_TIMEOUT
