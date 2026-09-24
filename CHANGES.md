@@ -8,6 +8,26 @@
 > 3. Also update `MEMORY.md` if the state of completed/pending tasks or active files has changed.
 > 4. **Never** omit updating this file after completing a code change.
 
+## [2026-09-24] - Enhanced High-Momentum Inertia for Slippery Movement (Map 1)
+- **Files**:
+  - `Scenes/player.gd`
+  - `Scenes/ghost_ship.tscn`
+  - `scratch/test_points_3_and_4.gd`
+- **Details**:
+  - **Massive Kinetic Momentum & Coasting Inertia**:
+    - Reduced `drift_friction` from `0.55` down to `0.18` (~3x less vacuum drag), allowing the spacecraft to glide across nearly the entire screen on accumulated momentum.
+    - Reduced `lateral_drift_damping` from `0.95` down to `0.28`, drastically increasing sideways drift persistence. When changing direction, the craft carries forward in its previous flight path like sliding on black ice rather than snapping.
+    - Increased `thrust_accel_mult` from `2.8` to `3.2` to inject stronger initial kinetic bursts.
+    - Replaced the stiff `4.5` speed cap dampening with an overspeed buffer up to `135%` (`speed * 1.35`) and gentle dampening (`1.6 * delta`), allowing high-speed momentum buildup during aggressive maneuvers.
+    - Increased boundary `wall_bounce` from `0.35` to `0.55`, turning boundary collisions into high-energy ricochets that challenge player recovery.
+  - **Dynamic Visuals & Control Handling**:
+    - Deepened ship banking roll tilt from `0.32` rad up to `0.44` rad (~25 degrees) based on lateral drift velocity.
+    - Extended wingtip skid ribbon trail history buffer from 32 to 48 points with a lower speed activation threshold (`140.0` px/s) to visually accentuate sustained powerslides.
+    - Broadened drift angle detection threshold (`dot < 0.92`) and speed threshold (`130.0` px/s) to reward wide, momentum-heavy drifts.
+  - **Verification**:
+    - Verified coasting loss in `scratch/test_points_3_and_4.gd`: 0.1s coasting speed dropped from losing ~18% down to losing < 2% of initial velocity, confirming heavy zero-G inertia.
+    - All 7 tests passed 100% in headless Godot 4.7.2.
+
 ## [2026-09-24] - Bugfix: Nonexistent Function 'trigger_massive_bomb' on Explosion CanvasLayer
 - **Files**:
   - `Scenes/Endless/runner_level.gd`

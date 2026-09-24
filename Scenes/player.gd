@@ -24,11 +24,11 @@ signal powerup_collected(powerup_type: int)
 signal drift_updated(is_drifting: bool, multiplier: float, streak_progress: float, speed_val: float)
 
 @export var is_slippery: bool = false
-@export var drift_friction: float = 0.55 # Low zero-G coasting friction (ultra-slippery glide)
-@export var thrust_accel_mult: float = 2.8 # Active thruster propulsion power
-@export var lateral_drift_damping: float = 0.95 # Allows lateral drift to carry smoothly through turns
-@export var wall_bounce: float = 0.35 # Soft elastic ricochet off screen boundaries
-@export var drift_accel: float = 2.8 # Alias for tests
+@export var drift_friction: float = 0.18 # Very low zero-G coasting friction (massive inertia glide)
+@export var thrust_accel_mult: float = 3.2 # Active thruster propulsion power building intense kinetic momentum
+@export var lateral_drift_damping: float = 0.28 # Very low lateral damping: high momentum carries wide through turns
+@export var wall_bounce: float = 0.55 # Energetic elastic rebound off boundaries
+@export var drift_accel: float = 3.2 # Alias for tests
 
 # Map 1 Drift & Handbrake systems
 var is_drifting: bool = false
@@ -247,16 +247,17 @@ func _process(_delta):
 				# Active thruster propulsion adds momentum in the direction of input
 				velocity += direction * (speed * thrust_accel_mult) * _delta
 				
-				# Softly cap velocity magnitude to max speed while allowing directional steering
-				if velocity.length() > speed:
-					velocity = velocity.lerp(velocity.normalized() * speed, _delta * 4.5)
+				# High momentum allows overspeed up to 135% before gentle dampening
+				var max_slippery_speed = speed * 1.35
+				if velocity.length() > max_slippery_speed:
+					velocity = velocity.lerp(velocity.normalized() * max_slippery_speed, _delta * 1.6)
 					
-				# Gentle lateral drift decay allowing sweeping turns without abruptly killing inertia
+				# Low lateral drift decay: existing momentum carries through turns like black ice
 				var forward_proj = velocity.project(direction)
 				var lateral_proj = velocity - forward_proj
 				velocity -= lateral_proj * (lateral_drift_damping * _delta)
 			else:
-				# Zero-G vacuum coasting: low friction allows long, graceful ice-like slides
+				# Zero-G vacuum coasting: very low friction allows long, massive ice-like slides
 				velocity = velocity.lerp(Vector2.ZERO, _delta * drift_friction)
 	else:
 		velocity = speed * direction
@@ -271,12 +272,12 @@ func _process(_delta):
 	# Drift Angle & Scoring Mechanics
 	var speed_mag = velocity.length()
 	is_drifting = false
-	if is_slippery and speed_mag > 160.0 and not is_space_braking:
+	if is_slippery and speed_mag > 130.0 and not is_space_braking:
 		var ship_rot = $PlayerImage.rotation if has_node("PlayerImage") else 0.0
 		var heading = Vector2.UP.rotated(ship_rot)
 		var vel_norm = velocity.normalized()
 		var dot = abs(heading.dot(vel_norm))
-		if dot < 0.88: # roughly >= 28 degrees lateral drift
+		if dot < 0.92: # wide slip angle detection under heavy momentum
 			is_drifting = true
 			drift_time += _delta
 			drift_multiplier = clampf(1.0 + drift_time * 0.85, 1.0, 5.0)
@@ -299,17 +300,17 @@ func _process(_delta):
 	# Dual Wingtip Skid Ribbon Trails
 	if is_slippery:
 		if skid_trail_left and is_instance_valid(skid_trail_left):
-			if is_drifting and speed_mag > 170.0:
+			if is_drifting and speed_mag > 140.0:
 				var left_wing_pos = to_global(Vector2(-44, 18))
 				skid_trail_left.add_point(left_wing_pos)
-			if skid_trail_left.get_point_count() > (32 if is_drifting else 0):
+			if skid_trail_left.get_point_count() > (48 if is_drifting else 0):
 				skid_trail_left.remove_point(0)
 				
 		if skid_trail_right and is_instance_valid(skid_trail_right):
-			if is_drifting and speed_mag > 170.0:
+			if is_drifting and speed_mag > 140.0:
 				var right_wing_pos = to_global(Vector2(44, 18))
 				skid_trail_right.add_point(right_wing_pos)
-			if skid_trail_right.get_point_count() > (32 if is_drifting else 0):
+			if skid_trail_right.get_point_count() > (48 if is_drifting else 0):
 				skid_trail_right.remove_point(0)
 				
 	if bounce_grace_timer > 0.0:
@@ -335,7 +336,8 @@ func _process(_delta):
 	# Dynamic banking tilt when moving laterally (bank deeply into drift if slippery)
 	if has_node("PlayerImage"):
 		var bank_factor = (velocity.x / speed) if is_slippery else direction.x
-		$PlayerImage.rotation = lerpf($PlayerImage.rotation, bank_factor * 0.32, _delta * 10.0)
+		var max_tilt = 0.44 if is_slippery else 0.32
+		$PlayerImage.rotation = lerpf($PlayerImage.rotation, clampf(bank_factor, -1.0, 1.0) * max_tilt, _delta * 8.0)
 	
 	# Dynamic rocket booster response
 	if has_node("BoosterContainer"):
