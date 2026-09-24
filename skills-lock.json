@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "skills": {
+    "clarify:vague": {
+      "source": "team-attention/workshop-upstage",
+      "sourceType": "github",
+      "skillPath": ".claude/skills/vague/SKILL.md",
+      "computedHash": "c1924b6389e5ab9185b4f7c759e2f09443b65be48f7eb78f06ed8be5920b2b9a"
+    },
+    "planning-and-task-breakdown": {
+      "source": "addyosmani/agent-skills",
+      "sourceType": "github",
+      "skillPath": "skills/planning-and-task-breakdown/SKILL.md",
+      "computedHash": "0dc14a1402cdabd376f2d81d2225fcb4a18ee63d58b945ff83affeb024285b8f"
+    }
+  }
+}

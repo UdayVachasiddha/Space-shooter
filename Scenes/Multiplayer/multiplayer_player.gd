@@ -108,6 +108,12 @@ func _apply_pilot_setup():
 		callsign_label.add_theme_color_override("font_color", Color(1.0, 0.4, 0.4))
 	elif team == "blue":
 		callsign_label.add_theme_color_override("font_color", Color(0.4, 0.7, 1.0))
+	elif team == "solo":
+		var pids = MultiplayerManager.players.keys()
+		var p_idx = pids.find(peer_id)
+		if p_idx == -1: p_idx = 0
+		var palette = [Color(0.85, 0.35, 0.85), Color(0.25, 0.85, 0.95), Color(1.0, 0.82, 0.25), Color(0.3, 0.95, 0.5), Color(0.98, 0.55, 0.2), Color(0.98, 0.4, 0.55)]
+		callsign_label.add_theme_color_override("font_color", palette[p_idx % palette.size()])
 	else:
 		callsign_label.add_theme_color_override("font_color", Color(0.8, 0.8, 0.8))
 	
@@ -331,13 +337,19 @@ func _respawn():
 	hull = 100.0
 	collision_shape.set_deferred("disabled", false)
 	
-	# Spawn at team home zone
+	# Spawn at team home zone or FFA perimeter waypoint
 	if team == "red":
 		position = Vector2(160.0, randf_range(200.0, 520.0))
 		rotation = PI / 2.0
-	else:
+	elif team == "blue":
 		position = Vector2(1120.0, randf_range(200.0, 520.0))
 		rotation = -PI / 2.0
+	else:
+		var angles = [0.0, PI / 3.0, 2.0 * PI / 3.0, PI, 4.0 * PI / 3.0, 5.0 * PI / 3.0]
+		var ang = angles[randi() % angles.size()]
+		var center = Vector2(640.0, 360.0)
+		position = center + Vector2(460.0, 0.0).rotated(ang)
+		rotation = (center - position).angle() + PI / 2.0
 	
 	velocity = Vector2.ZERO
 	target_pos = position

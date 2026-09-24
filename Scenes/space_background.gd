@@ -127,6 +127,21 @@ func transition_to_sector(sector_id: String, _duration: float = 2.2):
 		is_in_warp = false
 	)
 
+func apply_sector_visuals(sector_input: Variant):
+	var sector_id = "debris"
+	if typeof(sector_input) == TYPE_INT or typeof(sector_input) == TYPE_FLOAT:
+		var idx = (int(sector_input) - 1) % SectorData.SECTOR_IDS.size()
+		if idx < 0: idx += SectorData.SECTOR_IDS.size()
+		sector_id = SectorData.SECTOR_IDS[idx]
+	elif typeof(sector_input) == TYPE_STRING:
+		if sector_input in SectorData.SECTORS:
+			sector_id = sector_input
+		elif (sector_input as String).is_valid_int():
+			var idx = ((sector_input as String).to_int() - 1) % SectorData.SECTOR_IDS.size()
+			if idx < 0: idx += SectorData.SECTOR_IDS.size()
+			sector_id = SectorData.SECTOR_IDS[idx]
+	set_sector_instant(sector_id)
+
 func set_sector_instant(sector_id: String):
 	var data = SectorData.get_sector(sector_id)
 	var new_bg_tex = load(data.get("bg_tex", "res://Graphics/Backgrounds/darkPurple.png"))

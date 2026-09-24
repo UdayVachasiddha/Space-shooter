@@ -29,11 +29,31 @@ enum GameMode {
 }
 
 const MODE_NAMES: Dictionary = {
-	"keep_the_flag": "KEEP THE FLAG (3V3)",
+	"keep_the_flag": "KEEP THE FLAG",
 	"team_battle": "TEAM WING ENGAGEMENT",
-	"deathmatch": "FREE-FOR-ALL (NO TEAM)",
-	"coop_survival": "CO-OP SWARM DEFENCE"
+	"deathmatch": "DEATHMATCH",
+	"coop_survival": "CO-OP SWARM DEFENCE",
+	"random": "RANDOM PROTOCOL",
+	"custom": "CUSTOM PLAYLIST"
 }
+
+func get_mode_display_name(mode_key: String, category: String = "") -> String:
+	var cat = category if not category.is_empty() else match_settings.get("match_category", "ffa")
+	match mode_key:
+		"keep_the_flag":
+			return "CHOSEN ONE (FLAG HUNT)" if cat == "ffa" else "KEEP THE FLAG (3V3)"
+		"deathmatch":
+			return "DEATHMATCH"
+		"team_battle":
+			return "TEAM WING ENGAGEMENT"
+		"coop_survival":
+			return "SWARM SURVIVAL RACE" if cat == "ffa" else "SQUADRON DEFENSE"
+		"random":
+			return "RANDOM PROTOCOL"
+		"custom":
+			return "CUSTOM PLAYLIST"
+		_:
+			return MODE_NAMES.get(mode_key, mode_key.capitalize())
 
 # Network state
 var enet_peer: ENetMultiplayerPeer = null
@@ -52,20 +72,54 @@ var is_upnp_active: bool = false
 # Player roster: peer_id -> PlayerInfo
 var players: Dictionary = {}
 
+# Custom Playlist Architecture
+const PLAYLISTS_SAVE_PATH: String = "user://custom_playlists.json"
+var custom_playlists: Dictionary = {
+	"ffa": [
+		{
+			"id": "ffa_mayhem",
+			"name": "FFA Mayhem Series",
+			"rounds": [
+				{"mode": "deathmatch", "sector": 1, "target": 15, "respawn": 2},
+				{"mode": "keep_the_flag", "sector": 2, "target": 25, "respawn": 3},
+				{"mode": "deathmatch", "sector": 4, "target": 20, "respawn": 2}
+			]
+		}
+	],
+	"team": [
+		{
+			"id": "wing_clash",
+			"name": "Wing Championship",
+			"rounds": [
+				{"mode": "team_battle", "sector": 3, "target": 25, "respawn": 2},
+				{"mode": "keep_the_flag", "sector": 1, "target": 40, "respawn": 3},
+				{"mode": "team_battle", "sector": 2, "target": 20, "respawn": 2}
+			]
+		}
+	]
+}
+var is_playlist_active: bool = false
+var active_playlist_data: Dictionary = {}
+var current_round_index: int = 0
+var series_scores: Dictionary = {}
+
 # Lobby / Match Settings
 var match_settings: Dictionary = {
-	"game_mode": "keep_the_flag",
-	"sector": 4,
+	"match_category": "ffa", # "ffa" or "team"
+	"game_mode": "deathmatch",
+	"sector": 1,
 	"gameplay_time": 20, # Minutes
 	"flag_hold_time": 40, # Seconds
+	"flag_target_points": 25, # Points for Chosen One FFA
 	"respawn_delay": 2,   # Seconds
 	"friendly_fire": false,
 	# Mode-specific settings
-	"team_target_kills": 20,
-	"ffa_target_kills": 15,
+	"team_target_kills": 25,
+	"ffa_target_kills": 25,
 	"coop_waves": 10,
 	"flag_damage_radius": 220.0,
-	"flag_carrier_penalty": 0.85
+	"flag_carrier_penalty": 0.85,
+	"active_playlist_id": "ffa_mayhem"
 }
 
 # Runtime Match Variables
@@ -86,6 +140,7 @@ func _ready():
 	_setup_input_actions()
 	_connect_multiplayer_signals()
 	_setup_public_ip_discovery()
+	load_custom_playlists()
 
 func _setup_public_ip_discovery():
 	http_request_node = HTTPRequest.new()
@@ -472,6 +527,7 @@ func host_game(is_lan: bool, room_name: String = "", port: int = DEFAULT_PORT) -
 	var my_callsign = _get_local_callsign()
 	var my_ship = Global.equipped_ship
 	var my_skin = Global.equipped_skins.get(my_ship, "red")
+	var init_cat = match_settings.get("match_category", "ffa")
 	
 	players.clear()
 	players[1] = {
@@ -479,24 +535,27 @@ func host_game(is_lan: bool, room_name: String = "", port: int = DEFAULT_PORT) -
 		"callsign": my_callsign,
 		"ship_id": my_ship,
 		"skin_id": my_skin,
-		"team": "red", # Host defaults to Red Wing
+		"team": "solo" if init_cat == "ffa" else "red",
 		"is_ready": false,
 		"is_host": true,
 		"ping": 0,
 		"kills": 0,
 		"deaths": 0,
+		"score": 0,
 		"flag_hold_time": 0.0
 	}
 	
 	# Reset match settings & runtime
-	match_settings["game_mode"] = "keep_the_flag"
+	match_settings["match_category"] = init_cat
+	match_settings["game_mode"] = "deathmatch" if init_cat == "ffa" else "keep_the_flag"
 	match_settings["sector"] = 4
 	match_settings["gameplay_time"] = 20
 	match_settings["flag_hold_time"] = 40
+	match_settings["flag_target_points"] = 25
 	match_settings["respawn_delay"] = 2
 	match_settings["friendly_fire"] = false
 	is_match_running = false
-	is_ceasefire_active = true
+	is_ceasefire_active = (match_settings["game_mode"] == "keep_the_flag" and init_cat == "team")
 	
 	# Start LAN beacon broadcast if LAN mode
 	if is_lan and LANDiscovery:
@@ -563,6 +622,9 @@ func disconnect_game():
 	multiplayer.multiplayer_peer = null
 	is_host = false
 	is_match_running = false
+	is_playlist_active = false
+	active_playlist_data = {}
+	current_round_index = 0
 	is_ceasefire_active = true
 	players.clear()
 
@@ -648,18 +710,23 @@ func rpc_register_player(player_info: Dictionary):
 	if pid == 0:
 		return
 	
-	var red_count = get_team_count("red")
-	var blue_count = get_team_count("blue")
-	var auto_team = "blue" if red_count > blue_count else "red"
-	if red_count >= 3 and blue_count >= 3:
-		auto_team = "spectator"
-	
-	player_info["team"] = auto_team
-	players[pid] = player_info
-	
-	# Broadcast updated roster to everyone
-	rpc("rpc_sync_roster", players)
-	event_feed_posted.emit("%s joined %s Wing!" % [player_info["callsign"], auto_team.to_upper()], "#4ade80")
+	var cat = match_settings.get("match_category", "ffa")
+	if cat == "ffa":
+		player_info["team"] = "solo"
+		players[pid] = player_info
+		rpc("rpc_sync_roster", players)
+		event_feed_posted.emit("%s joined the dogfight!" % player_info.get("callsign", "Pilot"), "#38bdf8")
+	else:
+		var red_count = get_team_count("red")
+		var blue_count = get_team_count("blue")
+		var auto_team = "blue" if red_count > blue_count else "red"
+		if red_count >= 3 and blue_count >= 3:
+			auto_team = "spectator"
+		
+		player_info["team"] = auto_team
+		players[pid] = player_info
+		rpc("rpc_sync_roster", players)
+		event_feed_posted.emit("%s joined %s Wing!" % [player_info["callsign"], auto_team.to_upper()], "#4ade80")
 	
 	if LANDiscovery and LANDiscovery.is_broadcasting:
 		LANDiscovery.update_broadcast_payload({"players_count": players.size()})
@@ -718,6 +785,140 @@ func rpc_update_match_settings(new_settings: Dictionary):
 	match_settings = new_settings
 	lobby_settings_updated.emit(match_settings)
 
+func set_match_category(new_cat: String):
+	if not is_host:
+		return
+	if new_cat != "ffa" and new_cat != "team":
+		return
+	match_settings["match_category"] = new_cat
+	if new_cat == "ffa":
+		if match_settings.get("game_mode") == "team_battle":
+			match_settings["game_mode"] = "deathmatch"
+		for pid in players.keys():
+			players[pid]["team"] = "solo"
+	else:
+		if match_settings.get("game_mode") == "deathmatch":
+			match_settings["game_mode"] = "team_battle"
+		var pids = players.keys()
+		for i in range(pids.size()):
+			var pid = pids[i]
+			players[pid]["team"] = "red" if (i % 2 == 0) else "blue"
+	
+	rpc("rpc_sync_lobby_category", match_settings["match_category"], match_settings["game_mode"], players)
+
+@rpc("authority", "call_local", "reliable")
+func rpc_sync_lobby_category(category: String, current_mode: String, synced_players: Dictionary):
+	match_settings["match_category"] = category
+	match_settings["game_mode"] = current_mode
+	for pid in synced_players.keys():
+		if players.has(pid):
+			players[pid]["team"] = synced_players[pid].get("team", "solo")
+		else:
+			players[pid] = synced_players[pid]
+	roster_updated.emit()
+	lobby_settings_updated.emit(match_settings)
+
+# --- Custom Playlist Management ---
+
+func load_custom_playlists():
+	if not FileAccess.file_exists(PLAYLISTS_SAVE_PATH):
+		save_custom_playlists()
+		return
+	var file = FileAccess.open(PLAYLISTS_SAVE_PATH, FileAccess.READ)
+	if not file:
+		return
+	var json_str = file.get_as_text()
+	var test_json = JSON.new()
+	var err = test_json.parse(json_str)
+	if err == OK and test_json.data is Dictionary:
+		var data = test_json.data
+		if data.has("ffa") and data.has("team"):
+			custom_playlists = data
+		elif data.has("ffa_playlists") and data.has("team_playlists"):
+			custom_playlists = {
+				"ffa": data["ffa_playlists"],
+				"team": data["team_playlists"]
+			}
+
+func save_custom_playlists():
+	var file = FileAccess.open(PLAYLISTS_SAVE_PATH, FileAccess.WRITE)
+	if file:
+		var json_str = JSON.stringify(custom_playlists, "\t")
+		file.store_string(json_str)
+
+func get_playlists(category: String) -> Array:
+	return custom_playlists.get(category, [])
+
+func get_playlist_by_id(category: String, pid: String) -> Dictionary:
+	for p in custom_playlists.get(category, []):
+		if p.get("id") == pid:
+			return p
+	return {}
+
+func save_playlist(category: String, playlist_dict: Dictionary):
+	if not custom_playlists.has(category):
+		custom_playlists[category] = []
+	var pid = playlist_dict.get("id", "")
+	var found = false
+	for i in range(custom_playlists[category].size()):
+		if custom_playlists[category][i].get("id") == pid:
+			custom_playlists[category][i] = playlist_dict
+			found = true
+			break
+	if not found:
+		custom_playlists[category].append(playlist_dict)
+	save_custom_playlists()
+
+func delete_playlist(category: String, pid: String):
+	if not custom_playlists.has(category):
+		return
+	for i in range(custom_playlists[category].size() - 1, -1, -1):
+		if custom_playlists[category][i].get("id") == pid:
+			custom_playlists[category].remove_at(i)
+			break
+	save_custom_playlists()
+
+func _apply_playlist_round(round_idx: int):
+	if not active_playlist_data.has("rounds") or round_idx >= active_playlist_data["rounds"].size():
+		return
+	var r_data = active_playlist_data["rounds"][round_idx]
+	match_settings["game_mode"] = r_data.get("mode", "deathmatch")
+	match_settings["sector"] = r_data.get("sector", 1)
+	match_settings["respawn_delay"] = r_data.get("respawn", 2)
+	var tgt = r_data.get("target", 25)
+	match_settings["ffa_target_kills"] = tgt
+	match_settings["team_target_kills"] = tgt
+	match_settings["flag_target_points"] = tgt
+
+func advance_playlist_round():
+	if not is_host or not is_playlist_active:
+		return
+	current_round_index += 1
+	if current_round_index < active_playlist_data.get("rounds", []).size():
+		_apply_playlist_round(current_round_index)
+		# Reset match stats
+		for p in players.values():
+			p["kills"] = 0
+			p["deaths"] = 0
+			p["flag_hold_time"] = 0.0
+			p["score"] = 0
+		var hold_time = float(match_settings.get("flag_hold_time", 40))
+		team_remaining_hold["red"] = hold_time
+		team_remaining_hold["blue"] = hold_time
+		target_hold_time = hold_time
+		var cat = match_settings.get("match_category", "ffa")
+		is_match_running = true
+		is_ceasefire_active = (match_settings.get("game_mode", "") == "keep_the_flag" and cat == "team")
+		current_flag_carrier_peer = 0
+		flag_state = "neutral_center"
+		flag_pos = Vector2(640, 360)
+		rpc("rpc_start_match", match_settings, players)
+	else:
+		is_playlist_active = false
+		active_playlist_data = {}
+		current_round_index = 0
+		request_return_to_lobby()
+
 func get_team_count(team: String) -> int:
 	var cnt = 0
 	for p in players.values():
@@ -725,11 +926,49 @@ func get_team_count(team: String) -> int:
 			cnt += 1
 	return cnt
 
+func get_team_total_kills(team: String) -> int:
+	var total = 0
+	for p in players.values():
+		if p.get("team", "") == team:
+			total += p.get("kills", 0)
+	return total
+
 # --- Match Launching & Gameplay Runtime ---
 
 func start_match():
 	if not is_host:
 		return
+	
+	var cat = match_settings.get("match_category", "ffa")
+	
+	# If mode was set to random, resolve a random mode and sector for this match
+	if match_settings.get("game_mode", "") == "random":
+		var pool = []
+		if cat == "ffa":
+			pool = ["deathmatch", "keep_the_flag", "coop_survival"]
+		else:
+			pool = ["team_battle", "keep_the_flag", "coop_survival"]
+		match_settings["game_mode"] = pool[randi() % pool.size()]
+		match_settings["sector"] = (randi() % 4) + 1
+	elif match_settings.get("game_mode", "") == "custom":
+		var pid = match_settings.get("active_playlist_id", "")
+		var plist = get_playlist_by_id(cat, pid)
+		if plist.is_empty():
+			var list = get_playlists(cat)
+			if not list.is_empty():
+				plist = list[0]
+		if not plist.is_empty() and plist.has("rounds") and not plist["rounds"].is_empty():
+			is_playlist_active = true
+			active_playlist_data = plist
+			current_round_index = 0
+			_apply_playlist_round(0)
+	
+	# Reset match stats
+	for p in players.values():
+		p["kills"] = 0
+		p["deaths"] = 0
+		p["flag_hold_time"] = 0.0
+		p["score"] = 0
 	
 	# Initialize hold timers for Keep The Flag
 	var hold_time = float(match_settings.get("flag_hold_time", 40))
@@ -738,24 +977,34 @@ func start_match():
 	target_hold_time = hold_time
 	
 	is_match_running = true
-	is_ceasefire_active = (match_settings.get("game_mode", "") == "keep_the_flag")
+	is_ceasefire_active = (match_settings.get("game_mode", "") == "keep_the_flag" and cat == "team")
 	current_flag_carrier_peer = 0
 	flag_state = "neutral_center"
 	flag_pos = Vector2(640, 360)
 	
-	rpc("rpc_start_match", match_settings)
+	rpc("rpc_start_match", match_settings, players)
 
 @rpc("authority", "call_local", "reliable")
-func rpc_start_match(final_settings: Dictionary):
+func rpc_start_match(final_settings: Dictionary, synced_players: Dictionary = {}):
 	match_settings = final_settings
 	is_match_running = true
-	is_ceasefire_active = (match_settings.get("game_mode", "") == "keep_the_flag")
+	var cat = match_settings.get("match_category", "ffa")
+	is_ceasefire_active = (match_settings.get("game_mode", "") == "keep_the_flag" and cat == "team")
 	var hold_time = float(match_settings.get("flag_hold_time", 40))
 	team_remaining_hold["red"] = hold_time
 	team_remaining_hold["blue"] = hold_time
 	
+	if not synced_players.is_empty():
+		for pid in synced_players.keys():
+			if players.has(pid):
+				players[pid]["kills"] = synced_players[pid].get("kills", 0)
+				players[pid]["deaths"] = synced_players[pid].get("deaths", 0)
+				players[pid]["flag_hold_time"] = synced_players[pid].get("flag_hold_time", 0.0)
+				players[pid]["score"] = synced_players[pid].get("score", 0)
+				players[pid]["team"] = synced_players[pid].get("team", "solo")
+	
 	match_started.emit(match_settings)
-	get_tree().change_scene_to_file("res://Scenes/Multiplayer/arena_level.tscn")
+	get_tree().change_scene_to_file.call_deferred("res://Scenes/Multiplayer/arena_level.tscn")
 
 # --- Mode 4: Keep The Flag Core Mechanics ---
 
@@ -771,7 +1020,7 @@ func _process(delta: float):
 		if flag_drop_immunity_timer <= 0.0:
 			flag_drop_immunity_carrier = 0
 	
-	# Mode 4 timer countdown
+	# Mode 4 timer countdown & FFA Chosen One scoring
 	if match_settings.get("game_mode", "") == "keep_the_flag" and flag_state == "carried":
 		if players.has(current_flag_carrier_peer):
 			var carrier_team = players[current_flag_carrier_peer].get("team", "")
@@ -785,6 +1034,16 @@ func _process(delta: float):
 				# Check victory condition
 				if team_remaining_hold[carrier_team] <= 0.0:
 					end_match(carrier_team)
+			elif carrier_team == "solo":
+				players[current_flag_carrier_peer]["flag_hold_time"] = players[current_flag_carrier_peer].get("flag_hold_time", 0.0) + delta
+				var cur_score = int(players[current_flag_carrier_peer].get("score", 0))
+				var new_score = int(players[current_flag_carrier_peer]["flag_hold_time"])
+				if new_score != cur_score:
+					players[current_flag_carrier_peer]["score"] = new_score
+					rpc("rpc_sync_player_score", current_flag_carrier_peer, new_score)
+					var target_pts = match_settings.get("flag_target_points", 25)
+					if new_score >= target_pts:
+						end_match(players[current_flag_carrier_peer].get("callsign", "Pilot"))
 
 @rpc("authority", "call_local", "unreliable")
 func rpc_sync_hold_times(red_time: float, blue_time: float):
@@ -792,6 +1051,11 @@ func rpc_sync_hold_times(red_time: float, blue_time: float):
 	team_remaining_hold["blue"] = blue_time
 	team_hold_time_updated.emit("red", red_time)
 	team_hold_time_updated.emit("blue", blue_time)
+
+@rpc("authority", "call_local", "unreliable")
+func rpc_sync_player_score(pid: int, new_score: int):
+	if players.has(pid):
+		players[pid]["score"] = new_score
 
 func scoop_flag(peer_id: int):
 	if not is_host or not is_match_running:
@@ -805,7 +1069,7 @@ func scoop_flag(peer_id: int):
 	if not players.has(peer_id):
 		return
 	var p_team = players[peer_id].get("team", "")
-	if p_team != "red" and p_team != "blue":
+	if p_team != "red" and p_team != "blue" and p_team != "solo":
 		return # Spectators cannot hold flag
 	
 	current_flag_carrier_peer = peer_id
@@ -818,8 +1082,9 @@ func scoop_flag(peer_id: int):
 		event_feed_posted.emit("⚔️ FLAG CAPTURED! CEASEFIRE TERMINATED - ENGAGE ALL TARGETS!", "#fbbf24")
 	
 	var carrier_name = players[peer_id].get("callsign", "Pilot")
-	var col_hex = "#ef4444" if p_team == "red" else "#3b82f6"
-	event_feed_posted.emit("🚩 %s (%s Wing) scooped the Quantum Flag!" % [carrier_name, p_team.to_upper()], col_hex)
+	var col_hex = "#a855f7" if p_team == "solo" else ("#ef4444" if p_team == "red" else "#3b82f6")
+	var msg = "🚩 %s is the CHOSEN ONE! (Accumulating 1 pt/s)" % carrier_name if p_team == "solo" else "🚩 %s (%s Wing) scooped the Quantum Flag!" % [carrier_name, p_team.to_upper()]
+	event_feed_posted.emit(msg, col_hex)
 	
 	rpc("rpc_sync_flag_carrier", peer_id, p_team)
 
@@ -906,6 +1171,20 @@ func register_elimination(victim_peer: int, killer_peer: int):
 		players[victim_peer]["deaths"] = players[victim_peer].get("deaths", 0) + 1
 	if players.has(killer_peer) and killer_peer != victim_peer:
 		players[killer_peer]["kills"] = players[killer_peer].get("kills", 0) + 1
+		players[killer_peer]["score"] = players[killer_peer]["kills"]
+		
+		# Check victory conditions
+		var mode_key = match_settings.get("game_mode", "")
+		var cat = match_settings.get("match_category", "ffa")
+		if cat == "ffa" and mode_key == "deathmatch":
+			var tgt = match_settings.get("ffa_target_kills", 25)
+			if players[killer_peer]["kills"] >= tgt:
+				end_match(players[killer_peer].get("callsign", "Pilot"))
+		elif cat == "team" and mode_key == "team_battle":
+			var k_team = players[killer_peer].get("team", "")
+			var tgt = match_settings.get("team_target_kills", 25)
+			if get_team_total_kills(k_team) >= tgt:
+				end_match(k_team)
 	
 	var victim_name = players.get(victim_peer, {}).get("callsign", "Pilot")
 	var killer_name = players.get(killer_peer, {}).get("callsign", "Unknown")
@@ -916,6 +1195,15 @@ func register_elimination(victim_peer: int, killer_peer: int):
 
 @rpc("authority", "call_local", "reliable")
 func rpc_broadcast_elimination(victim_peer: int, killer_peer: int):
+	if not is_host:
+		if players.has(victim_peer):
+			players[victim_peer]["deaths"] = players[victim_peer].get("deaths", 0) + 1
+		if players.has(killer_peer) and killer_peer != victim_peer:
+			players[killer_peer]["kills"] = players[killer_peer].get("kills", 0) + 1
+		var victim_name = players.get(victim_peer, {}).get("callsign", "Pilot")
+		var killer_name = players.get(killer_peer, {}).get("callsign", "Unknown")
+		var msg = "%s shot down %s!" % [killer_name, victim_name] if killer_peer != victim_peer else "%s crashed!" % victim_name
+		event_feed_posted.emit(msg, "#f43f5e")
 	player_eliminated.emit(victim_peer, killer_peer)
 
 func request_return_to_lobby():
@@ -933,8 +1221,11 @@ func rpc_client_request_lobby_return():
 func rpc_return_to_lobby():
 	is_match_running = false
 	is_countdown_active = false
+	is_playlist_active = false
+	active_playlist_data = {}
+	current_round_index = 0
 	return_to_lobby_requested.emit()
-	get_tree().change_scene_to_file("res://Scenes/Multiplayer/lobby_room.tscn")
+	get_tree().change_scene_to_file.call_deferred("res://Scenes/Multiplayer/lobby_room.tscn")
 
 func end_match(winning_team: String):
 	if not is_host:

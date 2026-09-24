@@ -40,9 +40,9 @@ func _handle_hit(target: Node):
 	
 	var target_team = target.get("team")
 	if target_team != null:
-		# Friendly fire check
+		# Friendly fire check (solo FFA pilots are enemies, not friendly)
 		var ff_enabled = MultiplayerManager.match_settings.get("friendly_fire", false)
-		if target_team == shooter_team and not ff_enabled:
+		if target_team != "solo" and target_team == shooter_team and not ff_enabled:
 			return
 	
 	# Ceasefire check in Keep The Flag

@@ -7,9 +7,15 @@ const UI_FONT = preload("res://Graphics/Fonts/kenney_future.ttf")
 @onready var room_badge_label: Label = $VBox/TopBar/RoomBadgeBox/RoomBadgeLabel
 @onready var pilot_info_btn: Button = $VBox/TopBar/PilotInfoBtn
 
-# Teams
+# Teams & Rosters
+@onready var solo_roster_box: PanelContainer = get_node_or_null("VBox/MainSplit/TeamsSplit/SoloRosterBox")
+@onready var solo_count_label: Label = get_node_or_null("VBox/MainSplit/TeamsSplit/SoloRosterBox/VBox/Margin/HeaderRow/CountLabel")
+@onready var solo_slots_container: VBoxContainer = get_node_or_null("VBox/MainSplit/TeamsSplit/SoloRosterBox/VBox/MarginSlots/SlotsContainer")
+@onready var red_wing_box: PanelContainer = get_node_or_null("VBox/MainSplit/TeamsSplit/RedWingBox")
+@onready var blue_wing_box: PanelContainer = get_node_or_null("VBox/MainSplit/TeamsSplit/BlueWingBox")
 @onready var red_slots_container: VBoxContainer = $VBox/MainSplit/TeamsSplit/RedWingBox/VBox/MarginSlots/SlotsContainer
 @onready var blue_slots_container: VBoxContainer = $VBox/MainSplit/TeamsSplit/BlueWingBox/VBox/MarginSlots/SlotsContainer
+@onready var spectator_box: PanelContainer = get_node_or_null("VBox/MainSplit/TeamsSplit/SpectatorBox")
 @onready var spec_list_label: Label = $VBox/MainSplit/TeamsSplit/SpectatorBox/Margin/HBox/SpecListLabel
 @onready var join_red_btn: Button = $VBox/MainSplit/TeamsSplit/RedWingBox/VBox/Margin/HeaderRow/JoinRedBtn
 @onready var join_blue_btn: Button = $VBox/MainSplit/TeamsSplit/BlueWingBox/VBox/Margin/HeaderRow/JoinBlueBtn
@@ -21,6 +27,8 @@ const UI_FONT = preload("res://Graphics/Fonts/kenney_future.ttf")
 
 # Settings Right Panel
 @onready var main_settings_vbox: VBoxContainer = $VBox/MainSplit/SettingsCard/Margin/MainSettingsVBox
+@onready var category_ffa_btn: Button = get_node_or_null("VBox/MainSplit/SettingsCard/Margin/MainSettingsVBox/CategoryRow/CategoryFFABtn")
+@onready var category_team_btn: Button = get_node_or_null("VBox/MainSplit/SettingsCard/Margin/MainSettingsVBox/CategoryRow/CategoryTeamBtn")
 @onready var prev_mode_btn: Button = $VBox/MainSplit/SettingsCard/Margin/MainSettingsVBox/ModeRow/CarouselHBox/PrevModeBtn
 @onready var next_mode_btn: Button = $VBox/MainSplit/SettingsCard/Margin/MainSettingsVBox/ModeRow/CarouselHBox/NextModeBtn
 
@@ -29,7 +37,20 @@ const UI_FONT = preload("res://Graphics/Fonts/kenney_future.ttf")
 @onready var card_deathmatch: Button = $VBox/MainSplit/SettingsCard/Margin/MainSettingsVBox/ModeRow/CarouselHBox/CardsHBox/CardDeathmatch
 @onready var card_coop_swarm: Button = $VBox/MainSplit/SettingsCard/Margin/MainSettingsVBox/ModeRow/CarouselHBox/CardsHBox/CardCoopSwarm
 @onready var card_random_mode: Button = $VBox/MainSplit/SettingsCard/Margin/MainSettingsVBox/ModeRow/CarouselHBox/CardsHBox/CardRandomMode
+@onready var card_custom_mode: Button = get_node_or_null("VBox/MainSplit/SettingsCard/Margin/MainSettingsVBox/ModeRow/CarouselHBox/CardsHBox/CardCustomMode")
 @onready var mode_edit_context_btn: Button = $VBox/MainSplit/SettingsCard/Margin/MainSettingsVBox/ModeRow/ModeEditContextBtn
+
+# Playlist Modal
+@onready var playlist_modal: ColorRect = get_node_or_null("PlaylistModal")
+@onready var playlist_title: Label = get_node_or_null("PlaylistModal/Panel/Margin/VBox/HeaderRow/Title")
+@onready var playlist_close_btn: Button = get_node_or_null("PlaylistModal/Panel/Margin/VBox/HeaderRow/CloseBtn")
+@onready var playlist_dropdown: OptionButton = get_node_or_null("PlaylistModal/Panel/Margin/VBox/SelectorRow/PlaylistDropdown")
+@onready var playlist_new_btn: Button = get_node_or_null("PlaylistModal/Panel/Margin/VBox/SelectorRow/NewPlaylistBtn")
+@onready var playlist_name_input: LineEdit = get_node_or_null("PlaylistModal/Panel/Margin/VBox/NameRow/PlaylistNameInput")
+@onready var rounds_vbox: VBoxContainer = get_node_or_null("PlaylistModal/Panel/Margin/VBox/RoundsScroll/RoundsVBox")
+@onready var add_round_btn: Button = get_node_or_null("PlaylistModal/Panel/Margin/VBox/BottomRow/AddRoundBtn")
+@onready var delete_playlist_btn: Button = get_node_or_null("PlaylistModal/Panel/Margin/VBox/BottomRow/DeletePlaylistBtn")
+@onready var save_playlist_btn: Button = get_node_or_null("PlaylistModal/Panel/Margin/VBox/BottomRow/SavePlaylistBtn")
 
 @onready var sector_selector: HBoxContainer = $VBox/MainSplit/SettingsCard/Margin/MainSettingsVBox/SectorRow/SectorSelector
 @onready var sector_prev_btn: Button = $VBox/MainSplit/SettingsCard/Margin/MainSettingsVBox/SectorRow/SectorSelector/SectorPrevBtn
@@ -87,7 +108,7 @@ const UI_FONT = preload("res://Graphics/Fonts/kenney_future.ttf")
 @onready var launch_btn: Button = $VBox/BottomBar/LaunchBtn
 @onready var event_feed_label: Label = $VBox/BottomBar/EventFeedBox/Margin/EventLabel
 
-const MODES: Array[String] = ["keep_the_flag", "team_battle", "deathmatch", "coop_survival"]
+const MODES: Array[String] = ["keep_the_flag", "team_battle", "deathmatch", "coop_survival", "random"]
 const GAMEPLAY_PRESETS: Array[int] = [15, 20, 30, 40]
 const RESPAWN_PRESETS: Array[int] = [2, 3, 5, 8, 10]
 const HOLD_TIME_PRESETS: Array[int] = [10, 20, 30, 40, 50, 60, 90]
@@ -135,6 +156,11 @@ func _ready():
 	_setup_card_input(card_deathmatch, "deathmatch")
 	_setup_card_input(card_coop_swarm, "coop_survival")
 	_setup_card_input(card_random_mode, "random")
+	if card_custom_mode:
+		_setup_card_input(card_custom_mode, "custom")
+	
+	_setup_category_controls()
+	_setup_playlist_modal_controls()
 	
 	mode_edit_context_btn.pressed.connect(_on_mode_edit_context_pressed)
 	
@@ -292,6 +318,8 @@ func _update_header_badges():
 
 func _apply_host_permissions():
 	var is_host = MultiplayerManager.is_host
+	if category_ffa_btn: category_ffa_btn.disabled = not is_host
+	if category_team_btn: category_team_btn.disabled = not is_host
 	prev_mode_btn.disabled = not is_host
 	next_mode_btn.disabled = not is_host
 	card_keep_the_flag.disabled = not is_host
@@ -299,6 +327,7 @@ func _apply_host_permissions():
 	card_deathmatch.disabled = not is_host
 	card_coop_swarm.disabled = not is_host
 	card_random_mode.disabled = not is_host
+	if card_custom_mode: card_custom_mode.disabled = not is_host
 	sector_prev_btn.disabled = not is_host
 	sector_next_btn.disabled = not is_host
 	friendly_fire_check.disabled = not is_host
@@ -336,10 +365,113 @@ func _on_save_callsign_pressed():
 # --- Roster Rendering (3v3 Grid) ---
 
 func _render_roster():
-	_render_team_slots("red", red_slots_container)
-	_render_team_slots("blue", blue_slots_container)
+	var cat = MultiplayerManager.match_settings.get("match_category", "ffa")
+	if cat == "ffa":
+		if solo_roster_box: solo_roster_box.visible = true
+		if red_wing_box: red_wing_box.visible = false
+		if blue_wing_box: blue_wing_box.visible = false
+		_render_solo_roster()
+	else:
+		if solo_roster_box: solo_roster_box.visible = false
+		if red_wing_box: red_wing_box.visible = true
+		if blue_wing_box: blue_wing_box.visible = true
+		_render_team_slots("red", red_slots_container)
+		_render_team_slots("blue", blue_slots_container)
 	_render_spectators()
 	_update_ready_button_state()
+
+func _render_solo_roster():
+	if not solo_slots_container:
+		return
+	for c in solo_slots_container.get_children():
+		c.queue_free()
+	
+	var solo_players = []
+	for p in MultiplayerManager.players.values():
+		if p.get("team", "") != "spectator":
+			solo_players.append(p)
+	
+	if solo_count_label:
+		solo_count_label.text = "PILOTS: %d / 6" % solo_players.size()
+	
+	for i in range(6):
+		var slot_panel = PanelContainer.new()
+		var sb = StyleBoxFlat.new()
+		sb.corner_radius_bottom_left = 6
+		sb.corner_radius_bottom_right = 6
+		sb.corner_radius_top_left = 6
+		sb.corner_radius_top_right = 6
+		sb.content_margin_bottom = 5
+		sb.content_margin_top = 5
+		sb.content_margin_left = 10
+		sb.content_margin_right = 10
+		
+		var hbox = HBoxContainer.new()
+		hbox.add_theme_constant_override("separation", 10)
+		
+		if i < solo_players.size():
+			var p = solo_players[i]
+			var is_p_ready = p.get("is_ready", false)
+			var is_p_host = p.get("is_host", false)
+			
+			sb.bg_color = Color(0.06, 0.16, 0.24, 0.9)
+			sb.border_color = Color(0.25, 0.75, 0.95, 0.85)
+			sb.border_width_bottom = 1
+			sb.border_width_top = 1
+			sb.border_width_left = 1
+			sb.border_width_right = 1
+			
+			var ship_tex_rect = TextureRect.new()
+			ship_tex_rect.custom_minimum_size = Vector2(32, 32)
+			ship_tex_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+			ship_tex_rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+			var ship_id = p.get("ship_id", "vanguard")
+			var skin_id = p.get("skin_id", "red")
+			var ship_data = Global.SHIPS.get(ship_id, Global.SHIPS["vanguard"])
+			var skin_path = ship_data["skins"].get(skin_id, ship_data["skins"].values()[0])
+			if ResourceLoader.exists(skin_path):
+				ship_tex_rect.texture = load(skin_path)
+			hbox.add_child(ship_tex_rect)
+			
+			var vbox = VBoxContainer.new()
+			vbox.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			
+			var name_lbl = Label.new()
+			var crown = " 👑" if is_p_host else ""
+			name_lbl.text = p.get("callsign", "Pilot") + crown
+			name_lbl.add_theme_font_size_override("font_size", 12)
+			name_lbl.add_theme_color_override("font_color", Color(0.95, 0.98, 1))
+			vbox.add_child(name_lbl)
+			
+			var class_lbl = Label.new()
+			class_lbl.text = "%s [%s]" % [ship_data.get("name", "STARFIGHTER").to_upper(), skin_id.to_upper()]
+			class_lbl.add_theme_font_size_override("font_size", 9)
+			class_lbl.add_theme_color_override("font_color", Color(0.4, 0.8, 0.9))
+			vbox.add_child(class_lbl)
+			hbox.add_child(vbox)
+			
+			var ready_lbl = Label.new()
+			ready_lbl.text = "READY ✨" if is_p_ready else "PREPARING..."
+			ready_lbl.add_theme_font_size_override("font_size", 11)
+			ready_lbl.add_theme_color_override("font_color", Color(0.3, 0.95, 0.5) if is_p_ready else Color(0.65, 0.7, 0.78))
+			hbox.add_child(ready_lbl)
+		else:
+			sb.bg_color = Color(0.04, 0.06, 0.1, 0.4)
+			sb.border_color = Color(0.16, 0.24, 0.38, 0.45)
+			sb.border_width_bottom = 1
+			sb.border_width_top = 1
+			sb.border_width_left = 1
+			sb.border_width_right = 1
+			
+			var empty_lbl = Label.new()
+			empty_lbl.text = "VACANT FIGHTER BERTH (SLOT %d)" % (i + 1)
+			empty_lbl.add_theme_font_size_override("font_size", 11)
+			empty_lbl.add_theme_color_override("font_color", Color(0.35, 0.48, 0.6))
+			hbox.add_child(empty_lbl)
+		
+		slot_panel.add_theme_stylebox_override("panel", sb)
+		slot_panel.add_child(hbox)
+		solo_slots_container.add_child(slot_panel)
 
 func _render_team_slots(team_name: String, container: VBoxContainer):
 	for c in container.get_children():
@@ -486,42 +618,54 @@ func _setup_card_input(btn: Button, mode_key: String):
 
 func _on_card_left_clicked(mode_key: String):
 	mode_edit_context_btn.visible = false
-	if mode_key == "random":
-		_on_random_mode_selected()
-		return
 	if MultiplayerManager.is_host:
+		if mode_key == "custom":
+			var cat = MultiplayerManager.match_settings.get("match_category", "ffa")
+			var cur_pid = MultiplayerManager.match_settings.get("active_playlist_id", "")
+			var cur_p = MultiplayerManager.get_playlist_by_id(cat, cur_pid)
+			if cur_p.is_empty():
+				var lists = MultiplayerManager.get_playlists(cat)
+				if not lists.is_empty():
+					MultiplayerManager.match_settings["active_playlist_id"] = lists[0].get("id", "")
+					MultiplayerManager.update_match_setting("active_playlist_id", lists[0].get("id", ""))
 		MultiplayerManager.update_match_setting("game_mode", mode_key)
 
 func _on_card_right_clicked(mode_key: String):
 	if mode_key == "random":
 		return
+	if mode_key == "custom":
+		_open_playlist_modal()
+		return
 	targeted_edit_mode = mode_key
-	var friendly = MultiplayerManager.MODE_NAMES.get(mode_key, mode_key.to_upper())
+	var cat = MultiplayerManager.match_settings.get("match_category", "ffa")
+	var friendly = MultiplayerManager.get_mode_display_name(mode_key, cat)
 	mode_edit_context_btn.text = "⚙️ EDIT %s SETTINGS" % friendly
 	mode_edit_context_btn.visible = true
 
 func _on_mode_edit_context_pressed():
 	if targeted_edit_mode.is_empty():
 		targeted_edit_mode = MultiplayerManager.match_settings.get("game_mode", "keep_the_flag")
+	if targeted_edit_mode == "custom":
+		_open_playlist_modal()
+		return
 	_open_mode_detail_modal(targeted_edit_mode)
 
-func _on_random_mode_selected():
-	var pool = ["keep_the_flag", "team_battle", "deathmatch", "coop_survival"]
-	var chosen_mode = pool[randi() % pool.size()]
-	var chosen_sector = (randi() % 4) + 1
-	
-	if MultiplayerManager.is_host:
-		MultiplayerManager.update_match_setting("game_mode", chosen_mode)
-		MultiplayerManager.update_match_setting("sector", chosen_sector)
-		# Directly start random match!
-		MultiplayerManager.start_match()
+func _get_active_modes() -> Array[String]:
+	var cat = MultiplayerManager.match_settings.get("match_category", "ffa")
+	if cat == "ffa":
+		return ["deathmatch", "keep_the_flag", "coop_survival", "random", "custom"]
+	else:
+		return ["team_battle", "keep_the_flag", "coop_survival", "random", "custom"]
 
 func _cycle_mode(direction: int):
 	if not MultiplayerManager.is_host:
 		return
-	current_mode_index = (current_mode_index + direction + MODES.size()) % MODES.size()
-	var new_mode = MODES[current_mode_index]
-	MultiplayerManager.update_match_setting("game_mode", new_mode)
+	var active_modes = _get_active_modes()
+	var cur_mode = MultiplayerManager.match_settings.get("game_mode", "deathmatch")
+	var idx = active_modes.find(cur_mode)
+	if idx == -1: idx = 0
+	idx = (idx + direction + active_modes.size()) % active_modes.size()
+	MultiplayerManager.update_match_setting("game_mode", active_modes[idx])
 	mode_edit_context_btn.visible = false
 
 # --- Tailored Mode Detail Modal ---
@@ -567,11 +711,29 @@ func _open_mode_detail_modal(mode_key: String):
 # --- Settings Synchronization ---
 
 func _sync_settings_to_ui(settings: Dictionary):
-	var m = settings.get("game_mode", "keep_the_flag")
-	current_mode_index = MODES.find(m)
+	var cat = settings.get("match_category", "ffa")
+	_update_category_ui(cat)
+	
+	var m = settings.get("game_mode", "deathmatch" if cat == "ffa" else "keep_the_flag")
+	var active_modes = _get_active_modes()
+	current_mode_index = active_modes.find(m)
 	if current_mode_index == -1:
 		current_mode_index = 0
 	_highlight_selected_mode_card(m)
+	
+	if card_custom_mode:
+		var custom_title = card_custom_mode.get_node_or_null("VBox/Title")
+		if custom_title:
+			var cur_pid = settings.get("active_playlist_id", "")
+			var p_info = MultiplayerManager.get_playlist_by_id(cat, cur_pid)
+			if p_info.is_empty():
+				var lists = MultiplayerManager.get_playlists(cat)
+				if not lists.is_empty(): p_info = lists[0]
+			if not p_info.is_empty():
+				var rounds_count = p_info.get("rounds", []).size()
+				custom_title.text = "%s\n(%d ROUNDS)" % [p_info.get("name", "CUSTOM"), rounds_count]
+			else:
+				custom_title.text = "CUSTOM PLAYLIST"
 	
 	var sec = settings.get("sector", 4)
 	sector_label.text = "SECTOR %d" % sec
@@ -608,15 +770,89 @@ func _sync_settings_to_ui(settings: Dictionary):
 	
 	friendly_fire_check.button_pressed = settings.get("friendly_fire", false)
 
+func _setup_category_controls():
+	if category_ffa_btn:
+		category_ffa_btn.pressed.connect(func(): _on_category_selected("ffa"))
+	if category_team_btn:
+		category_team_btn.pressed.connect(func(): _on_category_selected("team"))
+
+func _on_category_selected(new_cat: String):
+	if not MultiplayerManager.is_host:
+		return
+	MultiplayerManager.set_match_category(new_cat)
+	_update_category_ui(new_cat)
+
+func _update_category_ui(cat: String):
+	# 1. Category segmented button visual highlights
+	if category_ffa_btn:
+		var sb_ffa = StyleBoxFlat.new()
+		sb_ffa.set_border_width_all(2)
+		sb_ffa.corner_radius_top_left = 6
+		sb_ffa.corner_radius_top_right = 6
+		sb_ffa.corner_radius_bottom_left = 6
+		sb_ffa.corner_radius_bottom_right = 6
+		if cat == "ffa":
+			sb_ffa.bg_color = Color(0.08, 0.22, 0.35, 0.95)
+			sb_ffa.border_color = Color(0.25, 0.85, 1.0, 1.0)
+			category_ffa_btn.add_theme_color_override("font_color", Color(0.35, 0.95, 1.0))
+		else:
+			sb_ffa.bg_color = Color(0.04, 0.07, 0.12, 0.6)
+			sb_ffa.border_color = Color(0.2, 0.32, 0.45, 0.4)
+			category_ffa_btn.add_theme_color_override("font_color", Color(0.55, 0.65, 0.75))
+		category_ffa_btn.add_theme_stylebox_override("normal", sb_ffa)
+	
+	if category_team_btn:
+		var sb_team = StyleBoxFlat.new()
+		sb_team.set_border_width_all(2)
+		sb_team.corner_radius_top_left = 6
+		sb_team.corner_radius_top_right = 6
+		sb_team.corner_radius_bottom_left = 6
+		sb_team.corner_radius_bottom_right = 6
+		if cat == "team":
+			sb_team.bg_color = Color(0.22, 0.14, 0.12, 0.95)
+			sb_team.border_color = Color(1.0, 0.75, 0.25, 1.0)
+			category_team_btn.add_theme_color_override("font_color", Color(1.0, 0.85, 0.35))
+		else:
+			sb_team.bg_color = Color(0.04, 0.07, 0.12, 0.6)
+			sb_team.border_color = Color(0.2, 0.32, 0.45, 0.4)
+			category_team_btn.add_theme_color_override("font_color", Color(0.55, 0.65, 0.75))
+		category_team_btn.add_theme_stylebox_override("normal", sb_team)
+	
+	# 2. Filter mode cards visibility & title updates
+	if cat == "ffa":
+		card_team_battle.visible = false
+		card_deathmatch.visible = true
+		var ktf_title = card_keep_the_flag.get_node_or_null("VBox/Title")
+		if ktf_title: ktf_title.text = "CHOSEN ONE\n(FLAG HUNT)"
+		var coop_title = card_coop_swarm.get_node_or_null("VBox/Title")
+		if coop_title: coop_title.text = "SWARM SURVIVAL\nRACE"
+	else:
+		card_team_battle.visible = true
+		card_deathmatch.visible = false
+		var ktf_title = card_keep_the_flag.get_node_or_null("VBox/Title")
+		if ktf_title: ktf_title.text = "KEEP THE FLAG\n(3V3)"
+		var coop_title = card_coop_swarm.get_node_or_null("VBox/Title")
+		if coop_title: coop_title.text = "CO-OP SWARM\nDEFENCE"
+	
+	# 3. Update Playlist Modal title if visible
+	if playlist_title:
+		playlist_title.text = "FREE FOR ALL PLAYLIST BUILDER" if cat == "ffa" else "TEAM WING PLAYLIST BUILDER"
+
 func _highlight_selected_mode_card(mode_key: String):
 	var cards = {
 		"keep_the_flag": card_keep_the_flag,
 		"team_battle": card_team_battle,
 		"deathmatch": card_deathmatch,
-		"coop_survival": card_coop_swarm
+		"coop_survival": card_coop_swarm,
+		"random": card_random_mode
 	}
+	if card_custom_mode:
+		cards["custom"] = card_custom_mode
+	
 	for k in cards.keys():
 		var btn: Button = cards[k]
+		if not btn:
+			continue
 		if k == mode_key:
 			var sb = StyleBoxFlat.new()
 			sb.bg_color = Color(0.08, 0.16, 0.28, 0.9)
@@ -640,9 +876,276 @@ func _highlight_selected_mode_card(mode_key: String):
 			sb.border_color = Color(0.2, 0.32, 0.48, 0.5)
 			sb.corner_radius_bottom_left = 6
 			sb.corner_radius_bottom_right = 6
-			sb.corner_radius_top_left = 6
 			sb.corner_radius_top_right = 6
+			sb.corner_radius_top_left = 6
 			btn.add_theme_stylebox_override("normal", sb)
+
+# --- Custom Playlist Architecture (BombSquad Inspired) ---
+
+var _editing_playlist: Dictionary = {}
+
+func _setup_playlist_modal_controls():
+	if not playlist_modal:
+		return
+	if playlist_close_btn:
+		playlist_close_btn.pressed.connect(func(): playlist_modal.visible = false)
+	if playlist_dropdown:
+		playlist_dropdown.item_selected.connect(_on_playlist_dropdown_selected)
+	if playlist_new_btn:
+		playlist_new_btn.pressed.connect(_on_new_playlist_pressed)
+	if add_round_btn:
+		add_round_btn.pressed.connect(_on_add_round_pressed)
+	if delete_playlist_btn:
+		delete_playlist_btn.pressed.connect(_on_delete_playlist_pressed)
+	if save_playlist_btn:
+		save_playlist_btn.pressed.connect(_on_save_playlist_pressed)
+
+func _open_playlist_modal():
+	if not playlist_modal:
+		return
+	var cat = MultiplayerManager.match_settings.get("match_category", "ffa")
+	if playlist_title:
+		playlist_title.text = "FREE FOR ALL PLAYLIST BUILDER" if cat == "ffa" else "TEAM WING PLAYLIST BUILDER"
+	
+	_refresh_playlist_dropdown()
+	playlist_modal.visible = true
+
+func _refresh_playlist_dropdown():
+	if not playlist_dropdown:
+		return
+	playlist_dropdown.clear()
+	var cat = MultiplayerManager.match_settings.get("match_category", "ffa")
+	var lists = MultiplayerManager.get_playlists(cat)
+	if lists.is_empty():
+		var def_mode = "deathmatch" if cat == "ffa" else "team_battle"
+		var def_p = {
+			"id": "%s_default" % cat,
+			"name": "%s Standard Gauntlet" % cat.to_upper(),
+			"rounds": [
+				{"mode": def_mode, "sector": 1, "target": 25, "respawn": 2},
+				{"mode": "keep_the_flag", "sector": 2, "target": 25, "respawn": 3},
+				{"mode": def_mode, "sector": 4, "target": 20, "respawn": 2}
+			]
+		}
+		MultiplayerManager.save_playlist(cat, def_p)
+		lists = [def_p]
+	
+	var active_id = MultiplayerManager.match_settings.get("active_playlist_id", "")
+	var sel_idx = 0
+	for i in range(lists.size()):
+		var p = lists[i]
+		playlist_dropdown.add_item(p.get("name", "Playlist %d" % (i + 1)))
+		if p.get("id") == active_id:
+			sel_idx = i
+	
+	playlist_dropdown.selected = sel_idx
+	_load_playlist_for_editing(lists[sel_idx])
+
+func _on_playlist_dropdown_selected(idx: int):
+	var cat = MultiplayerManager.match_settings.get("match_category", "ffa")
+	var lists = MultiplayerManager.get_playlists(cat)
+	if idx >= 0 and idx < lists.size():
+		var sel_p = lists[idx]
+		_load_playlist_for_editing(sel_p)
+		if MultiplayerManager.is_host:
+			MultiplayerManager.match_settings["active_playlist_id"] = sel_p.get("id", "")
+			MultiplayerManager.update_match_setting("active_playlist_id", sel_p.get("id", ""))
+
+func _load_playlist_for_editing(p_data: Dictionary):
+	_editing_playlist = p_data.duplicate(true)
+	if playlist_name_input:
+		playlist_name_input.text = _editing_playlist.get("name", "Custom Series")
+	_render_rounds_editor()
+
+func _render_rounds_editor():
+	if not rounds_vbox:
+		return
+	for c in rounds_vbox.get_children():
+		rounds_vbox.remove_child(c)
+		c.queue_free()
+	
+	var rounds = _editing_playlist.get("rounds", [])
+	var cat = MultiplayerManager.match_settings.get("match_category", "ffa")
+	
+	var compatible_modes = []
+	if cat == "ffa":
+		compatible_modes = [
+			{"key": "deathmatch", "name": "Deathmatch"},
+			{"key": "keep_the_flag", "name": "Chosen One"},
+			{"key": "coop_survival", "name": "Survival Race"}
+		]
+	else:
+		compatible_modes = [
+			{"key": "team_battle", "name": "Team Battle"},
+			{"key": "keep_the_flag", "name": "Keep The Flag (3v3)"},
+			{"key": "coop_survival", "name": "Squadron Defense"}
+		]
+	
+	for i in range(rounds.size()):
+		var r = rounds[i]
+		var round_panel = PanelContainer.new()
+		var sb = StyleBoxFlat.new()
+		sb.bg_color = Color(0.06, 0.1, 0.18, 0.8)
+		sb.border_color = Color(0.2, 0.35, 0.55, 0.5)
+		sb.set_border_width_all(1)
+		sb.corner_radius_top_left = 6
+		sb.corner_radius_top_right = 6
+		sb.corner_radius_bottom_left = 6
+		sb.corner_radius_bottom_right = 6
+		round_panel.add_theme_stylebox_override("panel", sb)
+		
+		var margin = MarginContainer.new()
+		margin.add_theme_constant_override("margin_left", 8)
+		margin.add_theme_constant_override("margin_right", 8)
+		margin.add_theme_constant_override("margin_top", 4)
+		margin.add_theme_constant_override("margin_bottom", 4)
+		round_panel.add_child(margin)
+		
+		var hbox = HBoxContainer.new()
+		hbox.add_theme_constant_override("separation", 8)
+		margin.add_child(hbox)
+		
+		var r_idx_lbl = Label.new()
+		r_idx_lbl.text = "R%d:" % (i + 1)
+		r_idx_lbl.custom_minimum_size = Vector2(28, 0)
+		r_idx_lbl.add_theme_color_override("font_color", Color(1.0, 0.85, 0.3))
+		r_idx_lbl.add_theme_font_size_override("font_size", 12)
+		hbox.add_child(r_idx_lbl)
+		
+		var mode_opt = OptionButton.new()
+		mode_opt.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		mode_opt.custom_minimum_size = Vector2(130, 26)
+		var sel_m_idx = 0
+		for m_idx in range(compatible_modes.size()):
+			var cm = compatible_modes[m_idx]
+			mode_opt.add_item(cm["name"])
+			if cm["key"] == r.get("mode", ""):
+				sel_m_idx = m_idx
+		mode_opt.selected = sel_m_idx
+		var r_ref = r
+		mode_opt.item_selected.connect(func(selected_idx):
+			r_ref["mode"] = compatible_modes[selected_idx]["key"]
+		)
+		hbox.add_child(mode_opt)
+		
+		var sec_opt = OptionButton.new()
+		sec_opt.custom_minimum_size = Vector2(95, 26)
+		for s in range(1, 5):
+			sec_opt.add_item("Sector %d" % s)
+		sec_opt.selected = clampi(r.get("sector", 1) - 1, 0, 3)
+		sec_opt.item_selected.connect(func(selected_idx):
+			r_ref["sector"] = selected_idx + 1
+		)
+		hbox.add_child(sec_opt)
+		
+		var tgt_lbl = Label.new()
+		tgt_lbl.text = "GOAL:"
+		tgt_lbl.add_theme_font_size_override("font_size", 10)
+		tgt_lbl.add_theme_color_override("font_color", Color(0.7, 0.85, 1.0))
+		hbox.add_child(tgt_lbl)
+		
+		var tgt_input = LineEdit.new()
+		tgt_input.custom_minimum_size = Vector2(40, 26)
+		tgt_input.text = str(r.get("target", 25))
+		tgt_input.alignment = HORIZONTAL_ALIGNMENT_CENTER
+		tgt_input.add_theme_font_size_override("font_size", 11)
+		tgt_input.text_changed.connect(func(new_text):
+			if new_text.is_valid_int():
+				r_ref["target"] = new_text.to_int()
+		)
+		hbox.add_child(tgt_input)
+		
+		var up_btn = Button.new()
+		up_btn.text = "▲"
+		up_btn.custom_minimum_size = Vector2(24, 26)
+		up_btn.disabled = (i == 0)
+		var cur_i = i
+		up_btn.pressed.connect(func():
+			var tmp = rounds[cur_i]
+			rounds[cur_i] = rounds[cur_i - 1]
+			rounds[cur_i - 1] = tmp
+			_render_rounds_editor()
+		)
+		hbox.add_child(up_btn)
+		
+		var dn_btn = Button.new()
+		dn_btn.text = "▼"
+		dn_btn.custom_minimum_size = Vector2(24, 26)
+		dn_btn.disabled = (i == rounds.size() - 1)
+		dn_btn.pressed.connect(func():
+			var tmp = rounds[cur_i]
+			rounds[cur_i] = rounds[cur_i + 1]
+			rounds[cur_i + 1] = tmp
+			_render_rounds_editor()
+		)
+		hbox.add_child(dn_btn)
+		
+		var del_btn = Button.new()
+		del_btn.text = "🗑"
+		del_btn.custom_minimum_size = Vector2(24, 26)
+		del_btn.disabled = (rounds.size() <= 1)
+		del_btn.pressed.connect(func():
+			rounds.remove_at(cur_i)
+			_render_rounds_editor()
+		)
+		hbox.add_child(del_btn)
+		
+		rounds_vbox.add_child(round_panel)
+
+func _on_add_round_pressed():
+	if not _editing_playlist.has("rounds"):
+		_editing_playlist["rounds"] = []
+	var cat = MultiplayerManager.match_settings.get("match_category", "ffa")
+	var def_mode = "deathmatch" if cat == "ffa" else "team_battle"
+	var prev_sector = 1
+	if not _editing_playlist["rounds"].is_empty():
+		prev_sector = (int(_editing_playlist["rounds"].back().get("sector", 1)) % 4) + 1
+	_editing_playlist["rounds"].append({
+		"mode": def_mode,
+		"sector": prev_sector,
+		"target": 25,
+		"respawn": 2
+	})
+	_render_rounds_editor()
+
+func _on_new_playlist_pressed():
+	var cat = MultiplayerManager.match_settings.get("match_category", "ffa")
+	var def_mode = "deathmatch" if cat == "ffa" else "team_battle"
+	_editing_playlist = {
+		"id": "playlist_%d" % Time.get_ticks_msec(),
+		"name": "Custom %s Series" % cat.to_upper(),
+		"rounds": [
+			{"mode": def_mode, "sector": 1, "target": 25, "respawn": 2}
+		]
+	}
+	if playlist_name_input:
+		playlist_name_input.text = _editing_playlist["name"]
+	if playlist_dropdown:
+		playlist_dropdown.add_item("★ " + _editing_playlist["name"])
+		playlist_dropdown.selected = playlist_dropdown.item_count - 1
+	_render_rounds_editor()
+
+func _on_delete_playlist_pressed():
+	var cat = MultiplayerManager.match_settings.get("match_category", "ffa")
+	var pid = _editing_playlist.get("id", "")
+	if not pid.is_empty():
+		MultiplayerManager.delete_playlist(cat, pid)
+		_refresh_playlist_dropdown()
+
+func _on_save_playlist_pressed():
+	if playlist_name_input:
+		_editing_playlist["name"] = playlist_name_input.text.strip_edges()
+	if _editing_playlist["name"].is_empty():
+		_editing_playlist["name"] = "Custom Playlist"
+	var cat = MultiplayerManager.match_settings.get("match_category", "ffa")
+	MultiplayerManager.save_playlist(cat, _editing_playlist)
+	MultiplayerManager.match_settings["active_playlist_id"] = _editing_playlist["id"]
+	MultiplayerManager.update_match_setting("active_playlist_id", _editing_playlist["id"])
+	MultiplayerManager.update_match_setting("game_mode", "custom")
+	_refresh_playlist_dropdown()
+	if playlist_modal:
+		playlist_modal.visible = false
+	_sync_settings_to_ui(MultiplayerManager.match_settings)
 
 func _on_advance_toggle_pressed():
 	advance_settings_panel.visible = not advance_settings_panel.visible

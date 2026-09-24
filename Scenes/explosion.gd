@@ -11,6 +11,15 @@ extends CanvasLayer
 
 var explosion_position: Vector2 = Vector2.ZERO
 
+# Compatibility property so any caller assigning global_position to CanvasLayer works safely
+var global_position: Vector2:
+	get:
+		return explosion_position
+	set(val):
+		explosion_position = val
+		if explosion_container:
+			explosion_container.global_position = val
+
 # Primary shockwave parameters
 var ring1_radius: float = 0.0
 var ring1_alpha: float = 1.0
@@ -99,6 +108,12 @@ func _on_shockwave_draw():
 		shockwave_node.draw_arc(explosion_position, ring2_radius, 0.0, TAU, 64, gold_aura, ring2_width * 2.0, true)
 		var gold_core = Color(1.0, 0.9, 0.4, ring2_alpha)
 		shockwave_node.draw_arc(explosion_position, ring2_radius, 0.0, TAU, 64, gold_core, ring2_width, true)
+
+func trigger_massive_bomb() -> void:
+	if flash_rect:
+		var tw = create_tween()
+		tw.tween_property(flash_rect, "modulate:a", 0.95, 0.05)
+		tw.tween_property(flash_rect, "modulate:a", 0.0, 0.45)
 
 func _on_timer_timeout():
 	queue_free()

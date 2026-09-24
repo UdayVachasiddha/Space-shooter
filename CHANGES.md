@@ -8,6 +8,177 @@
 > 3. Also update `MEMORY.md` if the state of completed/pending tasks or active files has changed.
 > 4. **Never** omit updating this file after completing a code change.
 
+## [2026-09-24] - Bugfix: Nonexistent Function 'trigger_massive_bomb' on Explosion CanvasLayer
+- **Files**:
+  - `Scenes/Endless/runner_level.gd`
+  - `Scenes/explosion.gd`
+  - `Explosion.gd`
+  - `scratch/test_points_3_and_4.gd`
+- **Details**:
+  - **'trigger_massive_bomb' Resolution**:
+    - Identified error: `Invalid call. Nonexistent function 'trigger_massive_bomb' in base 'CanvasLayer (explosion.gd)'` when triggering bombs in runner mode.
+    - Cause: `_on_player_bomb_used` called `explosion.trigger_massive_bomb()`, but `explosion.tscn` detonate automatically inside `_ready()` without this method.
+    - Fix: Updated `runner_level.gd` `_on_player_bomb_used` to follow standard bomb sequence (spawning at player screen position, triggering post-processing EMP shockwave, and clearing screen).
+    - Added fallback implementation `func trigger_massive_bomb() -> void` to both `Scenes/explosion.gd` and `Explosion.gd` to safeguard any other potential callers.
+    - Added direct call assertion in `scratch/test_points_3_and_4.gd` testing `_on_player_bomb_used()` and `trigger_massive_bomb()`.
+
+## [2026-09-24] - Bugfix: 'revive_accepted' Signal Mismatch on ReviveModal
+- **Files**:
+  - `Scenes/revive_modal.gd`
+  - `Scenes/Endless/runner_level.gd`
+  - `scratch/test_points_3_and_4.gd`
+- **Details**:
+  - **'revive_accepted' Signal Fix**:
+    - Identified error: `SCRIPT ERROR: Invalid access to property or key 'revive_accepted' on a base object of type 'CanvasLayer (revive_modal.gd)'` occurring in `_prompt_revive` during fatal collision.
+    - Cause: `revive_modal.gd` defined `signal revive_confirmed`, whereas `runner_level.gd` attempted to connect to `active_revive_modal.revive_accepted`.
+    - Fix: Added `signal revive_accepted` alias to `Scenes/revive_modal.gd` and emitted it alongside `revive_confirmed.emit()`.
+    - Updated `runner_level.gd` `_prompt_revive()` to safely check `has_signal` for both `revive_confirmed` and `revive_accepted`.
+    - Added direct call assertion in `scratch/test_points_3_and_4.gd` testing `_prompt_revive()`, verified 100% pass in headless Godot 4.7.2.
+
+## [2026-09-24] - Bugfix: 'can_prompt_revive' Global Method & Explosion 'global_position' CanvasLayer Compatibility
+- **Files**:
+  - `Global/Global.gd`
+  - `Scenes/Endless/runner_level.gd`
+  - `Scenes/explosion.gd`
+  - `Explosion.gd`
+  - `scratch/test_points_3_and_4.gd`
+- **Details**:
+  - **'can_prompt_revive' Method**:
+    - Resolved `Nonexistent function 'can_prompt_revive' in base 'Node (Global.gd)'` when taking fatal damage in runner mode.
+    - Added `can_prompt_revive() -> bool` helper in `Global.gd` forwarding to `can_revive()`, and updated `runner_level.gd` to use `Global.can_revive()`.
+  - **CanvasLayer Explosion 'global_position' Assignment**:
+    - Resolved `Invalid assignment of property or key 'global_position' with value of type 'Vector2' on a base object of type 'CanvasLayer (explosion.gd)'` when using bombs in runner mode.
+    - Changed `runner_level.gd` bomb usage to set `explosion.explosion_position = Vector2(640, 360)`.
+    - Added a getter/setter property for `global_position` directly in `Scenes/explosion.gd` and `Explosion.gd` so any script assigning or reading `global_position` on CanvasLayer explosions works without crashing.
+
+## [2026-09-24] - Bugfix: Laser Hit Effect 'is_grazed' Error & Removed Blue Frost Overlay
+- **Files**:
+  - `Scenes/Endless/runner_level.gd`
+  - `Scenes/Endless/frost_vignette.gdshader` [DELETED]
+  - `scratch/test_points_3_and_4.gd`
+- **Details**:
+  - **'is_grazed' Crash Fix**:
+    - In `runner_level.gd`, `_process` iterated through `$Meteors.get_children()` for near-miss grazing. When laser hit spark effects (`laser_hit_effect.gd`) were spawned inside `$Meteors`, attempting to read `m.is_grazed` crashed the engine.
+    - Updated the grazing loop to check `if not ("is_grazed" in m) or m.is_grazed or not ("can_collide" in m) or not m.can_collide: continue`, safely skipping non-meteor child nodes.
+    - Added automated regression test in `scratch/test_points_3_and_4.gd` to guarantee non-meteor entities in `$Meteors` never cause crashes.
+  - **Removed Blue Background Frost Overlay**:
+    - Completely removed `frost_vignette.gdshader` and `FrostVignetteLayer`, restoring the natural space background without any unwanted blue haze or border fog.
+
+## [2026-09-24] - Full Drift Enhancement Suite for Map 1 (Orbital Debris Field)
+- **Files**:
+  - `Scenes/Endless/frost_vignette.gdshader` [NEW]
+  - `Scenes/Endless/drift_hud.tscn` [NEW] & `Scenes/Endless/drift_hud.gd` [NEW]
+  - `Scenes/player.gd`
+  - `Scenes/meteor.gd`
+  - `Scenes/Endless/runner_level.gd`
+  - `scratch/test_points_3_and_4.gd`
+- **Details**:
+  - **Drift Score Combo & Multiplier**:
+    - Dynamically detects sideways sliding ($|\text{angle}(\vec{v}, \text{heading})| \ge 28^\circ$ at speeds $> 160\text{px/s}$).
+    - Drives dynamic score multiplier from $\times 1.0$ up to $\times 5.0$, continuously awarding drift style score.
+  - **Close-Shave Asteroid Grazing**:
+    - Detecting proximity within $55\text{px} - 125\text{px}$ without collision tags the meteor as grazed and awards `CLOSE SHAVE! +250` (scaled by drift multiplier) with camera shake and audio chime.
+  - **Wingtip RCS Thrusters & Dual Skid Ribbon Trails**:
+    - Port and starboard cold-gas RCS jets fire pressurized cyan gas puffs when counter-steering against drift.
+    - Dual `Line2D` ribbon trails emit from wingtips, generating luminous tire marks in space during powerslides.
+  - **Orbital Frost Vignette**:
+    - Fullscreen canvas shader (`frost_vignette.gdshader`) renders procedural crystalline dendrite frost along screen borders with subtle shimmer.
+  - **Retro-Thruster Space Handbrake**:
+    - Pressing/holding `Space` or `Shift` fires twin forward reverse-thruster bursts from ship nose/shoulders, braking velocity to a dead stop in $< 0.2\text{s}$ with thruster hiss SFX.
+  - **Frozen Magnetic Bumper Asteroids**:
+    - $\sim 28\%$ of Map 1 asteroids spawn as crystalline electric cyan Bumper Asteroids with a rotating magnetic pulse aura.
+    - Collisions trigger elastic pinball ricochet (`apply_bumper_impulse`) launching the player away with $1.65\times$ speed, zero damage, screen trauma, and `BUMPER +100!`.
+
+## [2026-09-24] - Slippery Movement Exclusively Restricted to Map 1 (Endless Runner)
+- **Files**:
+  - `Scenes/player.gd`
+  - `Scenes/Endless/runner_level.gd`
+  - `scratch/test_points_3_and_4.gd`
+- **Details**:
+  - **Map 1 Exclusive Inertial Drift**:
+    - Updated `Scenes/player.gd` `_ready()` and `runner_level.gd` so `is_slippery` physics strictly activates **only** when `Global.is_runner_mode and Global.selected_runner_map == 1`.
+    - Maps 2 (Cygnus), 3 (Corona), and 4 (Cyber Void) as well as Chaos Mode and Story Mode remain on crisp, instant-response arcade controls (`velocity = speed * direction`).
+  - **Momentum Reset on Control Swap**:
+    - Updated `set_slippery(enabled)` to zero out residual velocity when disabling slippery drift, preventing any residual zero-G inertia from carrying over.
+  - **Removed Foreground Bottom Rocks from 2.5D Mode**:
+    - Cleaned up `runner_level.gd` to remove foreground bottom rocks (`foreground_debris`) to maintain an unobstructed view of the deep black void.
+  - **Verification**:
+    - Expanded `scratch/test_points_3_and_4.gd` test suite to assert that Map 1 enables `is_slippery == true` while Maps 2, 3, and 4 maintain `is_slippery == false`. Verified 100% pass in headless Godot 4.7.2.
+
+## [2026-09-24] - Enhanced Ultra-Slippery Spacecraft Drift Physics
+- **Files**:
+  - `Scenes/player.gd`
+- **Details**:
+  - **Force-Additive Thruster Propulsion**:
+    - Replaced the stiff `velocity.lerp(target_vel)` model with true vector force-additive thruster mechanics (`velocity += direction * (speed * thrust_accel_mult) * delta`).
+    - Thruster force builds momentum along the input heading without instantaneously killing perpendicular drift, enabling sweeping, graceful drift arcs.
+  - **Ultra-Low Zero-G Friction Coasting**:
+    - Reduced coasting friction from `1.6` down to `0.55`.
+    - Letting go of controls now produces an extensive, graceful glide sliding ~400+ pixels across the screen on silky space ice.
+  - **Soft Boundary Deflection / Bounce**:
+    - Replaced dead stops against screen borders with an elastic ricochet deflection (`-velocity * 0.35`), eliminating sticky wall drag and preserving kinetic momentum.
+  - **Deep Lateral Drift Banking**:
+    - Increased banking tilt to `0.32` radians (~18 degrees) tracking the full velocity drift vector, keeping the starfighter deeply banked into turns throughout long slides.
+
+## [2026-09-23] - Map 2 2.5D Unified Overhaul (No Borders, Solo Flight) & Engine Crash Fixes
+- **Files**:
+  - `Scenes/Endless/asteroid_25d.gdshader` [NEW]
+  - `Scenes/Endless/volumetric_light_rays.gdshader` [NEW]
+  - `Scenes/Endless/space_depth_25d.gd` [NEW] & `Scenes/Endless/space_depth_25d.tscn` [NEW]
+  - `Scenes/Endless/runner_level.gd`
+  - `Global/Global.gd`
+  - `Scenes/post_processing_overlay.gd`
+- **Details**:
+  - **Crash Fixes**:
+    - Resolved `Nonexistent function 'get_equipped_ship_data' in base 'Node (Global.gd)'` by switching `runner_level.gd` damage calculation to standard `Global.get_effective_meteor_damage()`, and adding a robust `get_equipped_ship_data()` helper to `Global.gd`.
+    - Added `trigger_damage_flash` compatibility alias in `post_processing_overlay.gd` forwarding to `trigger_hit_flash`.
+  - **Map 2 Solo Flight (Removed 2nd Ship)**:
+    - Removed companion drone entirely. The player flies solo across the full arena.
+  - **Unified 2.5D Space Environment (No Borders or Divided Realms)**:
+    - Completely removed the diagonal highway ribbon polygon and corridor clamping that split the screen into two halves.
+    - Added `space_depth_25d.*` providing full-screen volumetric light rays (`volumetric_light_rays.gdshader`), parallax stardust streams at 3 velocities, and responsive movement parallax.
+  - **Faux-3D Directional Lighting & Z-Emergence for Asteroids**:
+    - Created `asteroid_25d.gdshader` with spherical/faceted 3D normal mapping, Blinn-Phong specular glints, Cygnus pulsar directional light, and cyan rim glow.
+    - Asteroids emerge from deep space ($Z$-depth): spawn at $0.30\times$ scale with atmospheric haze and smoothly scale to $1.0\times$ as they hurtle into the player's combat plane.
+  - **Pseudo-3D Player Rolling & Foreshortening**:
+    - The player ship rolls with smooth horizontal foreshortening (`scale.x = 1.0 - abs(bank) * 0.16`) and dynamic pitch scaling, casting an altitude shadow onto the deep space plane.
+
+## [2026-09-23] - Points 2, 3, & 4: 2.5D Cosmic Highway Runner, Slippery Drift Physics & Story Matrix Glitches
+- **Files**:
+  - `Scenes/Endless/blur_dof.gdshader` [NEW]
+  - `Scenes/Endless/highway_ribbon.gd` [NEW] & `Scenes/Endless/highway_ribbon.tscn` [NEW]
+  - `Scenes/Endless/foreground_debris.gd` [NEW] & `Scenes/Endless/foreground_debris.tscn` [NEW]
+  - `Scenes/Endless/companion_drone.gd` [NEW] & `Scenes/Endless/companion_drone.tscn` [NEW]
+  - `Scenes/Endless/energy_anomaly.gd` [NEW] & `Scenes/Endless/energy_anomaly.tscn` [NEW]
+  - `Scenes/Story/glitched_meteor.gdshader` [NEW]
+  - `Scenes/Story/hologram_projection.gdshader` [NEW]
+  - `Scenes/Story/delayed_craft_projection.gd` [NEW] & `Scenes/Story/delayed_craft_projection.tscn` [NEW]
+  - `Scenes/player.gd`
+  - `Scenes/meteor.gd`
+  - `Scenes/Endless/runner_level.gd`
+  - `Scenes/Story/story_level.gd`
+- **Details**:
+  - **Point 2 (2.5D Cosmic Highway Runner - Map 2 Alignment with User Reference Image)**:
+    - Implemented tilted cosmic highway corridor (`highway_ribbon.*`) spanning diagonally at ~-8 degrees across the screen with glowing borders and highway dust particles.
+    - Integrated orange companion escort drone (`companion_drone.*`) in formation beside the player, firing synchronized plasma bolts and tilting with flight maneuvers.
+    - Added directional drop shadows (`Vector2(-16, 26)`) on player ship, escort drone, asteroids, and anomalies cast onto the highway ribbon.
+    - Created out-of-focus bokeh foreground debris (`foreground_debris.*` and `blur_dof.gdshader`) with camera sway.
+    - Added rotating cyan energy anomaly cores (`energy_anomaly.*`) drifting along the highway corridor awarding +150 score on collection.
+    - Clamped player movement inside the tilted corridor and oriented laser bolts along the highway heading.
+  - **Point 3 (Slippery Spacecraft Movement & Slowed Asteroids in 3 of 4 Maps)**:
+    - Added realistic zero-G thruster momentum and inertia drift to `player.gd`: smooth acceleration when holding controls and low-friction sliding when coasting.
+    - Added dynamic banking rotation tracking velocity drift vector (`velocity.x / speed`).
+    - Handled screen edge clamping by zeroing out colliding velocity components to eliminate sticky wall drag.
+    - Calibrated asteroid speeds in `runner_map_data.gd` & `runner_level.gd` so 3 of 4 maps have slowed asteroids:
+      - Map 1 (Orbital Debris Field): 0.50x sub-light speed (Slowed).
+      - Map 2 (Cygnus Radiant Trench): 0.50x speed (Slowed).
+      - Map 3 (Solar Corona Hazard): 0.55x speed (Slowed).
+      - Map 4 (Sovereign Cyber Void): 1.25x speed (Singularity Overdrive).
+  - **Point 4 (Story Mode Matrix Glitch Systems)**:
+    - **Damage Glitch Burst & Audio**: Enhanced `_on_meteor_collision` in `story_level.gd` to trigger heavy screen chromatic slice glitching (`glitch_overlay.flash_glitch(0.88, 0.38)`), digital audio static buzz SFX, and player sprite chromatic phosphor surge.
+    - **Glitched Meteoroids**: Created `glitched_meteor.gdshader` with horizontal slice displacement, RGB chromatic aberration, and matrix scanlines. In Story Mode, meteoroids jitter periodically and explode into phosphor green data voxel fragments.
+    - **Delayed Player Craft Projection ("Glitch in the Matrix")**: Created `delayed_craft_projection.*` with `hologram_projection.gdshader`. Buffers player transform states with an ~11-frame (~0.18s) historical lag, trailing the player with holographic scanlines and ghost thrusters. Visually desyncs and jitters violently whenever the player takes damage.
+
 ## [2026-09-23] - Point 1: Chaos Mode Rebranding & Dedicated Endless Runner with 4-Map Hub
 - **Files**:
   - `Global/Global.gd`
