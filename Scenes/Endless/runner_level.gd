@@ -80,6 +80,9 @@ func _ready():
 		$MeteorTimer.wait_time = map_wait_time
 		$MeteorTimer.start()
 		
+	if has_node("EnemyTimer"):
+		$EnemyTimer.start()
+		
 	if has_node("Music"):
 		if not $Music.finished.is_connected($Music.play):
 			$Music.finished.connect($Music.play)
@@ -231,7 +234,9 @@ func _on_anomaly_timer_timeout():
 func _on_enemy_timer_timeout():
 	var enemy = enemy_scene.instantiate()
 	add_child(enemy)
-	$EnemyTimer.wait_time = clampf(9.0 - (Global.score * 0.001), 5.5, 9.0)
+	if has_node("EnemyTimer"):
+		$EnemyTimer.wait_time = clampf(9.0 - (Global.score * 0.001), 5.5, 9.0)
+		$EnemyTimer.start()
 
 func register_kill(pos: Vector2, base_points: int, _kill_type: String):
 	combo_timer = COMBO_TIMEOUT

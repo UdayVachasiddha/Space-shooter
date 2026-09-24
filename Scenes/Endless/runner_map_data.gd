@@ -65,6 +65,38 @@ const MAPS: Dictionary = {
 		"modifier_tag": "SINGULARITY OVERDRIVE // FULL SPEED",
 		"desc": "Gravitational anomaly zone near a singularity. Uncapped asteroid velocities test peak evasion reflexes.",
 		"badge": "OVERDRIVE"
+	},
+	5: {
+		"id": 5,
+		"key": "ghost",
+		"code": "MAP 05 // SECTOR 05",
+		"name": "PHANTOM NEBULA",
+		"subtitle": "Spectral Illusion Space",
+		"bg_tex": "res://Graphics/Backgrounds/darkPurple.png",
+		"theme_color": Color(0.2, 1.0, 0.5),
+		"speed_mult": 0.5,
+		"spawn_wait": 0.60,
+		"is_25d": false,
+		"slippery": true,
+		"modifier_tag": "ILLUSION PROTOCOL // BEWARE THE SHADOWS",
+		"desc": "Anomalous space where meteors and enemies form illusions. Spectral hazards trigger phantom states.",
+		"badge": "PHANTOM"
+	},
+	6: {
+		"id": 6,
+		"key": "chaos",
+		"code": "MAP 06 // SECTOR 06",
+		"name": "CHAOS DIMENSION",
+		"subtitle": "Inverted Reality",
+		"bg_tex": "res://Graphics/Backgrounds/purple.png",
+		"theme_color": Color(1.0, 0.2, 0.2),
+		"speed_mult": 0.6,
+		"spawn_wait": 0.55,
+		"is_25d": false,
+		"slippery": true,
+		"modifier_tag": "INVERTED LAWS // ENEMIES ARE METEORS",
+		"desc": "The laws of physics are reversed. Meteors behave like enemy fighters and enemies act like meteors.",
+		"badge": "CHAOS"
 	}
 }
 

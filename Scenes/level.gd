@@ -18,7 +18,8 @@ var revive_modal_scene: PackedScene = preload("res://Scenes/revive_modal.tscn")
 var active_revive_modal: Node = null
 var wormhole_scene: PackedScene = preload("res://Scenes/wormhole.tscn")
 var last_wormhole_score: int = 0
-
+var chaos_fire_cooldown: float = 0.0
+var chaos_shots_this_round: int = 0
 var health: float = 100.0
 var max_health: float = 100.0
 var is_revive_pending: bool = false
@@ -45,7 +46,18 @@ func _process(delta):
 		combo_timer -= delta
 		if combo_timer <= 0.0:
 			combo_count = 0
+	if chaos_fire_cooldown > 0.0:
+		chaos_fire_cooldown -= delta
 	_check_wormhole_spawn()
+
+func request_chaos_fire() -> bool:
+	if chaos_fire_cooldown > 0.0:
+		return false
+	chaos_shots_this_round += 1
+	if chaos_shots_this_round >= 2:
+		chaos_fire_cooldown = 3.0
+		chaos_shots_this_round = 0
+	return true
 
 func _on_meteor_timer_timeout():
 	var spawn_mult = Global.get_sector_spawn_multiplier()
@@ -61,6 +73,14 @@ func _on_meteor_timer_timeout():
 	meteor.connect('collision', _on_meteor_collision)
 
 func _on_enemy_timer_timeout():
+	if Global.current_sector_id == "chaos":
+		if randf() < 0.35: # 35% chance to spawn a shifting enemy
+			if ResourceLoader.exists("res://Scenes/shifting_enemy.tscn"):
+				var shifting = load("res://Scenes/shifting_enemy.tscn").instantiate()
+				add_child(shifting)
+				$EnemyTimer.wait_time = clampf(8.0 - (Global.score * 0.002), 4.5, 8.0)
+				return
+				
 	var enemy = enemy_scene.instantiate()
 	add_child(enemy)
 	$EnemyTimer.wait_time = clampf(8.0 - (Global.score * 0.002), 4.5, 8.0)
@@ -282,6 +302,9 @@ func _spawn_wormhole():
 
 
 func _on_wormhole_entered(dest_sector_id: String):
+	if $Player.has_method("deactivate_ghost_state"):
+		$Player.deactivate_ghost_state()
+		
 	trigger_camera_shake(0.95)
 	if has_node("PostProcessingOverlay"):
 		$PostProcessingOverlay.trigger_emp_shockwave($Player.global_position, 0.8)
@@ -297,3 +320,4 @@ func _on_wormhole_entered(dest_sector_id: String):
 	
 	# Display warp announcement on UI
 	get_tree().call_group("ui", "show_warp_announcement", dest_sector_id)
+
