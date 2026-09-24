@@ -60,6 +60,123 @@ func _ready():
 
 func _on_sector_changed(new_sector_id: String, sector_data: Dictionary):
 	_update_sector_display(new_sector_id, sector_data)
+	if new_sector_id == "ghost":
+		_apply_phantom_light_theme()
+	else:
+		_restore_default_theme()
+
+var _original_ui_colors: Dictionary = {}
+var _is_light_theme: bool = false
+var _ui_sketch_shader: Shader = null
+
+func _get_ui_sketch_shader() -> Shader:
+	if _ui_sketch_shader == null:
+		_ui_sketch_shader = Shader.new()
+		_ui_sketch_shader.code = """
+shader_type canvas_item;
+void fragment() {
+	vec4 col = texture(TEXTURE, UV);
+	if (col.a == 0.0) {
+		COLOR = col;
+	} else {
+		float gray = dot(col.rgb, vec3(0.299, 0.587, 0.114));
+		if (gray > 0.4) {
+			COLOR = vec4(0.0, 0.0, 0.0, col.a);
+		} else {
+			COLOR = vec4(1.0, 1.0, 1.0, col.a);
+		}
+	}
+}
+"""
+	return _ui_sketch_shader
+
+func _apply_phantom_light_theme():
+	if _is_light_theme: return
+	_is_light_theme = true
+	_original_ui_colors.clear()
+	_apply_light_theme_recursive(self)
+
+func _apply_light_theme_recursive(node: Node):
+	if node is Label:
+		_original_ui_colors[node] = {"modulate": node.modulate}
+		node.add_theme_color_override("font_color", Color.BLACK)
+		node.add_theme_color_override("font_outline_color", Color.WHITE)
+		node.modulate = Color.WHITE
+	elif node is Panel or node is PanelContainer:
+		var sb = StyleBoxFlat.new()
+		sb.bg_color = Color(0.95, 0.95, 0.95, 0.95)
+		sb.border_width_bottom = 2
+		sb.border_width_top = 2
+		sb.border_width_left = 2
+		sb.border_width_right = 2
+		sb.border_color = Color.BLACK
+		node.add_theme_stylebox_override("panel", sb)
+	elif node is TextureRect or node is Sprite2D:
+		if not _original_ui_colors.has(node):
+			_original_ui_colors[node] = {"material": node.material, "modulate": node.modulate}
+		var mat = ShaderMaterial.new()
+		mat.shader = _get_ui_sketch_shader()
+		node.material = mat
+		node.modulate = Color.WHITE
+	elif node is ProgressBar:
+		if not _original_ui_colors.has(node):
+			var data = {"modulate": node.modulate, "bg": null, "fill": null}
+			if node.has_theme_stylebox_override("background"):
+				data["bg"] = node.get_theme_stylebox("background")
+			if node.has_theme_stylebox_override("fill"):
+				data["fill"] = node.get_theme_stylebox("fill")
+			_original_ui_colors[node] = data
+		var sb_bg = StyleBoxFlat.new()
+		sb_bg.bg_color = Color.WHITE
+		sb_bg.border_width_bottom = 2
+		sb_bg.border_width_top = 2
+		sb_bg.border_width_left = 2
+		sb_bg.border_width_right = 2
+		sb_bg.border_color = Color.BLACK
+		node.add_theme_stylebox_override("background", sb_bg)
+		var sb_fill = StyleBoxFlat.new()
+		sb_fill.bg_color = Color.BLACK
+		node.add_theme_stylebox_override("fill", sb_fill)
+		node.modulate = Color.WHITE
+		
+	for child in node.get_children():
+		_apply_light_theme_recursive(child)
+
+func _restore_default_theme():
+	if not _is_light_theme: return
+	_is_light_theme = false
+	for node in _original_ui_colors:
+		if is_instance_valid(node):
+			var data = _original_ui_colors[node]
+			if data.has("modulate"):
+				node.modulate = data["modulate"]
+			if data.has("material"):
+				node.material = data["material"]
+			if data.has("bg"):
+				if data["bg"] != null:
+					node.add_theme_stylebox_override("background", data["bg"])
+				else:
+					node.remove_theme_stylebox_override("background")
+			if data.has("fill"):
+				if data["fill"] != null:
+					node.add_theme_stylebox_override("fill", data["fill"])
+				else:
+					node.remove_theme_stylebox_override("fill")
+			
+	_remove_light_theme_recursive(self)
+	_original_ui_colors.clear()
+	_update_sector_display(Global.current_sector_id, Global.get_current_sector_data())
+
+func _remove_light_theme_recursive(node: Node):
+	if node is Label:
+		node.remove_theme_color_override("font_color")
+		node.remove_theme_color_override("font_outline_color")
+	elif node is Panel or node is PanelContainer:
+		node.remove_theme_stylebox_override("panel")
+	elif node is ProgressBar:
+		pass # Restored explicitly in _restore_default_theme
+	for child in node.get_children():
+		_remove_light_theme_recursive(child)
 
 func _update_sector_display(sector_id: String, data: Dictionary):
 	_ensure_nodes()
@@ -201,9 +318,15 @@ func _process(delta):
 		critical_pulse_timer += delta
 		var hp_pulse = (sin(critical_pulse_timer * 8.5) + 1.0) * 0.5
 		if health_bar:
-			health_bar.modulate = Color(1.0 + hp_pulse * 0.8, 1.0 - hp_pulse * 0.4, 1.0 - hp_pulse * 0.4, 1.0)
+			if not _is_light_theme:
+				health_bar.modulate = Color(1.0 + hp_pulse * 0.8, 1.0 - hp_pulse * 0.4, 1.0 - hp_pulse * 0.4, 1.0)
+			else:
+				health_bar.modulate = Color.WHITE
 	elif health_bar:
-		health_bar.modulate = Color(1.0, 1.0, 1.0, 1.0)
+		if not _is_light_theme:
+			health_bar.modulate = Color(1.0, 1.0, 1.0, 1.0)
+		else:
+			health_bar.modulate = Color.WHITE
 
 func _set_health(amount: Variant):
 	_ensure_nodes()
@@ -240,9 +363,10 @@ func _set_health(amount: Variant):
 			
 	if current_health < prev_health:
 		if health_bar:
-			health_bar.modulate = Color(3.0, 3.0, 3.0, 1.0)
-			var tw_flash = create_tween()
-			tw_flash.tween_property(health_bar, "modulate", Color(1.0, 1.0, 1.0, 1.0), 0.2)
+			if not _is_light_theme:
+				health_bar.modulate = Color(3.0, 3.0, 3.0, 1.0)
+				var tw_flash = create_tween()
+				tw_flash.tween_property(health_bar, "modulate", Color(1.0, 1.0, 1.0, 1.0), 0.2)
 		if pilot_status_pod:
 			var orig_pos = pilot_status_pod.position
 			var tw_shake = create_tween()
@@ -281,6 +405,8 @@ func show_powerup_bar(id: String, title: String, tex: Texture2D, color: Color, d
 	var bar = powerup_bar_scene.instantiate()
 	powerup_container.add_child(bar)
 	bar.setup(id, title, tex, color, duration, is_timed)
+	if _is_light_theme:
+		_apply_light_theme_recursive(bar)
 
 func remove_powerup_bar(id: String):
 	if not powerup_container:

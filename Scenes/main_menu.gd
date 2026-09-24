@@ -104,6 +104,10 @@ func _ready():
 	Engine.time_scale = 1.0
 	Global.load_story_progress()
 	
+	Global.set_current_sector("debris")
+	if PhantomThemeManager.is_phantom_active:
+		PhantomThemeManager.deactivate_phantom_mode(true)
+	
 	# Start Main Menu BGM with continuous loop fallback
 	if menu_music:
 		menu_music.volume_db = -12.0

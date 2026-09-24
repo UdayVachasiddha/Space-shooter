@@ -34,9 +34,9 @@ func _ready():
 	max_health = Global.get_effective_max_health()
 	health = max_health
 	get_tree().call_group('ui', '_set_health', health)
-	Global.set_current_sector("debris")
+	Global.set_current_sector("ghost")
 	if has_node("SpaceBackground"):
-		$SpaceBackground.set_sector_instant("debris")
+		$SpaceBackground.set_sector_instant("ghost")
 	if not $Music.finished.is_connected($Music.play):
 		$Music.finished.connect($Music.play)
 	$Music.play()

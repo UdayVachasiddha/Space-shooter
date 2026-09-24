@@ -6,8 +6,8 @@ var direction_x: float
 
 signal collision 
 var can_collide := true
-var is_special_ghost := false
-var is_illusion := false
+enum GhostType { NONE, BREAKABLE, BACKGROUND, POWERUP, SHRAPNEL, SPECIAL }
+var ghost_type: GhostType = GhostType.NONE
 var is_chaos_meteor := false
 var chaos_time_passed: float = 0.0
 
@@ -35,20 +35,41 @@ func set_as_bumper() -> void:
 func _ready():
 	var rng := RandomNumberGenerator.new()
 	
-	# texture & behavior flags
-	is_special_ghost = false
-	is_illusion = false
+	ghost_type = GhostType.NONE
 	is_chaos_meteor = false
 	
 	var path: String = "res://Graphics/PNG/Meteors/" + str(rng.randi_range(1,4)) + ".png"
 	
 	if Global.current_sector_id == "ghost":
-		if rng.randf() < 0.1: # 10% chance to be the special ghost meteor
-			is_special_ghost = true
-			modulate = Color(0.2, 1.0, 0.5, 0.9)
-		elif rng.randf() < 0.4: # 40% chance to be illusion
-			is_illusion = true
-			modulate = Color(1.0, 1.0, 1.0, 0.3)
+		if has_meta("is_shrapnel"):
+			ghost_type = GhostType.NONE
+		else:
+			var r = rng.randf()
+			if r < 0.15: # 15% chance to be the special ghost meteor
+				ghost_type = GhostType.SPECIAL
+				var mat = ShaderMaterial.new()
+				mat.shader = load("res://Scenes/meteor_scribble.gdshader")
+				$MeteorBrownBig1.material = mat
+			elif r < 0.35:
+				ghost_type = GhostType.BACKGROUND
+				z_index = -10
+				scale *= 0.6
+				collision_layer = 0
+				collision_mask = 0
+			elif r < 0.55:
+				ghost_type = GhostType.POWERUP
+			elif r < 0.75:
+				ghost_type = GhostType.SHRAPNEL
+			elif r < 0.95:
+				ghost_type = GhostType.BREAKABLE
+			else:
+				ghost_type = GhostType.NONE
+				
+		if ghost_type != GhostType.NONE and ghost_type != GhostType.SPECIAL:
+			var mat = ShaderMaterial.new()
+			mat.shader = load("res://Scenes/meteor_torn.gdshader")
+			$MeteorBrownBig1.material = mat
+			
 	elif Global.current_sector_id == "chaos":
 		is_chaos_meteor = true
 		var enemy_colors = ["Black", "Blue", "Green", "Red"]
@@ -60,12 +81,15 @@ func _ready():
 	var width = get_viewport().get_visible_rect().size[0]
 	var random_x = rng.randi_range(0, width)
 	var random_y = rng.randi_range(-150, -50)
-	position = Vector2(random_x, random_y)
+	if not has_meta("is_shrapnel"):
+		position = Vector2(random_x, random_y)
 	
 	#speed / rotation / direction with sector speed scaling
 	var speed_mult = Global.get_sector_speed_multiplier()
-	speed = int(rng.randi_range(200, 500) * speed_mult)
-	direction_x = rng.randf_range(-1, 1)
+	if ghost_type == GhostType.SPECIAL: speed_mult *= 1.5
+	if not has_meta("is_shrapnel"):
+		speed = int(rng.randi_range(200, 500) * speed_mult)
+		direction_x = rng.randf_range(-1, 1)
 	rotation_speed = rng.randi_range(40,100)
 	
 	# Story Mode Glitched Meteoroids
@@ -91,10 +115,16 @@ func _ready():
 			modulate = Color(0.85, 0.65, 1.25) # Cyber void crystallized obsidian
 		elif sec == "cygnus":
 			modulate = Color(0.85, 1.1, 1.25) # Radiant ionized dust
-		elif not is_special_ghost and not is_illusion and not is_chaos_meteor:
+		elif ghost_type == GhostType.NONE and not is_chaos_meteor:
 			modulate = Color(1.0, 1.0, 1.0)
 	
 func _process(delta):
+	if ghost_type == GhostType.SHRAPNEL:
+		if randf() < (0.01 * delta * 60.0): # ~1% chance per frame at 60fps to shatter
+			_spawn_shrapnel()
+			queue_free()
+			return
+			
 	if is_chaos_meteor:
 		chaos_time_passed += delta
 		position.x += sin(chaos_time_passed * 2.0) * 150.0 * delta # side-to-side
@@ -139,15 +169,22 @@ func _process(delta):
 func _on_body_entered(_body):
 	if not can_collide:
 		return
-	if is_illusion:
-		return # pass through without damage
+	if ghost_type == GhostType.BACKGROUND:
+		return
+	if ghost_type == GhostType.POWERUP:
+		if _body.name == "Player":
+			if _body.has_method("collect_powerup"):
+				var rng = RandomNumberGenerator.new()
+				_body.collect_powerup(rng.randi_range(0, 4))
+			queue_free()
+		return
 	if is_bumper and _body.is_in_group("player"):
 		_handle_bumper_ricochet(_body)
 		return
 	if _body.name == "GhostShip":
 		return # ghost ship is invincible to meteors
 	
-	if is_special_ghost:
+	if ghost_type == GhostType.SPECIAL:
 		if _body.name == "Player" and _body.has_method("activate_ghost_state"):
 			_body.call_deferred("activate_ghost_state")
 		queue_free()
@@ -226,8 +263,11 @@ func explode():
 	$ExplosionSound.play()
 	$MeteorBrownBig1.hide()
 	
-	if has_node("DebrisParticles"):
-		$DebrisParticles.emitting = true
+	if Global.current_sector_id == "ghost" and ghost_type == GhostType.BREAKABLE:
+		_spawn_black_residue()
+	else:
+		if has_node("DebrisParticles"):
+			$DebrisParticles.emitting = true
 		
 	# Report kill to Level for score and popup
 	var level = get_tree().current_scene
@@ -244,7 +284,7 @@ func explode():
 	queue_free()
 
 func _spawn_drops():
-	if Global.is_story_mode:
+	if Global.is_story_mode or Global.current_sector_id == "ghost":
 		return
 	var level = get_tree().current_scene
 	if not level:
@@ -271,3 +311,37 @@ func _spawn_drops():
 			coin.type = coin.CollectibleType.COIN
 			coin.global_position = global_position + Vector2(randf_range(-16.0, 16.0), randf_range(-16.0, 16.0))
 			level.call_deferred("add_child", coin)
+
+func _spawn_shrapnel():
+	var rng = RandomNumberGenerator.new()
+	var num_pieces = rng.randi_range(3, 5)
+	for i in range(num_pieces):
+		var piece = load("res://Scenes/meteor.tscn").instantiate()
+		piece.set_meta("is_shrapnel", true)
+		piece.global_position = global_position
+		piece.scale = scale * 0.4
+		piece.direction_x = rng.randf_range(-2.0, 2.0)
+		piece.speed = speed * rng.randf_range(1.2, 2.0)
+		get_tree().current_scene.call_deferred("add_child", piece)
+
+func _spawn_black_residue():
+	var residue = CPUParticles2D.new()
+	residue.emitting = false
+	residue.one_shot = true
+	residue.amount = 20
+	residue.lifetime = 1.5
+	residue.explosiveness = 0.8
+	residue.spread = 180
+	residue.initial_velocity_min = 50
+	residue.initial_velocity_max = 150
+	residue.gravity = Vector2(0, 0)
+	residue.scale_amount_min = 6.0
+	residue.scale_amount_max = 10.0
+	var curve = Curve.new()
+	curve.add_point(Vector2(0, 1))
+	curve.add_point(Vector2(1, 0))
+	residue.scale_amount_curve = curve
+	residue.color = Color.BLACK
+	residue.z_index = -5
+	add_child(residue)
+	residue.emitting = true

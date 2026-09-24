@@ -68,6 +68,7 @@ func toggle_pause():
 	if new_state:
 		play_sound(click_sound)
 
+
 func resume_game():
 	get_tree().paused = false
 	visible = false
@@ -81,17 +82,20 @@ func restart_mission():
 	if g and "score" in g:
 		g.score = 0
 	play_sound(click_sound)
-	get_tree().reload_current_scene()
+	get_tree().reload_current_scene.call_deferred()
 
 func quit_to_menu():
 	get_tree().paused = false
 	visible = false
 	Engine.time_scale = 1.0
 	var g = _get_global()
-	if g and "score" in g:
-		g.score = 0
+	if g:
+		if "score" in g:
+			g.score = 0
+		if g.has_method("set_current_sector"):
+			g.set_current_sector("debris")
 	play_sound(click_sound)
-	get_tree().change_scene_to_file("res://Scenes/main_menu.tscn")
+	get_tree().change_scene_to_file.call_deferred("res://Scenes/main_menu.tscn")
 
 func _on_volume_slider_value_changed(val: float):
 	var vol_frac = val / 100.0
@@ -171,3 +175,5 @@ func _update_theme_styles():
 			new_panel.border_color = Color(0.9, 0.93, 1.0, 0.75)
 			new_panel.shadow_size = 0
 			panel.add_theme_stylebox_override("panel", new_panel)
+
+

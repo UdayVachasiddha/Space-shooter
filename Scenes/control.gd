@@ -18,6 +18,10 @@ func _ready():
 	Engine.time_scale = 1.0
 	$GameOver.play()
 	
+	Global.set_current_sector("debris")
+	if PhantomThemeManager.is_phantom_active:
+		PhantomThemeManager.deactivate_phantom_mode(true)
+	
 	var final_score = Global.score
 	if Global.is_runner_mode:
 		active_best = Global.load_runner_highscore(Global.selected_runner_map)

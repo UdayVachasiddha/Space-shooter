@@ -77,7 +77,7 @@ const MAPS: Dictionary = {
 		"speed_mult": 0.5,
 		"spawn_wait": 0.60,
 		"is_25d": false,
-		"slippery": true,
+		"slippery": false,
 		"modifier_tag": "ILLUSION PROTOCOL // BEWARE THE SHADOWS",
 		"desc": "Anomalous space where meteors and enemies form illusions. Spectral hazards trigger phantom states.",
 		"badge": "PHANTOM"

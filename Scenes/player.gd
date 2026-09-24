@@ -49,10 +49,20 @@ var brake_sound_player: AudioStreamPlayer2D = null
 # Called when the node enters the scene tree for the first time.
 func _ready():
 	add_to_group("player")
-	if Global.is_runner_mode and Global.selected_runner_map == 1:
+	_evaluate_slippery()
+	if not Global.sector_changed.is_connected(_on_sector_changed):
+		Global.sector_changed.connect(_on_sector_changed)
+
+func _evaluate_slippery():
+	if Global.current_sector_id == "ghost" or (Global.is_runner_mode and Global.selected_runner_map == 5):
+		set_slippery(false)
+	elif Global.is_runner_mode and Global.selected_runner_map == 1:
 		set_slippery(true)
 	else:
 		set_slippery(false)
+
+func _on_sector_changed(_id, _data):
+	_evaluate_slippery()
 	var tex_path = Global.get_equipped_ship_texture()
 	if Global.is_story_mode:
 		tex_path = "res://Graphics/PNG/playerShip1_red.png"
@@ -67,6 +77,8 @@ func _ready():
 		$LaserTimer.wait_time = default_fire_rate
 
 func set_slippery(enabled: bool) -> void:
+	if (Global.current_sector_id == "ghost" or (Global.is_runner_mode and Global.selected_runner_map == 5)) and enabled:
+		enabled = false
 	is_slippery = enabled
 	if not enabled:
 		velocity = Vector2.ZERO
@@ -446,7 +458,7 @@ func _process(_delta):
 		$LaserSound.play()
 		$LaserTimer.start()
 	
-	if can_control and Input.is_action_just_pressed("bomb") and has_bomb:
+	if (can_control or ghost_state_active) and Input.is_action_just_pressed("bomb") and has_bomb:
 		has_bomb = false
 		get_tree().call_group('ui', '_on_bomb_updated', false)
 		bomb_used.emit()
