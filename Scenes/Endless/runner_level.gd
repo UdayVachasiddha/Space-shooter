@@ -311,6 +311,10 @@ func _on_meteor_collision():
 
 func _prompt_revive():
 	is_revive_pending = true
+	if $Player.has_method("set_control_enabled"):
+		$Player.set_control_enabled(false)
+	$Player.is_invulnerable = true
+	
 	active_revive_modal = revive_modal_scene.instantiate()
 	add_child(active_revive_modal)
 	if active_revive_modal.has_signal("revive_confirmed"):
