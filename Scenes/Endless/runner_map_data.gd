@@ -97,6 +97,40 @@ const MAPS: Dictionary = {
 		"modifier_tag": "INVERTED LAWS // ENEMIES ARE METEORS",
 		"desc": "The laws of physics are reversed. Meteors behave like enemy fighters and enemies act like meteors.",
 		"badge": "CHAOS"
+	},
+	7: {
+		"id": 7,
+		"key": "illusion_depth",
+		"code": "MAP 07 // SECTOR 07",
+		"name": "ILLUSION NEXUS: Z-DEPTH",
+		"subtitle": "Depth Rift — 2.5D Parallax",
+		"bg_tex": "res://Graphics/Backgrounds/darkPurple.png",
+		"theme_color": Color(0.1, 0.85, 1.0),
+		"speed_mult": 0.55,
+		"spawn_wait": 0.55,
+		"is_25d": true,
+		"slippery": false,
+		"is_illusion_depth": true,
+		"modifier_tag": "Z-DEPTH PARALLAX // 3D ILLUSION MATRIX",
+		"desc": "Meteors emerge from deep space with 3D spherical lighting and ground shadows. 3-layer parallax nebula and foreground debris extend depth.",
+		"badge": "2.5D DEPTH"
+	},
+	8: {
+		"id": 8,
+		"key": "illusion_horizon",
+		"code": "MAP 08 // SECTOR 08",
+		"name": "ILLUSION NEXUS: HORIZON",
+		"subtitle": "Horizon Warp — 3D Illusion",
+		"bg_tex": "res://Graphics/Backgrounds/purple.png",
+		"theme_color": Color(0.85, 0.3, 1.0),
+		"speed_mult": 0.6,
+		"spawn_wait": 0.50,
+		"is_25d": true,
+		"slippery": false,
+		"is_illusion_horizon": true,
+		"modifier_tag": "HORIZON WARP // 2.5D PERSPECTIVE MATRIX",
+		"desc": "Cosmic violet galaxy band tilted to virtual horizon with multi-depth parallax, rim-lit faceted asteroids, and altitude shadows.",
+		"badge": "2.5D HORIZON"
 	}
 }
 

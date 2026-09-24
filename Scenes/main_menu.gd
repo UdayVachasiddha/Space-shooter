@@ -48,12 +48,14 @@ var current_mode: String = "chaos"
 @onready var runner_launch_btn = get_node_or_null("RunnerMapSelectModal/Panel/VBoxContainer/ActionRow/RunnerLaunchBtn")
 @onready var runner_back_btn = get_node_or_null("RunnerMapSelectModal/Panel/VBoxContainer/ActionRow/RunnerBackBtn")
 @onready var runner_map_buttons = [
-	get_node_or_null("RunnerMapSelectModal/Panel/VBoxContainer/MapCardsHBox/Map1Btn"),
-	get_node_or_null("RunnerMapSelectModal/Panel/VBoxContainer/MapCardsHBox/Map2Btn"),
-	get_node_or_null("RunnerMapSelectModal/Panel/VBoxContainer/MapCardsHBox/Map3Btn"),
-	get_node_or_null("RunnerMapSelectModal/Panel/VBoxContainer/MapCardsHBox/Map4Btn"),
-	get_node_or_null("RunnerMapSelectModal/Panel/VBoxContainer/MapCardsHBox/Map5Btn"),
-	get_node_or_null("RunnerMapSelectModal/Panel/VBoxContainer/MapCardsHBox/Map6Btn")
+	get_node_or_null("RunnerMapSelectModal/Panel/VBoxContainer/ScrollContainer/MapCardsHBox/Map1Btn"),
+	get_node_or_null("RunnerMapSelectModal/Panel/VBoxContainer/ScrollContainer/MapCardsHBox/Map2Btn"),
+	get_node_or_null("RunnerMapSelectModal/Panel/VBoxContainer/ScrollContainer/MapCardsHBox/Map3Btn"),
+	get_node_or_null("RunnerMapSelectModal/Panel/VBoxContainer/ScrollContainer/MapCardsHBox/Map4Btn"),
+	get_node_or_null("RunnerMapSelectModal/Panel/VBoxContainer/ScrollContainer/MapCardsHBox/Map5Btn"),
+	get_node_or_null("RunnerMapSelectModal/Panel/VBoxContainer/ScrollContainer/MapCardsHBox/Map6Btn"),
+	get_node_or_null("RunnerMapSelectModal/Panel/VBoxContainer/ScrollContainer/MapCardsHBox/Map7Btn"),
+	get_node_or_null("RunnerMapSelectModal/Panel/VBoxContainer/ScrollContainer/MapCardsHBox/Map8Btn")
 ]
 var selected_runner_map: int = 1
 
@@ -565,13 +567,13 @@ func _open_runner_modal():
 	if not runner_modal:
 		return
 	play_click()
-	selected_runner_map = clampi(Global.selected_runner_map, 1, 6)
+	selected_runner_map = clampi(Global.selected_runner_map, 1, 8)
 	_update_runner_map_ui()
 	_open_modal(runner_modal)
 
 func _select_runner_map(map_id: int):
 	play_click()
-	selected_runner_map = clampi(map_id, 1, 6)
+	selected_runner_map = clampi(map_id, 1, 8)
 	Global.selected_runner_map = selected_runner_map
 	_update_runner_map_ui()
 
@@ -616,6 +618,14 @@ func _update_runner_map_ui():
 				sb.set_border_width_all(1)
 				btn.modulate = Color(0.85, 0.85, 0.85)
 			btn.add_theme_stylebox_override("normal", sb)
+			
+			var preview_path = "res://Graphics/UI/preview_runner_map_%d.png" % (i + 1)
+			if ResourceLoader.exists(preview_path):
+				btn.icon = load(preview_path)
+				btn.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+				btn.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
+				btn.expand_icon = true
+				btn.custom_minimum_size = Vector2(190, 220)
 
 func _on_runner_launch_pressed():
 	play_click()

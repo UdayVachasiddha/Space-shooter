@@ -1655,12 +1655,19 @@ theme_override_font_sizes/font_size = 12
 text = "SELECT DEPLOYMENT MAP // 4 DISTINCT ENVIRONMENTS"
 horizontal_alignment = 1
 
-[node name="MapCardsHBox" type="HBoxContainer" parent="RunnerMapSelectModal/Panel/VBoxContainer" unique_id=987112238]
+
+[node name="ScrollContainer" type="ScrollContainer" parent="RunnerMapSelectModal/Panel/VBoxContainer"]
+layout_mode = 2
+custom_minimum_size = Vector2(820, 180)
+horizontal_scroll_mode = 2
+vertical_scroll_mode = 0
+
+[node name="MapCardsHBox" type="HBoxContainer" parent="RunnerMapSelectModal/Panel/VBoxContainer/ScrollContainer" unique_id=987112238]
 layout_mode = 2
 theme_override_constants/separation = 10
 alignment = 1
 
-[node name="Map1Btn" type="Button" parent="RunnerMapSelectModal/Panel/VBoxContainer/MapCardsHBox" unique_id=987112239]
+[node name="Map1Btn" type="Button" parent="RunnerMapSelectModal/Panel/VBoxContainer/ScrollContainer/MapCardsHBox" unique_id=987112239]
 custom_minimum_size = Vector2(190, 160)
 layout_mode = 2
 focus_mode = 0
@@ -1673,7 +1680,7 @@ ORBITAL DEBRIS
 
 [CLASSIC DRIFT]"
 
-[node name="Map2Btn" type="Button" parent="RunnerMapSelectModal/Panel/VBoxContainer/MapCardsHBox" unique_id=987112240]
+[node name="Map2Btn" type="Button" parent="RunnerMapSelectModal/Panel/VBoxContainer/ScrollContainer/MapCardsHBox" unique_id=987112240]
 custom_minimum_size = Vector2(190, 160)
 layout_mode = 2
 focus_mode = 0
@@ -1686,7 +1693,7 @@ CYGNUS TRENCH
 
 [2.5D MATRIX]"
 
-[node name="Map3Btn" type="Button" parent="RunnerMapSelectModal/Panel/VBoxContainer/MapCardsHBox" unique_id=987112241]
+[node name="Map3Btn" type="Button" parent="RunnerMapSelectModal/Panel/VBoxContainer/ScrollContainer/MapCardsHBox" unique_id=987112241]
 custom_minimum_size = Vector2(190, 160)
 layout_mode = 2
 focus_mode = 0
@@ -1699,7 +1706,7 @@ SOLAR CORONA
 
 [SOLAR FLARE]"
 
-[node name="Map4Btn" type="Button" parent="RunnerMapSelectModal/Panel/VBoxContainer/MapCardsHBox" unique_id=987112242]
+[node name="Map4Btn" type="Button" parent="RunnerMapSelectModal/Panel/VBoxContainer/ScrollContainer/MapCardsHBox" unique_id=987112242]
 custom_minimum_size = Vector2(190, 160)
 layout_mode = 2
 focus_mode = 0
@@ -1712,7 +1719,7 @@ CYBER VOID
 
 [OVERDRIVE]"
 
-[node name="Map5Btn" type="Button" parent="RunnerMapSelectModal/Panel/VBoxContainer/MapCardsHBox" unique_id=987112250]
+[node name="Map5Btn" type="Button" parent="RunnerMapSelectModal/Panel/VBoxContainer/ScrollContainer/MapCardsHBox" unique_id=987112250]
 custom_minimum_size = Vector2(190, 160)
 layout_mode = 2
 focus_mode = 0
@@ -1725,7 +1732,7 @@ PHANTOM NEBULA
 
 [PHANTOM]"
 
-[node name="Map6Btn" type="Button" parent="RunnerMapSelectModal/Panel/VBoxContainer/MapCardsHBox" unique_id=987112251]
+[node name="Map6Btn" type="Button" parent="RunnerMapSelectModal/Panel/VBoxContainer/ScrollContainer/MapCardsHBox" unique_id=987112251]
 custom_minimum_size = Vector2(190, 160)
 layout_mode = 2
 focus_mode = 0
@@ -1737,6 +1744,34 @@ text = "MAP 06
 CHAOS DIMENSION
 
 [CHAOS]"
+
+[node name="Map7Btn" type="Button" parent="RunnerMapSelectModal/Panel/VBoxContainer/ScrollContainer/MapCardsHBox"]
+custom_minimum_size = Vector2(190, 160)
+layout_mode = 2
+focus_mode = 0
+theme_override_fonts/font = ExtResource("3_font")
+theme_override_font_sizes/font_size = 11
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+text = "MAP 07
+ILLUSION NEXUS
+Z-DEPTH
+
+[Z-DEPTH]"
+
+[node name="Map8Btn" type="Button" parent="RunnerMapSelectModal/Panel/VBoxContainer/ScrollContainer/MapCardsHBox"]
+custom_minimum_size = Vector2(190, 160)
+layout_mode = 2
+focus_mode = 0
+theme_override_fonts/font = ExtResource("3_font")
+theme_override_font_sizes/font_size = 11
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+text = "MAP 08
+ILLUSION NEXUS
+HORIZON
+
+[HORIZON]"
 
 [node name="MapDetailsPanel" type="PanelContainer" parent="RunnerMapSelectModal/Panel/VBoxContainer" unique_id=987112243]
 custom_minimum_size = Vector2(0, 150)

@@ -24,6 +24,15 @@ var fire_timer: float = 0.0
 var target_pos: Vector2 = Vector2.ZERO
 var target_rot: float = 0.0
 
+# Illusion Mechanic (Game Jam Twist)
+var illusion_timer: float = 0.0
+var illusion_active: bool = false
+var clone_sprite: Sprite2D = null
+var clone_target_pos: Vector2 = Vector2.ZERO
+var clone_random_dir: Vector2 = Vector2.ZERO
+var last_rotation: float = 0.0
+var player_shadow: Sprite2D = null
+
 @onready var ship_sprite: Sprite2D = $ShipSprite
 @onready var collision_shape: CollisionShape2D = $CollisionShape2D
 @onready var hud_node: Node2D = $HUD
@@ -136,6 +145,17 @@ func _apply_pilot_setup():
 	health_bar.value = 100.0
 	if carrier_booster:
 		carrier_booster.visible = false
+		
+	if not player_shadow and ship_sprite and Global.current_sector_id in ["illusion_depth", "illusion_horizon"]:
+		player_shadow = Sprite2D.new()
+		player_shadow.name = "PlayerAltitudeShadow"
+		player_shadow.texture = ship_sprite.texture
+		player_shadow.modulate = Color(0.01, 0.01, 0.04, 0.45)
+		player_shadow.scale = Vector2(0.88, 0.55)
+		player_shadow.position = Vector2(-16.0, 28.0)
+		player_shadow.z_index = -2
+		add_child(player_shadow)
+		move_child(player_shadow, 0)
 
 func _physics_process(delta: float):
 	if not is_alive:
@@ -161,7 +181,47 @@ func _physics_process(delta: float):
 		position = position.lerp(target_pos, delta * 20.0)
 		rotation = lerp_angle(rotation, target_rot, delta * 20.0)
 
-func _process(_delta: float):
+func _process(delta: float):
+	# Visual Banking Effect (Game Jam Twist)
+	if ship_sprite:
+		var local_vel = velocity.rotated(-rotation)
+		var bank_amount = clampf(local_vel.x * 0.0005, -0.3, 0.3)
+		# Scale X squashes to simulate banking on Y axis
+		ship_sprite.scale.x = lerpf(ship_sprite.scale.x, 1.0 - abs(bank_amount), delta * 8.0)
+		ship_sprite.rotation = lerp_angle(ship_sprite.rotation, bank_amount * 0.4, delta * 8.0)
+		
+	# Altitude Drop Shadow Tracking
+	if player_shadow and is_instance_valid(player_shadow) and ship_sprite:
+		player_shadow.rotation = ship_sprite.rotation * 0.45
+		var local_vel_shadow = velocity.rotated(-rotation)
+		var vel_shift = clampf(local_vel_shadow.x * 0.015, -14.0, 14.0)
+		player_shadow.position = Vector2(-16.0 - vel_shift, 28.0)
+		player_shadow.scale = Vector2(ship_sprite.scale.x * 0.88, 0.55)
+		player_shadow.visible = is_alive and ship_sprite.visible and (ship_sprite.modulate.a > 0.1)
+		
+	# Illusion Fake Spaceship (Game Jam Twist)
+	if illusion_active:
+		illusion_timer -= delta
+		if clone_sprite and is_instance_valid(clone_sprite):
+			clone_target_pos += clone_random_dir * 500.0 * delta
+			clone_sprite.global_position = clone_sprite.global_position.lerp(clone_target_pos, delta * 3.0)
+			clone_sprite.global_rotation += clone_random_dir.x * 3.0 * delta
+			# Bounce clone off walls to keep it in arena
+			if clone_sprite.global_position.x < 32 or clone_sprite.global_position.x > 1248:
+				clone_random_dir.x *= -1
+			if clone_sprite.global_position.y < 32 or clone_sprite.global_position.y > 688:
+				clone_random_dir.y *= -1
+				
+		if illusion_timer <= 0.0:
+			illusion_active = false
+			if ship_sprite:
+				var tween = create_tween()
+				tween.tween_property(ship_sprite, "modulate:a", 1.0, 0.5)
+			if clone_sprite and is_instance_valid(clone_sprite):
+				var tween = create_tween()
+				tween.tween_property(clone_sprite, "modulate:a", 0.0, 0.5)
+				tween.tween_callback(clone_sprite.queue_free)
+
 	# Update visual carrier rocket booster glow
 	if carrier_booster:
 		carrier_booster.visible = is_carrying_flag
@@ -417,3 +477,33 @@ func _on_player_eliminated(victim_id: int, _killer_id: int):
 			reticle_node.visible = false
 		if _is_local_authority() and respawn_timer <= 0.0:
 			respawn_timer = float(MultiplayerManager.match_settings.get("respawn_delay", 3))
+
+@rpc("any_peer", "call_remote", "reliable")
+func rpc_trigger_illusion(duration: float):
+	trigger_illusion(duration)
+
+func trigger_illusion(duration: float = 5.0):
+	if illusion_active:
+		illusion_timer = duration
+		return
+		
+	illusion_active = true
+	illusion_timer = duration
+	
+	if clone_sprite != null and is_instance_valid(clone_sprite):
+		clone_sprite.queue_free()
+		
+	clone_sprite = Sprite2D.new()
+	clone_sprite.texture = ship_sprite.texture
+	clone_sprite.top_level = true
+	clone_sprite.global_position = global_position
+	clone_sprite.global_rotation = global_rotation
+	add_child(clone_sprite)
+	
+	clone_target_pos = global_position
+	var random_angle = randf() * TAU
+	clone_random_dir = Vector2(cos(random_angle), sin(random_angle))
+	
+	if ship_sprite:
+		var tween = create_tween()
+		tween.tween_property(ship_sprite, "modulate:a", 0.0, 0.3)

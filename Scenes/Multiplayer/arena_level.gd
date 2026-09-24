@@ -69,6 +69,7 @@ var bombsquad_update_timer: float = 0.0
 var tab_update_timer: float = 0.0
 var max_hold_target: float = 40.0
 var flag_instance: Node2D = null
+var foreground_debris_list: Array[Sprite2D] = []
 
 func _ready():
 	_setup_fonts()
@@ -206,6 +207,49 @@ func _apply_sector_atmosphere():
 			3: arena_bg.color = Color(0.10, 0.04, 0.02)
 			4: arena_bg.color = Color(0.01, 0.01, 0.03)
 			_: arena_bg.color = Color(0.03, 0.05, 0.10)
+			
+	if sec in [7, 8]:
+		_spawn_foreground_debris(sec)
+	else:
+		for c in foreground_debris_list:
+			if is_instance_valid(c): c.queue_free()
+		foreground_debris_list.clear()
+
+func _spawn_foreground_debris(sec: int) -> void:
+	for c in foreground_debris_list:
+		if is_instance_valid(c): c.queue_free()
+	foreground_debris_list.clear()
+	
+	var rng = RandomNumberGenerator.new()
+	var sides = [-1.0, 1.0]
+	for i in range(2):
+		var fg = Sprite2D.new()
+		fg.name = "ArenaForegroundDebris_%d" % i
+		var tex_idx = rng.randi_range(1, 4)
+		fg.texture = load("res://Graphics/PNG/Meteors/%d.png" % tex_idx)
+		
+		var sc = randf_range(2.4, 3.8)
+		fg.scale = Vector2(sc, sc)
+		fg.z_index = 25 # in front of ships & lasers
+		
+		var side = sides[i]
+		var px = 640.0 + side * randf_range(520.0, 680.0)
+		var py = randf_range(540.0, 720.0)
+		fg.global_position = Vector2(px, py)
+		fg.modulate = Color(0.65, 0.6, 0.68, 0.9)
+		
+		var shader_res = load("res://Scenes/Endless/asteroid_25d.gdshader")
+		if shader_res:
+			var mat = ShaderMaterial.new()
+			mat.shader = shader_res
+			mat.set_shader_parameter("depth_haze", 0.0)
+			if sec == 8:
+				mat.set_shader_parameter("rim_glow_color", Color(0.85, 0.3, 1.0, 1.0))
+			else:
+				mat.set_shader_parameter("rim_glow_color", Color(0.1, 0.85, 1.0, 1.0))
+			fg.material = mat
+		add_child(fg)
+		foreground_debris_list.append(fg)
 
 func _spawn_arena_entities():
 	for c in players_container.get_children():
@@ -315,6 +359,9 @@ func _post_feed_message(msg: String, col_hex: String):
 	feed_label.text = msg
 	feed_label.add_theme_color_override("font_color", Color.from_string(col_hex, Color.WHITE))
 
+var illusion_trigger_timer: float = 10.0
+var illusion_meteor_timer: float = 2.0
+
 func _process(delta: float):
 	if not MultiplayerManager.is_countdown_active and MultiplayerManager.is_match_running:
 		match_elapsed_seconds += delta
@@ -323,6 +370,35 @@ func _process(delta: float):
 			var mins = int(remaining) / 60
 			var secs = int(remaining) % 60
 			match_timer_label.text = "%dm %02ds" % [mins, secs]
+			
+		# --- ILLUSION NEXUS: host-authoritative mechanics (Sectors 7 & 8 only) ---
+		if multiplayer.is_server():
+			var sec = MultiplayerManager.match_settings.get("sector", 1)
+
+			# Mechanic A: Fake Spaceship — Sectors 7 AND 8
+			if sec == 7 or sec == 8:
+				illusion_trigger_timer -= delta
+				if illusion_trigger_timer <= 0.0:
+					illusion_trigger_timer = randf_range(15.0, 25.0)
+					for c in players_container.get_children():
+						if c.has_method("rpc"):
+							c.rpc("rpc_trigger_illusion", 6.0)
+						if c.has_method("trigger_illusion"):
+							c.trigger_illusion(6.0)
+
+			# Mechanic B: Z-Depth Meteors — Sector 7 ONLY
+			if sec == 7:
+				illusion_meteor_timer -= delta
+				if illusion_meteor_timer <= 0.0:
+					illusion_meteor_timer = randf_range(1.5, 3.5)
+					var spawn_pos = Vector2(
+						randf_range(0.15, 0.85) * 1280.0,
+						randf_range(0.15, 0.85) * 720.0
+					)
+					rpc("rpc_spawn_z_depth_meteor", spawn_pos)
+					_spawn_z_depth_meteor(spawn_pos)
+
+
 	
 	# Protected debrief countdown & blinking prompt
 	if debrief_timer > 0.0:
@@ -356,6 +432,81 @@ func _process(delta: float):
 		if tab_update_timer >= 0.25:
 			tab_update_timer = 0.0
 			_render_tab_scoreboard()
+			
+	# Foreground Debris Parallax
+	if not foreground_debris_list.is_empty():
+		var p_vel = Vector2.ZERO
+		var my_pid = multiplayer.get_unique_id() if multiplayer.multiplayer_peer != null else 1
+		for c in players_container.get_children():
+			if "peer_id" in c and c.peer_id == my_pid:
+				p_vel = c.velocity
+				break
+		for fg in foreground_debris_list:
+			if is_instance_valid(fg):
+				fg.rotation += delta * 0.12
+				fg.position -= p_vel * delta * 0.04
+				fg.position.y = clampf(fg.position.y, 480.0, 750.0)
+
+@rpc("any_peer", "call_remote", "reliable")
+func rpc_spawn_z_depth_meteor(target_pos: Vector2):
+	_spawn_z_depth_meteor(target_pos)
+
+func _spawn_z_depth_meteor(target_pos: Vector2):
+	var sprite = Sprite2D.new()
+	var rng = RandomNumberGenerator.new()
+	sprite.texture = load("res://Graphics/PNG/Meteors/%d.png" % rng.randi_range(1, 4))
+	sprite.global_position = target_pos
+	sprite.scale = Vector2(0.1, 0.1)
+	sprite.z_index = -8
+	sprite.modulate = Color(0.65, 0.85, 1.0, 0.4)
+	
+	var shader_res = load("res://Scenes/Endless/asteroid_25d.gdshader")
+	if shader_res:
+		var mat = ShaderMaterial.new()
+		mat.shader = shader_res
+		mat.set_shader_parameter("depth_haze", 0.6)
+		mat.set_shader_parameter("rim_glow_color", Color(0.1, 0.85, 1.0, 1.0))
+		sprite.material = mat
+		
+	var area = Area2D.new()
+	area.add_to_group("meteors")
+	var col = CollisionShape2D.new()
+	var shape = CircleShape2D.new()
+	shape.radius = 40.0
+	col.shape = shape
+	col.disabled = true
+	area.add_child(col)
+	sprite.add_child(area)
+	add_child(sprite)
+	
+	var shadow = Sprite2D.new()
+	shadow.texture = sprite.texture
+	shadow.modulate = Color(0.01, 0.01, 0.04, 0.35)
+	shadow.position = Vector2(-16.0, 24.0)
+	shadow.scale = Vector2(0.88, 0.88)
+	shadow.z_index = -1
+	sprite.add_child(shadow)
+	
+	var tw = create_tween()
+	tw.set_parallel(true)
+	tw.tween_property(sprite, "scale", Vector2(1.2, 1.2), 2.5).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tw.tween_property(sprite, "modulate:a", 1.0, 2.0)
+	if sprite.material is ShaderMaterial:
+		tw.tween_method(func(v: float): sprite.material.set_shader_parameter("depth_haze", v), 0.6, 0.0, 2.5)
+	
+	var tw2 = create_tween()
+	tw2.tween_interval(2.0)
+	tw2.tween_callback(func():
+		col.disabled = false
+		sprite.z_index = 10
+	)
+	tw2.tween_interval(0.5)
+	tw2.tween_callback(func():
+		col.disabled = true
+	)
+	tw2.tween_property(sprite, "scale", Vector2(3.6, 3.6), 1.0)
+	tw2.parallel().tween_property(sprite, "modulate:a", 0.0, 1.0)
+	tw2.tween_callback(sprite.queue_free)
 
 func _render_bombsquad_score_hud():
 	if not score_bars_vbox:

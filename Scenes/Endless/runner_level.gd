@@ -26,6 +26,18 @@ var space_depth_node: Node2D = null
 var player_shadow: Sprite2D = null
 var anomaly_timer: Timer = null
 
+# Illusion Nexus Map variables (Maps 7 & 8)
+var is_illusion_depth: bool = false
+var is_illusion_horizon: bool = false
+var illusion_fake_ship_timer: float = 12.0
+var player_clone_sprite: Sprite2D = null
+var clone_wander_dir: Vector2 = Vector2.ZERO
+var clone_pos_target: Vector2 = Vector2.ZERO
+var illusion_clone_active: bool = false
+var illusion_clone_timer: float = 0.0
+var illusion_depth_meteor_timer: float = 2.0
+var foreground_debris_list: Array[Sprite2D] = []
+
 # Map 1 Inertial Drift Zone Elements
 var drift_hud_scene: PackedScene = preload("res://Scenes/Endless/drift_hud.tscn")
 var drift_hud_node: Control = null
@@ -33,6 +45,7 @@ var is_map_1_drift: bool = false
 
 var health: float = 100.0
 var max_health: float = 100.0
+var next_detachment_score: int = 10000
 var is_revive_pending: bool = false
 var combo_count: int = 0
 var combo_timer: float = 0.0
@@ -55,6 +68,9 @@ func _ready():
 	is_25d = current_map_data.get("is_25d", false)
 	is_map_1_drift = (Global.selected_runner_map == 1)
 	
+	is_illusion_depth = current_map_data.get("is_illusion_depth", false)
+	is_illusion_horizon = current_map_data.get("is_illusion_horizon", false)
+	
 	var sec_key = current_map_data.get("key", "debris")
 	Global.set_current_sector(sec_key)
 	
@@ -72,9 +88,24 @@ func _ready():
 	if is_25d:
 		_setup_25d_space()
 		
+	# Setup Illusion Nexus Environment if Map 7 or 8
+	if is_illusion_depth or is_illusion_horizon:
+		_setup_illusion_environment()
+		
 	# Setup Map 1 Drift Environment (Frost Vignette & Drift HUD)
 	if is_map_1_drift:
 		_setup_map_1_drift_environment()
+	
+	# Illusion Nexus: Map 8 Horizon Warp — apply shader to background
+	if is_illusion_horizon and has_node("SpaceBackground"):
+		var bg1 = $SpaceBackground.get_node_or_null("BG1")
+		var bg2 = $SpaceBackground.get_node_or_null("BG2")
+		var horizon_shader = load("res://Scenes/horizon_perspective.gdshader")
+		if horizon_shader:
+			var mat = ShaderMaterial.new()
+			mat.shader = horizon_shader
+			if bg1: bg1.material = mat
+			if bg2: bg2.material = mat
 	
 	if has_node("MeteorTimer"):
 		$MeteorTimer.wait_time = map_wait_time
@@ -82,6 +113,7 @@ func _ready():
 		
 	if has_node("EnemyTimer"):
 		$EnemyTimer.start()
+
 		
 	if has_node("Music"):
 		if not $Music.finished.is_connected($Music.play):
@@ -100,7 +132,7 @@ func _setup_25d_space():
 		move_child(space_depth_node, 1) # Directly above SpaceBackground
 		
 	# 2. Configure Player altitude drop shadow
-	if $Player.has_node("PlayerImage"):
+	if $Player.has_node("PlayerImage") and (is_illusion_depth or is_illusion_horizon):
 		player_shadow = Sprite2D.new()
 		player_shadow.name = "PlayerAltitudeShadow"
 		player_shadow.texture = $Player.get_node("PlayerImage").texture
@@ -116,6 +148,50 @@ func _setup_25d_space():
 	anomaly_timer.timeout.connect(_on_anomaly_timer_timeout)
 	add_child(anomaly_timer)
 
+func _setup_illusion_environment():
+	_spawn_foreground_debris()
+	if not anomaly_timer and energy_anomaly_scene:
+		anomaly_timer = Timer.new()
+		anomaly_timer.wait_time = 6.5
+		anomaly_timer.autostart = true
+		anomaly_timer.timeout.connect(_on_anomaly_timer_timeout)
+		add_child(anomaly_timer)
+
+func _spawn_foreground_debris() -> void:
+	for c in foreground_debris_list:
+		if is_instance_valid(c): c.queue_free()
+	foreground_debris_list.clear()
+	
+	var rng = RandomNumberGenerator.new()
+	var sides = [-1.0, 1.0]
+	for i in range(2):
+		var fg = Sprite2D.new()
+		fg.name = "ForegroundDebris_%d" % i
+		var tex_idx = rng.randi_range(1, 4)
+		fg.texture = load("res://Graphics/PNG/Meteors/%d.png" % tex_idx)
+		
+		var sc = randf_range(2.4, 3.8)
+		fg.scale = Vector2(sc, sc)
+		fg.z_index = 20 # In front of all combat entities
+		
+		var side = sides[i]
+		var px = 640.0 + side * randf_range(520.0, 680.0)
+		var py = randf_range(540.0, 720.0)
+		fg.global_position = Vector2(px, py)
+		fg.modulate = Color(0.65, 0.6, 0.68, 0.9)
+		
+		if asteroid_25d_shader:
+			var mat = ShaderMaterial.new()
+			mat.shader = asteroid_25d_shader
+			mat.set_shader_parameter("depth_haze", 0.0)
+			if is_illusion_horizon:
+				mat.set_shader_parameter("rim_glow_color", Color(0.85, 0.3, 1.0, 1.0))
+			else:
+				mat.set_shader_parameter("rim_glow_color", Color(0.1, 0.85, 1.0, 1.0))
+			fg.material = mat
+		add_child(fg)
+		foreground_debris_list.append(fg)
+
 func _setup_map_1_drift_environment():
 	# Mount Drift HUD
 	if drift_hud_scene:
@@ -125,10 +201,27 @@ func _setup_map_1_drift_environment():
 			$Player.drift_updated.connect(drift_hud_node.update_drift_status)
 
 func _process(delta):
+
+	if Global.current_sector_id == "void" and Global.score >= next_detachment_score:
+		next_detachment_score = ((Global.score / 10000) + 1) * 10000
+		if health <= max_health * 0.2:
+			var p = get_node_or_null("Player")
+			if p and not p.has_rapid_fire and not p.has_spread_fire and not p.has_shield:
+				if p.has_method("trigger_detachment_illusion"):
+					p.trigger_detachment_illusion()
 	if combo_timer > 0.0:
 		combo_timer -= delta
 		if combo_timer <= 0.0:
 			combo_count = 0
+			
+	# Foreground Debris Parallax & Rotation
+	if not foreground_debris_list.is_empty():
+		var p_vel = $Player.velocity if has_node("Player") else Vector2.ZERO
+		for fg in foreground_debris_list:
+			if is_instance_valid(fg):
+				fg.rotation += delta * 0.12
+				fg.position -= p_vel * delta * 0.04
+				fg.position.y = clampf(fg.position.y, 480.0, 750.0)
 			
 	# In 2.5D mode: dynamic pseudo-3D ship rolling foreshortening and altitude shadow
 	if is_25d:
@@ -143,6 +236,44 @@ func _process(delta):
 				player_shadow.rotation = p_img.rotation
 				player_shadow.scale = p_img.scale * 0.95
 				player_shadow.position = Vector2(-12.0 - bank * 6.0, 24.0)
+
+	# Illusion Nexus: Fake Ship Timer (Maps 7 & 8)
+	if is_illusion_depth or is_illusion_horizon:
+		illusion_fake_ship_timer -= delta
+		if illusion_fake_ship_timer <= 0.0:
+			illusion_fake_ship_timer = randf_range(14.0, 22.0)
+			_trigger_single_player_illusion()
+		
+		# Animate the wandering clone while it is active
+		if illusion_clone_active:
+			illusion_clone_timer -= delta
+			if player_clone_sprite and is_instance_valid(player_clone_sprite):
+				clone_pos_target += clone_wander_dir * 480.0 * delta
+				player_clone_sprite.global_position = player_clone_sprite.global_position.lerp(clone_pos_target, delta * 3.5)
+				player_clone_sprite.rotation += clone_wander_dir.x * 2.5 * delta
+				if player_clone_sprite.global_position.x < 48 or player_clone_sprite.global_position.x > 1232:
+					clone_wander_dir.x *= -1
+				if player_clone_sprite.global_position.y < 48 or player_clone_sprite.global_position.y > 672:
+					clone_wander_dir.y *= -1
+			if illusion_clone_timer <= 0.0:
+				illusion_clone_active = false
+				# Restore player visibility
+				if has_node("Player") and $Player.has_node("PlayerImage"):
+					var tw = create_tween()
+					tw.tween_property($Player.get_node("PlayerImage"), "modulate:a", 1.0, 0.5)
+				# Fade and free clone
+				if player_clone_sprite and is_instance_valid(player_clone_sprite):
+					var tw2 = create_tween()
+					tw2.tween_property(player_clone_sprite, "modulate:a", 0.0, 0.5)
+					tw2.tween_callback(player_clone_sprite.queue_free)
+					player_clone_sprite = null
+	
+	# Illusion Nexus: Z-Depth special meteor timer (Map 7 only)
+	if is_illusion_depth:
+		illusion_depth_meteor_timer -= delta
+		if illusion_depth_meteor_timer <= 0.0:
+			illusion_depth_meteor_timer = randf_range(1.8, 4.0)
+			_spawn_runner_z_depth_meteor()
 
 	# In Map 1: Near-Miss Asteroid Grazing Detection
 	if is_map_1_drift and has_node("Player") and $Player.is_slippery and not $Player.is_space_braking:
@@ -180,6 +311,84 @@ func _trigger_near_miss_graze(meteor_pos: Vector2):
 	
 	trigger_camera_shake(0.16)
 
+func _trigger_single_player_illusion():
+	if not has_node("Player"):
+		return
+	var p = $Player
+	# Find the player sprite (PlayerImage for solo mode)
+	var p_img = p.get_node_or_null("PlayerImage")
+	if not p_img:
+		return
+	if illusion_clone_active:
+		illusion_clone_timer = 6.0
+		return
+	illusion_clone_active = true
+	illusion_clone_timer = 6.0
+	# Spawn wandering clone
+	if player_clone_sprite != null and is_instance_valid(player_clone_sprite):
+		player_clone_sprite.queue_free()
+	player_clone_sprite = Sprite2D.new()
+	player_clone_sprite.texture = p_img.texture
+	player_clone_sprite.top_level = true
+	player_clone_sprite.global_position = p.global_position
+	player_clone_sprite.global_rotation = p.rotation
+	add_child(player_clone_sprite)
+	clone_pos_target = p.global_position
+	var ang = randf() * TAU
+	clone_wander_dir = Vector2(cos(ang), sin(ang))
+	# Fade out real ship sprite
+	var tw = create_tween()
+	tw.tween_property(p_img, "modulate:a", 0.0, 0.3)
+
+func _spawn_runner_z_depth_meteor():
+	var sprite = Sprite2D.new()
+	var rng = RandomNumberGenerator.new()
+	var tex_path = "res://Graphics/PNG/Meteors/%d.png" % rng.randi_range(1, 4)
+	if ResourceLoader.exists(tex_path):
+		sprite.texture = load(tex_path)
+	sprite.global_position = Vector2(randf_range(100.0, 1180.0), randf_range(80.0, 600.0))
+	sprite.scale = Vector2(0.08, 0.08)
+	sprite.z_index = -8
+	sprite.modulate = Color(0.65, 0.85, 1.0, 0.35)
+	
+	if asteroid_25d_shader:
+		var mat = ShaderMaterial.new()
+		mat.shader = asteroid_25d_shader
+		mat.set_shader_parameter("depth_haze", 0.6)
+		mat.set_shader_parameter("rim_glow_color", Color(0.1, 0.85, 1.0, 1.0))
+		sprite.material = mat
+		
+	add_child(sprite)
+	
+	var shadow = Sprite2D.new()
+	shadow.texture = sprite.texture
+	shadow.modulate = Color(0.01, 0.01, 0.04, 0.35)
+	shadow.position = Vector2(-16.0, 24.0)
+	shadow.scale = Vector2(0.88, 0.88)
+	shadow.z_index = -1
+	sprite.add_child(shadow)
+	
+	# Phase 1: Grow from background, opacity rises
+	var tw = create_tween().set_parallel(true)
+	tw.tween_property(sprite, "scale", Vector2(1.2, 1.2), 2.4).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tw.tween_property(sprite, "modulate:a", 1.0, 2.0)
+	if sprite.material is ShaderMaterial:
+		tw.tween_method(func(v: float): sprite.material.set_shader_parameter("depth_haze", v), 0.6, 0.0, 2.4)
+		
+	# Phase 2: Brief collision window then pass the camera
+	var tw2 = create_tween()
+	tw2.tween_interval(2.4)
+	tw2.tween_callback(func():
+		sprite.z_index = 12
+		if has_node("Player"):
+			var dist = sprite.global_position.distance_to($Player.global_position)
+			if dist < 65.0:
+				_on_meteor_collision()
+	)
+	tw2.tween_property(sprite, "scale", Vector2(3.8, 3.8), 0.9)
+	tw2.parallel().tween_property(sprite, "modulate:a", 0.0, 0.9)
+	tw2.tween_callback(sprite.queue_free)
+
 func _on_meteor_timer_timeout():
 	var meteor = meteor_scene.instantiate()
 	var base_speed = meteor.get("speed")
@@ -196,7 +405,6 @@ func _on_meteor_timer_timeout():
 		
 	if not meteor.is_connected("collision", _on_meteor_collision):
 		meteor.connect("collision", _on_meteor_collision)
-	$Meteors.add_child(meteor)
 	
 	var raw_speed = randi_range(220, 460)
 	meteor.speed = int(raw_speed * map_speed_multiplier) + mini(int(Global.score * 0.04), 100)
@@ -205,7 +413,7 @@ func _on_meteor_timer_timeout():
 	if is_map_1_drift and randf() < 0.28:
 		meteor.set_as_bumper()
 	
-	if is_25d:
+	if is_25d or is_illusion_depth or is_illusion_horizon:
 		# Full screen width spawn
 		var rx = randf_range(60, 1220)
 		var ry = randf_range(-120, -50)
@@ -216,15 +424,22 @@ func _on_meteor_timer_timeout():
 		if meteor.has_node("MeteorBrownBig1") and asteroid_25d_shader:
 			var mat = ShaderMaterial.new()
 			mat.shader = asteroid_25d_shader
+			if is_illusion_horizon:
+				mat.set_shader_parameter("rim_glow_color", Color(0.85, 0.3, 1.0, 1.0))
+				mat.set_shader_parameter("haze_color", Color(0.2, 0.05, 0.35, 1.0))
+			else:
+				mat.set_shader_parameter("rim_glow_color", Color(0.1, 0.85, 1.0, 1.0))
+				mat.set_shader_parameter("haze_color", Color(0.05, 0.25, 0.45, 1.0))
 			meteor.get_node("MeteorBrownBig1").material = mat
 			
-			var shadow = Sprite2D.new()
-			shadow.texture = meteor.get_node("MeteorBrownBig1").texture
-			shadow.modulate = Color(0.02, 0.01, 0.06, 0.5)
-			shadow.position = Vector2(-12.0, 22.0)
-			shadow.scale = Vector2(0.88, 0.88)
-			shadow.z_index = -1
-			meteor.add_child(shadow)
+			if not meteor.has_node("DepthShadow") and not meteor.has_node("IllusionDepthShadow"):
+				var shadow = Sprite2D.new()
+				shadow.texture = meteor.get_node("MeteorBrownBig1").texture
+				shadow.modulate = Color(0.02, 0.01, 0.06, 0.5)
+				shadow.position = Vector2(-12.0, 22.0)
+				shadow.scale = Vector2(0.88, 0.88)
+				shadow.z_index = -1
+				meteor.add_child(shadow)
 			
 		# Deep space Z-emergence: starts in distance and barrels toward combat plane
 		meteor.scale = Vector2(0.3, 0.3)
@@ -232,11 +447,9 @@ func _on_meteor_timer_timeout():
 		var z_tween = create_tween()
 		z_tween.tween_property(meteor, "scale", Vector2(1.0, 1.0), 0.7).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 		z_tween.parallel().tween_property(meteor, "modulate:a", 1.0, 0.7)
-	
-
 
 func _on_anomaly_timer_timeout():
-	if not energy_anomaly_scene or not is_25d:
+	if not energy_anomaly_scene or not (is_25d or is_illusion_depth or is_illusion_horizon):
 		return
 	var anomaly = energy_anomaly_scene.instantiate()
 	var rx = randf_range(120, 1160)
