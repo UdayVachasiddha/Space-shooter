@@ -716,6 +716,14 @@ layout_mode = 2
 theme_override_font_sizes/font_size = 12
 text = "SQUADRON FRIENDLY FIRE"
 
+[node name="CompetitiveEqualizerRow" type="HBoxContainer" parent="VBox/MainSplit/SettingsCard/Margin/MainSettingsVBox/AdvanceSettingsPanel" unique_id=238910451]
+layout_mode = 2
+
+[node name="CompetitiveEqualizerCheck" type="CheckBox" parent="VBox/MainSplit/SettingsCard/Margin/MainSettingsVBox/AdvanceSettingsPanel/CompetitiveEqualizerRow" unique_id=238910452]
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+text = "COMPETITIVE EQUALIZER (BASE LEVEL 1)"
+
 [node name="ModeDetailModal" type="VBoxContainer" parent="VBox/MainSplit/SettingsCard/Margin" unique_id=2120533649]
 visible = false
 layout_mode = 2

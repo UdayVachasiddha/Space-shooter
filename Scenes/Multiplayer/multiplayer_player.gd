@@ -45,6 +45,9 @@ func _ready():
 	target_rot = rotation
 	desired_rot = rotation
 	
+	if multiplayer != null and multiplayer.multiplayer_peer != null:
+		set_multiplayer_authority(peer_id)
+	
 	# Load ship texture & stats
 	_apply_pilot_setup()
 	
@@ -70,7 +73,10 @@ func _setup_virtual_reticle_node():
 	
 	var sprite = Sprite2D.new()
 	sprite.name = "CrosshairSprite"
-	if ResourceLoader.exists("res://Graphics/UI/reticle.svg"):
+	if ResourceLoader.exists("res://Graphics/UI/crosshair.png"):
+		sprite.texture = load("res://Graphics/UI/crosshair.png")
+		sprite.scale = Vector2(0.08, 0.08) # 512 * 0.08 = ~41px crisp cyan crosshair
+	elif ResourceLoader.exists("res://Graphics/UI/reticle.svg"):
 		sprite.texture = load("res://Graphics/UI/reticle.svg")
 	reticle_node.add_child(sprite)
 	add_child(reticle_node)
@@ -82,13 +88,15 @@ func setup(p_id: int, p_info: Dictionary):
 	skin_id = p_info.get("skin_id", "red")
 	team = p_info.get("team", "red")
 	name = "Player_%d" % peer_id
-	if multiplayer.multiplayer_peer != null:
+	if is_inside_tree() and multiplayer != null and multiplayer.multiplayer_peer != null:
 		set_multiplayer_authority(peer_id)
-	if is_node_ready():
+	if _is_local_authority():
+		_init_virtual_reticle()
+	if is_inside_tree():
 		_apply_pilot_setup()
 
 func _is_local_authority() -> bool:
-	if multiplayer.multiplayer_peer == null:
+	if not is_inside_tree() or multiplayer == null or multiplayer.multiplayer_peer == null:
 		return (peer_id == 1)
 	return is_multiplayer_authority()
 
@@ -96,8 +104,13 @@ func _apply_pilot_setup():
 	if not is_inside_tree() or ship_sprite == null:
 		return
 	var ship_data = Global.SHIPS.get(ship_id, Global.SHIPS["vanguard"])
-	base_speed = ship_data.get("base_speed", 500.0)
-	fire_cooldown = ship_data.get("base_fire_rate", 0.25)
+	var is_equalized = MultiplayerManager.match_settings.get("competitive_equalizer", false)
+	if is_equalized:
+		base_speed = ship_data.get("base_speed", 500.0)
+		fire_cooldown = ship_data.get("base_fire_rate", 0.25)
+	else:
+		base_speed = Global.get_effective_speed(ship_id)
+		fire_cooldown = Global.get_effective_fire_rate(ship_id)
 	
 	var skin_path = ship_data["skins"].get(skin_id, ship_data["skins"].values()[0])
 	if ResourceLoader.exists(skin_path):
@@ -211,7 +224,7 @@ func _handle_local_movement(delta: float):
 	position.x = clampf(position.x, 32.0, 1248.0)
 	position.y = clampf(position.y, 32.0, 688.0)
 	
-	# Aim and steering with Virtual Reticle (Option B)
+	# Aim and steering with Virtual Reticle / Mouse Crosshair
 	var is_captured = (Input.mouse_mode == Input.MOUSE_MODE_CAPTURED) or (DisplayServer.get_name() == "headless")
 	if is_captured:
 		if virtual_reticle_pos == Vector2.ZERO:
@@ -222,7 +235,7 @@ func _handle_local_movement(delta: float):
 		rotation = lerp_angle(rotation, desired_rot, delta * 24.0)
 		if reticle_node:
 			reticle_node.global_position = virtual_reticle_pos
-			reticle_node.visible = is_alive
+			reticle_node.visible = is_alive and _is_local_authority()
 	else:
 		var mouse_pos = get_global_mouse_position()
 		var diff = mouse_pos - global_position
@@ -230,7 +243,8 @@ func _handle_local_movement(delta: float):
 			desired_rot = diff.angle() + PI / 2.0
 		rotation = lerp_angle(rotation, desired_rot, delta * 18.0)
 		if reticle_node:
-			reticle_node.visible = false
+			reticle_node.global_position = mouse_pos
+			reticle_node.visible = is_alive and _is_local_authority()
 
 func _handle_local_shooting():
 	if Input.is_action_pressed("shoot") and fire_timer <= 0.0:
@@ -249,7 +263,7 @@ func _unhandled_input(event: InputEvent):
 	if not _is_local_authority() or not is_alive:
 		return
 	
-	# Option B: 2D Virtual Reticle motion when mouse is captured
+	# 2D Virtual Reticle motion when mouse is captured
 	var is_captured = (Input.mouse_mode == Input.MOUSE_MODE_CAPTURED) or (DisplayServer.get_name() == "headless")
 	if event is InputEventMouseMotion and is_captured:
 		if virtual_reticle_pos == Vector2.ZERO:
@@ -291,21 +305,33 @@ func rpc_sync_state(pos: Vector2, rot: float, vel: Vector2, p_hull: float, p_car
 	is_carrying_flag = p_carrying
 
 func take_multiplayer_damage(amount: float, attacker_peer_id: int):
+	# Only local authority applies damage to their own ship
+	if not _is_local_authority():
+		return
 	if not is_alive or not is_vulnerable:
 		return
 	
-	# Apply armor dampening overclock
-	var damp = Global.get_effective_damage_taken_mult(ship_id)
+	# Apply armor dampening overclock unless competitive equalizer is active
+	var is_equalized = MultiplayerManager.match_settings.get("competitive_equalizer", false)
+	var damp = 1.0 if is_equalized else Global.get_effective_damage_taken_mult(ship_id)
 	var final_damage = amount * damp
 	hull = maxf(0.0, hull - final_damage)
 	
-	# Flash red on hit
-	var flash_tween = create_tween()
-	flash_tween.tween_property(ship_sprite, "modulate", Color(2.5, 0.4, 0.4), 0.08)
-	flash_tween.tween_property(ship_sprite, "modulate", Color.WHITE, 0.12)
+	_play_hit_flash()
+	rpc("rpc_play_hit_flash")
 	
 	if hull <= 0.0:
 		_die(attacker_peer_id)
+
+func _play_hit_flash():
+	if ship_sprite:
+		var flash_tween = create_tween()
+		flash_tween.tween_property(ship_sprite, "modulate", Color(2.5, 0.4, 0.4), 0.08)
+		flash_tween.tween_property(ship_sprite, "modulate", Color.WHITE, 0.12)
+
+@rpc("any_peer", "call_remote", "unreliable")
+func rpc_play_hit_flash():
+	_play_hit_flash()
 
 func _die(killer_peer_id: int):
 	is_alive = false
@@ -321,17 +347,20 @@ func _die(killer_peer_id: int):
 	
 	if _is_local_authority():
 		MultiplayerManager.request_register_elimination(peer_id, killer_peer_id)
-	
-	var delay = float(MultiplayerManager.match_settings.get("respawn_delay", 3))
-	respawn_timer = delay
+		var delay = float(MultiplayerManager.match_settings.get("respawn_delay", 3))
+		respawn_timer = delay
 
 func _process_respawn(delta: float):
+	if not _is_local_authority():
+		return
 	if respawn_timer > 0.0:
 		respawn_timer -= delta
 		if respawn_timer <= 0.0:
 			_respawn()
 
 func _respawn():
+	if not _is_local_authority():
+		return
 	is_alive = true
 	visible = true
 	hull = 100.0
@@ -353,11 +382,27 @@ func _respawn():
 	
 	velocity = Vector2.ZERO
 	target_pos = position
-	if _is_local_authority():
-		virtual_reticle_pos = global_position + Vector2.UP.rotated(rotation) * 160.0
-		if reticle_node:
-			reticle_node.global_position = virtual_reticle_pos
-			reticle_node.visible = true
+	target_rot = rotation
+	
+	virtual_reticle_pos = global_position + Vector2.UP.rotated(rotation) * 160.0
+	if reticle_node:
+		reticle_node.global_position = virtual_reticle_pos
+		reticle_node.visible = true
+	
+	rpc("rpc_sync_respawn", position, rotation)
+
+@rpc("any_peer", "call_remote", "reliable")
+func rpc_sync_respawn(new_pos: Vector2, new_rot: float):
+	is_alive = true
+	visible = true
+	hull = 100.0
+	collision_shape.set_deferred("disabled", false)
+	position = new_pos
+	rotation = new_rot
+	target_pos = new_pos
+	target_rot = new_rot
+	velocity = Vector2.ZERO
+	respawn_timer = 0.0
 
 func _on_flag_status_changed(data: Dictionary):
 	var carrier = data.get("carrier_peer", 0)
@@ -370,4 +415,5 @@ func _on_player_eliminated(victim_id: int, _killer_id: int):
 		collision_shape.set_deferred("disabled", true)
 		if reticle_node:
 			reticle_node.visible = false
-		respawn_timer = float(MultiplayerManager.match_settings.get("respawn_delay", 3))
+		if _is_local_authority() and respawn_timer <= 0.0:
+			respawn_timer = float(MultiplayerManager.match_settings.get("respawn_delay", 3))

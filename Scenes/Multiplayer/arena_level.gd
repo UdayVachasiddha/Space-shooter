@@ -25,8 +25,13 @@ const UI_FONT = preload("res://Graphics/Fonts/kenney_future.ttf")
 @onready var victory_modal: ColorRect = $HUD/VictoryModal
 @onready var victory_title: Label = $HUD/VictoryModal/Panel/VBox/TitleLabel
 @onready var victory_stats_label: RichTextLabel = $HUD/VictoryModal/Panel/VBox/StatsLabel
+@onready var victory_prompt_label: Label = get_node_or_null("HUD/VictoryModal/Panel/VBox/PromptLabel")
 @onready var return_lobby_btn: Button = $HUD/VictoryModal/Panel/VBox/BtnRow/ReturnLobbyBtn
 @onready var return_menu_btn: Button = $HUD/VictoryModal/Panel/VBox/BtnRow/ReturnMenuBtn
+
+var debrief_timer: float = -1.0
+var debrief_can_advance: bool = false
+var debrief_pulse_tween: Tween = null
 
 # Escape / Pause Modal
 @onready var escape_modal: ColorRect = $HUD/EscapeModal
@@ -107,6 +112,7 @@ func _ready():
 	MultiplayerManager.match_ended.connect(_on_match_ended)
 	MultiplayerManager.server_disconnected.connect(_on_server_disconnected)
 	MultiplayerManager.player_eliminated.connect(func(_v, _k): _render_bombsquad_score_hud())
+	MultiplayerManager.player_score_updated.connect(func(_p, _s): _render_bombsquad_score_hud())
 	
 	max_hold_target = float(MultiplayerManager.match_settings.get("flag_hold_time", 40))
 	match_duration_seconds = float(MultiplayerManager.match_settings.get("gameplay_time", 20)) * 60.0
@@ -218,13 +224,13 @@ func _spawn_arena_entities():
 			var pid = pids[i]
 			var p_info = MultiplayerManager.players[pid]
 			var p_inst = PLAYER_SCENE.instantiate()
+			p_inst.setup(pid, p_info)
 			players_container.add_child(p_inst)
 			
 			var angle = i * (TAU / max(1, pids.size()))
 			var spawn_pos = Vector2(640, 360) + Vector2(460, 0).rotated(angle)
 			p_inst.position = spawn_pos
 			p_inst.rotation = (Vector2(640, 360) - spawn_pos).angle() + PI / 2.0
-			p_inst.setup(pid, p_info)
 		
 		# In FFA, only Keep The Flag ("Chosen One") spawns the flag in center! Deathmatch does NOT!
 		if mode_key == "keep_the_flag":
@@ -241,6 +247,7 @@ func _spawn_arena_entities():
 				continue
 			
 			var p_inst = PLAYER_SCENE.instantiate()
+			p_inst.setup(pid, p_info)
 			players_container.add_child(p_inst)
 			
 			if p_team == "red":
@@ -253,8 +260,6 @@ func _spawn_arena_entities():
 				p_inst.position = Vector2(1120.0, y_pos)
 				p_inst.rotation = -PI / 2.0
 				blue_idx += 1
-			
-			p_inst.setup(pid, p_info)
 		
 		# Spawn Quantum Flag if in Keep The Flag mode
 		if mode_key == "keep_the_flag":
@@ -318,6 +323,24 @@ func _process(delta: float):
 			var mins = int(remaining) / 60
 			var secs = int(remaining) % 60
 			match_timer_label.text = "%dm %02ds" % [mins, secs]
+	
+	# Protected debrief countdown & blinking prompt
+	if debrief_timer > 0.0:
+		debrief_timer -= delta
+		if victory_prompt_label:
+			victory_prompt_label.text = "REVIEWING ENGAGEMENT TELEMETRY (%ds)" % int(ceil(debrief_timer))
+		if debrief_timer <= 0.0:
+			debrief_can_advance = true
+			if return_lobby_btn:
+				return_lobby_btn.disabled = false
+			if victory_prompt_label:
+				victory_prompt_label.text = "✨ PRESS ANY KEY OR CLICK TO CONTINUE ✨"
+				victory_prompt_label.add_theme_color_override("font_color", Color(0.3, 1.0, 0.6))
+				if debrief_pulse_tween and debrief_pulse_tween.is_valid():
+					debrief_pulse_tween.kill()
+				debrief_pulse_tween = create_tween().set_loops()
+				debrief_pulse_tween.tween_property(victory_prompt_label, "modulate:a", 0.35, 0.45)
+				debrief_pulse_tween.tween_property(victory_prompt_label, "modulate:a", 1.0, 0.45)
 	
 	bombsquad_update_timer += delta
 	if bombsquad_update_timer >= 0.12:
@@ -474,6 +497,13 @@ func _create_bombsquad_bar(label_text: String, col: Color, current: int, goal: i
 	return panel
 
 func _unhandled_input(event: InputEvent):
+	if victory_modal and victory_modal.visible:
+		if debrief_can_advance:
+			if (event is InputEventKey and event.pressed and not event.echo) or (event is InputEventMouseButton and event.pressed):
+				_on_return_to_lobby_pressed()
+				get_viewport().set_input_as_handled()
+		return
+	
 	if event is InputEventKey and event.keycode == KEY_TAB and not event.echo:
 		if not (escape_modal and escape_modal.visible) and not (victory_modal and victory_modal.visible):
 			_set_tab_scoreboard_visible(event.pressed)
@@ -930,26 +960,59 @@ func _on_match_ended(winner_team: String, stats: Dictionary):
 	_set_tab_scoreboard_visible(false)
 	if escape_modal:
 		escape_modal.visible = false
-	victory_title.text = "%s WING VICTORIOUS!" % winner_team.to_upper()
-	if winner_team == "red":
-		victory_title.add_theme_color_override("font_color", Color(1.0, 0.3, 0.3))
-	else:
-		victory_title.add_theme_color_override("font_color", Color(0.3, 0.7, 1.0))
 	
-	var bb = "[center][b]TACTICAL ENGAGEMENT DEBRIEF[/b][/center]\n\n"
-	bb += "[table=4]"
-	bb += "[cell][b]PILOT[/b][/cell][cell][b]WING[/b][/cell][cell][b]KILLS/DEATHS[/b][/cell][cell][b]FLAG TIME[/b][/cell]"
-	
+	var cat = MultiplayerManager.match_settings.get("match_category", "ffa")
 	var roster = stats.get("roster", MultiplayerManager.players)
-	for p in roster.values():
-		var name_str = p.get("callsign", "Pilot")
-		var team_str = p.get("team", "unassigned").to_upper()
-		var kd_str = "%d / %d" % [p.get("kills", 0), p.get("deaths", 0)]
-		var flag_t = "%03.1fs" % p.get("flag_hold_time", 0.0)
-		bb += "[cell]%s[/cell][cell]%s[/cell][cell]%s[/cell][cell]%s[/cell]" % [name_str, team_str, kd_str, flag_t]
-	bb += "[/table]"
 	
-	victory_stats_label.text = bb
+	if cat == "ffa":
+		victory_title.text = "👑 %s TAKES THE PODIUM!" % winner_team.to_upper()
+		victory_title.add_theme_color_override("font_color", Color(1.0, 0.85, 0.25))
+		
+		# Sort pilots by score descending, then kills, then least deaths
+		var pids = roster.keys()
+		pids.sort_custom(func(a, b):
+			var sa = roster[a].get("score", 0)
+			var sb = roster[b].get("score", 0)
+			if sa != sb: return sa > sb
+			var ka = roster[a].get("kills", 0)
+			var kb = roster[b].get("kills", 0)
+			if ka != kb: return ka > kb
+			return roster[a].get("deaths", 0) < roster[b].get("deaths", 0)
+		)
+		
+		var bb = "[center][b]SOLO ACE STANDINGS & DEBRIEF[/b][/center]\n\n"
+		bb += "[table=5]"
+		bb += "[cell][b]RANK[/b][/cell][cell][b]PILOT[/b][/cell][cell][b]SCORE[/b][/cell][cell][b]K / D[/b][/cell][cell][b]FLAG TIME[/b][/cell]"
+		var medals = ["👑 1ST", "🥈 2ND", "🥉 3RD", "4TH", "5TH", "6TH"]
+		for i in range(pids.size()):
+			var pid = pids[i]
+			var p = roster[pid]
+			var medal = medals[i] if i < medals.size() else ("%dTH" % (i + 1))
+			var name_str = p.get("callsign", "Pilot")
+			var score_val = str(p.get("score", 0))
+			var kd_str = "%d / %d" % [p.get("kills", 0), p.get("deaths", 0)]
+			var flag_t = "%03.1fs" % p.get("flag_hold_time", 0.0)
+			bb += "[cell]%s[/cell][cell]%s[/cell][cell]%s[/cell][cell]%s[/cell][cell]%s[/cell]" % [medal, name_str, score_val, kd_str, flag_t]
+		bb += "[/table]"
+		victory_stats_label.text = bb
+	else:
+		var is_red = (winner_team == "red")
+		victory_title.text = "🔴 RED WING VICTORIOUS!" if is_red else "🔵 BLUE WING VICTORIOUS!"
+		victory_title.add_theme_color_override("font_color", Color(1.0, 0.35, 0.35) if is_red else Color(0.35, 0.7, 1.0))
+		
+		var red_kills = MultiplayerManager.get_team_total_kills("red")
+		var blue_kills = MultiplayerManager.get_team_total_kills("blue")
+		var bb = "[center][b]SQUADRON COMBAT DEBRIEF (RED %d - %d BLUE)[/b][/center]\n\n" % [red_kills, blue_kills]
+		bb += "[table=4]"
+		bb += "[cell][b]PILOT[/b][/cell][cell][b]WING[/b][/cell][cell][b]K / D[/b][/cell][cell][b]FLAG TIME[/b][/cell]"
+		for p in roster.values():
+			var name_str = p.get("callsign", "Pilot")
+			var team_str = p.get("team", "unassigned").to_upper()
+			var kd_str = "%d / %d" % [p.get("kills", 0), p.get("deaths", 0)]
+			var flag_t = "%03.1fs" % p.get("flag_hold_time", 0.0)
+			bb += "[cell]%s[/cell][cell]%s[/cell][cell]%s[/cell][cell]%s[/cell]" % [name_str, team_str, kd_str, flag_t]
+		bb += "[/table]"
+		victory_stats_label.text = bb
 	
 	if MultiplayerManager.is_playlist_active:
 		var total_rounds = MultiplayerManager.active_playlist_data.get("rounds", []).size()
@@ -959,18 +1022,24 @@ func _on_match_ended(winner_team: String, stats: Dictionary):
 		else:
 			return_lobby_btn.text = "RETURN TO LOBBY"
 	else:
-		return_lobby_btn.text = "RETURN TO STAGING DOCK"
+		return_lobby_btn.text = "RETURN TO LOBBY"
+	
+	debrief_timer = 5.0
+	debrief_can_advance = false
+	if return_lobby_btn:
+		return_lobby_btn.disabled = true
+	if victory_prompt_label:
+		victory_prompt_label.text = "REVIEWING ENGAGEMENT TELEMETRY (5s)"
+		victory_prompt_label.add_theme_color_override("font_color", Color(0.7, 0.85, 1.0))
+		victory_prompt_label.modulate.a = 1.0
 	
 	victory_modal.visible = true
 
 func _on_return_to_lobby_pressed():
+	if debrief_pulse_tween and debrief_pulse_tween.is_valid():
+		debrief_pulse_tween.kill()
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	if MultiplayerManager.is_playlist_active and MultiplayerManager.is_host:
-		var total_rounds = MultiplayerManager.active_playlist_data.get("rounds", []).size()
-		if MultiplayerManager.current_round_index + 1 < total_rounds:
-			MultiplayerManager.advance_playlist_round()
-			return
-	MultiplayerManager.request_return_to_lobby()
+	MultiplayerManager.request_advance_round()
 
 func _on_return_to_menu_pressed():
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
