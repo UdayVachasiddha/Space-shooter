@@ -1,7 +1,7 @@
 class_name SectorData
 extends RefCounted
 
-const SECTOR_IDS: Array[String] = ["debris", "cygnus", "corona", "void", "ghost", "chaos"]
+const SECTOR_IDS: Array[String] = ["debris", "cygnus", "corona", "ghost", "chaos"]
 
 const SECTORS: Dictionary = {
 	"debris": {

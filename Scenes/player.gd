@@ -49,10 +49,12 @@ var brake_sound_player: AudioStreamPlayer2D = null
 # Called when the node enters the scene tree for the first time.
 func _ready():
 	add_to_group("player")
-	if Global.is_runner_mode and Global.selected_runner_map == 1:
-		set_slippery(true)
-	else:
-		set_slippery(false)
+	
+	if Global.has_signal("sector_changed"):
+		Global.sector_changed.connect(_on_sector_changed)
+	
+	_update_physics_for_mode()
+	
 	var tex_path = Global.get_equipped_ship_texture()
 	if Global.is_story_mode:
 		tex_path = "res://Graphics/PNG/playerShip1_red.png"
@@ -65,6 +67,19 @@ func _ready():
 		$PlayerImage.texture = load(tex_path)
 	if has_node("LaserTimer"):
 		$LaserTimer.wait_time = default_fire_rate
+
+func _update_physics_for_mode() -> void:
+	if Global.is_runner_mode and Global.selected_runner_map == 1:
+		set_slippery(true)
+	elif not Global.is_story_mode and not Global.is_runner_mode and Global.current_sector_id == "cygnus":
+		# Chaos mode (level.gd), Portal 2 ("cygnus") runs Map 2 (slippery) physics
+		set_slippery(true)
+	else:
+		set_slippery(false)
+
+func _on_sector_changed(_sector_id: String, _data: Dictionary) -> void:
+	_update_physics_for_mode()
+
 
 func set_slippery(enabled: bool) -> void:
 	is_slippery = enabled

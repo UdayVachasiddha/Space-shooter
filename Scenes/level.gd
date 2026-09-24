@@ -20,6 +20,10 @@ var wormhole_scene: PackedScene = preload("res://Scenes/wormhole.tscn")
 var last_wormhole_score: int = 0
 var chaos_fire_cooldown: float = 0.0
 var chaos_shots_this_round: int = 0
+var chaos_special_cooldown: float = 0.0
+var space_depth_scene: PackedScene = preload("res://Scenes/Endless/space_depth_25d.tscn")
+var space_depth_node: Node = null
+var player_shadow: Sprite2D = null
 var health: float = 100.0
 var max_health: float = 100.0
 var is_revive_pending: bool = false
@@ -35,6 +39,7 @@ func _ready():
 	health = max_health
 	get_tree().call_group('ui', '_set_health', health)
 	Global.set_current_sector("debris")
+	_update_25d_state(false)
 	if has_node("SpaceBackground"):
 		$SpaceBackground.set_sector_instant("debris")
 	if not $Music.finished.is_connected($Music.play):
@@ -48,7 +53,51 @@ func _process(delta):
 			combo_count = 0
 	if chaos_fire_cooldown > 0.0:
 		chaos_fire_cooldown -= delta
+	if chaos_special_cooldown > 0.0:
+		chaos_special_cooldown -= delta
+	if Global.current_sector_id == "corona":
+		if $Player.has_node("PlayerImage"):
+			var p_img = $Player.get_node("PlayerImage")
+			var bank = clampf($Player.velocity.x / 450.0, -1.0, 1.0)
+			p_img.rotation = lerpf(p_img.rotation, bank * 0.28, delta * 10.0)
+			var target_scale_x = 1.0 - abs(bank) * 0.16
+			var pitch_offset = ($Player.velocity.y / 450.0) * -0.06
+			var target_scale_y = 1.0 - pitch_offset
+			p_img.scale.x = lerpf(p_img.scale.x, target_scale_x, delta * 8.0)
+			p_img.scale.y = lerpf(p_img.scale.y, target_scale_y, delta * 8.0)
+			if player_shadow:
+				player_shadow.rotation = p_img.rotation
+				player_shadow.scale = p_img.scale
+	else:
+		if $Player.has_node("PlayerImage"):
+			var p_img = $Player.get_node("PlayerImage")
+			p_img.rotation = lerpf(p_img.rotation, 0.0, delta * 10.0)
+			p_img.scale = p_img.scale.lerp(Vector2.ONE, delta * 8.0)
+	
 	_check_wormhole_spawn()
+
+func _update_25d_state(is_25d: bool):
+	if is_25d:
+		if not space_depth_node and space_depth_scene:
+			space_depth_node = space_depth_scene.instantiate()
+			add_child(space_depth_node)
+			move_child(space_depth_node, 1)
+		
+		if not player_shadow and $Player.has_node("PlayerImage"):
+			player_shadow = Sprite2D.new()
+			player_shadow.name = "PlayerAltitudeShadow"
+			player_shadow.texture = $Player.get_node("PlayerImage").texture
+			player_shadow.modulate = Color(0.02, 0.01, 0.06, 0.55)
+			player_shadow.position = Vector2(-12.0, 24.0)
+			player_shadow.z_index = -1
+			$Player.add_child(player_shadow)
+	else:
+		if space_depth_node:
+			space_depth_node.queue_free()
+			space_depth_node = null
+		if player_shadow:
+			player_shadow.queue_free()
+			player_shadow = null
 
 func request_chaos_fire() -> bool:
 	if chaos_fire_cooldown > 0.0:
@@ -67,6 +116,14 @@ func _on_meteor_timer_timeout():
 	
 	var meteor = meteor_scene.instantiate()
 	meteor.speed = meteor.speed + mini(int(Global.score * 0.1), 160)
+	
+	if Global.current_sector_id == "cygnus" and randf() < 0.38:
+		meteor.set_as_bumper()
+		
+	if Global.current_sector_id == "chaos" and chaos_special_cooldown <= 0.0:
+		chaos_special_cooldown = randf_range(3.0, 4.0)
+		meteor.set_meta("chaos_special_type", randi() % 2 + 1)
+		
 	$Meteors.add_child(meteor)
 
 	#connect the signal
@@ -313,6 +370,7 @@ func _on_wormhole_entered(dest_sector_id: String):
 		$SpaceBackground.transition_to_sector(dest_sector_id)
 		
 	Global.set_current_sector(dest_sector_id)
+	_update_25d_state(dest_sector_id == "corona")
 	
 	# Clear active meteors during hyperspace transition
 	_trigger_emp_screen_clear()
@@ -320,4 +378,3 @@ func _on_wormhole_entered(dest_sector_id: String):
 	
 	# Display warp announcement on UI
 	get_tree().call_group("ui", "show_warp_announcement", dest_sector_id)
-

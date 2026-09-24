@@ -52,7 +52,13 @@ func _ready():
 	elif Global.current_sector_id == "chaos":
 		is_chaos_meteor = true
 		var enemy_colors = ["Black", "Blue", "Green", "Red"]
-		path = "res://Graphics/PNG/Enemies/enemy" + enemy_colors.pick_random() + str(rng.randi_range(1, 5)) + ".png"
+		
+		# If it's a special type, make it strictly Red to stand out
+		if has_meta("chaos_special_type"):
+			path = "res://Graphics/PNG/Enemies/enemyRed" + str(rng.randi_range(1, 5)) + ".png"
+			modulate = Color(1.5, 0.8, 0.8, 1.0) # Highlight it
+		else:
+			path = "res://Graphics/PNG/Enemies/enemy" + enemy_colors.pick_random() + str(rng.randi_range(1, 5)) + ".png"
 		
 	$MeteorBrownBig1.texture = load(path)
 	
@@ -96,17 +102,47 @@ func _ready():
 	
 func _process(delta):
 	if is_chaos_meteor:
-		chaos_time_passed += delta
-		position.x += sin(chaos_time_passed * 2.0) * 150.0 * delta # side-to-side
-		position.y += speed * delta
-		rotation_degrees += rotation_speed * delta
-		
-		# Blast when close to player
-		var level = get_tree().current_scene
-		if level and level.has_node("Player"):
-			var dist = global_position.distance_to(level.get_node("Player").global_position)
-			if dist < 180.0 and global_position.y < level.get_node("Player").global_position.y:
-				explode() # self destruct damages player via AoE or just acts as hit if close enough
+		var special_type = 0
+		if has_meta("chaos_special_type"):
+			special_type = get_meta("chaos_special_type")
+			
+		if special_type > 0:
+			chaos_time_passed += delta
+			position.x += sin(chaos_time_passed * 2.0) * 150.0 * delta # side-to-side
+			position.y += speed * delta * 0.7 # Slower to allow player reaction
+			rotation_degrees += rotation_speed * delta
+			
+			var level = get_tree().current_scene
+			if special_type == 1:
+				# Type 1: Shoot lasers in all directions
+				var laser_cd = get_meta("chaos_laser_cd") if has_meta("chaos_laser_cd") else 1.0
+				laser_cd -= delta
+				if laser_cd <= 0.0:
+					laser_cd = 0.8
+					if level and level.has_node("Lasers"):
+						var laser_scene = preload("res://Scenes/enemy_laser.tscn")
+						for i in range(8):
+							var laser = laser_scene.instantiate()
+							laser.rotation = i * PI / 4.0
+							laser.position = global_position
+							if "laser_modulate" in laser:
+								laser.laser_modulate = Color(1.0, 0.2, 0.2)
+							level.get_node("Lasers").add_child(laser)
+				set_meta("chaos_laser_cd", laser_cd)
+			elif special_type == 2:
+				# Type 2: Explode on proximity
+				if level and level.has_node("Player"):
+					var player = level.get_node("Player")
+					var dist = global_position.distance_to(player.global_position)
+					if dist < 180.0 and global_position.y < player.global_position.y:
+						if can_collide:
+							collision.emit()
+							explode()
+		else:
+			# Normal chaos meteor: behaves exactly like a meteor
+			var move_dir = Vector2(direction_x, 1.0).normalized()
+			position += move_dir * speed * delta
+			rotation_degrees += rotation_speed * delta
 	else:
 		var move_dir = Vector2(direction_x, 1.0).normalized()
 		position += move_dir * speed * delta
@@ -226,7 +262,12 @@ func explode():
 	$ExplosionSound.play()
 	$MeteorBrownBig1.hide()
 	
-	if has_node("DebrisParticles"):
+	if is_chaos_meteor:
+		var death_effect_scene = load("res://Scenes/enemy_death_effect.tscn")
+		var effect = death_effect_scene.instantiate()
+		effect.global_position = global_position
+		get_parent().add_child(effect)
+	elif has_node("DebrisParticles"):
 		$DebrisParticles.emitting = true
 		
 	# Report kill to Level for score and popup
