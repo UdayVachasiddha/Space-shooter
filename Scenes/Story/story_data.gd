@@ -75,10 +75,10 @@ const CHAPTERS = {
 			{"speaker": "COLE", "emotion": "DETERMINED", "text": "Experimental weapon pods... got it. My hands are twitching with reflexes I didn't know I had. Let's see what these upgrades can do!"}
 		],
 		"outro": [
-			{"speaker": "COLE", "emotion": "SHOCKED", "text": "Those power-up modules saved my life... That [color=#ff3366]Singularity Bomb[/color] blew away the entire swarm with one shot! But Sarah... my hands fired before my eyes even saw the radar pings. It felt like involuntary muscle spasms. What is this flight suit doing to my nerves?!"},
-			{"speaker": "REYES", "emotion": "TENDER", "text": "The neuro-link helmet is designed to boost your nervous system reflexes, Cole. It reacts faster than normal human thought. You're doing incredible out there. Catch your breath... we have to push deeper into the sector."},
-			{"speaker": "ARIA", "emotion": "CALCULATING", "text": "Pilot reaction speed: 8 milliseconds. Neural model sync rate: [color=#00e5ff]42.8%[/color]. Combat modules successfully assimilated."},
-			{"speaker": "REYES", "emotion": "GRIEF", "text": "Round 42 complete. God forgive me... loading next run."}
+			{"speaker": "COLE", "emotion": "SERIOUS", "text": "Sarah, about that asteroid earlier... it went straight through my ship. No impact, no damage. Just static."},
+			{"speaker": "REYES", "emotion": "SERIOUS", "text": "We pulled your telemetry, Captain. It was a sensor glitch. A phantom projection bouncing off the nebula's magnetic field."},
+			{"speaker": "COLE", "emotion": "CONFUSED", "text": "It felt too real to be a projection. But if you say so. Nav computer is plotting the jump to the next sector."},
+			{"speaker": "REYES", "emotion": "TENDER", "text": "Just keep your eyes forward, Cole. You're doing great. Initiating warp jump."}
 		]
 	},
 	3: {
@@ -98,23 +98,12 @@ const CHAPTERS = {
 			{"speaker": "COLE", "emotion": "DETERMINED", "text": "I can barely feel the controls... but I refuse to crash. Maya needs me. I'm breaking through!"}
 		],
 		"mid_event": [
-			{"speaker": "REYES", "emotion": "HEARTBROKEN", "text": "Cole... stop. Cut your throttle. You deserve the truth."},
-			{"speaker": "COLE", "emotion": "PANICKED", "text": "Sarah? Why did the whole sky just freeze? Where did the alien ships go? Wait... why are you crying?!"},
-			{"speaker": "REYES", "emotion": "HEARTBROKEN", "text": "Captain Cole Vance died six months ago during the battle over London. Your fighter jet was blown up defending the city. We couldn't save your body..."},
-			{"speaker": "COLE", "emotion": "SHOCKED", "shake": true, "text": "No... no, that's impossible! I'm right here! I remember tucking [color=#00e5ff]Maya[/color] into bed! I remember her hugging me before I walked out to my jet! How can I be dead?!"},
-			{"speaker": "REYES", "emotion": "GRIEF", "text": "Those were his real memories, Cole. Before you died, we copied your brain's memories and reflexes into our supercomputer. You are an AI copy of Cole... [color=#00e5ff]Model Echo-Zero[/color]."},
-			{"speaker": "COLE", "emotion": "HEARTBROKEN", "text": "Why, Sarah?! Why turn a dead man into computer code?! Why make me suffer like this?!"},
-			{"speaker": "REYES", "emotion": "DESPERATE", "text": "Because the alien Mothership is about to fire a world-destroying laser! Earth's only weapon is an unmanned missile in Silo 04 flying at twenty times the speed of sound—[color=#ffd700]Mach 20[/color]! A human pilot would pass out instantly from the crushing G-forces. But regular robot autopilots freeze up in the chaos of falling meteors. We needed a pilot's human bravery and gut instinct running at computer speed!"},
-			{"speaker": "COLE", "emotion": "HEARTBROKEN", "text": "Then why ME?! Out of all the ace pilots on Earth, why bring back my ghost?!"},
-			{"speaker": "REYES", "emotion": "GRIEF", "text": "We tried twelve other top fighter pilots, Cole. Every single one went crazy and shut down after dying twenty times in the simulator. You were the ONLY pilot whose mind refused to break—even after two thousand deaths! Because you weren't flying for medals or glory... you were fighting to get home to your little girl [color=#00e5ff]Maya[/color]. Your love for your daughter was the only thing in the universe strong enough to never give up."},
-			{"speaker": "COLE", "emotion": "GRIEF", "text": "...Two thousand deaths. Dying over and over again... just to realize Maya is sitting in that bunker waiting for a dad who is already gone."},
-			{"speaker": "REYES", "emotion": "TENDER", "text": "The real Cole gave his life saving millions. But his love inside you is the only thing keeping Maya alive right now. Once your simulated flight is 100% perfected, we will upload your mind directly into the real missile in Silo 04. You will steer the weapon that saves humanity. Please, Cole... Maya needs her guardian angel."},
-			{"speaker": "COLE", "emotion": "HEARTBROKEN", "text": "Her guardian angel... God, Sarah, it hurts. Knowing I'll never get to hug her again... it hurts worse than dying."}
+			{"speaker": "COLE", "emotion": "CONFUSED", "text": "Sarah, what the hell was that?! There was another ship right next to me... and it looked exactly like mine! Is this some kind of alien cloaking tech?!"},
+			{"speaker": "REYES", "emotion": "NERVOUS", "text": "Negative, Cole... it's just a sensor anomaly. A ghost echo bouncing off the nebula's magnetic field. Keep your eyes forward."}
 		],
 		"outro": [
-			{"speaker": "COLE", "emotion": "TENDER", "text": "Sarah... does Maya know I'm dead?"},
-			{"speaker": "REYES", "emotion": "TENDER", "text": "No. She wears your silver flight badge around her neck every day. She looks up at the sky and tells everyone her daddy is the guardian angel of Earth."},
-			{"speaker": "COLE", "emotion": "RESOLUTE", "text": "Then I won't let her down. It doesn't matter if my heart is flesh or computer code. Cole Vance made a promise to protect his daughter. If I'm his echo, I'm keeping that promise. Start the next run, Sarah. Let's finish the flight that saves our little girl."}
+			{"speaker": "COLE", "emotion": "RESOLUTE", "text": "I pushed through, but my head is pounding. I keep seeing flashes of... a cockpit filling with fire. And a little girl. My daughter."},
+			{"speaker": "REYES", "emotion": "TENDER", "text": "Just hold onto those memories, Cole. They're what makes you the best pilot we have. Rest for a minute... loading the next phase."}
 		]
 	},
 	4: {

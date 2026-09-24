@@ -74,31 +74,16 @@ func _ready():
 	direction_x = rng.randf_range(-1, 1)
 	rotation_speed = rng.randi_range(40,100)
 	
-	# Story Mode Glitched Meteoroids
-	if Global.is_story_mode:
-		is_story_glitched = true
-		var shader_res = load("res://Scenes/Story/glitched_meteor.gdshader")
-		if shader_res:
-			var mat = ShaderMaterial.new()
-			mat.shader = shader_res
-			mat.set_shader_parameter("glitch_intensity", 0.4)
-			mat.set_shader_parameter("matrix_tint", Color(0.25, 1.0, 0.65, 1.0))
-			$MeteorBrownBig1.material = mat
-		if has_node("DebrisParticles"):
-			$DebrisParticles.color = Color(0.25, 1.0, 0.65, 1.0) # Matrix green data voxels
-			$DebrisParticles.scale_amount_min = 4.0
-			$DebrisParticles.scale_amount_max = 8.0
-	else:
-		# Sector-thematic meteor visual adaptation
-		var sec = Global.current_sector_id
-		if sec == "corona":
-			modulate = Color(1.25, 0.75, 0.45) # Solar baked glowing rock
-		elif sec == "void":
-			modulate = Color(0.85, 0.65, 1.25) # Cyber void crystallized obsidian
-		elif sec == "cygnus":
-			modulate = Color(0.85, 1.1, 1.25) # Radiant ionized dust
-		elif not is_special_ghost and not is_illusion and not is_chaos_meteor:
-			modulate = Color(1.0, 1.0, 1.0)
+	# Sector-thematic meteor visual adaptation
+	var sec = Global.current_sector_id
+	if sec == "corona":
+		modulate = Color(1.25, 0.75, 0.45) # Solar baked glowing rock
+	elif sec == "void":
+		modulate = Color(0.85, 0.65, 1.25) # Cyber void crystallized obsidian
+	elif sec == "cygnus":
+		modulate = Color(0.85, 1.1, 1.25) # Radiant ionized dust
+	elif not is_special_ghost and not is_illusion and not is_chaos_meteor:
+		modulate = Color(1.0, 1.0, 1.0)
 	
 func _process(delta):
 	if is_chaos_meteor:
@@ -173,6 +158,12 @@ func _process(delta):
 		queue_free()
 
 func _on_body_entered(_body):
+	if is_story_glitched and _body.name == "Player":
+		var level = get_tree().current_scene
+		if level and level.has_method("trigger_glitched_meteor_dialogue"):
+			level.trigger_glitched_meteor_dialogue()
+		return
+	
 	if not can_collide:
 		return
 	if is_illusion:
@@ -237,6 +228,8 @@ func _handle_bumper_ricochet(player_node: Node2D) -> void:
 		popup.setup("BUMPER +100!", Color(0.2, 0.95, 1.0))
 
 func _on_area_entered(area):
+	if is_story_glitched:
+		return
 	if area.is_in_group("wormholes") or "destination_sector" in area:
 		return
 	if not (area.is_in_group("lasers") or "laser_modulate" in area or area.name.to_lower().begins_with("laser")):

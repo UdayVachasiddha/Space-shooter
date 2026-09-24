@@ -33,6 +33,9 @@ var mid_event_triggered: bool = false
 var boss_spawned: bool = false
 var active_boss: Node2D = null
 
+var ch2_pre_event_triggered: bool = false
+var ch3_pre_event_triggered: bool = false
+
 var triggered_milestones: Dictionary = {25: false, 50: false, 75: false}
 var radio_queue: Array[Dictionary] = []
 var is_broadcasting_queue: bool = false
@@ -82,12 +85,7 @@ func _ready():
 	health = max_health
 	hud._set_health(health)
 	
-	# Mount Delayed Craft Projection ("glitch in the matrix")
-	if delayed_projection_scene and player:
-		delayed_projection = delayed_projection_scene.instantiate()
-		delayed_projection.target_player = player
-		add_child(delayed_projection)
-		move_child(delayed_projection, player.get_index())
+	delayed_projection = null
 	
 	if music:
 		if not music.finished.is_connected(music.play):
@@ -143,9 +141,23 @@ func _on_progress_timer_timeout():
 	# Paced passive convergence growth over time (~0.65% per second for ~1.5 - 2.5 min rounds)
 	add_convergence(0.65)
 	
-	# Chapter 3 Mid-Event check at 50% (screen-cleared safe cutscene)
+	# Chapter 2 Pre-Event Stop (at 78.7%) for glitchy meteor at 80%
+	if chapter_index == 2 and convergence_pct >= 78.7 and not ch2_pre_event_triggered:
+		ch2_pre_event_triggered = true
+		_pause_spawners()
+		
+	# Chapter 2 Glitchy Meteor Cutscene (at 80%)
+	if chapter_index == 2 and convergence_pct >= 80.0 and not mid_event_triggered:
+		_trigger_chapter_2_meteor_cutscene()
+		
+	# Chapter 3 Pre-Event Stop (at 48.7%) for ghost ship at 50%
+	if chapter_index == 3 and convergence_pct >= 48.7 and not ch3_pre_event_triggered:
+		ch3_pre_event_triggered = true
+		_pause_spawners()
+		
+	# Chapter 3 Ghost Ship (at 50%)
 	if chapter_index == 3 and convergence_pct >= 50.0 and not mid_event_triggered:
-		_trigger_chapter_3_revelation()
+		_trigger_chapter_3_ghost_ship_event()
 		
 	# Chapter 5 Boss Spawn check at 30%
 	if chapter_index == 5 and convergence_pct >= 30.0 and not boss_spawned:
@@ -205,33 +217,114 @@ func _advance_next_chapter():
 	await glitch_overlay.flash_whiteout(0.4, 0.2, 0.5)
 	get_tree().reload_current_scene()
 
-func _trigger_chapter_3_revelation():
+func _trigger_chapter_3_ghost_ship_event():
 	mid_event_triggered = true
-	is_gameplay_active = false
-	if player and player.has_method("set_control_enabled"):
-		player.set_control_enabled(false)
-	_pause_spawners()
-	progress_timer.stop()
-	_clear_all_hazards()
 	
-	# Safeguard player during the emotional revelation
-	player.activate_shield()
-	glitch_overlay.flash_glitch(0.8, 0.4)
-	trigger_camera_shake(0.4)
+	# Spawn the Ghost Ship temporarily
+	if delayed_projection_scene and player:
+		delayed_projection = delayed_projection_scene.instantiate()
+		delayed_projection.target_player = player
+		add_child(delayed_projection)
+		move_child(delayed_projection, player.get_index())
+		
+	glitch_overlay.flash_glitch(0.6, 0.4)
+	trigger_camera_shake(0.3)
+	
+	# Give the player a couple of seconds to experience the ghost ship before talking
+	await get_tree().create_timer(2.0).timeout
 	
 	var mid_lines = chapter_data.get("mid_event", [])
 	if mid_lines.size() > 0:
 		dialogue_box.start_dialogue(mid_lines)
 		dialogue_box.dialogue_finished.connect(func():
-			hud.set_flatline_state(true)
+			# Remove it after dialogue ends (with a glitch flash)
+			glitch_overlay.flash_glitch(0.8, 0.4)
+			var sfx = AudioStreamPlayer.new()
+			sfx.stream = preload("res://Audio/sfx_zap.ogg")
+			sfx.pitch_scale = 1.8
+			add_child(sfx)
+			sfx.play()
+			sfx.finished.connect(sfx.queue_free)
 			
-			# Brief grace period before combat resumes
-			await get_tree().create_timer(1.2).timeout
-			is_gameplay_active = true
+			if delayed_projection:
+				delayed_projection.queue_free()
+				delayed_projection = null
+				
+			# Resume spawners now that the event is over
+			_resume_spawners()
+		, CONNECT_ONE_SHOT)
+	else:
+		_resume_spawners()
+
+func _trigger_chapter_2_meteor_cutscene():
+	mid_event_triggered = true
+	
+	if player and player.has_method("set_control_enabled"):
+		player.set_control_enabled(false)
+		
+	# Slow down time to make it cinematic
+	Engine.time_scale = 0.5
+	
+	# Wait a tiny bit in slow motion
+	await get_tree().create_timer(1.0).timeout
+	
+	var meteor = meteor_scene.instantiate()
+	meteor.speed = meteor.speed + (chapter_index * 25)
+	
+	$Meteors.add_child(meteor)
+	
+	var width = ProjectSettings.get_setting("display/window/size/viewport_width")
+	if player:
+		meteor.position = Vector2(player.position.x, -50)
+	else:
+		meteor.position = Vector2(width / 2.0, -50)
+		
+	meteor.is_story_glitched = true
+	meteor.can_collide = false
+	meteor.set_deferred("collision_layer", 0)
+	meteor.set_deferred("collision_mask", 0)
+	
+	var shader_res = load("res://Scenes/Story/glitched_meteor.gdshader")
+	if shader_res:
+		var mat = ShaderMaterial.new()
+		mat.shader = shader_res
+		mat.set_shader_parameter("glitch_intensity", 0.4)
+		mat.set_shader_parameter("matrix_tint", Color(0.25, 1.0, 0.65, 1.0))
+		meteor.get_node("MeteorBrownBig1").material = mat
+		
+	meteor.connect("collision", _on_meteor_collision)
+	
+	# Auto resume if they somehow dodge it (unlikely due to cutscene freeze)
+	get_tree().create_timer(4.0).timeout.connect(func():
+		if not glitched_meteor_hint_played:
+			if player and player.has_method("set_control_enabled"):
+				player.set_control_enabled(true)
+			Engine.time_scale = 1.0
+			_resume_spawners()
+	)
+
+var glitched_meteor_hint_played = false
+func trigger_glitched_meteor_dialogue():
+	if not glitched_meteor_hint_played:
+		glitched_meteor_hint_played = true
+		glitch_overlay.flash_glitch(0.7, 0.4)
+		var sfx = AudioStreamPlayer.new()
+		sfx.stream = preload("res://Audio/sfx_zap.ogg")
+		sfx.pitch_scale = 1.3
+		add_child(sfx)
+		sfx.play()
+		sfx.finished.connect(sfx.queue_free)
+		
+		# Play a minor hint dialogue
+		var hint_lines = [
+			{"speaker": "COLE", "emotion": "PANICKED", "text": "What the hell?! That asteroid... it just phased right through my hull! My scopes are going crazy!"}
+		]
+		Engine.time_scale = 1.0
+		dialogue_box.start_dialogue(hint_lines)
+		dialogue_box.dialogue_finished.connect(func():
 			if player and player.has_method("set_control_enabled"):
 				player.set_control_enabled(true)
 			_resume_spawners()
-			progress_timer.start(1.0)
 		, CONNECT_ONE_SHOT)
 
 func _spawn_chapter_5_boss():
