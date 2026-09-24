@@ -93,7 +93,7 @@ func quit_to_menu():
 		if "score" in g:
 			g.score = 0
 		if g.has_method("set_current_sector"):
-			g.set_current_sector("debris")
+			g.call_deferred("set_current_sector", "debris")
 	play_sound(click_sound)
 	get_tree().change_scene_to_file.call_deferred("res://Scenes/main_menu.tscn")
 

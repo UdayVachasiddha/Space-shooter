@@ -90,4 +90,6 @@ func _process(_delta):
 	if Input.is_key_pressed(KEY_M):
 		Engine.time_scale = 1.0
 		Global.score = 0
+		if Global.has_method("set_current_sector"):
+			Global.set_current_sector("debris")
 		get_tree().change_scene_to_packed(menu_scene)
