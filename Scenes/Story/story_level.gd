@@ -10,6 +10,8 @@ var explosion_scene: PackedScene = preload("res://Scenes/explosion.tscn")
 var boss_scene: PackedScene = preload("res://Scenes/Story/boss_mothership.tscn")
 var ch1_cutscene_scene: PackedScene = preload("res://Scenes/Story/ch1_cutscene.tscn")
 var player_death_scene: PackedScene = preload("res://Scenes/player_death_effect.tscn")
+var delayed_projection_scene: PackedScene = preload("res://Scenes/Story/delayed_craft_projection.tscn")
+var delayed_projection: Node2D = null
 
 var powerup_scenes: Array[PackedScene] = [
 	preload("res://Scenes/powerup.tscn"),
@@ -79,6 +81,13 @@ func _ready():
 	max_health = Global.get_effective_max_health()
 	health = max_health
 	hud._set_health(health)
+	
+	# Mount Delayed Craft Projection ("glitch in the matrix")
+	if delayed_projection_scene and player:
+		delayed_projection = delayed_projection_scene.instantiate()
+		delayed_projection.target_player = player
+		add_child(delayed_projection)
+		move_child(delayed_projection, player.get_index())
 	
 	if music:
 		if not music.finished.is_connected(music.play):
@@ -312,8 +321,9 @@ func _on_meteor_collision():
 		hit_stop(0.04)
 		if has_node("PostProcessingOverlay"):
 			$PostProcessingOverlay.trigger_hit_flash(0.45, 0.14)
-		if chapter_index >= 2:
-			glitch_overlay.flash_glitch(0.5, 0.2)
+		glitch_overlay.flash_glitch(0.65, 0.25)
+		if delayed_projection and delayed_projection.has_method("glitch_desync"):
+			delayed_projection.glitch_desync(0.7, 0.3)
 	else:
 		var dmg = Global.get_effective_meteor_damage()
 		health = maxf(0.0, health - dmg)
@@ -331,9 +341,29 @@ func _on_meteor_collision():
 			if health <= 30.0 and health > 0.0:
 				$PostProcessingOverlay.set_critical_hull(true)
 		
-		# Glitch progression on impact
-		if chapter_index >= 2:
-			glitch_overlay.flash_glitch(0.8, 0.3)
+		# Matrix damage glitch burst on screen across all story chapters
+		glitch_overlay.flash_glitch(0.88, 0.38)
+		
+		# Matrix desync on delayed player craft projection
+		if delayed_projection and delayed_projection.has_method("glitch_desync"):
+			delayed_projection.glitch_desync(1.0, 0.5)
+			
+		# Digital audio glitch static burst
+		var glitch_sfx = AudioStreamPlayer.new()
+		glitch_sfx.stream = preload("res://Audio/sfx_zap.ogg")
+		glitch_sfx.pitch_scale = randf_range(1.65, 2.1)
+		glitch_sfx.volume_db = 2.5
+		add_child(glitch_sfx)
+		glitch_sfx.play()
+		glitch_sfx.finished.connect(glitch_sfx.queue_free)
+		
+		# Player craft chromatic / matrix phosphor surge
+		if player.has_node("PlayerImage"):
+			var p_img = player.get_node("PlayerImage")
+			var orig_mod = p_img.modulate
+			p_img.modulate = Color(0.25, 2.5, 0.85, 1.0)
+			var p_tween = create_tween()
+			p_tween.tween_property(p_img, "modulate", orig_mod, 0.22)
 			
 		if health <= 0.0:
 			_handle_model_failure()

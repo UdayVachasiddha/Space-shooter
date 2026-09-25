@@ -18,13 +18,15 @@ var revive_modal_scene: PackedScene = preload("res://Scenes/revive_modal.tscn")
 var active_revive_modal: Node = null
 var wormhole_scene: PackedScene = preload("res://Scenes/wormhole.tscn")
 var last_wormhole_score: int = 0
-
+var chaos_fire_cooldown: float = 0.0
+var chaos_shots_this_round: int = 0
 var health: float = 100.0
 var max_health: float = 100.0
 var is_revive_pending: bool = false
 var combo_count: int = 0
 var combo_timer: float = 0.0
 const COMBO_TIMEOUT: float = 1.6
+var foreground_debris_list: Array[Sprite2D] = []
 
 func _ready():
 	Engine.time_scale = 1.0
@@ -45,7 +47,28 @@ func _process(delta):
 		combo_timer -= delta
 		if combo_timer <= 0.0:
 			combo_count = 0
+	if chaos_fire_cooldown > 0.0:
+		chaos_fire_cooldown -= delta
 	_check_wormhole_spawn()
+	
+	# Foreground Debris Parallax
+	if not foreground_debris_list.is_empty():
+		var p_vel = $Player.velocity if has_node("Player") else Vector2.ZERO
+		for fg in foreground_debris_list:
+			if is_instance_valid(fg):
+				fg.rotation += delta * 0.12
+				fg.position -= p_vel * delta * 0.04
+				fg.position.y = clampf(fg.position.y, 480.0, 750.0)
+
+
+func request_chaos_fire() -> bool:
+	if chaos_fire_cooldown > 0.0:
+		return false
+	chaos_shots_this_round += 1
+	if chaos_shots_this_round >= 2:
+		chaos_fire_cooldown = 3.0
+		chaos_shots_this_round = 0
+	return true
 
 func _on_meteor_timer_timeout():
 	var spawn_mult = Global.get_sector_spawn_multiplier()
@@ -61,6 +84,14 @@ func _on_meteor_timer_timeout():
 	meteor.connect('collision', _on_meteor_collision)
 
 func _on_enemy_timer_timeout():
+	if Global.current_sector_id == "chaos":
+		if randf() < 0.35: # 35% chance to spawn a shifting enemy
+			if ResourceLoader.exists("res://Scenes/shifting_enemy.tscn"):
+				var shifting = load("res://Scenes/shifting_enemy.tscn").instantiate()
+				add_child(shifting)
+				$EnemyTimer.wait_time = clampf(8.0 - (Global.score * 0.002), 4.5, 8.0)
+				return
+				
 	var enemy = enemy_scene.instantiate()
 	add_child(enemy)
 	$EnemyTimer.wait_time = clampf(8.0 - (Global.score * 0.002), 4.5, 8.0)
@@ -282,6 +313,9 @@ func _spawn_wormhole():
 
 
 func _on_wormhole_entered(dest_sector_id: String):
+	if $Player.has_method("deactivate_ghost_state"):
+		$Player.deactivate_ghost_state()
+		
 	trigger_camera_shake(0.95)
 	if has_node("PostProcessingOverlay"):
 		$PostProcessingOverlay.trigger_emp_shockwave($Player.global_position, 0.8)
@@ -297,3 +331,46 @@ func _on_wormhole_entered(dest_sector_id: String):
 	
 	# Display warp announcement on UI
 	get_tree().call_group("ui", "show_warp_announcement", dest_sector_id)
+	
+	if dest_sector_id in ["illusion_depth", "illusion_horizon"]:
+		_spawn_foreground_debris(dest_sector_id)
+	else:
+		_clear_foreground_debris()
+
+func _clear_foreground_debris():
+	for c in foreground_debris_list:
+		if is_instance_valid(c): c.queue_free()
+	foreground_debris_list.clear()
+
+func _spawn_foreground_debris(sector_id: String) -> void:
+	_clear_foreground_debris()
+	var rng = RandomNumberGenerator.new()
+	var sides = [-1.0, 1.0]
+	for i in range(2):
+		var fg = Sprite2D.new()
+		fg.name = "ForegroundDebris_%d" % i
+		var tex_idx = rng.randi_range(1, 4)
+		fg.texture = load("res://Graphics/PNG/Meteors/%d.png" % tex_idx)
+		
+		var sc = randf_range(2.4, 3.8)
+		fg.scale = Vector2(sc, sc)
+		fg.z_index = 20 # in front of ships & normal meteors
+		
+		var side = sides[i]
+		var px = 640.0 + side * randf_range(520.0, 680.0)
+		var py = randf_range(540.0, 720.0)
+		fg.global_position = Vector2(px, py)
+		fg.modulate = Color(0.65, 0.6, 0.68, 0.9)
+		
+		var shader_res = load("res://Scenes/Endless/asteroid_25d.gdshader")
+		if shader_res:
+			var mat = ShaderMaterial.new()
+			mat.shader = shader_res
+			mat.set_shader_parameter("depth_haze", 0.0)
+			if sector_id == "illusion_horizon":
+				mat.set_shader_parameter("rim_glow_color", Color(0.85, 0.3, 1.0, 1.0))
+			else:
+				mat.set_shader_parameter("rim_glow_color", Color(0.1, 0.85, 1.0, 1.0))
+			fg.material = mat
+		add_child(fg)
+		foreground_debris_list.append(fg)

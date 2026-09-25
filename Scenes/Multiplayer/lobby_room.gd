@@ -67,6 +67,7 @@ const UI_FONT = preload("res://Graphics/Fonts/kenney_future.ttf")
 @onready var respawn_delay_input: LineEdit = $VBox/MainSplit/SettingsCard/Margin/MainSettingsVBox/AdvanceSettingsPanel/RespawnRow/RespawnDelayInput
 
 @onready var friendly_fire_check: CheckBox = $VBox/MainSplit/SettingsCard/Margin/MainSettingsVBox/AdvanceSettingsPanel/FriendlyFireRow/FriendlyFireCheck
+@onready var competitive_equalizer_check: CheckBox = $VBox/MainSplit/SettingsCard/Margin/MainSettingsVBox/AdvanceSettingsPanel/CompetitiveEqualizerRow/CompetitiveEqualizerCheck
 
 # Mode Detail Modal
 @onready var mode_detail_modal: VBoxContainer = $VBox/MainSplit/SettingsCard/Margin/ModeDetailModal
@@ -173,6 +174,8 @@ func _ready():
 	# Advance toggle & editable inputs
 	advance_toggle_btn.pressed.connect(_on_advance_toggle_pressed)
 	friendly_fire_check.toggled.connect(_on_friendly_fire_toggled)
+	if competitive_equalizer_check:
+		competitive_equalizer_check.toggled.connect(_on_competitive_equalizer_toggled)
 	
 	gameplay_time_input.text_submitted.connect(_on_gameplay_time_submitted)
 	gameplay_time_input.focus_exited.connect(func(): _on_gameplay_time_submitted(gameplay_time_input.text))
@@ -331,6 +334,8 @@ func _apply_host_permissions():
 	sector_prev_btn.disabled = not is_host
 	sector_next_btn.disabled = not is_host
 	friendly_fire_check.disabled = not is_host
+	if competitive_equalizer_check:
+		competitive_equalizer_check.disabled = not is_host
 	launch_btn.visible = is_host
 	
 	gameplay_time_input.editable = is_host
@@ -769,6 +774,8 @@ func _sync_settings_to_ui(settings: Dictionary):
 		waves_input.text = str(waves)
 	
 	friendly_fire_check.button_pressed = settings.get("friendly_fire", false)
+	if competitive_equalizer_check:
+		competitive_equalizer_check.button_pressed = settings.get("competitive_equalizer", false)
 
 func _setup_category_controls():
 	if category_ffa_btn:
@@ -1249,6 +1256,11 @@ func _on_friendly_fire_toggled(toggled_on: bool):
 	if not MultiplayerManager.is_host:
 		return
 	MultiplayerManager.update_match_setting("friendly_fire", toggled_on)
+
+func _on_competitive_equalizer_toggled(toggled_on: bool):
+	if not MultiplayerManager.is_host:
+		return
+	MultiplayerManager.update_match_setting("competitive_equalizer", toggled_on)
 
 # --- Button Actions ---
 

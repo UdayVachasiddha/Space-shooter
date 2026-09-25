@@ -1,0 +1,54 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://Scenes/Story/delayed_craft_projection.gd" id="1_proj_script"]
+[ext_resource type="Shader" path="res://Scenes/Story/hologram_projection.gdshader" id="2_holo_shader"]
+[ext_resource type="Texture2D" path="res://Graphics/PNG/playerShip1_red.png" id="3_ship_tex"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_holo"]
+shader = ExtResource("2_holo_shader")
+shader_parameter/hologram_color = Color(0.2, 0.95, 0.65, 0.48)
+shader_parameter/scanline_speed = 8.0
+shader_parameter/scanline_count = 38.0
+shader_parameter/desync_amount = 0.0
+shader_parameter/flicker_amount = 0.15
+
+[node name="DelayedCraftProjection" type="Node2D"]
+z_index = 2
+script = ExtResource("1_proj_script")
+
+[node name="HoloSprite" type="Sprite2D" parent="."]
+material = SubResource("ShaderMaterial_holo")
+texture = ExtResource("3_ship_tex")
+
+[node name="GhostThruster" type="CPUParticles2D" parent="."]
+position = Vector2(0, 36)
+amount = 20
+lifetime = 0.4
+preprocess = 0.1
+emission_shape = 3
+emission_rect_extents = Vector2(10, 2)
+direction = Vector2(0, 1)
+spread = 15.0
+gravity = Vector2(0, 0)
+initial_velocity_min = 60.0
+initial_velocity_max = 140.0
+scale_amount_min = 2.0
+scale_amount_max = 4.5
+color = Color(0.2, 0.95, 0.65, 0.4)
+
+[node name="MatrixDataParticles" type="CPUParticles2D" parent="."]
+emitting = false
+amount = 24
+lifetime = 0.5
+one_shot = true
+explosiveness = 0.9
+emission_shape = 1
+emission_sphere_radius = 28.0
+direction = Vector2(0, 0)
+spread = 180.0
+gravity = Vector2(0, 0)
+initial_velocity_min = 50.0
+initial_velocity_max = 180.0
+scale_amount_min = 2.5
+scale_amount_max = 6.0
+color = Color(0.25, 1.0, 0.7, 0.85)

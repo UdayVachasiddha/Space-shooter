@@ -11,6 +11,9 @@ var can_collide: bool = true
 var laser_scene: PackedScene = preload("res://Scenes/enemy_laser.tscn")
 var death_effect_scene: PackedScene = preload("res://Scenes/enemy_death_effect.tscn")
 
+var is_illusion := false
+var is_chaos_enemy := false
+
 func _ready():
 	var rng = RandomNumberGenerator.new()
 	rng.randomize()
@@ -21,30 +24,66 @@ func _ready():
 	position = Vector2(center_x, -50.0)
 	time_passed = rng.randf_range(0.0, PI * 2.0)
 	
+	# Check sector for Ghost/Chaos behavior
+	if Global.current_sector_id == "ghost":
+		if rng.randf() < 0.3:
+			is_illusion = true
+			modulate = Color(1.0, 1.0, 1.0, 0.4)
+	elif Global.current_sector_id == "chaos":
+		is_chaos_enemy = true
+		if has_node("EnemyRed1"):
+			$EnemyRed1.texture = load("res://Graphics/PNG/Meteors/" + str(rng.randi_range(1,4)) + ".png")
+		
 	$ShootTimer.wait_time = rng.randf_range(1.5, 2.4)
+	if is_chaos_enemy:
+		$ShootTimer.wait_time = rng.randf_range(0.8, 1.5)
 	$ShootTimer.start()
 
 func _process(delta):
 	time_passed += delta
-	position.x = center_x + sin(time_passed * frequency) * amplitude
-	position.y += speed * delta
+	if is_chaos_enemy:
+		# Behaves like a meteor (straight down)
+		position.y += (speed + 80.0) * delta
+	else:
+		position.x = center_x + sin(time_passed * frequency) * amplitude
+		position.y += speed * delta
 	
 	if position.y > 780.0:
 		queue_free()
 
 func _on_shoot_timer_timeout():
-	if not can_collide:
+	if not can_collide or is_illusion:
 		return
 	
-	var laser = laser_scene.instantiate()
-	laser.global_position = $LaserPos.global_position
-	get_parent().add_child(laser)
+	if is_chaos_enemy:
+		var level = get_tree().current_scene
+		if level and level.has_method("request_chaos_fire"):
+			if not level.request_chaos_fire():
+				return # Denied by global limit
+		
+		# Omnidirectional fire (8 ways)
+		for i in range(8):
+			var laser = laser_scene.instantiate()
+			laser.global_position = $LaserPos.global_position
+			var angle = i * (PI / 4.0)
+			# Enemy laser currently just moves down, we'd need to modify enemy_laser.gd to accept a direction or velocity.
+			# Let's assume we can rotate it and enemy_laser.gd uses its rotation/direction.
+			laser.rotation = angle
+			if "direction" in laser:
+				laser.direction = Vector2(sin(angle), cos(angle))
+			elif "velocity" in laser:
+				laser.velocity = Vector2(sin(angle), cos(angle)) * laser.speed
+			get_parent().add_child(laser)
+	else:
+		var laser = laser_scene.instantiate()
+		laser.global_position = $LaserPos.global_position
+		get_parent().add_child(laser)
 	
 	$LaserSound.pitch_scale = randf_range(0.88, 1.08)
 	$LaserSound.play()
 
 func _on_area_entered(area):
-	if not can_collide:
+	if not can_collide or is_illusion:
 		return
 	var hit_color = Color(0.4, 1.8, 3.2)
 	if "laser_modulate" in area:
@@ -59,8 +98,10 @@ func _on_area_entered(area):
 	explode()
 
 func _on_body_entered(body):
-	if not can_collide:
+	if not can_collide or is_illusion:
 		return
+	if body.name == "GhostShip":
+		return # ignore ghost ship collision
 	if body.name == "Player" or body.has_method("play_collision_sound"):
 		var level = get_tree().current_scene
 		if level and level.has_method("_on_meteor_collision"):

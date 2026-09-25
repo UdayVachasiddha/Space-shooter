@@ -133,6 +133,11 @@ var story_completed: bool = false
 var is_story_mode: bool = false
 var chapter_deaths: Dictionary = {1: 0, 2: 0, 3: 0, 4: 0, 5: 0}
 
+# Endless Runner Mode state
+var is_runner_mode: bool = false
+var selected_runner_map: int = 1
+var last_played_scene: String = "res://Scenes/level.tscn"
+
 # Practice Mode: Flight Academy state
 var practice_completed: bool = false
 signal practice_completed_reward_claimed(credits_amount: int, keys_amount: int)
@@ -376,6 +381,16 @@ func reset_highscore():
 	best_score = 0
 	save_highscore(0)
 
+func save_runner_highscore(map_idx: int, new_score: int):
+	config.set_value("RunnerScoreData", "highscore_map_%d" % map_idx, new_score)
+	config.save(SAVE_PATH)
+
+func load_runner_highscore(map_idx: int) -> int:
+	var err = config.load(SAVE_PATH)
+	if err == OK:
+		return config.get_value("RunnerScoreData", "highscore_map_%d" % map_idx, 0)
+	return 0
+
 func set_master_volume(vol: float):
 	master_volume = clampf(vol, 0.0, 1.0)
 	var master_bus_idx = AudioServer.get_bus_index("Master")
@@ -434,9 +449,13 @@ func load_settings():
 			current_font_id = "kenney"
 		current_theme_color_id = config.get_value("Settings", "theme_color_id", "cyan")
 		last_selected_mode = config.get_value("Settings", "last_selected_mode", "practice")
+		if last_selected_mode == "endless":
+			last_selected_mode = "chaos"
 
 func set_last_selected_mode(mode: String):
-	if mode in ["endless", "story", "multiplayer", "practice"]:
+	if mode == "endless":
+		mode = "chaos"
+	if mode in ["chaos", "runner", "story", "multiplayer", "practice"]:
 		last_selected_mode = mode
 		config.set_value("Settings", "last_selected_mode", last_selected_mode)
 		config.save(SAVE_PATH)
@@ -547,6 +566,9 @@ func get_next_revive_cost() -> int:
 
 func can_revive() -> bool:
 	return run_revives_used < MAX_RUN_REVIVES and keys >= get_next_revive_cost()
+
+func can_prompt_revive() -> bool:
+	return can_revive()
 
 func reset_run_economy():
 	run_credits_collected = 0
@@ -727,6 +749,22 @@ func get_effective_magnet_radius(ship_id: String = "") -> float:
 	var base_mag = SHIPS.get(sid, SHIPS["vanguard"]).base_magnet
 	var lvl = get_ship_subsystem_level(sid, "magnet")
 	return base_mag + ((lvl - 1) * 45.0)
+
+func get_equipped_ship_data() -> Dictionary:
+	var sid = equipped_ship
+	if not SHIPS.has(sid):
+		sid = "vanguard"
+	var ship_obj = SHIPS[sid]
+	var dmg_mult = get_effective_damage_taken_mult(sid)
+	return {
+		"id": sid,
+		"name": ship_obj.name,
+		"class": ship_obj.ship_class,
+		"speed": get_effective_speed(sid),
+		"fire_rate": get_effective_fire_rate(sid),
+		"damage_reduction": maxf(0.0, 1.0 - dmg_mult),
+		"effective_hp": get_effective_max_health(sid)
+	}
 
 func save_hangar():
 	config.set_value("Hangar", "equipped_ship", equipped_ship)

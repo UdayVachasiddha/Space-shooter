@@ -15,6 +15,7 @@ signal flag_status_changed(flag_data: Dictionary)
 signal team_hold_time_updated(team: String, remaining_time: float)
 signal ceasefire_status_changed(is_active: bool)
 signal player_eliminated(victim_id: int, killer_id: int)
+signal player_score_updated(peer_id: int, new_score: int)
 signal event_feed_posted(message: String, color_hex: String)
 signal return_to_lobby_requested
 
@@ -119,7 +120,8 @@ var match_settings: Dictionary = {
 	"coop_waves": 10,
 	"flag_damage_radius": 220.0,
 	"flag_carrier_penalty": 0.85,
-	"active_playlist_id": "ffa_mayhem"
+	"active_playlist_id": "ffa_mayhem",
+	"competitive_equalizer": false
 }
 
 # Runtime Match Variables
@@ -919,6 +921,22 @@ func advance_playlist_round():
 		current_round_index = 0
 		request_return_to_lobby()
 
+func request_advance_round():
+	if is_host:
+		if is_playlist_active:
+			var total_rounds = active_playlist_data.get("rounds", []).size()
+			if current_round_index + 1 < total_rounds:
+				advance_playlist_round()
+				return
+		request_return_to_lobby()
+	elif multiplayer.multiplayer_peer != null:
+		rpc_id(1, "rpc_client_request_advance_round")
+
+@rpc("any_peer", "call_remote", "reliable")
+func rpc_client_request_advance_round():
+	if is_host:
+		request_advance_round()
+
 func get_team_count(team: String) -> int:
 	var cnt = 0
 	for p in players.values():
@@ -1044,6 +1062,25 @@ func _process(delta: float):
 					var target_pts = match_settings.get("flag_target_points", 25)
 					if new_score >= target_pts:
 						end_match(players[current_flag_carrier_peer].get("callsign", "Pilot"))
+	
+	# Periodic match score sync (every 0.8s) so clients are never out-of-sync
+	_sync_match_scores_tick(delta)
+
+var _score_sync_timer: float = 0.0
+func _sync_match_scores_tick(delta: float):
+	if not is_host or not is_match_running:
+		return
+	_score_sync_timer += delta
+	if _score_sync_timer >= 0.8:
+		_score_sync_timer = 0.0
+		var scores_dict = {}
+		for pid in players.keys():
+			scores_dict[str(pid)] = {
+				"score": players[pid].get("score", 0),
+				"kills": players[pid].get("kills", 0),
+				"deaths": players[pid].get("deaths", 0)
+			}
+		rpc("rpc_sync_all_scores", scores_dict)
 
 @rpc("authority", "call_local", "unreliable")
 func rpc_sync_hold_times(red_time: float, blue_time: float):
@@ -1056,6 +1093,18 @@ func rpc_sync_hold_times(red_time: float, blue_time: float):
 func rpc_sync_player_score(pid: int, new_score: int):
 	if players.has(pid):
 		players[pid]["score"] = new_score
+		player_score_updated.emit(pid, new_score)
+
+@rpc("authority", "call_local", "unreliable")
+func rpc_sync_all_scores(scores_dict: Dictionary):
+	for pid_str in scores_dict.keys():
+		var p_id = int(pid_str)
+		if players.has(p_id):
+			var s_data = scores_dict[pid_str]
+			players[p_id]["score"] = s_data.get("score", 0)
+			players[p_id]["kills"] = s_data.get("kills", 0)
+			players[p_id]["deaths"] = s_data.get("deaths", 0)
+			player_score_updated.emit(p_id, players[p_id]["score"])
 
 func scoop_flag(peer_id: int):
 	if not is_host or not is_match_running:
@@ -1172,6 +1221,7 @@ func register_elimination(victim_peer: int, killer_peer: int):
 	if players.has(killer_peer) and killer_peer != victim_peer:
 		players[killer_peer]["kills"] = players[killer_peer].get("kills", 0) + 1
 		players[killer_peer]["score"] = players[killer_peer]["kills"]
+		player_score_updated.emit(killer_peer, players[killer_peer]["score"])
 		
 		# Check victory conditions
 		var mode_key = match_settings.get("game_mode", "")
@@ -1200,6 +1250,8 @@ func rpc_broadcast_elimination(victim_peer: int, killer_peer: int):
 			players[victim_peer]["deaths"] = players[victim_peer].get("deaths", 0) + 1
 		if players.has(killer_peer) and killer_peer != victim_peer:
 			players[killer_peer]["kills"] = players[killer_peer].get("kills", 0) + 1
+			players[killer_peer]["score"] = players[killer_peer]["kills"]
+			player_score_updated.emit(killer_peer, players[killer_peer]["score"])
 		var victim_name = players.get(victim_peer, {}).get("callsign", "Pilot")
 		var killer_name = players.get(killer_peer, {}).get("callsign", "Unknown")
 		var msg = "%s shot down %s!" % [killer_name, victim_name] if killer_peer != victim_peer else "%s crashed!" % victim_name

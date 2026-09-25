@@ -11,14 +11,71 @@
 [ext_resource type="PackedScene" path="res://Scenes/world_environment.tscn" id="9_worldenv"]
 [ext_resource type="PackedScene" path="res://Scenes/post_processing_overlay.tscn" id="10_postproc"]
 [ext_resource type="AudioStream" uid="uid://3lepomlhs2ug" path="res://Audio/space_ambient_theme.wav" id="11_menu_music"]
-[ext_resource type="Texture2D" path="res://Graphics/UI/icon_cart.svg" id="13_icon_cart"]
-[ext_resource type="Texture2D" path="res://Graphics/UI/icon_chevron_up.svg" id="14_icon_chevron"]
-[ext_resource type="Texture2D" path="res://Graphics/UI/icon_play.svg" id="15_icon_play"]
-[ext_resource type="Texture2D" path="res://Graphics/UI/icon_gear.svg" id="16_icon_gear"]
-[ext_resource type="Texture2D" path="res://Graphics/UI/preview_story_mode.png" id="17_prev_story"]
-[ext_resource type="Texture2D" path="res://Graphics/UI/preview_endless_mode.png" id="18_prev_endless"]
-[ext_resource type="Texture2D" path="res://Graphics/UI/preview_multiplayer_mode.png" id="19_prev_mp"]
-[ext_resource type="Texture2D" path="res://Graphics/UI/preview_practice_mode.png" id="20_prev_practice"]
+[ext_resource type="Texture2D" uid="uid://dfyo47t3goa0q" path="res://Graphics/UI/icon_cart.svg" id="13_icon_cart"]
+[ext_resource type="Texture2D" uid="uid://b8641jf2loq1v" path="res://Graphics/UI/icon_chevron_up.svg" id="14_icon_chevron"]
+[ext_resource type="Texture2D" uid="uid://7efdxcj82udn" path="res://Graphics/UI/icon_play.svg" id="15_icon_play"]
+[ext_resource type="Texture2D" uid="uid://egmv0fq1s56b" path="res://Graphics/UI/icon_gear.svg" id="16_icon_gear"]
+[ext_resource type="Texture2D" uid="uid://bwbbk8h5nrthx" path="res://Graphics/UI/preview_story_mode.png" id="17_prev_story"]
+[ext_resource type="Texture2D" uid="uid://bbq8y34v0p165" path="res://Graphics/UI/preview_endless_mode.png" id="18_prev_endless"]
+[ext_resource type="Texture2D" uid="uid://bx1blpxplm151" path="res://Graphics/UI/preview_multiplayer_mode.png" id="19_prev_mp"]
+[ext_resource type="Texture2D" uid="uid://y8vu8vaoaiuu" path="res://Graphics/UI/preview_practice_mode.png" id="20_prev_practice"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_settings"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_settings_hover"]
+bg_color = Color(0.2, 0.25, 0.35, 0.4)
+corner_radius_top_left = 24
+corner_radius_top_right = 24
+corner_radius_bottom_right = 24
+corner_radius_bottom_left = 24
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_pill_normal"]
+content_margin_left = 22.0
+content_margin_top = 10.0
+content_margin_right = 22.0
+content_margin_bottom = 10.0
+bg_color = Color(0.04, 0.06, 0.1, 0.85)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 1, 1, 1)
+corner_radius_top_left = 27
+corner_radius_top_right = 27
+corner_radius_bottom_right = 27
+corner_radius_bottom_left = 27
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_pill_pressed"]
+content_margin_left = 22.0
+content_margin_top = 10.0
+content_margin_right = 22.0
+content_margin_bottom = 10.0
+bg_color = Color(0.24, 0.3, 0.42, 0.98)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 1, 1, 1)
+corner_radius_top_left = 27
+corner_radius_top_right = 27
+corner_radius_bottom_right = 27
+corner_radius_bottom_left = 27
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_pill_hover"]
+content_margin_left = 22.0
+content_margin_top = 10.0
+content_margin_right = 22.0
+content_margin_bottom = 10.0
+bg_color = Color(0.16, 0.2, 0.28, 0.95)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 1, 1, 1)
+corner_radius_top_left = 27
+corner_radius_top_right = 27
+corner_radius_bottom_right = 27
+corner_radius_bottom_left = 27
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_mode_popup"]
 content_margin_left = 12.0
@@ -68,115 +125,22 @@ corner_radius_top_right = 8
 corner_radius_bottom_right = 8
 corner_radius_bottom_left = 8
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_pill_normal"]
-content_margin_left = 22.0
-content_margin_top = 10.0
-content_margin_right = 22.0
-content_margin_bottom = 10.0
-bg_color = Color(0.04, 0.06, 0.1, 0.85)
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_modal"]
+content_margin_left = 32.0
+content_margin_top = 28.0
+content_margin_right = 32.0
+content_margin_bottom = 28.0
+bg_color = Color(0.02, 0.04, 0.08, 0.96)
 border_width_left = 2
 border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
-border_color = Color(1, 1, 1, 1)
-corner_radius_top_left = 27
-corner_radius_top_right = 27
-corner_radius_bottom_right = 27
-corner_radius_bottom_left = 27
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_pill_hover"]
-content_margin_left = 22.0
-content_margin_top = 10.0
-content_margin_right = 22.0
-content_margin_bottom = 10.0
-bg_color = Color(0.16, 0.2, 0.28, 0.95)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(1, 1, 1, 1)
-corner_radius_top_left = 27
-corner_radius_top_right = 27
-corner_radius_bottom_right = 27
-corner_radius_bottom_left = 27
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_pill_pressed"]
-content_margin_left = 22.0
-content_margin_top = 10.0
-content_margin_right = 22.0
-content_margin_bottom = 10.0
-bg_color = Color(0.24, 0.3, 0.42, 0.98)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(1, 1, 1, 1)
-corner_radius_top_left = 27
-corner_radius_top_right = 27
-corner_radius_bottom_right = 27
-corner_radius_bottom_left = 27
-
-[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_settings"]
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_settings_hover"]
-bg_color = Color(0.2, 0.25, 0.35, 0.4)
-corner_radius_top_left = 24
-corner_radius_top_right = 24
-corner_radius_bottom_right = 24
-corner_radius_bottom_left = 24
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_story_normal"]
-content_margin_left = 20.0
-content_margin_top = 10.0
-content_margin_right = 20.0
-content_margin_bottom = 10.0
-bg_color = Color(0.04, 0.08, 0.16, 0.9)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.302, 0.831, 0.953, 1)
-corner_radius_top_left = 6
-corner_radius_top_right = 6
-corner_radius_bottom_right = 6
-corner_radius_bottom_left = 6
-shadow_color = Color(0, 0, 0, 0)
-shadow_size = 0
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_hover"]
-content_margin_left = 20.0
-content_margin_top = 10.0
-content_margin_right = 20.0
-content_margin_bottom = 10.0
-bg_color = Color(0.15, 0.18, 0.25, 0.92)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(1, 1, 1, 1)
-corner_radius_top_left = 6
-corner_radius_top_right = 6
-corner_radius_bottom_right = 6
-corner_radius_bottom_left = 6
+border_color = Color(0.9, 0.93, 1, 0.75)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
 shadow_color = Color(0, 0, 0, 0.5)
-shadow_size = 0
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_play_normal"]
-content_margin_left = 20.0
-content_margin_top = 10.0
-content_margin_right = 20.0
-content_margin_bottom = 10.0
-bg_color = Color(0.04, 0.09, 0.07, 0.9)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.369, 0.682, 0.471, 1)
-corner_radius_top_left = 6
-corner_radius_top_right = 6
-corner_radius_bottom_right = 6
-corner_radius_bottom_left = 6
-shadow_color = Color(0, 0, 0, 0)
-shadow_size = 0
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_normal"]
 content_margin_left = 20.0
@@ -194,24 +158,24 @@ corner_radius_top_right = 6
 corner_radius_bottom_right = 6
 corner_radius_bottom_left = 6
 shadow_color = Color(0, 0, 0, 0.5)
-shadow_size = 0
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_modal"]
-content_margin_left = 32.0
-content_margin_top = 28.0
-content_margin_right = 32.0
-content_margin_bottom = 28.0
-bg_color = Color(0.02, 0.04, 0.08, 0.96)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_hover"]
+content_margin_left = 20.0
+content_margin_top = 10.0
+content_margin_right = 20.0
+content_margin_bottom = 10.0
+bg_color = Color(0.15, 0.18, 0.25, 0.92)
 border_width_left = 2
 border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
-border_color = Color(0.9, 0.93, 1, 0.75)
-corner_radius_top_left = 12
-corner_radius_top_right = 12
-corner_radius_bottom_right = 12
-corner_radius_bottom_left = 12
+border_color = Color(1, 1, 1, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
 shadow_color = Color(0, 0, 0, 0.5)
-shadow_size = 0
+
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_briefing"]
 content_margin_left = 20.0
 content_margin_top = 16.0
@@ -227,6 +191,23 @@ corner_radius_top_left = 8
 corner_radius_top_right = 8
 corner_radius_bottom_right = 8
 corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_telemetry_chip"]
+content_margin_left = 12.0
+content_margin_top = 6.0
+content_margin_right = 12.0
+content_margin_bottom = 6.0
+bg_color = Color(0.03, 0.06, 0.11, 0.9)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.2, 0.35, 0.55, 0.5)
+corner_radius_top_left = 4
+corner_radius_top_right = 4
+corner_radius_bottom_right = 4
+corner_radius_bottom_left = 4
+
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_directive_card"]
 content_margin_left = 16.0
 content_margin_top = 10.0
@@ -259,21 +240,22 @@ corner_radius_top_right = 6
 corner_radius_bottom_right = 6
 corner_radius_bottom_left = 4
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_telemetry_chip"]
-content_margin_left = 12.0
-content_margin_top = 6.0
-content_margin_right = 12.0
-content_margin_bottom = 6.0
-bg_color = Color(0.03, 0.06, 0.11, 0.9)
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_story_normal"]
+content_margin_left = 20.0
+content_margin_top = 10.0
+content_margin_right = 20.0
+content_margin_bottom = 10.0
+bg_color = Color(0.04, 0.08, 0.16, 0.9)
 border_width_left = 1
 border_width_top = 1
 border_width_right = 1
 border_width_bottom = 1
-border_color = Color(0.2, 0.35, 0.55, 0.5)
-corner_radius_top_left = 4
-corner_radius_top_right = 4
-corner_radius_bottom_right = 4
-corner_radius_bottom_left = 4
+border_color = Color(0.302, 0.831, 0.953, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+shadow_color = Color(0, 0, 0, 0)
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_table_header"]
 content_margin_left = 10.0
@@ -323,6 +305,23 @@ corner_radius_top_right = 4
 corner_radius_bottom_right = 4
 corner_radius_bottom_left = 4
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_play_normal"]
+content_margin_left = 20.0
+content_margin_top = 10.0
+content_margin_right = 20.0
+content_margin_bottom = 10.0
+bg_color = Color(0.04, 0.09, 0.07, 0.9)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.369, 0.682, 0.471, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+shadow_color = Color(0, 0, 0, 0)
+
 [node name="MainMenu" type="Control" unique_id=460368775]
 layout_mode = 3
 anchors_preset = 15
@@ -332,9 +331,9 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_menu_script")
 
-[node name="WorldEnvironment" parent="." instance=ExtResource("9_worldenv")]
+[node name="WorldEnvironment" parent="." unique_id=439779819 instance=ExtResource("9_worldenv")]
 
-[node name="PostProcessingOverlay" parent="." instance=ExtResource("10_postproc")]
+[node name="PostProcessingOverlay" parent="." unique_id=1121512173 instance=ExtResource("10_postproc")]
 
 [node name="Background" type="TextureRect" parent="." unique_id=1999843800]
 layout_mode = 1
@@ -377,8 +376,8 @@ pivot_offset = Vector2(26, 26)
 focus_mode = 0
 theme_override_constants/icon_max_width = 44
 theme_override_styles/normal = SubResource("StyleBoxEmpty_settings")
-theme_override_styles/hover = SubResource("StyleBoxFlat_settings_hover")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_settings_hover")
+theme_override_styles/hover = SubResource("StyleBoxFlat_settings_hover")
 icon = ExtResource("16_icon_gear")
 icon_alignment = 1
 
@@ -431,39 +430,36 @@ offset_bottom = -44.0
 grow_horizontal = 2
 grow_vertical = 0
 theme_override_constants/separation = 22
-alignment = 0
 
 [node name="StoreBtn" type="Button" parent="BottomBar" unique_id=987123456]
 custom_minimum_size = Vector2(170, 54)
 layout_mode = 2
 focus_mode = 0
-theme_override_constants/icon_max_width = 24
 theme_override_constants/h_separation = 12
+theme_override_constants/icon_max_width = 24
 theme_override_fonts/font = ExtResource("3_font")
 theme_override_font_sizes/font_size = 18
 theme_override_styles/normal = SubResource("StyleBoxFlat_pill_normal")
-theme_override_styles/hover = SubResource("StyleBoxFlat_pill_hover")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_pill_pressed")
-icon = ExtResource("13_icon_cart")
+theme_override_styles/hover = SubResource("StyleBoxFlat_pill_hover")
 text = "STORE"
-alignment = 1
+icon = ExtResource("13_icon_cart")
 
 [node name="ModeBtn" type="Button" parent="BottomBar" unique_id=538962491]
 custom_minimum_size = Vector2(250, 54)
 layout_mode = 2
 focus_mode = 0
-theme_override_constants/icon_max_width = 20
 theme_override_constants/h_separation = 12
+theme_override_constants/icon_max_width = 20
 theme_override_fonts/font = ExtResource("3_font")
 theme_override_font_sizes/font_size = 16
 theme_override_styles/normal = SubResource("StyleBoxFlat_pill_normal")
-theme_override_styles/hover = SubResource("StyleBoxFlat_pill_hover")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_pill_pressed")
+theme_override_styles/hover = SubResource("StyleBoxFlat_pill_hover")
+text = "CHAOS MODE"
 icon = ExtResource("14_icon_chevron")
-text = "ENDLESS MODE"
-alignment = 1
 
-[node name="Spacer" type="Control" parent="BottomBar"]
+[node name="Spacer" type="Control" parent="BottomBar" unique_id=116496302]
 layout_mode = 2
 size_flags_horizontal = 3
 
@@ -471,17 +467,16 @@ size_flags_horizontal = 3
 custom_minimum_size = Vector2(200, 54)
 layout_mode = 2
 focus_mode = 0
-theme_override_constants/icon_max_width = 22
 theme_override_constants/h_separation = 14
+theme_override_constants/icon_max_width = 22
 theme_override_fonts/font = ExtResource("3_font")
 theme_override_font_sizes/font_size = 20
 theme_override_styles/normal = SubResource("StyleBoxFlat_pill_normal")
-theme_override_styles/hover = SubResource("StyleBoxFlat_pill_hover")
 theme_override_styles/pressed = SubResource("StyleBoxFlat_pill_pressed")
+theme_override_styles/hover = SubResource("StyleBoxFlat_pill_hover")
+text = "PLAY"
 icon = ExtResource("15_icon_play")
 icon_alignment = 2
-text = "PLAY"
-alignment = 1
 
 [node name="ModeDismissOverlay" type="Button" parent="." unique_id=778899001]
 visible = false
@@ -492,8 +487,8 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 theme_override_styles/normal = SubResource("StyleBoxEmpty_settings")
-theme_override_styles/hover = SubResource("StyleBoxEmpty_settings")
 theme_override_styles/pressed = SubResource("StyleBoxEmpty_settings")
+theme_override_styles/hover = SubResource("StyleBoxEmpty_settings")
 theme_override_styles/focus = SubResource("StyleBoxEmpty_settings")
 flat = true
 
@@ -505,25 +500,25 @@ anchor_top = 1.0
 anchor_bottom = 1.0
 offset_left = 40.0
 offset_top = -322.0
-offset_right = 968.0
+offset_right = 1184.0
 offset_bottom = -110.0
 grow_vertical = 0
 theme_override_styles/panel = SubResource("StyleBoxFlat_mode_popup")
 
-[node name="HBox" type="HBoxContainer" parent="ModeSelectionPopup"]
+[node name="HBox" type="HBoxContainer" parent="ModeSelectionPopup" unique_id=1929869811]
 layout_mode = 2
 theme_override_constants/separation = 12
 
-[node name="StoryCard" type="PanelContainer" parent="ModeSelectionPopup/HBox"]
+[node name="StoryCard" type="PanelContainer" parent="ModeSelectionPopup/HBox" unique_id=1125197129]
 custom_minimum_size = Vector2(212, 186)
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_mode_card_normal")
 
-[node name="VBox" type="VBoxContainer" parent="ModeSelectionPopup/HBox/StoryCard"]
+[node name="VBox" type="VBoxContainer" parent="ModeSelectionPopup/HBox/StoryCard" unique_id=399031666]
 layout_mode = 2
 theme_override_constants/separation = 8
 
-[node name="Preview" type="TextureRect" parent="ModeSelectionPopup/HBox/StoryCard/VBox"]
+[node name="Preview" type="TextureRect" parent="ModeSelectionPopup/HBox/StoryCard/VBox" unique_id=1623336764]
 custom_minimum_size = Vector2(196, 115)
 layout_mode = 2
 size_flags_vertical = 3
@@ -531,7 +526,7 @@ texture = ExtResource("17_prev_story")
 expand_mode = 1
 stretch_mode = 6
 
-[node name="Btn" type="Button" parent="ModeSelectionPopup/HBox/StoryCard/VBox"]
+[node name="Btn" type="Button" parent="ModeSelectionPopup/HBox/StoryCard/VBox" unique_id=1060220904]
 custom_minimum_size = Vector2(0, 36)
 layout_mode = 2
 focus_mode = 0
@@ -539,16 +534,16 @@ theme_override_fonts/font = ExtResource("3_font")
 theme_override_font_sizes/font_size = 12
 text = "STORY MODE"
 
-[node name="EndlessCard" type="PanelContainer" parent="ModeSelectionPopup/HBox"]
+[node name="ChaosCard" type="PanelContainer" parent="ModeSelectionPopup/HBox" unique_id=1375185602]
 custom_minimum_size = Vector2(212, 186)
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_mode_card_active")
 
-[node name="VBox" type="VBoxContainer" parent="ModeSelectionPopup/HBox/EndlessCard"]
+[node name="VBox" type="VBoxContainer" parent="ModeSelectionPopup/HBox/ChaosCard" unique_id=271773971]
 layout_mode = 2
 theme_override_constants/separation = 8
 
-[node name="Preview" type="TextureRect" parent="ModeSelectionPopup/HBox/EndlessCard/VBox"]
+[node name="Preview" type="TextureRect" parent="ModeSelectionPopup/HBox/ChaosCard/VBox" unique_id=45388062]
 custom_minimum_size = Vector2(196, 115)
 layout_mode = 2
 size_flags_vertical = 3
@@ -556,24 +551,49 @@ texture = ExtResource("18_prev_endless")
 expand_mode = 1
 stretch_mode = 6
 
-[node name="Btn" type="Button" parent="ModeSelectionPopup/HBox/EndlessCard/VBox"]
+[node name="Btn" type="Button" parent="ModeSelectionPopup/HBox/ChaosCard/VBox" unique_id=1585443799]
 custom_minimum_size = Vector2(0, 36)
 layout_mode = 2
 focus_mode = 0
 theme_override_fonts/font = ExtResource("3_font")
 theme_override_font_sizes/font_size = 12
-text = "ENDLESS MODE"
+text = "CHAOS MODE"
 
-[node name="MultiplayerCard" type="PanelContainer" parent="ModeSelectionPopup/HBox"]
+[node name="RunnerCard" type="PanelContainer" parent="ModeSelectionPopup/HBox" unique_id=1874961976]
 custom_minimum_size = Vector2(212, 186)
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_mode_card_normal")
 
-[node name="VBox" type="VBoxContainer" parent="ModeSelectionPopup/HBox/MultiplayerCard"]
+[node name="VBox" type="VBoxContainer" parent="ModeSelectionPopup/HBox/RunnerCard" unique_id=130202066]
 layout_mode = 2
 theme_override_constants/separation = 8
 
-[node name="Preview" type="TextureRect" parent="ModeSelectionPopup/HBox/MultiplayerCard/VBox"]
+[node name="Preview" type="TextureRect" parent="ModeSelectionPopup/HBox/RunnerCard/VBox" unique_id=110642706]
+custom_minimum_size = Vector2(196, 115)
+layout_mode = 2
+size_flags_vertical = 3
+texture = ExtResource("18_prev_endless")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="Btn" type="Button" parent="ModeSelectionPopup/HBox/RunnerCard/VBox" unique_id=994388392]
+custom_minimum_size = Vector2(0, 36)
+layout_mode = 2
+focus_mode = 0
+theme_override_fonts/font = ExtResource("3_font")
+theme_override_font_sizes/font_size = 12
+text = "ENDLESS RUNNER"
+
+[node name="MultiplayerCard" type="PanelContainer" parent="ModeSelectionPopup/HBox" unique_id=1084569488]
+custom_minimum_size = Vector2(212, 186)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_mode_card_normal")
+
+[node name="VBox" type="VBoxContainer" parent="ModeSelectionPopup/HBox/MultiplayerCard" unique_id=263564512]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Preview" type="TextureRect" parent="ModeSelectionPopup/HBox/MultiplayerCard/VBox" unique_id=70979334]
 custom_minimum_size = Vector2(196, 115)
 layout_mode = 2
 size_flags_vertical = 3
@@ -581,7 +601,7 @@ texture = ExtResource("19_prev_mp")
 expand_mode = 1
 stretch_mode = 6
 
-[node name="Btn" type="Button" parent="ModeSelectionPopup/HBox/MultiplayerCard/VBox"]
+[node name="Btn" type="Button" parent="ModeSelectionPopup/HBox/MultiplayerCard/VBox" unique_id=950176660]
 custom_minimum_size = Vector2(0, 36)
 layout_mode = 2
 focus_mode = 0
@@ -589,16 +609,16 @@ theme_override_fonts/font = ExtResource("3_font")
 theme_override_font_sizes/font_size = 12
 text = "MULTIPLAYER SQUAD"
 
-[node name="PracticeCard" type="PanelContainer" parent="ModeSelectionPopup/HBox"]
+[node name="PracticeCard" type="PanelContainer" parent="ModeSelectionPopup/HBox" unique_id=604045013]
 custom_minimum_size = Vector2(212, 186)
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_mode_card_normal")
 
-[node name="VBox" type="VBoxContainer" parent="ModeSelectionPopup/HBox/PracticeCard"]
+[node name="VBox" type="VBoxContainer" parent="ModeSelectionPopup/HBox/PracticeCard" unique_id=1714300412]
 layout_mode = 2
 theme_override_constants/separation = 8
 
-[node name="Preview" type="TextureRect" parent="ModeSelectionPopup/HBox/PracticeCard/VBox"]
+[node name="Preview" type="TextureRect" parent="ModeSelectionPopup/HBox/PracticeCard/VBox" unique_id=1230410868]
 custom_minimum_size = Vector2(196, 115)
 layout_mode = 2
 size_flags_vertical = 3
@@ -606,7 +626,7 @@ texture = ExtResource("20_prev_practice")
 expand_mode = 1
 stretch_mode = 6
 
-[node name="Btn" type="Button" parent="ModeSelectionPopup/HBox/PracticeCard/VBox"]
+[node name="Btn" type="Button" parent="ModeSelectionPopup/HBox/PracticeCard/VBox" unique_id=1643207650]
 custom_minimum_size = Vector2(0, 36)
 layout_mode = 2
 focus_mode = 0
@@ -725,7 +745,7 @@ layout_mode = 2
 layout_mode = 2
 theme_override_constants/separation = 10
 
-[node name="DossierHeader" type="VBoxContainer" parent="StoryModal/Panel/VBoxContainer/BriefingPanel/MarginContainer/VBoxContainer"]
+[node name="DossierHeader" type="VBoxContainer" parent="StoryModal/Panel/VBoxContainer/BriefingPanel/MarginContainer/VBoxContainer" unique_id=646244223]
 layout_mode = 2
 theme_override_constants/separation = 2
 
@@ -743,11 +763,11 @@ theme_override_fonts/font = ExtResource("3_font")
 theme_override_font_sizes/font_size = 18
 text = "OPERATION: GROUNDHOG ORBIT"
 
-[node name="TelemetryRow" type="HBoxContainer" parent="StoryModal/Panel/VBoxContainer/BriefingPanel/MarginContainer/VBoxContainer"]
+[node name="TelemetryRow" type="HBoxContainer" parent="StoryModal/Panel/VBoxContainer/BriefingPanel/MarginContainer/VBoxContainer" unique_id=1479196083]
 layout_mode = 2
 theme_override_constants/separation = 8
 
-[node name="SectorChip" type="PanelContainer" parent="StoryModal/Panel/VBoxContainer/BriefingPanel/MarginContainer/VBoxContainer/TelemetryRow"]
+[node name="SectorChip" type="PanelContainer" parent="StoryModal/Panel/VBoxContainer/BriefingPanel/MarginContainer/VBoxContainer/TelemetryRow" unique_id=887359662]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_styles/panel = SubResource("StyleBoxFlat_telemetry_chip")
@@ -760,7 +780,7 @@ theme_override_font_sizes/font_size = 11
 text = "SECTOR: GRID 01-A"
 clip_text = true
 
-[node name="ThreatChip" type="PanelContainer" parent="StoryModal/Panel/VBoxContainer/BriefingPanel/MarginContainer/VBoxContainer/TelemetryRow"]
+[node name="ThreatChip" type="PanelContainer" parent="StoryModal/Panel/VBoxContainer/BriefingPanel/MarginContainer/VBoxContainer/TelemetryRow" unique_id=368058048]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_styles/panel = SubResource("StyleBoxFlat_telemetry_chip")
@@ -773,7 +793,7 @@ theme_override_font_sizes/font_size = 11
 text = "THREAT: CLASS-1 BARRAGE"
 clip_text = true
 
-[node name="ScoreChip" type="PanelContainer" parent="StoryModal/Panel/VBoxContainer/BriefingPanel/MarginContainer/VBoxContainer/TelemetryRow"]
+[node name="ScoreChip" type="PanelContainer" parent="StoryModal/Panel/VBoxContainer/BriefingPanel/MarginContainer/VBoxContainer/TelemetryRow" unique_id=208436113]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_styles/panel = SubResource("StyleBoxFlat_telemetry_chip")
@@ -786,18 +806,18 @@ theme_override_font_sizes/font_size = 11
 text = "GOAL: 600 PTS"
 clip_text = true
 
-[node name="DirectiveCard" type="PanelContainer" parent="StoryModal/Panel/VBoxContainer/BriefingPanel/MarginContainer/VBoxContainer"]
+[node name="DirectiveCard" type="PanelContainer" parent="StoryModal/Panel/VBoxContainer/BriefingPanel/MarginContainer/VBoxContainer" unique_id=771580855]
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_directive_card")
 
-[node name="Margin" type="MarginContainer" parent="StoryModal/Panel/VBoxContainer/BriefingPanel/MarginContainer/VBoxContainer/DirectiveCard"]
+[node name="Margin" type="MarginContainer" parent="StoryModal/Panel/VBoxContainer/BriefingPanel/MarginContainer/VBoxContainer/DirectiveCard" unique_id=393649752]
 layout_mode = 2
 
-[node name="DirectiveVBox" type="VBoxContainer" parent="StoryModal/Panel/VBoxContainer/BriefingPanel/MarginContainer/VBoxContainer/DirectiveCard/Margin"]
+[node name="DirectiveVBox" type="VBoxContainer" parent="StoryModal/Panel/VBoxContainer/BriefingPanel/MarginContainer/VBoxContainer/DirectiveCard/Margin" unique_id=1110308716]
 layout_mode = 2
 theme_override_constants/separation = 4
 
-[node name="DirectiveHeader" type="Label" parent="StoryModal/Panel/VBoxContainer/BriefingPanel/MarginContainer/VBoxContainer/DirectiveCard/Margin/DirectiveVBox"]
+[node name="DirectiveHeader" type="Label" parent="StoryModal/Panel/VBoxContainer/BriefingPanel/MarginContainer/VBoxContainer/DirectiveCard/Margin/DirectiveVBox" unique_id=1836793983]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.302, 0.831, 0.953, 1)
 theme_override_fonts/font = ExtResource("8_font_inter")
@@ -812,18 +832,18 @@ theme_override_font_sizes/font_size = 14
 text = "Survive the meteor barrage & calibrate thruster vectors"
 autowrap_mode = 3
 
-[node name="IntelCard" type="PanelContainer" parent="StoryModal/Panel/VBoxContainer/BriefingPanel/MarginContainer/VBoxContainer"]
+[node name="IntelCard" type="PanelContainer" parent="StoryModal/Panel/VBoxContainer/BriefingPanel/MarginContainer/VBoxContainer" unique_id=548679743]
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_intel_card")
 
-[node name="Margin" type="MarginContainer" parent="StoryModal/Panel/VBoxContainer/BriefingPanel/MarginContainer/VBoxContainer/IntelCard"]
+[node name="Margin" type="MarginContainer" parent="StoryModal/Panel/VBoxContainer/BriefingPanel/MarginContainer/VBoxContainer/IntelCard" unique_id=1294817264]
 layout_mode = 2
 
-[node name="IntelVBox" type="VBoxContainer" parent="StoryModal/Panel/VBoxContainer/BriefingPanel/MarginContainer/VBoxContainer/IntelCard/Margin"]
+[node name="IntelVBox" type="VBoxContainer" parent="StoryModal/Panel/VBoxContainer/BriefingPanel/MarginContainer/VBoxContainer/IntelCard/Margin" unique_id=1829458342]
 layout_mode = 2
 theme_override_constants/separation = 4
 
-[node name="IntelHeader" type="Label" parent="StoryModal/Panel/VBoxContainer/BriefingPanel/MarginContainer/VBoxContainer/IntelCard/Margin/IntelVBox"]
+[node name="IntelHeader" type="Label" parent="StoryModal/Panel/VBoxContainer/BriefingPanel/MarginContainer/VBoxContainer/IntelCard/Margin/IntelVBox" unique_id=586559884]
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.72, 0.1, 1)
 theme_override_fonts/font = ExtResource("8_font_inter")
@@ -909,7 +929,7 @@ theme_override_styles/panel = SubResource("StyleBoxFlat_modal")
 layout_mode = 2
 theme_override_constants/separation = 16
 
-[node name="HeaderRow" type="HBoxContainer" parent="SettingsModal/Panel/VBoxContainer"]
+[node name="HeaderRow" type="HBoxContainer" parent="SettingsModal/Panel/VBoxContainer" unique_id=576831658]
 layout_mode = 2
 alignment = 1
 
@@ -918,7 +938,6 @@ custom_minimum_size = Vector2(38, 38)
 layout_mode = 2
 theme_override_fonts/font = ExtResource("8_font_inter")
 theme_override_font_sizes/font_size = 14
-
 text = "◀"
 
 [node name="Title" type="Label" parent="SettingsModal/Panel/VBoxContainer/HeaderRow" unique_id=1827420526]
@@ -930,11 +949,11 @@ theme_override_font_sizes/font_size = 22
 text = "Settings"
 horizontal_alignment = 1
 
-[node name="Spacer" type="Control" parent="SettingsModal/Panel/VBoxContainer/HeaderRow"]
+[node name="Spacer" type="Control" parent="SettingsModal/Panel/VBoxContainer/HeaderRow" unique_id=400701387]
 custom_minimum_size = Vector2(38, 38)
 layout_mode = 2
 
-[node name="HSeparator" type="HSeparator" parent="SettingsModal/Panel/VBoxContainer"]
+[node name="HSeparator" type="HSeparator" parent="SettingsModal/Panel/VBoxContainer" unique_id=642475199]
 layout_mode = 2
 
 [node name="VolumeRow" type="HBoxContainer" parent="SettingsModal/Panel/VBoxContainer" unique_id=852765115]
@@ -963,11 +982,11 @@ theme_override_font_sizes/font_size = 14
 text = "80%"
 horizontal_alignment = 2
 
-[node name="ModeRow" type="HBoxContainer" parent="SettingsModal/Panel/VBoxContainer"]
+[node name="ModeRow" type="HBoxContainer" parent="SettingsModal/Panel/VBoxContainer" unique_id=882395112]
 layout_mode = 2
 theme_override_constants/separation = 14
 
-[node name="Label" type="Label" parent="SettingsModal/Panel/VBoxContainer/ModeRow"]
+[node name="Label" type="Label" parent="SettingsModal/Panel/VBoxContainer/ModeRow" unique_id=852300593]
 custom_minimum_size = Vector2(90, 0)
 layout_mode = 2
 theme_override_fonts/font = ExtResource("4_font_thin")
@@ -1038,536 +1057,536 @@ theme_override_font_sizes/font_size = 22
 text = "Tactical Manual"
 horizontal_alignment = 1
 
-[node name="ScrollContainer" type="ScrollContainer" parent="HowToPlayModal/Panel/VBoxContainer"]
+[node name="ScrollContainer" type="ScrollContainer" parent="HowToPlayModal/Panel/VBoxContainer" unique_id=366798992]
 layout_mode = 2
 size_flags_vertical = 3
 
-[node name="ContentVBox" type="VBoxContainer" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer"]
+[node name="ContentVBox" type="VBoxContainer" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer" unique_id=890764389]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 14
 
-[node name="ControlsHeader" type="Label" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox"]
+[node name="ControlsHeader" type="Label" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox" unique_id=1208707405]
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.85, 0.3, 1)
 theme_override_fonts/font = ExtResource("3_font")
 theme_override_font_sizes/font_size = 14
 text = "[ 01 // FLIGHT CONTROLS ]"
 
-[node name="ControlsGrid" type="GridContainer" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox"]
+[node name="ControlsGrid" type="GridContainer" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox" unique_id=408163937]
 layout_mode = 2
 theme_override_constants/h_separation = 4
 theme_override_constants/v_separation = 4
 columns = 3
 
-[node name="H1" type="PanelContainer" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/ControlsGrid"]
+[node name="H1" type="PanelContainer" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/ControlsGrid" unique_id=1401077837]
 custom_minimum_size = Vector2(160, 0)
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_table_header")
 
-[node name="L" type="Label" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/ControlsGrid/H1"]
+[node name="L" type="Label" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/ControlsGrid/H1" unique_id=1157116743]
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_fonts/font = ExtResource("3_font")
 theme_override_font_sizes/font_size = 12
 text = "COMMAND"
 
-[node name="H2" type="PanelContainer" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/ControlsGrid"]
+[node name="H2" type="PanelContainer" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/ControlsGrid" unique_id=1224640029]
 custom_minimum_size = Vector2(180, 0)
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_table_header")
 
-[node name="L" type="Label" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/ControlsGrid/H2"]
+[node name="L" type="Label" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/ControlsGrid/H2" unique_id=592516596]
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_fonts/font = ExtResource("3_font")
 theme_override_font_sizes/font_size = 12
 text = "INPUT / KEY"
 
-[node name="H3" type="PanelContainer" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/ControlsGrid"]
+[node name="H3" type="PanelContainer" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/ControlsGrid" unique_id=1833996765]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_styles/panel = SubResource("StyleBoxFlat_table_header")
 
-[node name="L" type="Label" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/ControlsGrid/H3"]
+[node name="L" type="Label" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/ControlsGrid/H3" unique_id=774936239]
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_fonts/font = ExtResource("3_font")
 theme_override_font_sizes/font_size = 12
 text = "FUNCTION"
 
-[node name="R1C1" type="PanelContainer" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/ControlsGrid"]
+[node name="R1C1" type="PanelContainer" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/ControlsGrid" unique_id=953102035]
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_table_cell")
 
-[node name="L" type="Label" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/ControlsGrid/R1C1"]
+[node name="L" type="Label" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/ControlsGrid/R1C1" unique_id=560712960]
 layout_mode = 2
 theme_override_fonts/font = ExtResource("8_font_inter")
 theme_override_font_sizes/font_size = 13
 text = "Steer Vessel"
 
-[node name="R1C2" type="PanelContainer" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/ControlsGrid"]
+[node name="R1C2" type="PanelContainer" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/ControlsGrid" unique_id=2038265189]
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_table_cell_key")
 
-[node name="L" type="Label" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/ControlsGrid/R1C2"]
+[node name="L" type="Label" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/ControlsGrid/R1C2" unique_id=1726018836]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.3, 0.9, 1, 1)
 theme_override_fonts/font = ExtResource("8_font_inter")
 theme_override_font_sizes/font_size = 13
 text = "WASD / Arrow Keys"
 
-[node name="R1C3" type="PanelContainer" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/ControlsGrid"]
+[node name="R1C3" type="PanelContainer" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/ControlsGrid" unique_id=837969487]
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_table_cell")
 
-[node name="L" type="Label" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/ControlsGrid/R1C3"]
+[node name="L" type="Label" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/ControlsGrid/R1C3" unique_id=1104601845]
 layout_mode = 2
 theme_override_fonts/font = ExtResource("8_font_inter")
 theme_override_font_sizes/font_size = 13
 text = "8-directional omni-thruster vector maneuvering"
 
-[node name="R2C1" type="PanelContainer" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/ControlsGrid"]
+[node name="R2C1" type="PanelContainer" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/ControlsGrid" unique_id=2105687397]
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_table_cell")
 
-[node name="L" type="Label" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/ControlsGrid/R2C1"]
+[node name="L" type="Label" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/ControlsGrid/R2C1" unique_id=2010881221]
 layout_mode = 2
 theme_override_fonts/font = ExtResource("8_font_inter")
 theme_override_font_sizes/font_size = 13
 text = "Fire Cannons"
 
-[node name="R2C2" type="PanelContainer" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/ControlsGrid"]
+[node name="R2C2" type="PanelContainer" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/ControlsGrid" unique_id=57130976]
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_table_cell_key")
 
-[node name="L" type="Label" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/ControlsGrid/R2C2"]
+[node name="L" type="Label" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/ControlsGrid/R2C2" unique_id=1654451151]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.3, 0.9, 1, 1)
 theme_override_fonts/font = ExtResource("8_font_inter")
 theme_override_font_sizes/font_size = 13
 text = "Left Click (Hold)"
 
-[node name="R2C3" type="PanelContainer" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/ControlsGrid"]
+[node name="R2C3" type="PanelContainer" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/ControlsGrid" unique_id=2061293772]
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_table_cell")
 
-[node name="L" type="Label" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/ControlsGrid/R2C3"]
+[node name="L" type="Label" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/ControlsGrid/R2C3" unique_id=1734104779]
 layout_mode = 2
 theme_override_fonts/font = ExtResource("8_font_inter")
 theme_override_font_sizes/font_size = 13
 text = "Rapid-fire forward kinetic plasma lasers"
 
-[node name="R3C1" type="PanelContainer" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/ControlsGrid"]
+[node name="R3C1" type="PanelContainer" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/ControlsGrid" unique_id=1384085328]
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_table_cell")
 
-[node name="L" type="Label" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/ControlsGrid/R3C1"]
+[node name="L" type="Label" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/ControlsGrid/R3C1" unique_id=1329837176]
 layout_mode = 2
 theme_override_fonts/font = ExtResource("8_font_inter")
 theme_override_font_sizes/font_size = 13
 text = "EMP Shockwave"
 
-[node name="R3C2" type="PanelContainer" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/ControlsGrid"]
+[node name="R3C2" type="PanelContainer" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/ControlsGrid" unique_id=1902075544]
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_table_cell_key")
 
-[node name="L" type="Label" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/ControlsGrid/R3C2"]
+[node name="L" type="Label" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/ControlsGrid/R3C2" unique_id=1443501430]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.3, 0.9, 1, 1)
 theme_override_fonts/font = ExtResource("8_font_inter")
 theme_override_font_sizes/font_size = 13
 text = "Spacebar"
 
-[node name="R3C3" type="PanelContainer" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/ControlsGrid"]
+[node name="R3C3" type="PanelContainer" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/ControlsGrid" unique_id=56946386]
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_table_cell")
 
-[node name="L" type="Label" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/ControlsGrid/R3C3"]
+[node name="L" type="Label" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/ControlsGrid/R3C3" unique_id=160273686]
 layout_mode = 2
 theme_override_fonts/font = ExtResource("8_font_inter")
 theme_override_font_sizes/font_size = 13
 text = "Detonates screen-clearing pulse (when bomb charged)"
 
-[node name="R4C1" type="PanelContainer" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/ControlsGrid"]
+[node name="R4C1" type="PanelContainer" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/ControlsGrid" unique_id=1557860094]
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_table_cell")
 
-[node name="L" type="Label" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/ControlsGrid/R4C1"]
+[node name="L" type="Label" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/ControlsGrid/R4C1" unique_id=1600728499]
 layout_mode = 2
 theme_override_fonts/font = ExtResource("8_font_inter")
 theme_override_font_sizes/font_size = 13
 text = "Tactical Pause"
 
-[node name="R4C2" type="PanelContainer" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/ControlsGrid"]
+[node name="R4C2" type="PanelContainer" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/ControlsGrid" unique_id=1949942275]
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_table_cell_key")
 
-[node name="L" type="Label" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/ControlsGrid/R4C2"]
+[node name="L" type="Label" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/ControlsGrid/R4C2" unique_id=393833243]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.3, 0.9, 1, 1)
 theme_override_fonts/font = ExtResource("8_font_inter")
 theme_override_font_sizes/font_size = 13
 text = "ESC / P"
 
-[node name="R4C3" type="PanelContainer" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/ControlsGrid"]
+[node name="R4C3" type="PanelContainer" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/ControlsGrid" unique_id=1808401178]
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_table_cell")
 
-[node name="L" type="Label" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/ControlsGrid/R4C3"]
+[node name="L" type="Label" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/ControlsGrid/R4C3" unique_id=1632469331]
 layout_mode = 2
 theme_override_fonts/font = ExtResource("8_font_inter")
 theme_override_font_sizes/font_size = 13
 text = "Pause combat, check directives or adjust audio/video"
 
-[node name="PowerupHeader" type="Label" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox"]
+[node name="PowerupHeader" type="Label" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox" unique_id=1019175598]
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.85, 0.3, 1)
 theme_override_fonts/font = ExtResource("3_font")
 theme_override_font_sizes/font_size = 14
 text = "[ 02 // TACTICAL SUBROUTINES & POWERUPS ]"
 
-[node name="PowerupGrid" type="GridContainer" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox"]
+[node name="PowerupGrid" type="GridContainer" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox" unique_id=1466120530]
 layout_mode = 2
 theme_override_constants/h_separation = 4
 theme_override_constants/v_separation = 4
 columns = 3
 
-[node name="PH1" type="PanelContainer" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/PowerupGrid"]
+[node name="PH1" type="PanelContainer" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/PowerupGrid" unique_id=1652517900]
 custom_minimum_size = Vector2(160, 0)
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_table_header")
 
-[node name="L" type="Label" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/PowerupGrid/PH1"]
+[node name="L" type="Label" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/PowerupGrid/PH1" unique_id=64907939]
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_fonts/font = ExtResource("3_font")
 theme_override_font_sizes/font_size = 12
 text = "POWERUP"
 
-[node name="PH2" type="PanelContainer" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/PowerupGrid"]
+[node name="PH2" type="PanelContainer" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/PowerupGrid" unique_id=1365206162]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_styles/panel = SubResource("StyleBoxFlat_table_header")
 
-[node name="L" type="Label" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/PowerupGrid/PH2"]
+[node name="L" type="Label" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/PowerupGrid/PH2" unique_id=1257613561]
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_fonts/font = ExtResource("3_font")
 theme_override_font_sizes/font_size = 12
 text = "FIELD EFFECT"
 
-[node name="PH3" type="PanelContainer" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/PowerupGrid"]
+[node name="PH3" type="PanelContainer" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/PowerupGrid" unique_id=1743820579]
 custom_minimum_size = Vector2(120, 0)
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_table_header")
 
-[node name="L" type="Label" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/PowerupGrid/PH3"]
+[node name="L" type="Label" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/PowerupGrid/PH3" unique_id=699339793]
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_fonts/font = ExtResource("3_font")
 theme_override_font_sizes/font_size = 12
 text = "DURATION"
 
-[node name="PR1C1" type="PanelContainer" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/PowerupGrid"]
+[node name="PR1C1" type="PanelContainer" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/PowerupGrid" unique_id=497642623]
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_table_cell")
 
-[node name="L" type="Label" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/PowerupGrid/PR1C1"]
+[node name="L" type="Label" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/PowerupGrid/PR1C1" unique_id=384987413]
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.9, 0.4, 1)
 theme_override_fonts/font = ExtResource("8_font_inter")
 theme_override_font_sizes/font_size = 13
 text = "Temporal Accelerator"
 
-[node name="PR1C2" type="PanelContainer" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/PowerupGrid"]
+[node name="PR1C2" type="PanelContainer" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/PowerupGrid" unique_id=2109546864]
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_table_cell")
 
-[node name="L" type="Label" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/PowerupGrid/PR1C2"]
+[node name="L" type="Label" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/PowerupGrid/PR1C2" unique_id=1064579853]
 layout_mode = 2
 theme_override_fonts/font = ExtResource("8_font_inter")
 theme_override_font_sizes/font_size = 13
 text = "Increases blaster fire rate by 2.5x"
 
-[node name="PR1C3" type="PanelContainer" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/PowerupGrid"]
+[node name="PR1C3" type="PanelContainer" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/PowerupGrid" unique_id=1629570449]
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_table_cell_key")
 
-[node name="L" type="Label" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/PowerupGrid/PR1C3"]
+[node name="L" type="Label" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/PowerupGrid/PR1C3" unique_id=314814588]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.3, 0.9, 1, 1)
 theme_override_fonts/font = ExtResource("8_font_inter")
 theme_override_font_sizes/font_size = 13
 text = "5.0 Seconds"
 
-[node name="PR2C1" type="PanelContainer" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/PowerupGrid"]
+[node name="PR2C1" type="PanelContainer" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/PowerupGrid" unique_id=1366109618]
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_table_cell")
 
-[node name="L" type="Label" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/PowerupGrid/PR2C1"]
+[node name="L" type="Label" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/PowerupGrid/PR2C1" unique_id=1132301929]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.4, 0.9, 1, 1)
 theme_override_fonts/font = ExtResource("8_font_inter")
 theme_override_font_sizes/font_size = 13
 text = "Dimensional Scatter"
 
-[node name="PR2C2" type="PanelContainer" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/PowerupGrid"]
+[node name="PR2C2" type="PanelContainer" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/PowerupGrid" unique_id=212696494]
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_table_cell")
 
-[node name="L" type="Label" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/PowerupGrid/PR2C2"]
+[node name="L" type="Label" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/PowerupGrid/PR2C2" unique_id=119504479]
 layout_mode = 2
 theme_override_fonts/font = ExtResource("8_font_inter")
 theme_override_font_sizes/font_size = 13
 text = "Converts blasters into wide 3-way spread"
 
-[node name="PR2C3" type="PanelContainer" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/PowerupGrid"]
+[node name="PR2C3" type="PanelContainer" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/PowerupGrid" unique_id=781268816]
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_table_cell_key")
 
-[node name="L" type="Label" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/PowerupGrid/PR2C3"]
+[node name="L" type="Label" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/PowerupGrid/PR2C3" unique_id=863956667]
 layout_mode = 2
 theme_override_fonts/font = ExtResource("8_font_inter")
 theme_override_font_sizes/font_size = 13
 text = "5.0 Seconds"
 
-[node name="PR3C1" type="PanelContainer" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/PowerupGrid"]
+[node name="PR3C1" type="PanelContainer" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/PowerupGrid" unique_id=1266739866]
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_table_cell")
 
-[node name="L" type="Label" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/PowerupGrid/PR3C1"]
+[node name="L" type="Label" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/PowerupGrid/PR3C1" unique_id=1003887093]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.6, 1, 0.6, 1)
 theme_override_fonts/font = ExtResource("8_font_inter")
 theme_override_font_sizes/font_size = 13
 text = "Void Harmonic Shield"
 
-[node name="PR3C2" type="PanelContainer" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/PowerupGrid"]
+[node name="PR3C2" type="PanelContainer" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/PowerupGrid" unique_id=868446489]
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_table_cell")
 
-[node name="L" type="Label" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/PowerupGrid/PR3C2"]
+[node name="L" type="Label" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/PowerupGrid/PR3C2" unique_id=116693749]
 layout_mode = 2
 theme_override_fonts/font = ExtResource("8_font_inter")
 theme_override_font_sizes/font_size = 13
 text = "Nullifies 1 direct kinetic or laser collision"
 
-[node name="PR3C3" type="PanelContainer" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/PowerupGrid"]
+[node name="PR3C3" type="PanelContainer" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/PowerupGrid" unique_id=1704074480]
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_table_cell_key")
 
-[node name="L" type="Label" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/PowerupGrid/PR3C3"]
+[node name="L" type="Label" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/PowerupGrid/PR3C3" unique_id=1112146527]
 layout_mode = 2
 theme_override_fonts/font = ExtResource("8_font_inter")
 theme_override_font_sizes/font_size = 13
 text = "Until Depleted"
 
-[node name="PR4C1" type="PanelContainer" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/PowerupGrid"]
+[node name="PR4C1" type="PanelContainer" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/PowerupGrid" unique_id=395060703]
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_table_cell")
 
-[node name="L" type="Label" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/PowerupGrid/PR4C1"]
+[node name="L" type="Label" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/PowerupGrid/PR4C1" unique_id=840948110]
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.4, 0.4, 1)
 theme_override_fonts/font = ExtResource("8_font_inter")
 theme_override_font_sizes/font_size = 13
 text = "Singularity Charge"
 
-[node name="PR4C2" type="PanelContainer" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/PowerupGrid"]
+[node name="PR4C2" type="PanelContainer" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/PowerupGrid" unique_id=1523165629]
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_table_cell")
 
-[node name="L" type="Label" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/PowerupGrid/PR4C2"]
+[node name="L" type="Label" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/PowerupGrid/PR4C2" unique_id=1158601374]
 layout_mode = 2
 theme_override_fonts/font = ExtResource("8_font_inter")
 theme_override_font_sizes/font_size = 13
 text = "Charges immediate screen-clearing EMP bomb"
 
-[node name="PR4C3" type="PanelContainer" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/PowerupGrid"]
+[node name="PR4C3" type="PanelContainer" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/PowerupGrid" unique_id=1150026149]
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_table_cell_key")
 
-[node name="L" type="Label" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/PowerupGrid/PR4C3"]
+[node name="L" type="Label" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/PowerupGrid/PR4C3" unique_id=1063109077]
 layout_mode = 2
 theme_override_fonts/font = ExtResource("8_font_inter")
 theme_override_font_sizes/font_size = 13
 text = "Instant"
 
-[node name="PR5C1" type="PanelContainer" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/PowerupGrid"]
+[node name="PR5C1" type="PanelContainer" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/PowerupGrid" unique_id=1466961255]
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_table_cell")
 
-[node name="L" type="Label" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/PowerupGrid/PR5C1"]
+[node name="L" type="Label" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/PowerupGrid/PR5C1" unique_id=82320104]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.4, 1, 0.8, 1)
 theme_override_fonts/font = ExtResource("8_font_inter")
 theme_override_font_sizes/font_size = 13
 text = "Repair Nano-Matrix"
 
-[node name="PR5C2" type="PanelContainer" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/PowerupGrid"]
+[node name="PR5C2" type="PanelContainer" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/PowerupGrid" unique_id=1074111341]
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_table_cell")
 
-[node name="L" type="Label" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/PowerupGrid/PR5C2"]
+[node name="L" type="Label" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/PowerupGrid/PR5C2" unique_id=411637562]
 layout_mode = 2
 theme_override_fonts/font = ExtResource("8_font_inter")
 theme_override_font_sizes/font_size = 13
 text = "Reconstructs damaged hull plating (+1 Health)"
 
-[node name="PR5C3" type="PanelContainer" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/PowerupGrid"]
+[node name="PR5C3" type="PanelContainer" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/PowerupGrid" unique_id=1772893592]
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_table_cell_key")
 
-[node name="L" type="Label" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/PowerupGrid/PR5C3"]
+[node name="L" type="Label" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/PowerupGrid/PR5C3" unique_id=804420799]
 layout_mode = 2
 theme_override_fonts/font = ExtResource("8_font_inter")
 theme_override_font_sizes/font_size = 13
 text = "Permanent"
 
-[node name="ScoreHeader" type="Label" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox"]
+[node name="ScoreHeader" type="Label" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox" unique_id=1428433058]
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.85, 0.3, 1)
 theme_override_fonts/font = ExtResource("3_font")
 theme_override_font_sizes/font_size = 14
 text = "[ 03 // COMBAT SCORING & COMBOS ]"
 
-[node name="ScoreGrid" type="GridContainer" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox"]
+[node name="ScoreGrid" type="GridContainer" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox" unique_id=1028063906]
 layout_mode = 2
 theme_override_constants/h_separation = 4
 theme_override_constants/v_separation = 4
 columns = 3
 
-[node name="SH1" type="PanelContainer" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/ScoreGrid"]
+[node name="SH1" type="PanelContainer" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/ScoreGrid" unique_id=285976909]
 custom_minimum_size = Vector2(160, 0)
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_table_header")
 
-[node name="L" type="Label" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/ScoreGrid/SH1"]
+[node name="L" type="Label" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/ScoreGrid/SH1" unique_id=1758193495]
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_fonts/font = ExtResource("3_font")
 theme_override_font_sizes/font_size = 12
 text = "EVENT"
 
-[node name="SH2" type="PanelContainer" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/ScoreGrid"]
+[node name="SH2" type="PanelContainer" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/ScoreGrid" unique_id=829273086]
 custom_minimum_size = Vector2(180, 0)
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_table_header")
 
-[node name="L" type="Label" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/ScoreGrid/SH2"]
+[node name="L" type="Label" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/ScoreGrid/SH2" unique_id=1700307598]
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_fonts/font = ExtResource("3_font")
 theme_override_font_sizes/font_size = 12
 text = "BASE REWARD"
 
-[node name="SH3" type="PanelContainer" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/ScoreGrid"]
+[node name="SH3" type="PanelContainer" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/ScoreGrid" unique_id=2020712116]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_styles/panel = SubResource("StyleBoxFlat_table_header")
 
-[node name="L" type="Label" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/ScoreGrid/SH3"]
+[node name="L" type="Label" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/ScoreGrid/SH3" unique_id=831800306]
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_fonts/font = ExtResource("3_font")
 theme_override_font_sizes/font_size = 12
 text = "TACTICAL NOTE"
 
-[node name="SR1C1" type="PanelContainer" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/ScoreGrid"]
+[node name="SR1C1" type="PanelContainer" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/ScoreGrid" unique_id=880012411]
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_table_cell")
 
-[node name="L" type="Label" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/ScoreGrid/SR1C1"]
+[node name="L" type="Label" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/ScoreGrid/SR1C1" unique_id=1318249086]
 layout_mode = 2
 theme_override_fonts/font = ExtResource("8_font_inter")
 theme_override_font_sizes/font_size = 13
 text = "Meteor Destroyed"
 
-[node name="SR1C2" type="PanelContainer" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/ScoreGrid"]
+[node name="SR1C2" type="PanelContainer" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/ScoreGrid" unique_id=1058701260]
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_table_cell_key")
 
-[node name="L" type="Label" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/ScoreGrid/SR1C2"]
+[node name="L" type="Label" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/ScoreGrid/SR1C2" unique_id=1767541998]
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.85, 0.3, 1)
 theme_override_fonts/font = ExtResource("8_font_inter")
 theme_override_font_sizes/font_size = 13
 text = "+20 Points"
 
-[node name="SR1C3" type="PanelContainer" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/ScoreGrid"]
+[node name="SR1C3" type="PanelContainer" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/ScoreGrid" unique_id=963736515]
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_table_cell")
 
-[node name="L" type="Label" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/ScoreGrid/SR1C3"]
+[node name="L" type="Label" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/ScoreGrid/SR1C3" unique_id=790951282]
 layout_mode = 2
 theme_override_fonts/font = ExtResource("8_font_inter")
 theme_override_font_sizes/font_size = 13
 text = "Drops credits & keeps combo alive"
 
-[node name="SR2C1" type="PanelContainer" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/ScoreGrid"]
+[node name="SR2C1" type="PanelContainer" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/ScoreGrid" unique_id=964795748]
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_table_cell")
 
-[node name="L" type="Label" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/ScoreGrid/SR2C1"]
+[node name="L" type="Label" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/ScoreGrid/SR2C1" unique_id=1082716070]
 layout_mode = 2
 theme_override_fonts/font = ExtResource("8_font_inter")
 theme_override_font_sizes/font_size = 13
 text = "Scout Craft Down"
 
-[node name="SR2C2" type="PanelContainer" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/ScoreGrid"]
+[node name="SR2C2" type="PanelContainer" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/ScoreGrid" unique_id=1627392307]
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_table_cell_key")
 
-[node name="L" type="Label" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/ScoreGrid/SR2C2"]
+[node name="L" type="Label" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/ScoreGrid/SR2C2" unique_id=2064677809]
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.85, 0.3, 1)
 theme_override_fonts/font = ExtResource("8_font_inter")
 theme_override_font_sizes/font_size = 13
 text = "+100 Points"
 
-[node name="SR2C3" type="PanelContainer" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/ScoreGrid"]
+[node name="SR2C3" type="PanelContainer" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/ScoreGrid" unique_id=2021837221]
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_table_cell")
 
-[node name="L" type="Label" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/ScoreGrid/SR2C3"]
+[node name="L" type="Label" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/ScoreGrid/SR2C3" unique_id=479281121]
 layout_mode = 2
 theme_override_fonts/font = ExtResource("8_font_inter")
 theme_override_font_sizes/font_size = 13
 text = "May drop rare powerups or keys"
 
-[node name="SR3C1" type="PanelContainer" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/ScoreGrid"]
+[node name="SR3C1" type="PanelContainer" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/ScoreGrid" unique_id=2122234266]
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_table_cell")
 
-[node name="L" type="Label" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/ScoreGrid/SR3C1"]
+[node name="L" type="Label" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/ScoreGrid/SR3C1" unique_id=402683153]
 layout_mode = 2
 theme_override_fonts/font = ExtResource("8_font_inter")
 theme_override_font_sizes/font_size = 13
 text = "Kill Multiplier"
 
-[node name="SR3C2" type="PanelContainer" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/ScoreGrid"]
+[node name="SR3C2" type="PanelContainer" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/ScoreGrid" unique_id=1513915883]
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_table_cell_key")
 
-[node name="L" type="Label" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/ScoreGrid/SR3C2"]
+[node name="L" type="Label" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/ScoreGrid/SR3C2" unique_id=732727493]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.3, 0.9, 1, 1)
 theme_override_fonts/font = ExtResource("8_font_inter")
 theme_override_font_sizes/font_size = 13
 text = "Up to 5.0x Combo"
 
-[node name="SR3C3" type="PanelContainer" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/ScoreGrid"]
+[node name="SR3C3" type="PanelContainer" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/ScoreGrid" unique_id=324537883]
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_table_cell")
 
-[node name="L" type="Label" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/ScoreGrid/SR3C3"]
+[node name="L" type="Label" parent="HowToPlayModal/Panel/VBoxContainer/ScrollContainer/ContentVBox/ScoreGrid/SR3C3" unique_id=128632762]
 layout_mode = 2
 theme_override_fonts/font = ExtResource("8_font_inter")
 theme_override_font_sizes/font_size = 13
 text = "Chain successive kills within 1.6 seconds"
 
-[node name="ActionRow" type="HBoxContainer" parent="HowToPlayModal/Panel/VBoxContainer"]
+[node name="ActionRow" type="HBoxContainer" parent="HowToPlayModal/Panel/VBoxContainer" unique_id=1606905229]
 layout_mode = 2
 theme_override_constants/separation = 16
 alignment = 1
@@ -1590,17 +1609,266 @@ theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
 theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
 text = "BACK"
 
+[node name="RunnerMapSelectModal" type="ColorRect" parent="." unique_id=987112233]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.03, 0.03, 0.07, 0.9)
+
+[node name="Panel" type="PanelContainer" parent="RunnerMapSelectModal" unique_id=987112234]
+custom_minimum_size = Vector2(860, 560)
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -430.0
+offset_top = -280.0
+offset_right = 430.0
+offset_bottom = 280.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_modal")
+
+[node name="VBoxContainer" type="VBoxContainer" parent="RunnerMapSelectModal/Panel" unique_id=987112235]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Title" type="Label" parent="RunnerMapSelectModal/Panel/VBoxContainer" unique_id=987112236]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_fonts/font = ExtResource("3_font")
+theme_override_font_sizes/font_size = 22
+text = "ENDLESS RUNNER // SECTOR RECON"
+horizontal_alignment = 1
+
+[node name="Subtitle" type="Label" parent="RunnerMapSelectModal/Panel/VBoxContainer" unique_id=987112237]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.3, 0.85, 1, 0.9)
+theme_override_fonts/font = ExtResource("4_font_thin")
+theme_override_font_sizes/font_size = 12
+text = "SELECT DEPLOYMENT MAP // 4 DISTINCT ENVIRONMENTS"
+horizontal_alignment = 1
+
+
+[node name="ScrollContainer" type="ScrollContainer" parent="RunnerMapSelectModal/Panel/VBoxContainer"]
+layout_mode = 2
+custom_minimum_size = Vector2(820, 180)
+horizontal_scroll_mode = 2
+vertical_scroll_mode = 0
+
+[node name="MapCardsHBox" type="HBoxContainer" parent="RunnerMapSelectModal/Panel/VBoxContainer/ScrollContainer" unique_id=987112238]
+layout_mode = 2
+theme_override_constants/separation = 10
+alignment = 1
+
+[node name="Map1Btn" type="Button" parent="RunnerMapSelectModal/Panel/VBoxContainer/ScrollContainer/MapCardsHBox" unique_id=987112239]
+custom_minimum_size = Vector2(190, 160)
+layout_mode = 2
+focus_mode = 0
+theme_override_fonts/font = ExtResource("3_font")
+theme_override_font_sizes/font_size = 11
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+text = "MAP 01
+ORBITAL DEBRIS
+
+[CLASSIC DRIFT]"
+
+[node name="Map2Btn" type="Button" parent="RunnerMapSelectModal/Panel/VBoxContainer/ScrollContainer/MapCardsHBox" unique_id=987112240]
+custom_minimum_size = Vector2(190, 160)
+layout_mode = 2
+focus_mode = 0
+theme_override_fonts/font = ExtResource("3_font")
+theme_override_font_sizes/font_size = 11
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+text = "MAP 02
+CYGNUS TRENCH
+
+[2.5D MATRIX]"
+
+[node name="Map3Btn" type="Button" parent="RunnerMapSelectModal/Panel/VBoxContainer/ScrollContainer/MapCardsHBox" unique_id=987112241]
+custom_minimum_size = Vector2(190, 160)
+layout_mode = 2
+focus_mode = 0
+theme_override_fonts/font = ExtResource("3_font")
+theme_override_font_sizes/font_size = 11
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+text = "MAP 03
+SOLAR CORONA
+
+[SOLAR FLARE]"
+
+[node name="Map4Btn" type="Button" parent="RunnerMapSelectModal/Panel/VBoxContainer/ScrollContainer/MapCardsHBox" unique_id=987112242]
+custom_minimum_size = Vector2(190, 160)
+layout_mode = 2
+focus_mode = 0
+theme_override_fonts/font = ExtResource("3_font")
+theme_override_font_sizes/font_size = 11
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+text = "MAP 04
+CYBER VOID
+
+[OVERDRIVE]"
+
+[node name="Map5Btn" type="Button" parent="RunnerMapSelectModal/Panel/VBoxContainer/ScrollContainer/MapCardsHBox" unique_id=987112250]
+custom_minimum_size = Vector2(190, 160)
+layout_mode = 2
+focus_mode = 0
+theme_override_fonts/font = ExtResource("3_font")
+theme_override_font_sizes/font_size = 11
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+text = "MAP 05
+PHANTOM NEBULA
+
+[PHANTOM]"
+
+[node name="Map6Btn" type="Button" parent="RunnerMapSelectModal/Panel/VBoxContainer/ScrollContainer/MapCardsHBox" unique_id=987112251]
+custom_minimum_size = Vector2(190, 160)
+layout_mode = 2
+focus_mode = 0
+theme_override_fonts/font = ExtResource("3_font")
+theme_override_font_sizes/font_size = 11
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+text = "MAP 06
+CHAOS DIMENSION
+
+[CHAOS]"
+
+[node name="Map7Btn" type="Button" parent="RunnerMapSelectModal/Panel/VBoxContainer/ScrollContainer/MapCardsHBox"]
+custom_minimum_size = Vector2(190, 160)
+layout_mode = 2
+focus_mode = 0
+theme_override_fonts/font = ExtResource("3_font")
+theme_override_font_sizes/font_size = 11
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+text = "MAP 07
+ILLUSION NEXUS
+Z-DEPTH
+
+[Z-DEPTH]"
+
+[node name="Map8Btn" type="Button" parent="RunnerMapSelectModal/Panel/VBoxContainer/ScrollContainer/MapCardsHBox"]
+custom_minimum_size = Vector2(190, 160)
+layout_mode = 2
+focus_mode = 0
+theme_override_fonts/font = ExtResource("3_font")
+theme_override_font_sizes/font_size = 11
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+text = "MAP 08
+ILLUSION NEXUS
+HORIZON
+
+[HORIZON]"
+
+[node name="MapDetailsPanel" type="PanelContainer" parent="RunnerMapSelectModal/Panel/VBoxContainer" unique_id=987112243]
+custom_minimum_size = Vector2(0, 150)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_mode_card_normal")
+
+[node name="DetailsVBox" type="VBoxContainer" parent="RunnerMapSelectModal/Panel/VBoxContainer/MapDetailsPanel" unique_id=987112244]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="MapHeaderHBox" type="HBoxContainer" parent="RunnerMapSelectModal/Panel/VBoxContainer/MapDetailsPanel/DetailsVBox" unique_id=987112245]
+layout_mode = 2
+
+[node name="SelectedMapName" type="Label" parent="RunnerMapSelectModal/Panel/VBoxContainer/MapDetailsPanel/DetailsVBox/MapHeaderHBox" unique_id=987112246]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_fonts/font = ExtResource("3_font")
+theme_override_font_sizes/font_size = 15
+text = "MAP 01: ORBITAL DEBRIS FIELD"
+
+[node name="ModifierBadge" type="Label" parent="RunnerMapSelectModal/Panel/VBoxContainer/MapDetailsPanel/DetailsVBox/MapHeaderHBox" unique_id=987112247]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.2, 0.9, 1, 1)
+theme_override_fonts/font = ExtResource("4_font_thin")
+theme_override_font_sizes/font_size = 12
+text = "[ LOW-FRICTION DRIFT // 0.5x ASTEROID SPEED ]"
+
+[node name="MapDesc" type="Label" parent="RunnerMapSelectModal/Panel/VBoxContainer/MapDetailsPanel/DetailsVBox" unique_id=987112248]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.85, 0.9, 0.95, 0.9)
+theme_override_fonts/font = ExtResource("8_font_inter")
+theme_override_font_sizes/font_size = 13
+text = "Calibrated zero-G drift mechanics through an asteroid belt. Reduced meteor velocity allows precise evasion."
+autowrap_mode = 3
+
+[node name="TelemetryHBox" type="HBoxContainer" parent="RunnerMapSelectModal/Panel/VBoxContainer/MapDetailsPanel/DetailsVBox" unique_id=987112249]
+layout_mode = 2
+theme_override_constants/separation = 20
+
+[node name="SpeedLabel" type="Label" parent="RunnerMapSelectModal/Panel/VBoxContainer/MapDetailsPanel/DetailsVBox/TelemetryHBox" unique_id=1215140614]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.3, 0.85, 1, 0.8)
+theme_override_fonts/font = ExtResource("4_font_thin")
+theme_override_font_sizes/font_size = 11
+text = "HAZARD VELOCITY: 0.50x SUB-LIGHT"
+
+[node name="PerspectiveLabel" type="Label" parent="RunnerMapSelectModal/Panel/VBoxContainer/MapDetailsPanel/DetailsVBox/TelemetryHBox" unique_id=395466970]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.4, 0.95, 0.6, 0.8)
+theme_override_fonts/font = ExtResource("4_font_thin")
+theme_override_font_sizes/font_size = 11
+text = "ENVIRONMENT: TOP-DOWN INERTIAL"
+
+[node name="HighScoreLabel" type="Label" parent="RunnerMapSelectModal/Panel/VBoxContainer/MapDetailsPanel/DetailsVBox/TelemetryHBox" unique_id=987112252]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(1, 0.85, 0.2, 1)
+theme_override_fonts/font = ExtResource("3_font")
+theme_override_font_sizes/font_size = 12
+text = "PERSONAL BEST: 0"
+horizontal_alignment = 2
+
+[node name="ActionRow" type="HBoxContainer" parent="RunnerMapSelectModal/Panel/VBoxContainer" unique_id=987112253]
+layout_mode = 2
+theme_override_constants/separation = 20
+alignment = 2
+
+[node name="RunnerBackBtn" type="Button" parent="RunnerMapSelectModal/Panel/VBoxContainer/ActionRow" unique_id=987112254]
+custom_minimum_size = Vector2(140, 42)
+layout_mode = 2
+focus_mode = 0
+theme_override_fonts/font = ExtResource("3_font")
+theme_override_font_sizes/font_size = 13
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+text = "RETURN"
+
+[node name="RunnerLaunchBtn" type="Button" parent="RunnerMapSelectModal/Panel/VBoxContainer/ActionRow" unique_id=987112255]
+custom_minimum_size = Vector2(220, 42)
+layout_mode = 2
+focus_mode = 0
+theme_override_fonts/font = ExtResource("3_font")
+theme_override_font_sizes/font_size = 13
+theme_override_styles/normal = SubResource("StyleBoxFlat_play_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+text = "LAUNCH RUNNER ▶"
+
 [node name="HoverSound" type="AudioStreamPlayer" parent="." unique_id=552329496]
 stream = ExtResource("6_hover_sfx")
 
 [node name="ClickSound" type="AudioStreamPlayer" parent="." unique_id=1339604025]
 stream = ExtResource("7_click_sfx")
 
-[node name="MenuMusic" type="AudioStreamPlayer" parent="."]
+[node name="MenuMusic" type="AudioStreamPlayer" parent="." unique_id=1263933595]
 stream = ExtResource("11_menu_music")
 volume_db = -13.0
 autoplay = true
-bus = &"Master"
 
 [connection signal="pressed" from="SettingsBtn" to="." method="_on_settings_btn_pressed"]
 [connection signal="pressed" from="BottomBar/StoreBtn" to="." method="_on_hangar_btn_pressed"]

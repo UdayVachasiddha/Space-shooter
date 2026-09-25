@@ -489,7 +489,7 @@ layout_mode = 2
 focus_mode = 0
 theme_override_fonts/font = ExtResource("11_font_kenny")
 theme_override_font_sizes/font_size = 11
-text = "ENDLESS MODE"
+text = "CHAOS MODE"
 
 [node name="MenuBtn" type="Button" parent="AcademyHUD/GraduationModal/Panel/VBox/BtnHBox"]
 custom_minimum_size = Vector2(120, 44)

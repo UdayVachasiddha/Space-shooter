@@ -1,9 +1,11 @@
 extends Control
 
 const StoryData = preload("res://Scenes/Story/story_data.gd")
+const RunnerMapData = preload("res://Scenes/Endless/runner_map_data.gd")
 const UI_FONT = preload("res://Graphics/Fonts/kenney_future.ttf")
 
 var level_scene: PackedScene = preload("res://Scenes/level.tscn")
+var runner_level_scene: PackedScene = preload("res://Scenes/Endless/runner_level.tscn")
 var story_level_scene: PackedScene = preload("res://Scenes/Story/story_level.tscn")
 var prologue_cutscene_scene: PackedScene = preload("res://Scenes/Story/prologue_cutscene.tscn")
 var hangar_scene: PackedScene = preload("res://Scenes/hangar.tscn")
@@ -16,19 +18,46 @@ var practice_scene: PackedScene = preload("res://Scenes/practice_mode.tscn")
 @onready var play_btn = get_node_or_null("BottomBar/PlayBtn")
 @onready var practice_btn = get_node_or_null("BottomBar/PracticeBtn")
 @onready var settings_btn = get_node_or_null("SettingsBtn")
-var current_mode: String = "endless"
+var current_mode: String = "chaos"
 
 # Mode Selection Popup Nodes
 @onready var mode_dismiss_overlay = get_node_or_null("ModeDismissOverlay")
 @onready var mode_popup = get_node_or_null("ModeSelectionPopup")
 @onready var story_card = get_node_or_null("ModeSelectionPopup/HBox/StoryCard")
-@onready var endless_card = get_node_or_null("ModeSelectionPopup/HBox/EndlessCard")
+@onready var chaos_card = get_node_or_null("ModeSelectionPopup/HBox/ChaosCard")
+@onready var endless_card = get_node_or_null("ModeSelectionPopup/HBox/ChaosCard") # backward-compat fallback
+@onready var runner_card = get_node_or_null("ModeSelectionPopup/HBox/RunnerCard")
 @onready var mp_card = get_node_or_null("ModeSelectionPopup/HBox/MultiplayerCard")
-@onready var story_card_btn = get_node_or_null("ModeSelectionPopup/HBox/StoryCard/VBox/Btn")
-@onready var endless_card_btn = get_node_or_null("ModeSelectionPopup/HBox/EndlessCard/VBox/Btn")
-@onready var mp_card_btn = get_node_or_null("ModeSelectionPopup/HBox/MultiplayerCard/VBox/Btn")
 @onready var practice_card = get_node_or_null("ModeSelectionPopup/HBox/PracticeCard")
+
+@onready var story_card_btn = get_node_or_null("ModeSelectionPopup/HBox/StoryCard/VBox/Btn")
+@onready var chaos_card_btn = get_node_or_null("ModeSelectionPopup/HBox/ChaosCard/VBox/Btn")
+@onready var endless_card_btn = chaos_card_btn
+@onready var runner_card_btn = get_node_or_null("ModeSelectionPopup/HBox/RunnerCard/VBox/Btn")
+@onready var mp_card_btn = get_node_or_null("ModeSelectionPopup/HBox/MultiplayerCard/VBox/Btn")
 @onready var practice_card_btn = get_node_or_null("ModeSelectionPopup/HBox/PracticeCard/VBox/Btn")
+
+# Runner Modal nodes
+@onready var runner_modal = get_node_or_null("RunnerMapSelectModal")
+@onready var runner_map_name = get_node_or_null("RunnerMapSelectModal/Panel/VBoxContainer/MapDetailsPanel/DetailsVBox/MapHeaderHBox/SelectedMapName")
+@onready var runner_map_badge = get_node_or_null("RunnerMapSelectModal/Panel/VBoxContainer/MapDetailsPanel/DetailsVBox/MapHeaderHBox/ModifierBadge")
+@onready var runner_map_desc = get_node_or_null("RunnerMapSelectModal/Panel/VBoxContainer/MapDetailsPanel/DetailsVBox/MapDesc")
+@onready var runner_speed_label = get_node_or_null("RunnerMapSelectModal/Panel/VBoxContainer/MapDetailsPanel/DetailsVBox/TelemetryHBox/SpeedLabel")
+@onready var runner_persp_label = get_node_or_null("RunnerMapSelectModal/Panel/VBoxContainer/MapDetailsPanel/DetailsVBox/TelemetryHBox/PerspectiveLabel")
+@onready var runner_score_label = get_node_or_null("RunnerMapSelectModal/Panel/VBoxContainer/MapDetailsPanel/DetailsVBox/TelemetryHBox/HighScoreLabel")
+@onready var runner_launch_btn = get_node_or_null("RunnerMapSelectModal/Panel/VBoxContainer/ActionRow/RunnerLaunchBtn")
+@onready var runner_back_btn = get_node_or_null("RunnerMapSelectModal/Panel/VBoxContainer/ActionRow/RunnerBackBtn")
+@onready var runner_map_buttons = [
+	get_node_or_null("RunnerMapSelectModal/Panel/VBoxContainer/ScrollContainer/MapCardsHBox/Map1Btn"),
+	get_node_or_null("RunnerMapSelectModal/Panel/VBoxContainer/ScrollContainer/MapCardsHBox/Map2Btn"),
+	get_node_or_null("RunnerMapSelectModal/Panel/VBoxContainer/ScrollContainer/MapCardsHBox/Map3Btn"),
+	get_node_or_null("RunnerMapSelectModal/Panel/VBoxContainer/ScrollContainer/MapCardsHBox/Map4Btn"),
+	get_node_or_null("RunnerMapSelectModal/Panel/VBoxContainer/ScrollContainer/MapCardsHBox/Map5Btn"),
+	get_node_or_null("RunnerMapSelectModal/Panel/VBoxContainer/ScrollContainer/MapCardsHBox/Map6Btn"),
+	get_node_or_null("RunnerMapSelectModal/Panel/VBoxContainer/ScrollContainer/MapCardsHBox/Map7Btn"),
+	get_node_or_null("RunnerMapSelectModal/Panel/VBoxContainer/ScrollContainer/MapCardsHBox/Map8Btn")
+]
+var selected_runner_map: int = 1
 
 @onready var story_modal = $StoryModal
 @onready var settings_modal = $SettingsModal
@@ -91,7 +120,10 @@ func _ready():
 	
 	# Initialize persistent game mode from Global
 	current_mode = Global.last_selected_mode
+	if current_mode == "endless":
+		current_mode = "chaos"
 	Global.is_story_mode = (current_mode == "story")
+	Global.is_runner_mode = (current_mode == "runner")
 	_update_mode_button_text()
 	_highlight_selected_mode_card()
 	
@@ -99,17 +131,34 @@ func _ready():
 		mode_dismiss_overlay.pressed.connect(_close_mode_popup)
 	if story_card_btn:
 		story_card_btn.pressed.connect(func(): _select_game_mode("story"))
-	if endless_card_btn:
-		endless_card_btn.pressed.connect(func(): _select_game_mode("endless"))
+	if chaos_card_btn:
+		chaos_card_btn.pressed.connect(func(): _select_game_mode("chaos"))
+	elif endless_card_btn:
+		endless_card_btn.pressed.connect(func(): _select_game_mode("chaos"))
+	if runner_card_btn:
+		runner_card_btn.pressed.connect(func(): _select_game_mode("runner"))
 	if mp_card_btn:
 		mp_card_btn.pressed.connect(func(): _select_game_mode("multiplayer"))
 	if practice_card_btn:
 		practice_card_btn.pressed.connect(func(): _select_game_mode("practice"))
 	
 	_setup_mode_card_events(story_card, "story")
-	_setup_mode_card_events(endless_card, "endless")
+	_setup_mode_card_events(chaos_card if chaos_card else endless_card, "chaos")
+	_setup_mode_card_events(runner_card, "runner")
 	_setup_mode_card_events(mp_card, "multiplayer")
 	_setup_mode_card_events(practice_card, "practice")
+	
+	# Runner Modal events
+	if runner_launch_btn:
+		runner_launch_btn.pressed.connect(_on_runner_launch_pressed)
+	if runner_back_btn:
+		runner_back_btn.pressed.connect(_on_runner_back_pressed)
+	if runner_map_buttons:
+		for i in range(runner_map_buttons.size()):
+			var btn = runner_map_buttons[i]
+			if btn:
+				var m_idx = i + 1
+				btn.pressed.connect(func(): _select_runner_map(m_idx))
 	
 	if mode_option_btn:
 		mode_option_btn.clear()
@@ -217,7 +266,11 @@ func _on_mode_btn_pressed():
 		else:
 			_open_mode_popup()
 	else:
-		if current_mode == "endless":
+		if current_mode == "chaos" or current_mode == "endless":
+			current_mode = "runner"
+			if mode_btn:
+				mode_btn.text = "ENDLESS RUNNER"
+		elif current_mode == "runner":
 			current_mode = "story"
 			if mode_btn:
 				mode_btn.text = "STORY MODE"
@@ -226,9 +279,9 @@ func _on_mode_btn_pressed():
 			if mode_btn:
 				mode_btn.text = "PRACTICE MODE"
 		else:
-			current_mode = "endless"
+			current_mode = "chaos"
 			if mode_btn:
-				mode_btn.text = "ENDLESS MODE"
+				mode_btn.text = "CHAOS MODE"
 
 func _setup_mode_card_events(card: Control, mode_id: String):
 	if not card:
@@ -266,9 +319,12 @@ func _close_mode_popup():
 
 func _select_game_mode(mode_id: String):
 	play_click()
+	if mode_id == "endless":
+		mode_id = "chaos"
 	current_mode = mode_id
 	Global.set_last_selected_mode(mode_id)
 	Global.is_story_mode = (mode_id == "story")
+	Global.is_runner_mode = (mode_id == "runner")
 	_update_mode_button_text()
 	_highlight_selected_mode_card()
 	_close_mode_popup()
@@ -283,6 +339,11 @@ func _update_mode_button_text():
 				store_btn.visible = false
 			if has_node("ShipPreview"):
 				$ShipPreview.texture = load("res://Graphics/PNG/playerShip1_red.png")
+		"runner":
+			mode_btn.text = "ENDLESS RUNNER"
+			if store_btn:
+				store_btn.visible = true
+			_refresh_ship_preview()
 		"multiplayer":
 			mode_btn.text = "MULTIPLAYER SQUAD"
 			if store_btn:
@@ -294,7 +355,7 @@ func _update_mode_button_text():
 				store_btn.visible = true
 			_refresh_ship_preview()
 		_:
-			mode_btn.text = "ENDLESS MODE"
+			mode_btn.text = "CHAOS MODE"
 			if store_btn:
 				store_btn.visible = true
 			_refresh_ship_preview()
@@ -308,7 +369,9 @@ func _refresh_ship_preview():
 func _highlight_selected_mode_card():
 	var cards = {
 		"story": story_card,
-		"endless": endless_card,
+		"chaos": chaos_card if chaos_card else endless_card,
+		"endless": chaos_card if chaos_card else endless_card,
+		"runner": runner_card,
 		"multiplayer": mp_card,
 		"practice": practice_card
 	}
@@ -322,7 +385,7 @@ func _highlight_selected_mode_card():
 		sb.content_margin_right = 8
 		sb.content_margin_top = 8
 		sb.content_margin_bottom = 8
-		if m == current_mode:
+		if m == current_mode or (m == "chaos" and current_mode == "endless") or (m == "endless" and current_mode == "chaos"):
 			sb.bg_color = Color(0.08, 0.14, 0.25, 0.95)
 			sb.border_color = Color(0.3, 0.85, 1.0, 1.0)
 			sb.set_border_width_all(2)
@@ -335,11 +398,13 @@ func _highlight_selected_mode_card():
 func _on_practice_btn_pressed():
 	play_click()
 	Global.is_story_mode = false
+	Global.is_runner_mode = false
 	_transition_to_scene(practice_scene)
 
 func _on_story_btn_pressed():
 	play_click()
 	Global.is_story_mode = true
+	Global.is_runner_mode = false
 	_cancel_reset_confirmation()
 	story_reset_label.text = ""
 	selected_chapter = clampi(Global.max_unlocked_chapter, 1, 5)
@@ -350,14 +415,20 @@ func _on_play_btn_pressed():
 	play_click()
 	if current_mode == "story":
 		_on_story_btn_pressed()
+	elif current_mode == "runner":
+		_open_runner_modal()
 	elif current_mode == "multiplayer":
 		Global.is_story_mode = false
+		Global.is_runner_mode = false
 		_transition_to_scene(multiplayer_menu_scene)
 	elif current_mode == "practice":
 		Global.is_story_mode = false
+		Global.is_runner_mode = false
 		_transition_to_scene(practice_scene)
 	else:
 		Global.is_story_mode = false
+		Global.is_runner_mode = false
+		Global.last_played_scene = "res://Scenes/level.tscn"
 		_transition_to_scene(level_scene)
 
 func _on_hangar_btn_pressed():
@@ -491,6 +562,83 @@ func _close_modal(modal: Control):
 	tween.tween_property(modal, "scale", Vector2(0.95, 0.95), 0.15)
 	tween.chain().tween_callback(modal.hide)
 
+# --- Runner Modal Management ---
+func _open_runner_modal():
+	if not runner_modal:
+		return
+	play_click()
+	selected_runner_map = clampi(Global.selected_runner_map, 1, 8)
+	_update_runner_map_ui()
+	_open_modal(runner_modal)
+
+func _select_runner_map(map_id: int):
+	play_click()
+	selected_runner_map = clampi(map_id, 1, 8)
+	Global.selected_runner_map = selected_runner_map
+	_update_runner_map_ui()
+
+func _update_runner_map_ui():
+	var map_info = RunnerMapData.get_map(selected_runner_map)
+	if runner_map_name:
+		runner_map_name.text = "%s: %s" % [map_info.get("code", "MAP 01"), map_info.get("name", "DEBRIS FIELD")]
+	if runner_map_badge:
+		runner_map_badge.text = "[ %s ]" % map_info.get("modifier_tag", "STANDARD SPEED")
+		runner_map_badge.modulate = map_info.get("theme_color", Color(0.2, 0.9, 1.0))
+	if runner_map_desc:
+		runner_map_desc.text = map_info.get("desc", "")
+	if runner_speed_label:
+		runner_speed_label.text = "HAZARD VELOCITY: %.2fx SUB-LIGHT" % map_info.get("speed_mult", 0.5)
+	if runner_persp_label:
+		runner_persp_label.text = "PERSPECTIVE: 2.5D MATRIX" if map_info.get("is_25d", false) else "PERSPECTIVE: TOP-DOWN INERTIAL"
+	if runner_score_label:
+		var best_score_val = Global.load_runner_highscore(selected_runner_map)
+		runner_score_label.text = "PERSONAL BEST: %d" % best_score_val
+		
+	# Highlight selected map button
+	if runner_map_buttons:
+		for i in range(runner_map_buttons.size()):
+			var btn = runner_map_buttons[i]
+			if not btn or not (btn is Button):
+				continue
+			var is_sel = (i + 1 == selected_runner_map)
+			var sb = StyleBoxFlat.new()
+			sb.set_corner_radius_all(8)
+			sb.content_margin_left = 10
+			sb.content_margin_right = 10
+			sb.content_margin_top = 10
+			sb.content_margin_bottom = 10
+			if is_sel:
+				sb.bg_color = Color(0.08, 0.16, 0.28, 0.95)
+				sb.border_color = Color(0.3, 0.9, 1.0, 1.0)
+				sb.set_border_width_all(2)
+				btn.modulate = Color(1.1, 1.1, 1.1)
+			else:
+				sb.bg_color = Color(0.04, 0.07, 0.12, 0.8)
+				sb.border_color = Color(0.25, 0.35, 0.5, 0.5)
+				sb.set_border_width_all(1)
+				btn.modulate = Color(0.85, 0.85, 0.85)
+			btn.add_theme_stylebox_override("normal", sb)
+			
+			var preview_path = "res://Graphics/UI/preview_runner_map_%d.png" % (i + 1)
+			if ResourceLoader.exists(preview_path):
+				btn.icon = load(preview_path)
+				btn.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+				btn.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
+				btn.expand_icon = true
+				btn.custom_minimum_size = Vector2(190, 220)
+
+func _on_runner_launch_pressed():
+	play_click()
+	Global.selected_runner_map = selected_runner_map
+	Global.is_runner_mode = true
+	Global.is_story_mode = false
+	Global.last_played_scene = "res://Scenes/Endless/runner_level.tscn"
+	_close_modal(runner_modal)
+	_transition_to_scene(runner_level_scene)
+
+func _on_runner_back_pressed():
+	play_click()
+	_close_modal(runner_modal)
 
 func _on_howtoplay_practice_pressed():
 	play_click()
@@ -591,7 +739,9 @@ func _update_button_theme_styles():
 		settings_quit_btn,
 		get_node_or_null("HowToPlayModal/Panel/VBoxContainer/ActionRow/HowToPlayPracticeBtn"),
 		get_node_or_null("HowToPlayModal/Panel/VBoxContainer/ActionRow/HowToPlayBackBtn"),
-		get_node_or_null("HowToPlayModal/Panel/VBoxContainer/HowToPlayBackBtn")
+		get_node_or_null("HowToPlayModal/Panel/VBoxContainer/HowToPlayBackBtn"),
+		runner_launch_btn,
+		runner_back_btn
 	]
 
 	for btn in action_buttons:
