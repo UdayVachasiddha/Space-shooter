@@ -24,6 +24,14 @@ var fire_timer: float = 0.0
 var target_pos: Vector2 = Vector2.ZERO
 var target_rot: float = 0.0
 
+# Illusion Mechanic (Game Jam Twist)
+var illusion_timer: float = 0.0
+var illusion_active: bool = false
+var clone_sprite: Sprite2D = null
+var clone_target_pos: Vector2 = Vector2.ZERO
+var clone_random_dir: Vector2 = Vector2.ZERO
+var last_rotation: float = 0.0
+
 @onready var ship_sprite: Sprite2D = $ShipSprite
 @onready var collision_shape: CollisionShape2D = $CollisionShape2D
 @onready var hud_node: Node2D = $HUD
@@ -44,6 +52,9 @@ func _ready():
 	target_pos = position
 	target_rot = rotation
 	desired_rot = rotation
+	
+	if multiplayer != null and multiplayer.multiplayer_peer != null:
+		set_multiplayer_authority(peer_id)
 	
 	# Load ship texture & stats
 	_apply_pilot_setup()
@@ -70,7 +81,10 @@ func _setup_virtual_reticle_node():
 	
 	var sprite = Sprite2D.new()
 	sprite.name = "CrosshairSprite"
-	if ResourceLoader.exists("res://Graphics/UI/reticle.svg"):
+	if ResourceLoader.exists("res://Graphics/UI/crosshair.png"):
+		sprite.texture = load("res://Graphics/UI/crosshair.png")
+		sprite.scale = Vector2(0.08, 0.08) # 512 * 0.08 = ~41px crisp cyan crosshair
+	elif ResourceLoader.exists("res://Graphics/UI/reticle.svg"):
 		sprite.texture = load("res://Graphics/UI/reticle.svg")
 	reticle_node.add_child(sprite)
 	add_child(reticle_node)
@@ -82,13 +96,15 @@ func setup(p_id: int, p_info: Dictionary):
 	skin_id = p_info.get("skin_id", "red")
 	team = p_info.get("team", "red")
 	name = "Player_%d" % peer_id
-	if multiplayer.multiplayer_peer != null:
+	if is_inside_tree() and multiplayer != null and multiplayer.multiplayer_peer != null:
 		set_multiplayer_authority(peer_id)
-	if is_node_ready():
+	if _is_local_authority():
+		_init_virtual_reticle()
+	if is_inside_tree():
 		_apply_pilot_setup()
 
 func _is_local_authority() -> bool:
-	if multiplayer.multiplayer_peer == null:
+	if not is_inside_tree() or multiplayer == null or multiplayer.multiplayer_peer == null:
 		return (peer_id == 1)
 	return is_multiplayer_authority()
 
@@ -96,8 +112,13 @@ func _apply_pilot_setup():
 	if not is_inside_tree() or ship_sprite == null:
 		return
 	var ship_data = Global.SHIPS.get(ship_id, Global.SHIPS["vanguard"])
-	base_speed = ship_data.get("base_speed", 500.0)
-	fire_cooldown = ship_data.get("base_fire_rate", 0.25)
+	var is_equalized = MultiplayerManager.match_settings.get("competitive_equalizer", false)
+	if is_equalized:
+		base_speed = ship_data.get("base_speed", 500.0)
+		fire_cooldown = ship_data.get("base_fire_rate", 0.25)
+	else:
+		base_speed = Global.get_effective_speed(ship_id)
+		fire_cooldown = Global.get_effective_fire_rate(ship_id)
 	
 	var skin_path = ship_data["skins"].get(skin_id, ship_data["skins"].values()[0])
 	if ResourceLoader.exists(skin_path):
@@ -140,15 +161,53 @@ func _physics_process(delta: float):
 			velocity = Vector2.ZERO
 			move_and_slide()
 		
-		# Broadcast state to other peers
+		# Broadcast state to other peers every physics tick for ultra-responsive 60FPS sync
 		if multiplayer != null and multiplayer.multiplayer_peer != null:
 			rpc("rpc_sync_state", position, rotation, velocity, hull, is_carrying_flag)
 	else:
-		# Remote peer interpolation
-		position = position.lerp(target_pos, delta * 20.0)
-		rotation = lerp_angle(rotation, target_rot, delta * 20.0)
+		# Remote peer dead-reckoning extrapolation and smooth interpolation
+		var dist = position.distance_to(target_pos)
+		if dist > 250.0:
+			position = target_pos
+		elif velocity.length_squared() > 16.0:
+			target_pos += velocity * delta
+			position = position.lerp(target_pos, clampf(delta * 18.0, 0.0, 1.0))
+		else:
+			position = position.lerp(target_pos, clampf(delta * 25.0, 0.0, 1.0))
+		rotation = lerp_angle(rotation, target_rot, clampf(delta * 22.0, 0.0, 1.0))
 
-func _process(_delta: float):
+func _process(delta: float):
+	# Visual Banking Effect (Game Jam Twist)
+	if ship_sprite:
+		var local_vel = velocity.rotated(-rotation)
+		var bank_amount = clampf(local_vel.x * 0.0005, -0.3, 0.3)
+		# Scale X squashes to simulate banking on Y axis
+		ship_sprite.scale.x = lerpf(ship_sprite.scale.x, 1.0 - abs(bank_amount), delta * 8.0)
+		ship_sprite.rotation = lerp_angle(ship_sprite.rotation, bank_amount * 0.4, delta * 8.0)
+		
+	# Illusion Fake Spaceship (Game Jam Twist)
+	if illusion_active:
+		illusion_timer -= delta
+		if clone_sprite and is_instance_valid(clone_sprite):
+			clone_target_pos += clone_random_dir * 500.0 * delta
+			clone_sprite.global_position = clone_sprite.global_position.lerp(clone_target_pos, delta * 3.0)
+			clone_sprite.global_rotation += clone_random_dir.x * 3.0 * delta
+			# Bounce clone off walls to keep it in arena
+			if clone_sprite.global_position.x < 32 or clone_sprite.global_position.x > 1248:
+				clone_random_dir.x *= -1
+			if clone_sprite.global_position.y < 32 or clone_sprite.global_position.y > 688:
+				clone_random_dir.y *= -1
+				
+		if illusion_timer <= 0.0:
+			illusion_active = false
+			if ship_sprite:
+				var tween = create_tween()
+				tween.tween_property(ship_sprite, "modulate:a", 1.0, 0.5)
+			if clone_sprite and is_instance_valid(clone_sprite):
+				var tween = create_tween()
+				tween.tween_property(clone_sprite, "modulate:a", 0.0, 0.5)
+				tween.tween_callback(clone_sprite.queue_free)
+
 	# Update visual carrier rocket booster glow
 	if carrier_booster:
 		carrier_booster.visible = is_carrying_flag
@@ -211,7 +270,7 @@ func _handle_local_movement(delta: float):
 	position.x = clampf(position.x, 32.0, 1248.0)
 	position.y = clampf(position.y, 32.0, 688.0)
 	
-	# Aim and steering with Virtual Reticle (Option B)
+	# Aim and steering with Virtual Reticle / Mouse Crosshair
 	var is_captured = (Input.mouse_mode == Input.MOUSE_MODE_CAPTURED) or (DisplayServer.get_name() == "headless")
 	if is_captured:
 		if virtual_reticle_pos == Vector2.ZERO:
@@ -222,7 +281,7 @@ func _handle_local_movement(delta: float):
 		rotation = lerp_angle(rotation, desired_rot, delta * 24.0)
 		if reticle_node:
 			reticle_node.global_position = virtual_reticle_pos
-			reticle_node.visible = is_alive
+			reticle_node.visible = is_alive and _is_local_authority()
 	else:
 		var mouse_pos = get_global_mouse_position()
 		var diff = mouse_pos - global_position
@@ -230,7 +289,8 @@ func _handle_local_movement(delta: float):
 			desired_rot = diff.angle() + PI / 2.0
 		rotation = lerp_angle(rotation, desired_rot, delta * 18.0)
 		if reticle_node:
-			reticle_node.visible = false
+			reticle_node.global_position = mouse_pos
+			reticle_node.visible = is_alive and _is_local_authority()
 
 func _handle_local_shooting():
 	if Input.is_action_pressed("shoot") and fire_timer <= 0.0:
@@ -249,7 +309,7 @@ func _unhandled_input(event: InputEvent):
 	if not _is_local_authority() or not is_alive:
 		return
 	
-	# Option B: 2D Virtual Reticle motion when mouse is captured
+	# 2D Virtual Reticle motion when mouse is captured
 	var is_captured = (Input.mouse_mode == Input.MOUSE_MODE_CAPTURED) or (DisplayServer.get_name() == "headless")
 	if event is InputEventMouseMotion and is_captured:
 		if virtual_reticle_pos == Vector2.ZERO:
@@ -282,7 +342,7 @@ func _spawn_laser_instance(spawn_pos: Vector2, shoot_dir: Vector2):
 func rpc_spawn_laser(spawn_pos: Vector2, shoot_dir: Vector2):
 	_spawn_laser_instance(spawn_pos, shoot_dir)
 
-@rpc("any_peer", "call_remote", "unreliable")
+@rpc("any_peer", "call_remote", "unreliable_ordered")
 func rpc_sync_state(pos: Vector2, rot: float, vel: Vector2, p_hull: float, p_carrying: bool):
 	target_pos = pos
 	target_rot = rot
@@ -291,21 +351,33 @@ func rpc_sync_state(pos: Vector2, rot: float, vel: Vector2, p_hull: float, p_car
 	is_carrying_flag = p_carrying
 
 func take_multiplayer_damage(amount: float, attacker_peer_id: int):
+	# Only local authority applies damage to their own ship
+	if not _is_local_authority():
+		return
 	if not is_alive or not is_vulnerable:
 		return
 	
-	# Apply armor dampening overclock
-	var damp = Global.get_effective_damage_taken_mult(ship_id)
+	# Apply armor dampening overclock unless competitive equalizer is active
+	var is_equalized = MultiplayerManager.match_settings.get("competitive_equalizer", false)
+	var damp = 1.0 if is_equalized else Global.get_effective_damage_taken_mult(ship_id)
 	var final_damage = amount * damp
 	hull = maxf(0.0, hull - final_damage)
 	
-	# Flash red on hit
-	var flash_tween = create_tween()
-	flash_tween.tween_property(ship_sprite, "modulate", Color(2.5, 0.4, 0.4), 0.08)
-	flash_tween.tween_property(ship_sprite, "modulate", Color.WHITE, 0.12)
+	_play_hit_flash()
+	rpc("rpc_play_hit_flash")
 	
 	if hull <= 0.0:
 		_die(attacker_peer_id)
+
+func _play_hit_flash():
+	if ship_sprite:
+		var flash_tween = create_tween()
+		flash_tween.tween_property(ship_sprite, "modulate", Color(2.5, 0.4, 0.4), 0.08)
+		flash_tween.tween_property(ship_sprite, "modulate", Color.WHITE, 0.12)
+
+@rpc("any_peer", "call_remote", "unreliable")
+func rpc_play_hit_flash():
+	_play_hit_flash()
 
 func _die(killer_peer_id: int):
 	is_alive = false
@@ -321,17 +393,20 @@ func _die(killer_peer_id: int):
 	
 	if _is_local_authority():
 		MultiplayerManager.request_register_elimination(peer_id, killer_peer_id)
-	
-	var delay = float(MultiplayerManager.match_settings.get("respawn_delay", 3))
-	respawn_timer = delay
+		var delay = float(MultiplayerManager.match_settings.get("respawn_delay", 3))
+		respawn_timer = delay
 
 func _process_respawn(delta: float):
+	if not _is_local_authority():
+		return
 	if respawn_timer > 0.0:
 		respawn_timer -= delta
 		if respawn_timer <= 0.0:
 			_respawn()
 
 func _respawn():
+	if not _is_local_authority():
+		return
 	is_alive = true
 	visible = true
 	hull = 100.0
@@ -353,11 +428,27 @@ func _respawn():
 	
 	velocity = Vector2.ZERO
 	target_pos = position
-	if _is_local_authority():
-		virtual_reticle_pos = global_position + Vector2.UP.rotated(rotation) * 160.0
-		if reticle_node:
-			reticle_node.global_position = virtual_reticle_pos
-			reticle_node.visible = true
+	target_rot = rotation
+	
+	virtual_reticle_pos = global_position + Vector2.UP.rotated(rotation) * 160.0
+	if reticle_node:
+		reticle_node.global_position = virtual_reticle_pos
+		reticle_node.visible = true
+	
+	rpc("rpc_sync_respawn", position, rotation)
+
+@rpc("any_peer", "call_remote", "reliable")
+func rpc_sync_respawn(new_pos: Vector2, new_rot: float):
+	is_alive = true
+	visible = true
+	hull = 100.0
+	collision_shape.set_deferred("disabled", false)
+	position = new_pos
+	rotation = new_rot
+	target_pos = new_pos
+	target_rot = new_rot
+	velocity = Vector2.ZERO
+	respawn_timer = 0.0
 
 func _on_flag_status_changed(data: Dictionary):
 	var carrier = data.get("carrier_peer", 0)
@@ -370,4 +461,35 @@ func _on_player_eliminated(victim_id: int, _killer_id: int):
 		collision_shape.set_deferred("disabled", true)
 		if reticle_node:
 			reticle_node.visible = false
-		respawn_timer = float(MultiplayerManager.match_settings.get("respawn_delay", 3))
+		if _is_local_authority() and respawn_timer <= 0.0:
+			respawn_timer = float(MultiplayerManager.match_settings.get("respawn_delay", 3))
+
+@rpc("any_peer", "call_remote", "reliable")
+func rpc_trigger_illusion(duration: float):
+	trigger_illusion(duration)
+
+func trigger_illusion(duration: float = 5.0):
+	if illusion_active:
+		illusion_timer = duration
+		return
+		
+	illusion_active = true
+	illusion_timer = duration
+	
+	if clone_sprite != null and is_instance_valid(clone_sprite):
+		clone_sprite.queue_free()
+		
+	clone_sprite = Sprite2D.new()
+	clone_sprite.texture = ship_sprite.texture
+	clone_sprite.top_level = true
+	clone_sprite.global_position = global_position
+	clone_sprite.global_rotation = global_rotation
+	add_child(clone_sprite)
+	
+	clone_target_pos = global_position
+	var random_angle = randf() * TAU
+	clone_random_dir = Vector2(cos(random_angle), sin(random_angle))
+	
+	if ship_sprite:
+		var tween = create_tween()
+		tween.tween_property(ship_sprite, "modulate:a", 0.0, 0.3)

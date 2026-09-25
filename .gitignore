@@ -28,3 +28,4 @@ obj/
 # ==========================================================# Development scratch directory
 scratch/
 graphify-out/
+.agents/

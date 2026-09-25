@@ -21,6 +21,12 @@ var is_bumper: bool = false
 var is_grazed: bool = false
 var bumper_pulse_timer: float = 0.0
 
+# 2.5D Illusion Depth properties (Sectors 7 & 8)
+var depth_z: float = 0.5
+var is_illusion_depth_meteor: bool = false
+var depth_shadow_sprite: Sprite2D = null
+var shadow_offset_vec: Vector2 = Vector2(-12.0, 18.0)
+
 func set_as_bumper() -> void:
 	is_bumper = true
 	modulate = Color(0.35, 1.4, 2.2, 1.0)
@@ -116,6 +122,54 @@ func _ready():
 			modulate = Color(0.85, 1.1, 1.25) # Radiant ionized dust
 		elif ghost_type == GhostType.NONE and not is_chaos_meteor:
 			modulate = Color(1.0, 1.0, 1.0)
+		elif sec in ["illusion_depth", "illusion_horizon"]:
+			is_illusion_depth_meteor = true
+			depth_z = rng.randf() # 0.0 (far away) to 1.0 (near camera)
+			var depth_scale = lerpf(0.35, 1.25, depth_z)
+			scale = Vector2(depth_scale, depth_scale)
+			z_index = int(lerpf(-5, 6, depth_z))
+			
+			# Speed perspective: distant meteors move slower across screen
+			speed = int(lerpf(130.0, 490.0, depth_z) * speed_mult)
+			
+			# 3D Normal Shading & Rim Lighting
+			var shader_res = load("res://Scenes/Endless/asteroid_25d.gdshader")
+			if shader_res and has_node("MeteorBrownBig1"):
+				var mat = ShaderMaterial.new()
+				mat.shader = shader_res
+				if sec == "illusion_horizon":
+					mat.set_shader_parameter("light_direction", Vector3(0.65, -0.55, 0.80))
+					mat.set_shader_parameter("rim_glow_color", Color(0.85, 0.3, 1.0, 1.0))
+					mat.set_shader_parameter("haze_color", Color(0.2, 0.05, 0.35, 1.0))
+				else:
+					mat.set_shader_parameter("light_direction", Vector3(0.55, -0.65, 0.75))
+					mat.set_shader_parameter("rim_glow_color", Color(0.1, 0.85, 1.0, 1.0))
+					mat.set_shader_parameter("haze_color", Color(0.05, 0.25, 0.45, 1.0))
+				mat.set_shader_parameter("depth_haze", lerpf(0.65, 0.0, depth_z))
+				$MeteorBrownBig1.material = mat
+				
+			# 2.5D Ground-Plane Drop Shadow (Blurred offset sprite)
+			if has_node("MeteorBrownBig1"):
+				depth_shadow_sprite = Sprite2D.new()
+				depth_shadow_sprite.name = "DepthShadow"
+				depth_shadow_sprite.texture = $MeteorBrownBig1.texture
+				var s_dist = lerpf(8.0, 26.0, depth_z)
+				shadow_offset_vec = Vector2(-s_dist * 0.7, s_dist)
+				depth_shadow_sprite.top_level = true
+				depth_shadow_sprite.global_position = global_position + shadow_offset_vec
+				depth_shadow_sprite.scale = scale * 0.92
+				depth_shadow_sprite.modulate = Color(0.01, 0.01, 0.04, lerpf(0.28, 0.65, depth_z))
+				depth_shadow_sprite.z_index = z_index - 1
+				
+				var blur_shader = load("res://Scenes/Endless/blur_dof.gdshader")
+				if blur_shader:
+					var bmat = ShaderMaterial.new()
+					bmat.shader = blur_shader
+					bmat.set_shader_parameter("blur_amount", lerpf(0.6, 2.6, 1.0 - depth_z))
+					depth_shadow_sprite.material = bmat
+				add_child(depth_shadow_sprite)
+		else:
+			modulate = Color(1.0, 1.0, 1.0)
 	
 func _process(delta):
 	if ghost_type == GhostType.SHRAPNEL:
@@ -124,6 +178,11 @@ func _process(delta):
 			queue_free()
 			return
 			
+	if is_illusion_depth_meteor and depth_shadow_sprite and is_instance_valid(depth_shadow_sprite):
+		depth_shadow_sprite.global_position = global_position + shadow_offset_vec
+		depth_shadow_sprite.global_rotation = global_rotation
+		depth_shadow_sprite.scale = scale * 0.92
+		
 	if is_chaos_meteor:
 		chaos_time_passed += delta
 		position.x += sin(chaos_time_passed * 2.0) * 150.0 * delta # side-to-side
@@ -170,6 +229,8 @@ func _on_body_entered(_body):
 		return
 	if ghost_type == GhostType.BACKGROUND:
 		return
+  if is_illusion:
+		return # pass through without damage
 	if ghost_type == GhostType.POWERUP:
 		if _body.name == "Player":
 			if _body.has_method("collect_powerup"):
@@ -268,6 +329,10 @@ func explode():
 	$ExplosionSound.pitch_scale = randf_range(0.85, 1.2)
 	$ExplosionSound.play()
 	$MeteorBrownBig1.hide()
+	if depth_shadow_sprite and is_instance_valid(depth_shadow_sprite):
+		depth_shadow_sprite.hide()
+		depth_shadow_sprite.queue_free()
+		depth_shadow_sprite = null
 	
 	if Global.current_sector_id == "ghost":
 		_spawn_black_residue()

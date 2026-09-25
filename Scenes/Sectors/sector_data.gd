@@ -1,7 +1,8 @@
 class_name SectorData
 extends RefCounted
 
-const SECTOR_IDS: Array[String] = ["debris", "cygnus", "corona", "void", "ghost", "chaos"]
+const SECTOR_IDS: Array[String] = ["debris", "cygnus", "corona", "void", "ghost", "chaos", "illusion_depth", "illusion_horizon", "mode7_hyperway"]
+
 
 const SECTORS: Dictionary = {
 	"debris": {
@@ -118,6 +119,63 @@ const SECTORS: Dictionary = {
 		"combo_cap": 8,
 		"modifier_desc": "INVERTED LAWS // ENEMIES ARE METEORS",
 		"beacon_tag": "[ 06 // DIMENSIONAL FRACTURE ➔ CHAOS DIMENSION ]"
+	},
+	"illusion_depth": {
+		"id": "illusion_depth",
+		"name": "ILLUSION NEXUS: Z-DEPTH",
+		"code": "SECTOR 07",
+		"bg_tex": "res://Graphics/Backgrounds/darkPurple.png",
+		"nebula_color": Color(0.0, 0.6, 0.9, 0.35),
+		"theme_color": Color(0.1, 0.85, 1.0),
+		"star_color": Color(0.5, 0.95, 1.0, 0.9),
+		"wind_color": Color(0.1, 0.85, 1.0, 0.4),
+		"risk_level": "ILLUSION RISK",
+		"reward_level": "Z-DEPTH PROTOCOL",
+		"credit_mult": 1.30,
+		"key_chance_mult": 1.20,
+		"meteor_speed_mult": 1.0,
+		"meteor_spawn_mult": 1.0,
+		"combo_cap": 6,
+		"modifier_desc": "DEPTH HAZARDS ACTIVE // SHIPS VANISH INTO THE VOID",
+		"beacon_tag": "[ 07 // DEPTH RIFT ➔ ILLUSION NEXUS ]"
+	},
+	"illusion_horizon": {
+		"id": "illusion_horizon",
+		"name": "ILLUSION NEXUS: HORIZON",
+		"code": "SECTOR 08",
+		"bg_tex": "res://Graphics/Backgrounds/purple.png",
+		"nebula_color": Color(0.5, 0.1, 0.7, 0.45),
+		"theme_color": Color(0.85, 0.3, 1.0),
+		"star_color": Color(0.85, 0.55, 1.0, 0.9),
+		"wind_color": Color(0.7, 0.2, 1.0, 0.4),
+		"risk_level": "HORIZON RISK",
+		"reward_level": "FAKE 3D PROTOCOL",
+		"credit_mult": 1.40,
+		"key_chance_mult": 1.25,
+		"meteor_speed_mult": 1.1,
+		"meteor_spawn_mult": 1.1,
+		"combo_cap": 7,
+		"modifier_desc": "HORIZON WARP ACTIVE // PERSPECTIVE CANNOT BE TRUSTED",
+		"beacon_tag": "[ 08 // HORIZON GATE ➔ ILLUSION NEXUS ]"
+	},
+	"mode7_hyperway": {
+		"id": "mode7_hyperway",
+		"name": "STARFOX TRENCH: MODE-7 HYPERWAY",
+		"code": "SECTOR 09",
+		"bg_tex": "res://Graphics/Backgrounds/black.png",
+		"nebula_color": Color(0.1, 0.5, 0.9, 0.4),
+		"theme_color": Color(0.15, 0.95, 1.0),
+		"star_color": Color(0.4, 0.9, 1.0, 0.95),
+		"wind_color": Color(0.15, 0.95, 1.0, 0.5),
+		"risk_level": "EXTREME 3D RISK",
+		"reward_level": "STARFOX PROTOCOL",
+		"credit_mult": 1.50,
+		"key_chance_mult": 1.35,
+		"meteor_speed_mult": 1.15,
+		"meteor_spawn_mult": 1.15,
+		"combo_cap": 8,
+		"modifier_desc": "MODE-7 RADIAL PROJECTION // 2.5D FLIGHT TRENCH",
+		"beacon_tag": "[ 09 // HYPERWAY GATE ➔ STARFOX TRENCH ]"
 	}
 }
 

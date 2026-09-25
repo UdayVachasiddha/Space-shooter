@@ -13,6 +13,10 @@ var ghost_state_active: bool = false
 var ghost_ship_scene = preload("res://Scenes/ghost_ship.tscn")
 var active_ghost_instance: Node = null
 
+# Illusion History (Map 4)
+var movement_history: Array = []
+var is_detached: bool = false
+
 var sfx_shield_up: AudioStream = preload("res://Audio/sfx_shieldUp.ogg")
 var sfx_powerup: AudioStream = preload("res://Audio/sfx_twoTone.ogg")
 
@@ -45,6 +49,7 @@ var retro_right: CPUParticles2D = null
 var skid_trail_left: Line2D = null
 var skid_trail_right: Line2D = null
 var brake_sound_player: AudioStreamPlayer2D = null
+var player_altitude_shadow: Sprite2D = null
 
 # Called when the node enters the scene tree for the first time.
 func _ready():
@@ -75,6 +80,22 @@ func _on_sector_changed(_id, _data):
 		$PlayerImage.texture = load(tex_path)
 	if has_node("LaserTimer"):
 		$LaserTimer.wait_time = default_fire_rate
+	_setup_altitude_shadow()
+
+func _setup_altitude_shadow() -> void:
+	if player_altitude_shadow != null and is_instance_valid(player_altitude_shadow):
+		return
+	if not has_node("PlayerImage"):
+		return
+	player_altitude_shadow = Sprite2D.new()
+	player_altitude_shadow.name = "PlayerAltitudeShadow"
+	player_altitude_shadow.texture = $PlayerImage.texture
+	player_altitude_shadow.modulate = Color(0.01, 0.01, 0.04, 0.48)
+	player_altitude_shadow.scale = Vector2(0.88, 0.55)
+	player_altitude_shadow.position = Vector2(-16.0, 30.0)
+	player_altitude_shadow.z_index = -2
+	add_child(player_altitude_shadow)
+	move_child(player_altitude_shadow, 0)
 
 func set_slippery(enabled: bool) -> void:
 	if (Global.current_sector_id == "ghost" or (Global.is_runner_mode and Global.selected_runner_map == 5)) and enabled:
@@ -228,6 +249,13 @@ func set_control_enabled(enabled: bool) -> void:
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
 func _process(_delta):
+
+	# Record history for Sector 4
+	if Global.current_sector_id == "void" and not is_detached:
+		var current_rot = $PlayerImage.rotation if has_node("PlayerImage") else 0.0
+		movement_history.push_back({"pos": global_position, "rot": current_rot})
+		if movement_history.size() > 300: # 5 seconds at 60 FPS
+			movement_history.pop_front()
 	var direction = Vector2.ZERO
 	if can_control:
 		direction = Input.get_vector("Left", "Right", "Up", "Down")
@@ -344,10 +372,23 @@ func _process(_delta):
 	position.x = clamped_x
 	position.y = clamped_y
 	
-	# Dynamic banking tilt when moving laterally (bank deeply into drift if slippery)
+	# Dynamic banking tilt & 3D rolling foreshortening
 	if has_node("PlayerImage"):
 		var bank_factor = (velocity.x / speed) if is_slippery else direction.x
-		$PlayerImage.rotation = lerpf($PlayerImage.rotation, bank_factor * 0.32, _delta * 10.0)
+		var p_img = $PlayerImage
+		p_img.rotation = lerpf(p_img.rotation, bank_factor * 0.32, _delta * 10.0)
+		var bank_mag = clampf(abs(bank_factor), 0.0, 1.0)
+		var target_scale_x = 1.0 - bank_mag * 0.16
+		var pitch_offset = (velocity.y / speed) * -0.06
+		p_img.scale = p_img.scale.lerp(Vector2(target_scale_x, 1.0 + pitch_offset), _delta * 8.0)
+		
+		# Update altitude shadow
+		if player_altitude_shadow and is_instance_valid(player_altitude_shadow):
+			player_altitude_shadow.rotation = p_img.rotation * 0.45
+			var vel_shift_x = clampf(velocity.x * 0.02, -15.0, 15.0)
+			player_altitude_shadow.position = Vector2(-16.0 - vel_shift_x, 30.0)
+			player_altitude_shadow.scale = Vector2(p_img.scale.x * 0.88, 0.55)
+			player_altitude_shadow.visible = p_img.visible and (p_img.modulate.a > 0.1)
 	
 	# Dynamic rocket booster response
 	if has_node("BoosterContainer"):
@@ -583,3 +624,41 @@ func is_in_shadow_state() -> bool:
 	if is_instance_valid(active_ghost_instance):
 		active_ghost_instance.queue_free()
 	active_ghost_instance = null
+
+func trigger_detachment_illusion():
+	if not has_node("PlayerImage"): return
+	is_detached = true
+	var dummy = Sprite2D.new()
+	dummy.texture = $PlayerImage.texture
+	dummy.scale = $PlayerImage.scale
+	dummy.modulate = Color(0.9, 0.4, 1.0, 0.75) # Cyber Void themed hue
+	dummy.z_index = 5
+	get_parent().add_child(dummy)
+	
+	var script = GDScript.new()
+	script.source_code = """
+extends Sprite2D
+var history = []
+var index = 0
+func _physics_process(_delta):
+	if index < history.size():
+		global_position = history[index].pos
+		rotation = history[index].rot
+		index += 1
+		modulate.a -= 0.002
+	else:
+		queue_free()
+"""
+	script.reload()
+	dummy.set_script(script)
+	dummy.set("history", movement_history.duplicate())
+	
+	# Temporarily hide player body
+	$PlayerImage.visible = false
+	var tw = create_tween()
+	tw.tween_interval(4.0)
+	tw.tween_callback(func():
+		if is_instance_valid(self) and has_node("PlayerImage"):
+			$PlayerImage.visible = true
+			is_detached = false
+	)
