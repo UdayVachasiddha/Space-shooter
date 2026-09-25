@@ -225,14 +225,17 @@ func _setup_mode7_hyperway():
 		mode7_material.set_shader_parameter("camera_height", 0.38)
 		mode7_material.set_shader_parameter("scroll_speed", 4.5)
 		mode7_material.set_shader_parameter("bank_skew", 0.0)
-		mode7_material.set_shader_parameter("grid_color", Color(0.12, 0.95, 1.0, 0.60))
-		mode7_material.set_shader_parameter("grid_sub_color", Color(0.04, 0.45, 0.75, 0.35))
+		mode7_material.set_shader_parameter("grid_color", Color(0.12, 0.95, 1.0, 0.90))
+		mode7_material.set_shader_parameter("grid_sub_color", Color(0.04, 0.55, 0.85, 0.55))
 		mode7_material.set_shader_parameter("floor_color", Color(0.0, 0.0, 0.0, 0.0))
-		mode7_material.set_shader_parameter("horizon_glow", Color(0.2, 0.95, 1.0, 0.40))
+		mode7_material.set_shader_parameter("horizon_glow", Color(0.2, 0.95, 1.0, 0.70))
 		mode7_floor_rect.material = mode7_material
 	
 	add_child(mode7_floor_rect)
 	move_child(mode7_floor_rect, 1) # Directly above SpaceBackground
+	
+	if has_node("Player") and $Player.has_node("LaserSound"):
+		$Player.get_node("LaserSound").volume_db = -80.0
 	
 	# 2. Setup volumetric stacked spacecraft
 	_setup_volumetric_chase_ship()
@@ -281,7 +284,7 @@ func _launch_3d_missile():
 		return
 	if mode7_missile_cooldown > 0.0:
 		return
-	mode7_missile_cooldown = 0.45
+	mode7_missile_cooldown = 0.28
 	
 	var missile = mode7_missile_scene.instantiate()
 	var start_pos = $Player.global_position + Vector2(0, -22)
@@ -293,8 +296,8 @@ func _launch_3d_missile():
 	trigger_camera_shake(0.14)
 
 func _unhandled_input(event: InputEvent):
-	if is_mode7_radial and event is InputEventKey:
-		if (event.keycode == KEY_SHIFT or event.physical_keycode == KEY_SHIFT) and event.pressed and not event.echo:
+	if is_mode7_radial and event is InputEventMouseButton:
+		if event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
 			_launch_3d_missile()
 
 func _setup_volumetric_chase_ship():
@@ -356,6 +359,10 @@ func _process(delta):
 	if is_mode7_radial:
 		if mode7_missile_cooldown > 0.0:
 			mode7_missile_cooldown -= delta
+			
+		# Normal left click shooting operates 3D missile in Map 9 (holding or clicking)
+		if (Input.is_action_pressed("shoot") or Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)) and mode7_missile_cooldown <= 0.0:
+			_launch_3d_missile()
 			
 		if mode7_crosshair and is_instance_valid(mode7_crosshair):
 			var mouse_pos = get_global_mouse_position()
@@ -747,11 +754,11 @@ func _execute_player_death():
 	, CONNECT_ONE_SHOT)
 
 func _on_player_laser(pos, custom_color = Color(1, 1, 1), dir = Vector2.UP):
-	var laser = laser_scene.instantiate()
 	if is_mode7_radial:
-		laser.laser_modulate = Color(0.2, 1.0, 1.2)
-		laser.setup_radial_3d(pos, dir)
-	elif is_25d:
+		# Map 9: Normal shooting method removed! Only 3D missiles operated with left click.
+		return
+	var laser = laser_scene.instantiate()
+	if is_25d:
 		# Radiant cyan high-energy plasma bolts
 		laser.laser_modulate = Color(0.25, 0.95, 1.0)
 		laser.direction = Vector2.UP
