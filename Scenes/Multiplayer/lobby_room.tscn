@@ -134,49 +134,49 @@ layout_mode = 2
 size_flags_vertical = 3
 theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
 
-[node name="VBox" type="VBoxContainer" parent="VBox/MainSplit/TeamsSplit/SoloRosterBox"]
+[node name="VBox" type="VBoxContainer" parent="VBox/MainSplit/TeamsSplit/SoloRosterBox" unique_id=1601688352]
 layout_mode = 2
 theme_override_constants/separation = 6
 
-[node name="Margin" type="MarginContainer" parent="VBox/MainSplit/TeamsSplit/SoloRosterBox/VBox"]
+[node name="Margin" type="MarginContainer" parent="VBox/MainSplit/TeamsSplit/SoloRosterBox/VBox" unique_id=187022877]
 layout_mode = 2
 theme_override_constants/margin_left = 12
 theme_override_constants/margin_top = 8
 theme_override_constants/margin_right = 12
 
-[node name="HeaderRow" type="HBoxContainer" parent="VBox/MainSplit/TeamsSplit/SoloRosterBox/VBox/Margin"]
+[node name="HeaderRow" type="HBoxContainer" parent="VBox/MainSplit/TeamsSplit/SoloRosterBox/VBox/Margin" unique_id=1953529801]
 layout_mode = 2
 
-[node name="Dot" type="Label" parent="VBox/MainSplit/TeamsSplit/SoloRosterBox/VBox/Margin/HeaderRow"]
+[node name="Dot" type="Label" parent="VBox/MainSplit/TeamsSplit/SoloRosterBox/VBox/Margin/HeaderRow" unique_id=1943627527]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.35, 0.85, 1, 1)
 theme_override_font_sizes/font_size = 14
 text = "🚀 "
 
-[node name="RosterTitle" type="Label" parent="VBox/MainSplit/TeamsSplit/SoloRosterBox/VBox/Margin/HeaderRow"]
+[node name="RosterTitle" type="Label" parent="VBox/MainSplit/TeamsSplit/SoloRosterBox/VBox/Margin/HeaderRow" unique_id=1625025508]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.35, 0.85, 1, 1)
 theme_override_font_sizes/font_size = 14
 text = "FREE FOR ALL PILOT ROSTER"
 
-[node name="Spacer" type="Control" parent="VBox/MainSplit/TeamsSplit/SoloRosterBox/VBox/Margin/HeaderRow"]
+[node name="Spacer" type="Control" parent="VBox/MainSplit/TeamsSplit/SoloRosterBox/VBox/Margin/HeaderRow" unique_id=158245209]
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="CountLabel" type="Label" parent="VBox/MainSplit/TeamsSplit/SoloRosterBox/VBox/Margin/HeaderRow"]
+[node name="CountLabel" type="Label" parent="VBox/MainSplit/TeamsSplit/SoloRosterBox/VBox/Margin/HeaderRow" unique_id=298839766]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.7, 0.85, 1, 1)
 theme_override_font_sizes/font_size = 12
 text = "PILOTS: 1 / 6"
 
-[node name="MarginSlots" type="MarginContainer" parent="VBox/MainSplit/TeamsSplit/SoloRosterBox/VBox"]
+[node name="MarginSlots" type="MarginContainer" parent="VBox/MainSplit/TeamsSplit/SoloRosterBox/VBox" unique_id=342495247]
 layout_mode = 2
 size_flags_vertical = 3
 theme_override_constants/margin_left = 10
 theme_override_constants/margin_right = 10
 theme_override_constants/margin_bottom = 8
 
-[node name="SlotsContainer" type="VBoxContainer" parent="VBox/MainSplit/TeamsSplit/SoloRosterBox/VBox/MarginSlots"]
+[node name="SlotsContainer" type="VBoxContainer" parent="VBox/MainSplit/TeamsSplit/SoloRosterBox/VBox/MarginSlots" unique_id=1579771927]
 layout_mode = 2
 size_flags_vertical = 3
 theme_override_constants/separation = 4
@@ -310,6 +310,7 @@ size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0.4, 0.65, 0.75, 1)
 theme_override_font_sizes/font_size = 12
 text = "NO PILOTS IN RESERVE SPECTATOR ORBIT."
+text_overrun_behavior = 3
 
 [node name="JoinSpecBtn" type="Button" parent="VBox/MainSplit/TeamsSplit/SpectatorBox/Margin/HBox" unique_id=585125070]
 custom_minimum_size = Vector2(95, 26)
@@ -365,15 +366,15 @@ layout_mode = 2
 theme_override_constants/separation = 8
 
 [node name="CategoryFFABtn" type="Button" parent="VBox/MainSplit/SettingsCard/Margin/MainSettingsVBox/CategoryRow" unique_id=192837465]
+custom_minimum_size = Vector2(0, 36)
 layout_mode = 2
 size_flags_horizontal = 3
-custom_minimum_size = Vector2(0, 36)
 text = "🚀 FREE FOR ALL MATCH"
 
 [node name="CategoryTeamBtn" type="Button" parent="VBox/MainSplit/SettingsCard/Margin/MainSettingsVBox/CategoryRow" unique_id=564738291]
+custom_minimum_size = Vector2(0, 36)
 layout_mode = 2
 size_flags_horizontal = 3
-custom_minimum_size = Vector2(0, 36)
 text = "⚔️ TEAM MATCH"
 
 [node name="ModeRow" type="VBoxContainer" parent="VBox/MainSplit/SettingsCard/Margin/MainSettingsVBox" unique_id=105439646]
@@ -1034,9 +1035,9 @@ layout_mode = 2
 theme_override_constants/separation = 8
 
 [node name="PlaylistDropdown" type="OptionButton" parent="PlaylistModal/Panel/Margin/VBox/SelectorRow" unique_id=748392018]
+custom_minimum_size = Vector2(0, 32)
 layout_mode = 2
 size_flags_horizontal = 3
-custom_minimum_size = Vector2(0, 32)
 
 [node name="NewPlaylistBtn" type="Button" parent="PlaylistModal/Panel/Margin/VBox/SelectorRow" unique_id=837462910]
 custom_minimum_size = Vector2(100, 32)
@@ -1053,9 +1054,9 @@ theme_override_font_sizes/font_size = 12
 text = "PLAYLIST NAME:"
 
 [node name="PlaylistNameInput" type="LineEdit" parent="PlaylistModal/Panel/Margin/VBox/NameRow" unique_id=473829183]
+custom_minimum_size = Vector2(0, 30)
 layout_mode = 2
 size_flags_horizontal = 3
-custom_minimum_size = Vector2(0, 30)
 
 [node name="HSeparator" type="HSeparator" parent="PlaylistModal/Panel/Margin/VBox" unique_id=293847192]
 layout_mode = 2
