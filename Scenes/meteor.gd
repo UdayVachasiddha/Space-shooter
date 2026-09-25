@@ -30,6 +30,29 @@ var shadow_offset_vec: Vector2 = Vector2(-12.0, 18.0)
 var is_radial_3d: bool = false
 var virtual_pos: Vector3 = Vector3.ZERO
 var radial_velocity: Vector3 = Vector3.ZERO
+var is_special_powerup_meteor: bool = false
+var powerup_pulse_time: float = 0.0
+
+func set_as_powerup_meteor() -> void:
+	is_special_powerup_meteor = true
+	modulate = Color(2.2, 1.8, 0.4, 1.0)
+	if has_node("MeteorBrownBig1") and $MeteorBrownBig1.material is ShaderMaterial:
+		$MeteorBrownBig1.material.set_shader_parameter("rim_glow_color", Color(1.0, 0.85, 0.1, 1.0))
+		$MeteorBrownBig1.material.set_shader_parameter("haze_color", Color(0.4, 0.25, 0.05, 1.0))
+	if not has_node("PowerupAura"):
+		var aura = CPUParticles2D.new()
+		aura.name = "PowerupAura"
+		aura.amount = 20
+		aura.lifetime = 0.65
+		aura.emission_shape = CPUParticles2D.EMISSION_SHAPE_SPHERE
+		aura.emission_sphere_radius = 32.0
+		aura.gravity = Vector2.ZERO
+		aura.initial_velocity_min = 15.0
+		aura.initial_velocity_max = 40.0
+		aura.scale_amount_min = 3.0
+		aura.scale_amount_max = 6.0
+		aura.color = Color(1.0, 0.9, 0.25, 0.95)
+		add_child(aura)
 
 func set_as_bumper() -> void:
 	is_bumper = true
@@ -181,7 +204,13 @@ func _process(delta):
 		position = proj.screen_pos
 		var s = clampf(proj.scale, 0.04, 1.4)
 		scale = Vector2(s, s)
-		modulate.a = clampf(proj.depth_factor * 1.6, 0.25, 1.0)
+		
+		if is_special_powerup_meteor:
+			powerup_pulse_time += delta * 6.0
+			var pulse = 1.0 + sin(powerup_pulse_time) * 0.18
+			modulate = Color(2.2 * pulse, 1.8 * pulse, 0.35 * pulse, clampf(proj.depth_factor * 1.8, 0.4, 1.0))
+		else:
+			modulate.a = clampf(proj.depth_factor * 1.6, 0.25, 1.0)
 		
 		# Atmospheric depth haze clears as asteroid nears camera plane
 		if has_node("MeteorBrownBig1") and $MeteorBrownBig1.material is ShaderMaterial:
@@ -353,11 +382,47 @@ func explode():
 	# Camera shake punch on each meteor explosion
 	get_tree().call_group("camera", "add_trauma", 0.18)
 	
-	# Drop Star Credits and rare Quantum Keys
-	_spawn_drops()
+	if is_special_powerup_meteor:
+		_grant_powerup_reward()
+	else:
+		# Drop Star Credits and rare Quantum Keys
+		_spawn_drops()
 	
 	await get_tree().create_timer(0.5).timeout
 	queue_free()
+
+func _grant_powerup_reward() -> void:
+	var level = get_tree().current_scene
+	if not level:
+		return
+	var player = level.get_node_or_null("Player")
+	if not player or not player.has_method("collect_powerup"):
+		return
+		
+	var p_type = randi_range(0, 4)
+	if "health" in level and "max_health" in level and level.health < level.max_health * 0.45:
+		p_type = [0, 1].pick_random()
+		
+	player.collect_powerup(p_type)
+	
+	var p_names = ["SHIELD RECHARGE!", "+30 HULL REPAIR!", "QUANTUM BOMB!", "RAPID PLASMA!", "SPREAD CANNON!"]
+	var p_colors = [Color(0.2, 0.9, 1.0), Color(0.2, 1.0, 0.4), Color(1.0, 0.35, 0.2), Color(1.0, 0.9, 0.15), Color(1.0, 0.4, 0.9)]
+	if "popup_scene" in level and level.popup_scene:
+		var popup = level.popup_scene.instantiate()
+		popup.global_position = global_position
+		level.add_child(popup)
+		popup.setup("★ " + p_names[p_type] + " ★", p_colors[p_type])
+		
+	var sfx = AudioStreamPlayer.new()
+	sfx.stream = preload("res://Audio/sfx_shieldUp.ogg")
+	sfx.pitch_scale = 1.3
+	sfx.volume_db = 3.0
+	level.add_child(sfx)
+	sfx.play()
+	sfx.finished.connect(sfx.queue_free)
+	
+	if level.has_method("register_kill"):
+		level.register_kill(global_position, 120, "POWERUP_METEOR")
 
 func _spawn_drops():
 	if Global.is_story_mode:

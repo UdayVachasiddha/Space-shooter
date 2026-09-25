@@ -1,12 +1,12 @@
 shader_type canvas_item;
 
-uniform vec4 grid_color : source_color = vec4(0.12, 0.88, 1.0, 0.85);
-uniform vec4 grid_sub_color : source_color = vec4(0.04, 0.45, 0.75, 0.45);
-uniform vec4 floor_color : source_color = vec4(0.015, 0.025, 0.055, 0.98);
-uniform vec4 horizon_glow : source_color = vec4(0.2, 0.95, 1.0, 0.7);
-uniform float horizon_y = 0.333333; // 240.0 / 720.0
+uniform vec4 grid_color : source_color = vec4(0.12, 0.88, 1.0, 0.60);
+uniform vec4 grid_sub_color : source_color = vec4(0.04, 0.45, 0.75, 0.35);
+uniform vec4 floor_color : source_color = vec4(0.0, 0.0, 0.0, 0.0);
+uniform vec4 horizon_glow : source_color = vec4(0.2, 0.95, 1.0, 0.40);
+uniform float horizon_y = 0.0;
 uniform float fov = 0.85;
-uniform float camera_height = 0.40;
+uniform float camera_height = 0.38;
 uniform float scroll_speed = 3.5;
 uniform float bank_skew = 0.0;
 uniform float grid_density = 16.0;
@@ -48,15 +48,20 @@ void fragment() {
 		// Blend floor base + subtle trench sheen + neon grid
 		vec4 col = floor_color;
 		col = mix(col, grid_sub_color, line_alpha * 0.7);
-		col = mix(col, grid_color, major_alpha * 0.95);
-		col = mix(col, grid_color, trench_glow * 0.6);
+		col = mix(col, grid_color, major_alpha);
+		col = mix(col, grid_color, trench_glow * 0.5);
 
 		// Atmospheric horizon glow
 		float horizon_haze = pow(1.0 - norm_y, 4.0);
-		col = mix(col, horizon_glow, horizon_haze * 0.85);
+		col = mix(col, horizon_glow, horizon_haze * 0.5);
 
-		// Attenuate alpha near horizon for smooth blending with starfield
-		col.a = clamp(depth_fog * 1.1, 0.0, 0.98);
+		// Grid line mask so floor is transparent between lines
+		float grid_presence = max(max(line_alpha * 0.7, major_alpha), trench_glow * 0.5);
+		float final_alpha = mix(floor_color.a, grid_color.a, grid_presence);
+		final_alpha = max(final_alpha, horizon_haze * horizon_glow.a);
+
+		// Cap max opacity of lines at exactly 60% (0.60)
+		col.a = clamp(final_alpha * depth_fog, 0.0, 0.60);
 
 		COLOR = col;
 	}

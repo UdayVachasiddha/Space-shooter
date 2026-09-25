@@ -4,7 +4,7 @@ extends RefCounted
 ## True 2.5D Pseudo-3D Perspective Radial Projection System
 ## Projects virtual 3D coordinates Vector3(x, y, z) onto 2D canvas without 3D nodes.
 
-const VANISHING_POINT: Vector2 = Vector2(640.0, 240.0)
+const VANISHING_POINT: Vector2 = Vector2(640.0, 360.0)
 const FOCAL_LENGTH: float = 240.0
 const Z_HORIZON: float = 1200.0
 const Z_PLAYER: float = 0.0
