@@ -106,4 +106,3 @@ func _spawn_drops():
 		coin.type = coin.CollectibleType.COIN
 		coin.global_position = global_position + Vector2(randf_range(-18.0, 18.0), randf_range(-18.0, 18.0))
 		level.call_deferred("add_child", coin)
-
