@@ -1,0 +1,508 @@
+[gd_scene format=3 uid="uid://chp1h4n08m67s"]
+
+[ext_resource type="Script" path="res://Scenes/practice_mode.gd" id="1_prac_script"]
+[ext_resource type="PackedScene" uid="uid://h7k6dcolbkf1" path="res://Scenes/player.tscn" id="2_player"]
+[ext_resource type="Script" path="res://Scenes/camera.gd" id="3_cam"]
+[ext_resource type="PackedScene" path="res://Scenes/space_background.tscn" id="4_spacebg"]
+[ext_resource type="PackedScene" uid="uid://6k2t8yyhpvx8" path="res://Scenes/ui.tscn" id="5_ui"]
+[ext_resource type="PackedScene" path="res://Scenes/world_environment.tscn" id="6_worldenv"]
+[ext_resource type="PackedScene" path="res://Scenes/post_processing_overlay.tscn" id="7_postproc"]
+[ext_resource type="PackedScene" path="res://Scenes/pause_menu.tscn" id="8_pause"]
+[ext_resource type="AudioStream" uid="uid://3lepomlhs2ug" path="res://Audio/space_ambient_theme.wav" id="9_music"]
+[ext_resource type="Texture2D" path="res://Graphics/PNG/Portraits/reyes_portrait.jpg" id="10_reyes"]
+[ext_resource type="FontFile" uid="uid://f08gmc54tocy" path="res://Graphics/Bonus/kenvector_future.ttf" id="11_font_kenny"]
+[ext_resource type="FontFile" path="res://Graphics/Fonts/bahnschrift.ttf" id="12_font_inter"]
+[ext_resource type="FontFile" uid="uid://bomac6cjidglc" path="res://Graphics/Bonus/Starjedi.ttf" id="13_font_starwars"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_border_v"]
+size = Vector2(200, 800)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_border_h"]
+size = Vector2(1480, 100)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_instructor"]
+content_margin_left = 16.0
+content_margin_top = 10.0
+content_margin_right = 16.0
+content_margin_bottom = 10.0
+bg_color = Color(0.02, 0.04, 0.09, 0.92)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.2, 0.85, 1, 0.8)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_goal_pod"]
+content_margin_left = 14.0
+content_margin_top = 10.0
+content_margin_right = 14.0
+content_margin_bottom = 10.0
+bg_color = Color(0.02, 0.04, 0.09, 0.92)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(1, 0.72, 0.1, 0.85)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_graduation"]
+content_margin_left = 28.0
+content_margin_top = 24.0
+content_margin_right = 28.0
+content_margin_bottom = 24.0
+bg_color = Color(0.02, 0.05, 0.11, 0.97)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.3, 0.9, 1, 0.9)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+shadow_color = Color(0, 0, 0, 0.85)
+shadow_size = 20
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_reward_card"]
+content_margin_left = 16.0
+content_margin_top = 12.0
+content_margin_right = 16.0
+content_margin_bottom = 12.0
+bg_color = Color(0.05, 0.09, 0.16, 0.9)
+border_width_left = 2
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(1, 0.75, 0.2, 0.9)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[node name="PracticeMode" type="Node2D"]
+script = ExtResource("1_prac_script")
+
+[node name="Camera2D" type="Camera2D" parent="."]
+position = Vector2(640, 360)
+script = ExtResource("3_cam")
+
+[node name="SpaceBackground" parent="." instance=ExtResource("4_spacebg")]
+
+[node name="WorldEnvironment" parent="." instance=ExtResource("6_worldenv")]
+
+[node name="Border" type="Node2D" parent="."]
+
+[node name="BorderLeft" type="StaticBody2D" parent="Border"]
+collision_layer = 4
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Border/BorderLeft"]
+position = Vector2(-100, 360)
+shape = SubResource("RectangleShape2D_border_v")
+
+[node name="BorderRight" type="StaticBody2D" parent="Border"]
+collision_layer = 4
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Border/BorderRight"]
+position = Vector2(1380, 360)
+shape = SubResource("RectangleShape2D_border_v")
+
+[node name="BorderTop" type="StaticBody2D" parent="Border"]
+collision_layer = 4
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Border/BorderTop"]
+position = Vector2(640, -50)
+shape = SubResource("RectangleShape2D_border_h")
+
+[node name="BorderBottom" type="StaticBody2D" parent="Border"]
+collision_layer = 4
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Border/BorderBottom"]
+position = Vector2(640, 770)
+shape = SubResource("RectangleShape2D_border_h")
+
+[node name="Targets" type="Node2D" parent="."]
+
+[node name="Powerups" type="Node2D" parent="."]
+
+[node name="Coins" type="Node2D" parent="."]
+
+[node name="Lasers" type="Node2D" parent="."]
+
+[node name="Player" parent="." instance=ExtResource("2_player")]
+position = Vector2(640, 560)
+
+[node name="UI" parent="." instance=ExtResource("5_ui")]
+
+[node name="PostProcessingOverlay" parent="." instance=ExtResource("7_postproc")]
+
+[node name="PauseMenu" parent="." instance=ExtResource("8_pause")]
+
+[node name="Music" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("9_music")
+volume_db = -12.0
+autoplay = true
+
+[node name="SFXPlayer" type="AudioStreamPlayer" parent="."]
+
+[node name="AcademyHUD" type="CanvasLayer" parent="."]
+layer = 15
+
+[node name="InstructorBanner" type="PanelContainer" parent="AcademyHUD"]
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -440.0
+offset_top = -105.0
+offset_right = 440.0
+offset_bottom = -15.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_instructor")
+
+[node name="Margin" type="MarginContainer" parent="AcademyHUD/InstructorBanner"]
+layout_mode = 2
+
+[node name="HBox" type="HBoxContainer" parent="AcademyHUD/InstructorBanner/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="PortraitRect" type="TextureRect" parent="AcademyHUD/InstructorBanner/Margin/HBox"]
+custom_minimum_size = Vector2(58, 58)
+layout_mode = 2
+size_flags_vertical = 4
+texture = ExtResource("10_reyes")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="TextVBox" type="VBoxContainer" parent="AcademyHUD/InstructorBanner/Margin/HBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 3
+
+[node name="Header" type="HBoxContainer" parent="AcademyHUD/InstructorBanner/Margin/HBox/TextVBox"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="SpeakerTag" type="Label" parent="AcademyHUD/InstructorBanner/Margin/HBox/TextVBox/Header"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.78, 0.28, 1)
+theme_override_fonts/font = ExtResource("11_font_kenny")
+theme_override_font_sizes/font_size = 10
+text = "EDF FLIGHT ACADEMY // INSTRUCTOR"
+
+[node name="Sep" type="Label" parent="AcademyHUD/InstructorBanner/Margin/HBox/TextVBox/Header"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.4, 0.55, 0.7, 1)
+theme_override_fonts/font = ExtResource("11_font_kenny")
+theme_override_font_sizes/font_size = 10
+text = "|"
+
+[node name="StageTitle" type="Label" parent="AcademyHUD/InstructorBanner/Margin/HBox/TextVBox/Header"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.3, 0.9, 1, 1)
+theme_override_fonts/font = ExtResource("11_font_kenny")
+theme_override_font_sizes/font_size = 10
+text = "STAGE 1 // FLIGHT & THRUSTER CALIBRATION"
+
+[node name="InstructionLabel" type="RichTextLabel" parent="AcademyHUD/InstructorBanner/Margin/HBox/TextVBox"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_colors/default_color = Color(0.96, 0.98, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.95)
+theme_override_constants/outline_size = 2
+theme_override_constants/line_separation = 4
+theme_override_fonts/normal_font = ExtResource("12_font_inter")
+theme_override_font_sizes/normal_font_size = 14
+bbcode_enabled = true
+text = "Welcome to the Flight Academy, Pilot."
+fit_content = true
+scroll_active = false
+
+[node name="ProgressHBox" type="HBoxContainer" parent="AcademyHUD/InstructorBanner/Margin/HBox/TextVBox"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="ProgressBar" type="ProgressBar" parent="AcademyHUD/InstructorBanner/Margin/HBox/TextVBox/ProgressHBox"]
+custom_minimum_size = Vector2(200, 8)
+layout_mode = 2
+size_flags_vertical = 4
+show_percentage = false
+
+[node name="ProgressLabel" type="Label" parent="AcademyHUD/InstructorBanner/Margin/HBox/TextVBox/ProgressHBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.3, 0.9, 1, 1)
+theme_override_fonts/font = ExtResource("11_font_kenny")
+theme_override_font_sizes/font_size = 9
+text = "0% CALIBRATED"
+
+[node name="SkipBtn" type="Button" parent="AcademyHUD/InstructorBanner/Margin/HBox"]
+custom_minimum_size = Vector2(120, 36)
+layout_mode = 2
+size_flags_vertical = 4
+focus_mode = 0
+theme_override_fonts/font = ExtResource("11_font_kenny")
+theme_override_font_sizes/font_size = 9
+text = "SKIP TO GOALS ⏭"
+
+[node name="GoalTrackerPod" type="PanelContainer" parent="AcademyHUD"]
+visible = false
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -340.0
+offset_top = 78.0
+offset_right = -20.0
+offset_bottom = 275.0
+grow_horizontal = 0
+theme_override_styles/panel = SubResource("StyleBoxFlat_goal_pod")
+
+[node name="VBox" type="VBoxContainer" parent="AcademyHUD/GoalTrackerPod"]
+layout_mode = 2
+theme_override_constants/separation = 7
+
+[node name="Header" type="Label" parent="AcademyHUD/GoalTrackerPod/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.75, 0.2, 1)
+theme_override_fonts/font = ExtResource("11_font_kenny")
+theme_override_font_sizes/font_size = 11
+text = "ACADEMY EVALUATION // GOALS"
+horizontal_alignment = 1
+
+[node name="Goal1" type="VBoxContainer" parent="AcademyHUD/GoalTrackerPod/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 2
+
+[node name="HBox" type="HBoxContainer" parent="AcademyHUD/GoalTrackerPod/VBox/Goal1"]
+layout_mode = 2
+
+[node name="Check" type="Label" parent="AcademyHUD/GoalTrackerPod/VBox/Goal1/HBox"]
+custom_minimum_size = Vector2(16, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.5, 0.6, 0.7, 1)
+theme_override_fonts/font = ExtResource("12_font_inter")
+theme_override_font_sizes/font_size = 11
+text = "○"
+
+[node name="Text" type="Label" parent="AcademyHUD/GoalTrackerPod/VBox/Goal1/HBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.9, 0.95, 1, 1)
+theme_override_fonts/font = ExtResource("11_font_kenny")
+theme_override_font_sizes/font_size = 9
+text = "NEUTRALIZE TARGETS [ 0 / 15 ]"
+
+[node name="Bar" type="ProgressBar" parent="AcademyHUD/GoalTrackerPod/VBox/Goal1"]
+custom_minimum_size = Vector2(0, 5)
+layout_mode = 2
+show_percentage = false
+
+[node name="Goal2" type="VBoxContainer" parent="AcademyHUD/GoalTrackerPod/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 2
+
+[node name="HBox" type="HBoxContainer" parent="AcademyHUD/GoalTrackerPod/VBox/Goal2"]
+layout_mode = 2
+
+[node name="Check" type="Label" parent="AcademyHUD/GoalTrackerPod/VBox/Goal2/HBox"]
+custom_minimum_size = Vector2(16, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.5, 0.6, 0.7, 1)
+theme_override_fonts/font = ExtResource("12_font_inter")
+theme_override_font_sizes/font_size = 11
+text = "○"
+
+[node name="Text" type="Label" parent="AcademyHUD/GoalTrackerPod/VBox/Goal2/HBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.9, 0.95, 1, 1)
+theme_override_fonts/font = ExtResource("11_font_kenny")
+theme_override_font_sizes/font_size = 9
+text = "DEPLOY POWERUPS [ 0 / 3 ]"
+
+[node name="Bar" type="ProgressBar" parent="AcademyHUD/GoalTrackerPod/VBox/Goal2"]
+custom_minimum_size = Vector2(0, 5)
+layout_mode = 2
+show_percentage = false
+
+[node name="Goal3" type="VBoxContainer" parent="AcademyHUD/GoalTrackerPod/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 2
+
+[node name="HBox" type="HBoxContainer" parent="AcademyHUD/GoalTrackerPod/VBox/Goal3"]
+layout_mode = 2
+
+[node name="Check" type="Label" parent="AcademyHUD/GoalTrackerPod/VBox/Goal3/HBox"]
+custom_minimum_size = Vector2(16, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.5, 0.6, 0.7, 1)
+theme_override_fonts/font = ExtResource("12_font_inter")
+theme_override_font_sizes/font_size = 11
+text = "○"
+
+[node name="Text" type="Label" parent="AcademyHUD/GoalTrackerPod/VBox/Goal3/HBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.9, 0.95, 1, 1)
+theme_override_fonts/font = ExtResource("11_font_kenny")
+theme_override_font_sizes/font_size = 9
+text = "SINGULARITY BOMB STRIKE [ 0 / 1 ]"
+
+[node name="Bar" type="ProgressBar" parent="AcademyHUD/GoalTrackerPod/VBox/Goal3"]
+custom_minimum_size = Vector2(0, 5)
+layout_mode = 2
+show_percentage = false
+
+[node name="Goal4" type="VBoxContainer" parent="AcademyHUD/GoalTrackerPod/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 2
+
+[node name="HBox" type="HBoxContainer" parent="AcademyHUD/GoalTrackerPod/VBox/Goal4"]
+layout_mode = 2
+
+[node name="Check" type="Label" parent="AcademyHUD/GoalTrackerPod/VBox/Goal4/HBox"]
+custom_minimum_size = Vector2(16, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.5, 0.6, 0.7, 1)
+theme_override_fonts/font = ExtResource("12_font_inter")
+theme_override_font_sizes/font_size = 11
+text = "○"
+
+[node name="Text" type="Label" parent="AcademyHUD/GoalTrackerPod/VBox/Goal4/HBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.9, 0.95, 1, 1)
+theme_override_fonts/font = ExtResource("11_font_kenny")
+theme_override_font_sizes/font_size = 9
+text = "KILL MULTIPLIER [ 0 / 3x ]"
+
+[node name="Bar" type="ProgressBar" parent="AcademyHUD/GoalTrackerPod/VBox/Goal4"]
+custom_minimum_size = Vector2(0, 5)
+layout_mode = 2
+show_percentage = false
+
+[node name="GraduationModal" type="ColorRect" parent="AcademyHUD"]
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.01, 0.02, 0.05, 0.75)
+
+[node name="Panel" type="PanelContainer" parent="AcademyHUD/GraduationModal"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -340.0
+offset_top = -220.0
+offset_right = 340.0
+offset_bottom = 220.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_graduation")
+
+[node name="VBox" type="VBoxContainer" parent="AcademyHUD/GraduationModal/Panel"]
+layout_mode = 2
+theme_override_constants/separation = 16
+alignment = 1
+
+[node name="HeaderVBox" type="VBoxContainer" parent="AcademyHUD/GraduationModal/Panel/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="Insignia" type="Label" parent="AcademyHUD/GraduationModal/Panel/VBox/HeaderVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.8, 0.2, 1)
+theme_override_fonts/font = ExtResource("13_font_starwars")
+theme_override_font_sizes/font_size = 28
+text = "★ ★ ★"
+horizontal_alignment = 1
+
+[node name="TitleLabel" type="Label" parent="AcademyHUD/GraduationModal/Panel/VBox/HeaderVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.2, 0.9, 1, 1)
+theme_override_fonts/font = ExtResource("11_font_kenny")
+theme_override_font_sizes/font_size = 22
+text = "FLIGHT ACADEMY GRADUATION"
+horizontal_alignment = 1
+
+[node name="Subtitle" type="Label" parent="AcademyHUD/GraduationModal/Panel/VBox/HeaderVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9, 0.95, 1, 0.85)
+theme_override_fonts/font = ExtResource("12_font_inter")
+theme_override_font_sizes/font_size = 13
+text = "COMBAT CERTIFICATION & OPERATIONAL CLEARANCE GRANTED"
+horizontal_alignment = 1
+
+[node name="RewardCard" type="PanelContainer" parent="AcademyHUD/GraduationModal/Panel/VBox"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_reward_card")
+
+[node name="RewardLabel" type="Label" parent="AcademyHUD/GraduationModal/Panel/VBox/RewardCard"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.88, 0.3, 1)
+theme_override_fonts/font = ExtResource("11_font_kenny")
+theme_override_font_sizes/font_size = 13
+text = "+500 CREDITS  •  +2 REVIVE KEYS
+ACADEMY WINGS CERTIFICATION AWARDED"
+horizontal_alignment = 1
+
+[node name="Desc" type="Label" parent="AcademyHUD/GraduationModal/Panel/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.8, 0.85, 0.95, 0.8)
+theme_override_fonts/font = ExtResource("12_font_inter")
+theme_override_font_sizes/font_size = 12
+text = "You have proven complete mastery of starfighter navigation, weapon overclocks, and tactical defense systems. Your vessel is authorized for live combat deployments."
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="BtnHBox" type="HBoxContainer" parent="AcademyHUD/GraduationModal/Panel/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 12
+alignment = 1
+
+[node name="HangarBtn" type="Button" parent="AcademyHUD/GraduationModal/Panel/VBox/BtnHBox"]
+custom_minimum_size = Vector2(130, 44)
+layout_mode = 2
+focus_mode = 0
+theme_override_fonts/font = ExtResource("11_font_kenny")
+theme_override_font_sizes/font_size = 11
+text = "STORE / HANGAR"
+
+[node name="EndlessBtn" type="Button" parent="AcademyHUD/GraduationModal/Panel/VBox/BtnHBox"]
+custom_minimum_size = Vector2(130, 44)
+layout_mode = 2
+focus_mode = 0
+theme_override_fonts/font = ExtResource("11_font_kenny")
+theme_override_font_sizes/font_size = 11
+text = "CHAOS MODE"
+
+[node name="MenuBtn" type="Button" parent="AcademyHUD/GraduationModal/Panel/VBox/BtnHBox"]
+custom_minimum_size = Vector2(120, 44)
+layout_mode = 2
+focus_mode = 0
+theme_override_fonts/font = ExtResource("11_font_kenny")
+theme_override_font_sizes/font_size = 11
+text = "MAIN MENU"
+
+[node name="ReplayBtn" type="Button" parent="AcademyHUD/GraduationModal/Panel/VBox/BtnHBox"]
+custom_minimum_size = Vector2(120, 44)
+layout_mode = 2
+focus_mode = 0
+theme_override_fonts/font = ExtResource("11_font_kenny")
+theme_override_font_sizes/font_size = 11
+text = "PRACTICE AGAIN"

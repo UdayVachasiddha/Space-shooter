@@ -18,9 +18,14 @@ var revive_modal_scene: PackedScene = preload("res://Scenes/revive_modal.tscn")
 var active_revive_modal: Node = null
 var wormhole_scene: PackedScene = preload("res://Scenes/wormhole.tscn")
 var last_wormhole_score: int = 0
-
-var health: int = 3
-var max_health: int = 3
+var chaos_fire_cooldown: float = 0.0
+var chaos_shots_this_round: int = 0
+var chaos_special_cooldown: float = 0.0
+var space_depth_scene: PackedScene = preload("res://Scenes/Endless/space_depth_25d.tscn")
+var space_depth_node: Node = null
+var player_shadow: Sprite2D = null
+var health: float = 100.0
+var max_health: float = 100.0
 var is_revive_pending: bool = false
 var combo_count: int = 0
 var combo_timer: float = 0.0
@@ -34,6 +39,7 @@ func _ready():
 	health = max_health
 	get_tree().call_group('ui', '_set_health', health)
 	Global.set_current_sector("debris")
+	_update_25d_state(false)
 	if has_node("SpaceBackground"):
 		$SpaceBackground.set_sector_instant("debris")
 	if not $Music.finished.is_connected($Music.play):
@@ -45,7 +51,62 @@ func _process(delta):
 		combo_timer -= delta
 		if combo_timer <= 0.0:
 			combo_count = 0
+	if chaos_fire_cooldown > 0.0:
+		chaos_fire_cooldown -= delta
+	if chaos_special_cooldown > 0.0:
+		chaos_special_cooldown -= delta
+	if Global.current_sector_id == "corona":
+		if $Player.has_node("PlayerImage"):
+			var p_img = $Player.get_node("PlayerImage")
+			var bank = clampf($Player.velocity.x / 450.0, -1.0, 1.0)
+			p_img.rotation = lerpf(p_img.rotation, bank * 0.28, delta * 10.0)
+			var target_scale_x = 1.0 - abs(bank) * 0.16
+			var pitch_offset = ($Player.velocity.y / 450.0) * -0.06
+			var target_scale_y = 1.0 - pitch_offset
+			p_img.scale.x = lerpf(p_img.scale.x, target_scale_x, delta * 8.0)
+			p_img.scale.y = lerpf(p_img.scale.y, target_scale_y, delta * 8.0)
+			if player_shadow:
+				player_shadow.rotation = p_img.rotation
+				player_shadow.scale = p_img.scale
+	else:
+		if $Player.has_node("PlayerImage"):
+			var p_img = $Player.get_node("PlayerImage")
+			p_img.rotation = lerpf(p_img.rotation, 0.0, delta * 10.0)
+			p_img.scale = p_img.scale.lerp(Vector2.ONE, delta * 8.0)
+	
 	_check_wormhole_spawn()
+
+func _update_25d_state(is_25d: bool):
+	if is_25d:
+		if not space_depth_node and space_depth_scene:
+			space_depth_node = space_depth_scene.instantiate()
+			add_child(space_depth_node)
+			move_child(space_depth_node, 1)
+		
+		if not player_shadow and $Player.has_node("PlayerImage"):
+			player_shadow = Sprite2D.new()
+			player_shadow.name = "PlayerAltitudeShadow"
+			player_shadow.texture = $Player.get_node("PlayerImage").texture
+			player_shadow.modulate = Color(0.02, 0.01, 0.06, 0.55)
+			player_shadow.position = Vector2(-12.0, 24.0)
+			player_shadow.z_index = -1
+			$Player.add_child(player_shadow)
+	else:
+		if space_depth_node:
+			space_depth_node.queue_free()
+			space_depth_node = null
+		if player_shadow:
+			player_shadow.queue_free()
+			player_shadow = null
+
+func request_chaos_fire() -> bool:
+	if chaos_fire_cooldown > 0.0:
+		return false
+	chaos_shots_this_round += 1
+	if chaos_shots_this_round >= 2:
+		chaos_fire_cooldown = 3.0
+		chaos_shots_this_round = 0
+	return true
 
 func _on_meteor_timer_timeout():
 	var spawn_mult = Global.get_sector_spawn_multiplier()
@@ -55,12 +116,28 @@ func _on_meteor_timer_timeout():
 	
 	var meteor = meteor_scene.instantiate()
 	meteor.speed = meteor.speed + mini(int(Global.score * 0.1), 160)
+	
+	if Global.current_sector_id == "cygnus" and randf() < 0.38:
+		meteor.set_as_bumper()
+		
+	if Global.current_sector_id == "chaos" and chaos_special_cooldown <= 0.0:
+		chaos_special_cooldown = randf_range(3.0, 4.0)
+		meteor.set_meta("chaos_special_type", randi() % 2 + 1)
+		
 	$Meteors.add_child(meteor)
 
 	#connect the signal
 	meteor.connect('collision', _on_meteor_collision)
 
 func _on_enemy_timer_timeout():
+	if Global.current_sector_id == "chaos":
+		if randf() < 0.35: # 35% chance to spawn a shifting enemy
+			if ResourceLoader.exists("res://Scenes/shifting_enemy.tscn"):
+				var shifting = load("res://Scenes/shifting_enemy.tscn").instantiate()
+				add_child(shifting)
+				$EnemyTimer.wait_time = clampf(8.0 - (Global.score * 0.002), 4.5, 8.0)
+				return
+				
 	var enemy = enemy_scene.instantiate()
 	add_child(enemy)
 	$EnemyTimer.wait_time = clampf(8.0 - (Global.score * 0.002), 4.5, 8.0)
@@ -109,16 +186,24 @@ func _on_meteor_collision():
 			$PostProcessingOverlay.trigger_hit_flash(0.45, 0.14)
 		hit_stop(0.04)
 	else:
-		# Normal damage logic
-		health -= 1
+		# Continuous percentage damage logic scaled by armor dampening
+		var dmg = Global.get_effective_meteor_damage()
+		health = maxf(0.0, health - dmg)
 		get_tree().call_group('ui', '_set_health', health)
 		trigger_camera_shake(0.55)
+		
+		# Floating red damage popup above starfighter
+		var popup = popup_scene.instantiate()
+		popup.global_position = $Player.global_position + Vector2(randf_range(-16.0, 16.0), -32.0)
+		add_child(popup)
+		popup.setup("-%d%%" % int(round(dmg)), Color(1.0, 0.25, 0.25))
+		
 		if has_node("PostProcessingOverlay"):
 			$PostProcessingOverlay.trigger_hit_flash(0.85, 0.22)
-			if health == 1:
+			if health <= 30.0 and health > 0.0:
 				$PostProcessingOverlay.set_critical_hull(true)
 		
-		if health <= 0:
+		if health <= 0.0:
 			if Global.can_revive():
 				_trigger_revive_prompt()
 				return
@@ -207,9 +292,13 @@ func _on_powerup_timer_timeout():
 	
 func _on_player_health_collected():
 	if health < max_health:
-		health += 1
+		health = minf(max_health, health + 30.0)
 		get_tree().call_group('ui', '_set_health', health)
-		if health > 1 and has_node("PostProcessingOverlay"):
+		var popup = popup_scene.instantiate()
+		popup.global_position = $Player.global_position + Vector2(0.0, -32.0)
+		add_child(popup)
+		popup.setup("+30% HULL", Color(0.2, 1.0, 0.5))
+		if health > 30.0 and has_node("PostProcessingOverlay"):
 			$PostProcessingOverlay.set_critical_hull(false)
 
 func _on_player_bomb_collected():
@@ -270,6 +359,9 @@ func _spawn_wormhole():
 
 
 func _on_wormhole_entered(dest_sector_id: String):
+	if $Player.has_method("deactivate_ghost_state"):
+		$Player.deactivate_ghost_state()
+		
 	trigger_camera_shake(0.95)
 	if has_node("PostProcessingOverlay"):
 		$PostProcessingOverlay.trigger_emp_shockwave($Player.global_position, 0.8)
@@ -278,6 +370,7 @@ func _on_wormhole_entered(dest_sector_id: String):
 		$SpaceBackground.transition_to_sector(dest_sector_id)
 		
 	Global.set_current_sector(dest_sector_id)
+	_update_25d_state(dest_sector_id == "corona")
 	
 	# Clear active meteors during hyperspace transition
 	_trigger_emp_screen_clear()

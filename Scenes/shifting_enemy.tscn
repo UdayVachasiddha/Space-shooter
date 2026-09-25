@@ -1,0 +1,26 @@
+[gd_scene load_steps=5 format=3 uid="uid://shifting_enemy_uid"]
+
+[ext_resource type="Script" path="res://Scenes/shifting_enemy.gd" id="1_script"]
+[ext_resource type="Texture2D" uid="uid://c6bxc3bda7lgb" path="res://Graphics/PNG/Enemies/enemyRed1.png" id="2_tex"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_enemy"]
+radius = 38.0
+
+[node name="ShiftingEnemy" type="Area2D"]
+collision_layer = 2
+collision_mask = 9
+script = ExtResource("1_script")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture = ExtResource("2_tex")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("CircleShape2D_enemy")
+
+[node name="ShiftTimer" type="Timer" parent="."]
+wait_time = 2.0
+autostart = true
+
+[connection signal="area_entered" from="." to="." method="_on_area_entered"]
+[connection signal="body_entered" from="." to="." method="_on_body_entered"]
+[connection signal="timeout" from="ShiftTimer" to="." method="_on_shift_timer_timeout"]

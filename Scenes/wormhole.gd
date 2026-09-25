@@ -163,8 +163,10 @@ func _draw():
 			_draw_spiral_nebula()
 		"corona":
 			_draw_solar_corona()
-		"void":
-			_draw_cyber_tesseract()
+		"ghost":
+			_draw_cyber_tesseract() # Re-used tesseract visual for Ghost
+		"chaos":
+			_draw_cyber_tesseract() # Re-used tesseract visual for Chaos
 
 func _draw_debris_vortex():
 	# Gravitational accretion disk rings with violet glow

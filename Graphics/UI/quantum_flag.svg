@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <radialGradient id="flagGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="1"/>
+      <stop offset="40%" stop-color="#38bdf8" stop-opacity="0.9"/>
+      <stop offset="80%" stop-color="#6366f1" stop-opacity="0.5"/>
+      <stop offset="100%" stop-color="#0284c7" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="flagPennant" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f59e0b"/>
+      <stop offset="50%" stop-color="#fbbf24"/>
+      <stop offset="100%" stop-color="#f43f5e"/>
+    </linearGradient>
+  </defs>
+  <!-- Outer Aura -->
+  <circle cx="32" cy="32" r="28" fill="url(#flagGlow)"/>
+  <!-- Central Spire / Staff -->
+  <line x1="20" y1="12" x2="20" y2="54" stroke="#e0f2fe" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="20" cy="12" r="4" fill="#38bdf8" stroke="#ffffff" stroke-width="1.5"/>
+  <!-- Quantum Pennant -->
+  <polygon points="22,14 54,26 22,38" fill="url(#flagPennant)" stroke="#ffffff" stroke-width="1.5"/>
+  <polygon points="26,18 46,26 26,34" fill="#ffffff" fill-opacity="0.35"/>
+  <!-- Energy Pulse Rings -->
+  <ellipse cx="20" cy="54" rx="14" ry="5" fill="none" stroke="#38bdf8" stroke-width="2" stroke-dasharray="3,2"/>
+</svg>

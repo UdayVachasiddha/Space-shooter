@@ -75,13 +75,13 @@ func _update_bg_positions():
 		bg1.position = Vector2(640 + parallax_offset_x * 0.3, scroll_y - texture_height * 0.5)
 		bg2.position = Vector2(640 + parallax_offset_x * 0.3, scroll_y + texture_height * 0.5)
 
-func transition_to_sector(sector_id: String, duration: float = 2.2):
+func transition_to_sector(sector_id: String, _duration: float = 2.2):
 	if is_in_warp:
 		return
 	is_in_warp = true
 	
 	var data = SectorData.get_sector(sector_id)
-	var new_bg_tex = load(data.get("bg_tex", "res://Graphics/Backgrounds/darkPurple.png"))
+	var new_bg_tex = load(data.get("bg_tex", "res://Graphics/Backgrounds/blue.png"))
 	var target_nebula_color: Color = data.get("nebula_color", Color(0.25, 0.1, 0.4, 0.2))
 	var target_star_color: Color = data.get("star_color", Color.WHITE)
 	var target_wind_color: Color = data.get("wind_color", Color.CYAN)
@@ -127,9 +127,24 @@ func transition_to_sector(sector_id: String, duration: float = 2.2):
 		is_in_warp = false
 	)
 
+func apply_sector_visuals(sector_input: Variant):
+	var sector_id = "debris"
+	if typeof(sector_input) == TYPE_INT or typeof(sector_input) == TYPE_FLOAT:
+		var idx = (int(sector_input) - 1) % SectorData.SECTOR_IDS.size()
+		if idx < 0: idx += SectorData.SECTOR_IDS.size()
+		sector_id = SectorData.SECTOR_IDS[idx]
+	elif typeof(sector_input) == TYPE_STRING:
+		if sector_input in SectorData.SECTORS:
+			sector_id = sector_input
+		elif (sector_input as String).is_valid_int():
+			var idx = ((sector_input as String).to_int() - 1) % SectorData.SECTOR_IDS.size()
+			if idx < 0: idx += SectorData.SECTOR_IDS.size()
+			sector_id = SectorData.SECTOR_IDS[idx]
+	set_sector_instant(sector_id)
+
 func set_sector_instant(sector_id: String):
 	var data = SectorData.get_sector(sector_id)
-	var new_bg_tex = load(data.get("bg_tex", "res://Graphics/Backgrounds/darkPurple.png"))
+	var new_bg_tex = load(data.get("bg_tex", "res://Graphics/Backgrounds/blue.png"))
 	if bg1 and new_bg_tex:
 		bg1.texture = new_bg_tex
 	if bg2 and new_bg_tex:
@@ -142,3 +157,20 @@ func set_sector_instant(sector_id: String):
 		mid_stars.modulate = data.get("star_color", Color.WHITE)
 	if wind_streaks:
 		wind_streaks.modulate = data.get("wind_color", Color.CYAN)
+
+func set_story_uniform_dark_blue():
+	var dark_blue_tex = load("res://Graphics/Backgrounds/blue.png")
+	if bg1 and dark_blue_tex:
+		bg1.texture = dark_blue_tex
+		bg1.modulate = Color(0.65, 0.75, 1.0, 1.0)
+	if bg2 and dark_blue_tex:
+		bg2.texture = dark_blue_tex
+		bg2.modulate = Color(0.65, 0.75, 1.0, 1.0)
+	if nebula_glow:
+		nebula_glow.color = Color(0.04, 0.12, 0.32, 0.28)
+	if distant_stars:
+		distant_stars.modulate = Color(0.85, 0.92, 1.0, 0.85)
+	if mid_stars:
+		mid_stars.modulate = Color(1.0, 1.0, 1.0, 0.9)
+	if wind_streaks:
+		wind_streaks.modulate = Color(0.3, 0.65, 1.0, 0.25)

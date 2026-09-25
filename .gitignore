@@ -25,4 +25,6 @@ obj/
 # - *.import files contain essential texture settings and asset UIDs.
 # - *.uid files (Godot 4.4+) track script and resource identifiers.
 # Ignoring *.import or *.uid will BREAK the project on other branches/clones!
-# ==========================================================
+# ==========================================================# Development scratch directory
+scratch/
+graphify-out/

@@ -24,7 +24,37 @@
 
 ## ✅ Completed Milestones
 
+### 0. Chaos Mode, Endless Runner (4 Maps), 2.5D Cosmic Highway & Story Matrix Glitches
+- [x] **Point 1: Chaos Mode & Dedicated Endless Runner (4 Maps)**:
+  - Rebranded survival mode from Endless Mode to Chaos Mode across menus, modals, and progression.
+  - Implemented 5th mode card in `ModeSelectionPopup` and dedicated `RunnerMapSelectModal` with 4 environmental deployment maps and per-map high-score tracking.
+- [x] **Point 2: Unified 2.5D Deep Space Environment (Cygnus Trench - Map 2)**:
+  - Solo player flight across the entire screen (companion drone, corridor borders, and bottom rocks removed).
+  - Full-screen volumetric light rays (`volumetric_light_rays.gdshader`) and 3-tier parallax stardust responding to steering.
+  - Faux-3D directional lighting on asteroids (`asteroid_25d.gdshader`) with spherical normal estimation, Blinn-Phong specular glints, and Cygnus rim lighting.
+  - Deep space $Z$-depth emergence: asteroids spawn in deep space and scale/fade in as they hurtle toward the combat plane.
+  - Pseudo-3D ship rolling foreshortening and dynamic altitude drop shadows.
+  - Glowing energy anomaly vortex cores (`energy_anomaly.*`) awarding +150 score on collection.
+- [x] **Point 3: Enhanced Ultra-Slippery Spacecraft Movement (Map 1 Exclusive) & Drift Suite**:
+  - Implemented force-additive zero-G thruster mechanics and ultra-low coasting friction (`drift_friction = 0.18`) in `Scenes/player.gd`.
+  - **Exclusively restricted to Map 1 of Endless Runner**; Maps 2, 3, and 4 as well as Chaos Mode and Story Mode use crisp, instantaneous arcade controls.
+  - **Heavy Kinetic Momentum**: Reduced `lateral_drift_damping` down to `0.28` and `drift_friction` to `0.18`, making the ship slide heavily on accumulated momentum across the screen like black ice. Turning requires deliberate counter-steering.
+  - Ships in Map 1 slide smoothly across the screen after releasing controls, with energetic elastic wall deflection (`wall_bounce = 0.55`) and deep banking roll tilt (`0.44` rad ~ 25 deg).
+  - **Drift Scoring & Multiplier**: Angle-based drift detection driving $\times 1.0 - \times 5.0$ multiplier gauge in `drift_hud.tscn` and continuous drift style score.
+  - **Near-Miss Asteroid Grazing**: Powersliding within $55\text{px} - 125\text{px}$ of rocks without colliding awards `CLOSE SHAVE! +250` with audio chime.
+  - **Wingtip RCS Thrusters & Dual Skid Ribbon Trails**: Counter-steering cyan cold-gas puffs and 48-point glowing space tire-skid marks (`Line2D`).
+  - **Retro-Thruster Space Handbrake**: Spacebar/Shift emergency brake stopping the runaway momentum in $< 0.2\text{s}$ with forward plasma blasts.
+  - **Frozen Magnetic Bumper Asteroids**: $\sim 28\%$ of rocks spawn as crystalline cyan bumpers that elastically ricochet the player for `BUMPER +100!` with zero damage.
+  - Calibrated asteroid velocities in `runner_map_data.gd` & `runner_level.gd`: Maps 1, 2, and 3 are slowed (0.50x, 0.50x, 0.55x), and Map 4 is full overdrive (1.25x).
+- [x] **Point 4: Story Mode Matrix Glitch Systems**:
+  - Screen damage chromatic slice glitch flash (`glitch_overlay.flash_glitch(0.88, 0.38)`), digital audio static buzz SFX, and player sprite chromatic phosphor surge upon damage across all story chapters.
+  - Glitched matrix meteoroids with `glitched_meteor.gdshader` (slice displacement, RGB split, scanlines), spatial micro-stutters, and matrix green phosphor voxel debris.
+  - Delayed player craft projection (`delayed_craft_projection.*` with `hologram_projection.gdshader`) trailing player with ~11-frame (~0.18s) historical lag and violent desync on damage, signifying the glitch in the matrix.
+
 ### 1. Godot 4.7 Migration & Debugger Error Resolution
+- [x] **Runtime Scene Null Error**: Resolved `Parameter 'data.tree' is null` / `Cannot call method 'change_scene_to_file' on a null value` by removing duplicate signal emission from `host_game()` and using `call_deferred` scene changing.
+- [x] **Compiler & Linter Warnings**: Fixed 4x integer division warnings via bitwise ops, removed unused variable `assigned_team` in `multiplayer_manager.gd`, unused parameter `duration` in `space_background.gd`, and unused variables `is_unlocked`, `is_equipped`, `eff_hp` in `hangar.gd`.
+- [x] **Font Readability Overhaul**: Replaced unreadable `Starjedi.ttf` with crisp, legible `kenney_future.ttf` across all UI, inside rooms (`lobby_room.tscn`), game arenas (`arena_level.tscn`), hangar showroom, and menus.
 - [x] **Physics Callback Scene Change Fix**: In `Scenes/level.gd`, converted `change_scene_to_file` to `call_deferred` to prevent removing collision objects during physics flush.
 - [x] **Audio Tree Playback Fix**: Added a `return` in `_on_meteor_collision()` to prevent playing sounds on the player node after scene unloading begins.
 - [x] **Invalid Resource UID Fix**: Removed outdated Godot 4.0 UID attribute in `Scenes/meteor.tscn`, letting Godot 4.7 cleanly map the texture path without warnings.
@@ -280,6 +310,31 @@
   - Slide-in cinematic warp announcement banner displaying sector name, threat rating, and credit modifiers.
   - Story mode chapters aligned with their respective sector biomes (Ch 1: Debris, Ch 2: Cygnus, Ch 3: Corona, Ch 4/5: Void).
 
+### 35. Pillar 4: Complete Multiplayer System (LAN + Online) & Mode 4: Keep the Flag
+- [x] **Dual Network Architecture**:
+  - **Local LAN Squadron (`Global/lan_discovery.gd`)**: Auto-scans Wi-Fi / Hotspot on UDP port 8910 every 1.0s (BombSquad/Mini Militia style) without typing IP addresses. Real-time subnet radar table with 1-click Join.
+  - **Online 6-Character Room Code (`Global/multiplayer_manager.gd`)**: Generates and decodes 6-character sector codes (e.g. `WARP7X`, `N0R29U`) with direct IP fallback for cross-network play.
+- [x] **Tactical Staging Lobby (`Scenes/Multiplayer/lobby_room.tscn`, `Scenes/Multiplayer/lobby_room.gd`)**:
+  - 3v3 Squadron Grid: Red Wing (Max 3) vs Blue Wing (Max 3) + Reserve Spectators.
+  - Live starfighter previews with equipped paint schemes, host crown indicator, and ready toggles.
+  - Interactive top bar room badge with 1-click clipboard copy (`[ 📋 COPY ]` -> `"COPIED! ✓"`).
+  - Host Settings Overrides: Mode selector (Keep the Flag highlighted default), Sector selector, Flag Hold Time (presets 10s-90s + custom LineEdit input), Respawn Delay (presets 2s-10s + custom LineEdit input), and Friendly Fire toggle.
+- [x] **Mode 4: Keep the Flag (BombSquad Inspired) Mechanics**:
+  - Central Quantum Flag entity (`Scenes/Multiplayer/flag_beacon.tscn`, `Scenes/Multiplayer/flag_beacon.gd`) with 220px damage radius / ceasefire perimeter ring.
+  - Ships outside ring appear semi-transparent and grayed out (`modulate = Color(0.65, 0.72, 0.82, 0.5)`) and cannot deal/take damage.
+  - Crossing into ring restores full color (`Color(1.0, 1.0, 1.0, 1.0)`) and combat vulnerability.
+  - Scooping the flag permanently breaks ceasefire across the entire arena for all pilots.
+  - Carrier thruster drag penalty of -15% (`effective_speed = base_speed * 0.85`), trailing energy tether, and overhead rotating carrier halo.
+  - Manual flag drop on `Shift` key (`drop_flag` action) with 1.5s immunity window; involuntary drop on death or high-speed ramming.
+  - Real-time team hold countdowns, victory debrief modal, and tactical emote comms.
+- [x] **Main Menu UI Overhaul (Mockup Matched)**:
+  - Settings gear icon with hover rotation animation.
+  - Centered floating `ShipPreview` with smooth vertical sine tween.
+  - Bottom capsule pill bar (`[ 🛒 STORE ]`, `[ ⌃ ENDLESS MODE ]` / `[ STORY MODE ]` / `[ MULTIPLAYER SQUAD ]`, `[ PLAY ▶ ]`).
+- [x] **100% Continuous Hull Integrity & Hangar Armor Dampening Overclocking**:
+  - Continuous 100.0% hull integrity; Hangar Hull subsystem upgrades reduce impact damage from 30% base down to 10% at Tier 5.
+  - Overhead HUD percentage readout, floating damage popups, and dynamic color transitions (Cyan -> Amber -> Critical Red pulse).
+
 ---
 
 ## 📂 Currently Active / Working Files
@@ -318,6 +373,16 @@
 | [to do.md](file:///d:/Ansh/Git_Repos/SpaceShooter/Space-shooter/to%20do.md) | Master roadmap and backlog tracking all 5 expansion pillars |
 | [MEMORY.md](file:///d:/Ansh/Git_Repos/SpaceShooter/Space-shooter/MEMORY.md) | Active development roadmap and milestone log |
 | [CHANGES.md](file:///d:/Ansh/Git_Repos/SpaceShooter/Space-shooter/CHANGES.md) | Complete changelog of all project edits |
+
+### 22. Chaos Mode Rebranding & Dedicated Endless Runner Mode (4-Map Hub)
+- [x] **Chaos Mode Rebranding**: Renamed survival mode from Endless Mode to Chaos Mode across `main_menu.tscn`, `main_menu.gd`, `control.gd`, `practice_mode.tscn`, and `story_ending.tscn`. Updated `Global.gd` with automated backward-compatibility mapping `"endless"` to `"chaos"`.
+- [x] **Endless Runner Mode Selection**: Added dedicated 5th mode card to `ModeSelectionPopup` in `main_menu.tscn` and expanded container bounds.
+- [x] **4-Map Tactical Hub (`RunnerMapSelectModal`)**: Created interactive modal in `main_menu.tscn` supporting 4 distinct environments:
+  - Map 01: Orbital Debris Field (Classic zero-G drift, 0.50x sub-light hazard velocity).
+  - Map 02: Cygnus Radiant Trench (2.5D deep space matrix foundation, 0.50x speed).
+  - Map 03: Solar Corona Hazard (Thermal solar flare, 0.55x speed).
+  - Map 04: Sovereign Cyber Void (Singularity overdrive, uncapped full asteroid speed).
+- [x] **Runner Level & Flow (`Scenes/Endless/runner_level.*`, `runner_map_data.gd`)**: Built dedicated runner level architecture reading map parameters and isolating high scores per map in `user://save_data.cfg`. Game over screen dynamically routes restarts to the active mode.
 
 ---
 

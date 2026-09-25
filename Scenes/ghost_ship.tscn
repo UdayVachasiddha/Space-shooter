@@ -1,0 +1,26 @@
+[gd_scene load_steps=4 format=3 uid="uid://ghost_ship_uid"]
+
+[ext_resource type="Script" path="res://Scenes/ghost_ship.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://Graphics/PNG/playerShip1_blue.png" id="2_tex"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_p3xkb"]
+radius = 35.0
+
+[node name="GhostShip" type="CharacterBody2D"]
+collision_mask = 14
+script = ExtResource("1_script")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture = ExtResource("2_tex")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("CircleShape2D_p3xkb")
+
+[node name="LaserTimer" type="Timer" parent="."]
+wait_time = 0.35
+one_shot = true
+
+[node name="LaserPos" type="Node2D" parent="."]
+position = Vector2(0, -45)
+
+[node name="AudioStreamPlayer" type="AudioStreamPlayer" parent="."]

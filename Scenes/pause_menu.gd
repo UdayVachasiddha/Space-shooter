@@ -98,7 +98,9 @@ func _on_volume_slider_value_changed(val: float):
 	if volume_label:
 		volume_label.text = str(int(val)) + "%"
 	var g = _get_global()
-	if g and g.has_method("save_settings"):
+	if g and g.has_method("set_master_volume"):
+		g.set_master_volume(vol_frac)
+	elif g and g.has_method("save_settings"):
 		var is_fs = g.is_fullscreen if "is_fullscreen" in g else false
 		g.save_settings(vol_frac, is_fs)
 
@@ -114,63 +116,41 @@ func _on_theme_color_changed(_new_col: Color, _id: String):
 	_update_theme_styles()
 
 func _update_theme_styles():
-	var g = _get_global()
-	var theme_color = Color(0.0, 0.9, 1.0)
-	if g and g.has_method("get_current_theme_color"):
-		theme_color = g.get_current_theme_color()
+	var ui_font: Font = preload("res://Graphics/Fonts/kenney_future.ttf")
 
-	# Normal style: clean obsidian glass base
+	var title_lbl = get_node_or_null("Control/CenterContainer/PanelContainer/VBoxContainer/@Label@2")
+	if title_lbl:
+		title_lbl.add_theme_color_override("font_color", Color(1.0, 1.0, 1.0, 1.0))
+		if ui_font:
+			title_lbl.add_theme_font_override("font", ui_font)
+
+	# Clean obsidian glass base with silver-white border
 	var normal_style = StyleBoxFlat.new()
-	normal_style.bg_color = Color(0.04, 0.07, 0.13, 0.88)
-	normal_style.border_width_left = 1
-	normal_style.border_width_top = 1
-	normal_style.border_width_right = 1
-	normal_style.border_width_bottom = 1
-	normal_style.border_color = Color(0.18, 0.26, 0.4, 0.45)
+	normal_style.bg_color = Color(0.06, 0.08, 0.12, 0.85)
+	normal_style.border_width_left = 2
+	normal_style.border_width_top = 2
+	normal_style.border_width_right = 2
+	normal_style.border_width_bottom = 2
+	normal_style.border_color = Color(0.9, 0.93, 1.0, 0.75)
 	normal_style.corner_radius_top_left = 6
 	normal_style.corner_radius_top_right = 6
 	normal_style.corner_radius_bottom_right = 6
 	normal_style.corner_radius_bottom_left = 6
-	normal_style.content_margin_left = 16
-	normal_style.content_margin_right = 16
+	normal_style.content_margin_left = 18
+	normal_style.content_margin_right = 18
 	normal_style.content_margin_top = 8
 	normal_style.content_margin_bottom = 8
+	normal_style.shadow_size = 0
 
-	# Hover style: minimal theme color border
-	var hover_style = StyleBoxFlat.new()
-	hover_style.bg_color = Color(0.07, 0.13, 0.23, 0.95)
-	hover_style.border_width_left = 1
-	hover_style.border_width_top = 1
-	hover_style.border_width_right = 1
-	hover_style.border_width_bottom = 1
-	hover_style.border_color = theme_color
-	hover_style.corner_radius_top_left = 6
-	hover_style.corner_radius_top_right = 6
-	hover_style.corner_radius_bottom_right = 6
-	hover_style.corner_radius_bottom_left = 6
-	hover_style.content_margin_left = 16
-	hover_style.content_margin_right = 16
-	hover_style.content_margin_top = 8
-	hover_style.content_margin_bottom = 8
-	hover_style.shadow_color = Color(theme_color.r, theme_color.g, theme_color.b, 0.3)
-	hover_style.shadow_size = 6
+	var hover_style = normal_style.duplicate()
+	hover_style.bg_color = Color(0.15, 0.18, 0.25, 0.92)
+	hover_style.border_color = Color(1.0, 1.0, 1.0, 1.0)
+	hover_style.shadow_size = 0
 
-	# Pressed style
-	var pressed_style = StyleBoxFlat.new()
-	pressed_style.bg_color = Color(0.05, 0.09, 0.17, 0.98)
-	pressed_style.border_width_left = 2
-	pressed_style.border_width_top = 2
-	pressed_style.border_width_right = 2
-	pressed_style.border_width_bottom = 2
-	pressed_style.border_color = theme_color
-	pressed_style.corner_radius_top_left = 6
-	pressed_style.corner_radius_top_right = 6
-	pressed_style.corner_radius_bottom_right = 6
-	pressed_style.corner_radius_bottom_left = 6
-	pressed_style.content_margin_left = 16
-	pressed_style.content_margin_right = 16
-	pressed_style.content_margin_top = 8
-	pressed_style.content_margin_bottom = 8
+	var pressed_style = normal_style.duplicate()
+	pressed_style.bg_color = Color(0.2, 0.24, 0.32, 0.95)
+	pressed_style.border_color = Color(1.0, 1.0, 1.0, 1.0)
+	pressed_style.shadow_size = 0
 
 	for btn in [resume_btn, restart_btn, menu_btn]:
 		if btn:
@@ -178,13 +158,16 @@ func _update_theme_styles():
 			btn.add_theme_stylebox_override("hover", hover_style)
 			btn.add_theme_stylebox_override("pressed", pressed_style)
 			btn.add_theme_stylebox_override("focus", hover_style)
-			btn.add_theme_color_override("font_color", Color(0.88, 0.94, 1.0, 0.95))
+			btn.add_theme_color_override("font_color", Color(1.0, 1.0, 1.0, 1.0))
 			btn.add_theme_color_override("font_hover_color", Color.WHITE)
-			btn.add_theme_color_override("font_pressed_color", theme_color)
+			btn.add_theme_color_override("font_pressed_color", Color.WHITE)
+			if ui_font:
+				btn.add_theme_font_override("font", ui_font)
 
 	if panel:
 		var panel_style = panel.get_theme_stylebox("panel")
 		if panel_style and panel_style is StyleBoxFlat:
 			var new_panel = panel_style.duplicate() as StyleBoxFlat
-			new_panel.border_color = Color(theme_color.r, theme_color.g, theme_color.b, 0.7)
+			new_panel.border_color = Color(0.9, 0.93, 1.0, 0.75)
+			new_panel.shadow_size = 0
 			panel.add_theme_stylebox_override("panel", new_panel)

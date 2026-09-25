@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://c67hgar02pkr8"]
 
 [ext_resource type="Script" path="res://Scenes/hangar.gd" id="1_hangar_script"]
-[ext_resource type="Texture2D" uid="uid://l3uutq4lwb7o" path="res://Graphics/Backgrounds/darkPurple.png" id="2_bg_tex"]
+[ext_resource type="Texture2D" uid="uid://bq1hi07iv1dpl" path="res://Graphics/Backgrounds/black.png" id="2_bg_tex"]
 [ext_resource type="PackedScene" path="res://Scenes/world_environment.tscn" id="3_worldenv"]
 [ext_resource type="PackedScene" path="res://Scenes/post_processing_overlay.tscn" id="4_postproc"]
 [ext_resource type="Texture2D" uid="uid://6n8kkprnvsgd" path="res://Graphics/PNG/playerShip1_red.png" id="5_ship_tex"]
@@ -22,13 +22,13 @@ border_width_left = 1
 border_width_top = 1
 border_width_right = 1
 border_width_bottom = 1
-border_color = Color(0.22, 0.42, 0.72, 0.5)
+border_color = Color(0.9, 0.93, 1, 0.75)
 corner_radius_top_left = 8
 corner_radius_top_right = 8
 corner_radius_bottom_right = 8
 corner_radius_bottom_left = 8
 shadow_color = Color(0.0, 0.0, 0.0, 0.4)
-shadow_size = 6
+shadow_size = 0
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_telemetry"]
 content_margin_left = 14.0
@@ -40,7 +40,7 @@ border_width_left = 1
 border_width_top = 1
 border_width_right = 1
 border_width_bottom = 1
-border_color = Color(0.25, 0.45, 0.7, 0.6)
+border_color = Color(0.9, 0.93, 1, 0.75)
 corner_radius_top_left = 6
 corner_radius_top_right = 6
 corner_radius_bottom_right = 6
@@ -56,7 +56,7 @@ border_width_left = 1
 border_width_top = 1
 border_width_right = 1
 border_width_bottom = 1
-border_color = Color(0.3, 0.55, 0.85, 0.6)
+border_color = Color(0.9, 0.93, 1, 0.75)
 corner_radius_top_left = 6
 corner_radius_top_right = 6
 corner_radius_bottom_right = 6
@@ -68,7 +68,7 @@ border_width_left = 1
 border_width_top = 1
 border_width_right = 1
 border_width_bottom = 1
-border_color = Color(0.18, 0.32, 0.55, 0.4)
+border_color = Color(0.9, 0.93, 1, 0.4)
 corner_radius_top_left = 6
 corner_radius_top_right = 6
 corner_radius_bottom_right = 6
@@ -84,7 +84,7 @@ border_width_left = 2
 border_width_top = 1
 border_width_right = 1
 border_width_bottom = 1
-border_color = Color(0.2, 0.7, 0.9, 0.6)
+border_color = Color(0.9, 0.93, 1, 0.75)
 corner_radius_top_left = 4
 corner_radius_top_right = 6
 corner_radius_bottom_right = 6
@@ -98,7 +98,7 @@ corner_radius_bottom_right = 3
 corner_radius_bottom_left = 3
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bar_fill"]
-bg_color = Color(0.1, 0.8, 0.95, 0.9)
+bg_color = Color(0.9, 0.93, 1, 0.9)
 corner_radius_top_left = 3
 corner_radius_top_right = 3
 corner_radius_bottom_right = 3
@@ -114,7 +114,7 @@ border_width_left = 1
 border_width_top = 1
 border_width_right = 1
 border_width_bottom = 1
-border_color = Color(0.18, 0.3, 0.5, 0.5)
+border_color = Color(0.9, 0.93, 1, 0.6)
 corner_radius_top_left = 6
 corner_radius_top_right = 6
 corner_radius_bottom_right = 6
@@ -180,7 +180,7 @@ offset_bottom = 20.0
 grow_vertical = 2
 theme_override_font_sizes/font_size = 14
 theme_override_styles/normal = SubResource("StyleBoxFlat_btn_nav")
-text = "◀  MAIN MENU"
+text = "MAIN MENU"
 
 [node name="TitleBox" type="VBoxContainer" parent="TopBar"]
 layout_mode = 1
@@ -218,13 +218,41 @@ anchor_left = 1.0
 anchor_top = 0.5
 anchor_right = 1.0
 anchor_bottom = 0.5
-offset_left = -340.0
+offset_left = -620.0
 offset_top = -22.0
 offset_bottom = 22.0
 grow_horizontal = 0
 grow_vertical = 2
 theme_override_constants/separation = 12
 alignment = 2
+
+[node name="ScorePod" type="PanelContainer" parent="TopBar/ResourcesContainer"]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_telemetry")
+
+[node name="HBox" type="HBoxContainer" parent="TopBar/ResourcesContainer/ScorePod"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="ScoreTag" type="Label" parent="TopBar/ResourcesContainer/ScorePod/HBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.85, 0.3, 1)
+theme_override_font_sizes/font_size = 12
+text = "BEST:"
+
+[node name="ScoreValue" type="Label" parent="TopBar/ResourcesContainer/ScorePod/HBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 13
+text = "0 PTS"
+
+[node name="ResetBtn" type="Button" parent="TopBar/ResourcesContainer/ScorePod/HBox"]
+custom_minimum_size = Vector2(55, 24)
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.45, 0.45, 1)
+theme_override_font_sizes/font_size = 11
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_nav")
+text = "RESET"
 
 [node name="CreditsPod" type="PanelContainer" parent="TopBar/ResourcesContainer"]
 layout_mode = 2
@@ -284,7 +312,7 @@ theme_override_constants/separation = 20
 [node name="LeftShowcase" type="Control" parent="MainLayout"]
 layout_mode = 2
 size_flags_horizontal = 3
-size_flags_stretch_ratio = 1.05
+size_flags_stretch_ratio = 0.85
 
 [node name="VesselCard" type="PanelContainer" parent="MainLayout/LeftShowcase"]
 layout_mode = 1
@@ -498,16 +526,20 @@ theme_override_font_sizes/font_size = 12
 text = "175 px"
 horizontal_alignment = 2
 
-[node name="ActionBtn" type="Button" parent="MainLayout/LeftShowcase/VesselCard"]
+[node name="BottomSpacer" type="Control" parent="MainLayout/LeftShowcase/VesselCard/VBox"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="ActionBtn" type="Button" parent="MainLayout/LeftShowcase/VesselCard/VBox"]
 custom_minimum_size = Vector2(0, 46)
 layout_mode = 2
-size_flags_vertical = 8
 theme_override_font_sizes/font_size = 15
-text = "★ CURRENTLY DEPLOYED IN ACTIVE SERVICE ★"
+text = "CURRENTLY DEPLOYED IN ACTIVE SERVICE"
 
 [node name="RightMatrix" type="Control" parent="MainLayout"]
 layout_mode = 2
 size_flags_horizontal = 3
+size_flags_stretch_ratio = 1.15
 
 [node name="MatrixCard" type="PanelContainer" parent="MainLayout/RightMatrix"]
 layout_mode = 1
@@ -520,7 +552,7 @@ theme_override_styles/panel = SubResource("StyleBoxFlat_card")
 
 [node name="VBox" type="VBoxContainer" parent="MainLayout/RightMatrix/MatrixCard"]
 layout_mode = 2
-theme_override_constants/separation = 10
+theme_override_constants/separation = 12
 
 [node name="MatrixHeader" type="VBoxContainer" parent="MainLayout/RightMatrix/MatrixCard/VBox"]
 layout_mode = 2
@@ -528,184 +560,290 @@ theme_override_constants/separation = 2
 
 [node name="HeaderLabel" type="Label" parent="MainLayout/RightMatrix/MatrixCard/VBox/MatrixHeader"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.3, 0.88, 1, 1)
-theme_override_font_sizes/font_size = 20
-text = "SUBSYSTEM HARDWARE OVERCLOCK"
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 19
+text = "Subsystem Hardware Matrix"
 
 [node name="HeaderSub" type="Label" parent="MainLayout/RightMatrix/MatrixCard/VBox/MatrixHeader"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.65, 0.75, 0.9, 0.8)
 theme_override_font_sizes/font_size = 12
-text = "PER-STARFIGHTER DEDICATED AVIONICS RETROFITS"
+text = "AVIONICS RETROFITS & PERFORMANCE OVERCLOCK"
 
-[node name="UpgradeScroll" type="ScrollContainer" parent="MainLayout/RightMatrix/MatrixCard/VBox"]
+[node name="SubsystemsList" type="VBoxContainer" parent="MainLayout/RightMatrix/MatrixCard/VBox"]
 layout_mode = 2
 size_flags_vertical = 3
-
-[node name="UpgradeList" type="VBoxContainer" parent="MainLayout/RightMatrix/MatrixCard/VBox/UpgradeScroll"]
-layout_mode = 2
-size_flags_horizontal = 3
 theme_override_constants/separation = 10
+alignment = 1
 
-[node name="HullCard" type="PanelContainer" parent="MainLayout/RightMatrix/MatrixCard/VBox/UpgradeScroll/UpgradeList"]
+[node name="HullCard" type="PanelContainer" parent="MainLayout/RightMatrix/MatrixCard/VBox/SubsystemsList"]
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_upgrade_card")
 
-[node name="VBox" type="VBoxContainer" parent="MainLayout/RightMatrix/MatrixCard/VBox/UpgradeScroll/UpgradeList/HullCard"]
+[node name="VBox" type="VBoxContainer" parent="MainLayout/RightMatrix/MatrixCard/VBox/SubsystemsList/HullCard"]
 layout_mode = 2
 theme_override_constants/separation = 6
 
-[node name="Header" type="HBoxContainer" parent="MainLayout/RightMatrix/MatrixCard/VBox/UpgradeScroll/UpgradeList/HullCard/VBox"]
+[node name="Header" type="HBoxContainer" parent="MainLayout/RightMatrix/MatrixCard/VBox/SubsystemsList/HullCard/VBox"]
 layout_mode = 2
 
-[node name="Title" type="Label" parent="MainLayout/RightMatrix/MatrixCard/VBox/UpgradeScroll/UpgradeList/HullCard/VBox/Header"]
+[node name="Title" type="Label" parent="MainLayout/RightMatrix/MatrixCard/VBox/SubsystemsList/HullCard/VBox/Header"]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0.9, 0.95, 1, 1)
-theme_override_font_sizes/font_size = 14
-text = "HULL REINFORCEMENT & COMPOSITE PLATING"
+theme_override_font_sizes/font_size = 12
+text = "ARMOR PLATING & DAMAGE DAMPENING OVERCLOCK"
+autowrap_mode = 2
 
-[node name="TierLabel" type="Label" parent="MainLayout/RightMatrix/MatrixCard/VBox/UpgradeScroll/UpgradeList/HullCard/VBox/Header"]
+[node name="TierLabel" type="Label" parent="MainLayout/RightMatrix/MatrixCard/VBox/SubsystemsList/HullCard/VBox/Header"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.3, 0.85, 1, 1)
-theme_override_font_sizes/font_size = 13
+theme_override_font_sizes/font_size = 12
 text = "TIER 1 / 5"
 
-[node name="PipsContainer" type="HBoxContainer" parent="MainLayout/RightMatrix/MatrixCard/VBox/UpgradeScroll/UpgradeList/HullCard/VBox"]
+[node name="Body" type="HBoxContainer" parent="MainLayout/RightMatrix/MatrixCard/VBox/SubsystemsList/HullCard/VBox"]
 layout_mode = 2
-theme_override_constants/separation = 6
+theme_override_constants/separation = 10
+alignment = 0
 
-[node name="StatLabel" type="Label" parent="MainLayout/RightMatrix/MatrixCard/VBox/UpgradeScroll/UpgradeList/HullCard/VBox"]
+[node name="PipsContainer" type="HBoxContainer" parent="MainLayout/RightMatrix/MatrixCard/VBox/SubsystemsList/HullCard/VBox/Body"]
 layout_mode = 2
+theme_override_constants/separation = 4
+alignment = 1
+
+[node name="StatLabel" type="Label" parent="MainLayout/RightMatrix/MatrixCard/VBox/SubsystemsList/HullCard/VBox/Body"]
+layout_mode = 2
+size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0.75, 0.85, 1, 0.9)
 theme_override_font_sizes/font_size = 12
 text = "Armor: 3 HP ➔ Next: 3 HP"
+autowrap_mode = 2
 
-[node name="UpgradeBtn" type="Button" parent="MainLayout/RightMatrix/MatrixCard/VBox/UpgradeScroll/UpgradeList/HullCard/VBox"]
-custom_minimum_size = Vector2(0, 36)
+[node name="UpgradeBtn" type="Button" parent="MainLayout/RightMatrix/MatrixCard/VBox/SubsystemsList/HullCard/VBox/Body"]
+custom_minimum_size = Vector2(130, 32)
 layout_mode = 2
-theme_override_font_sizes/font_size = 13
-text = "UPGRADE [ 150 CREDITS ]"
+theme_override_font_sizes/font_size = 12
+text = "UPGRADE [ 150 CR ]"
 
-[node name="CannonsCard" type="PanelContainer" parent="MainLayout/RightMatrix/MatrixCard/VBox/UpgradeScroll/UpgradeList"]
+[node name="CannonsCard" type="PanelContainer" parent="MainLayout/RightMatrix/MatrixCard/VBox/SubsystemsList"]
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_upgrade_card")
 
-[node name="VBox" type="VBoxContainer" parent="MainLayout/RightMatrix/MatrixCard/VBox/UpgradeScroll/UpgradeList/CannonsCard"]
+[node name="VBox" type="VBoxContainer" parent="MainLayout/RightMatrix/MatrixCard/VBox/SubsystemsList/CannonsCard"]
 layout_mode = 2
 theme_override_constants/separation = 6
 
-[node name="Header" type="HBoxContainer" parent="MainLayout/RightMatrix/MatrixCard/VBox/UpgradeScroll/UpgradeList/CannonsCard/VBox"]
+[node name="Header" type="HBoxContainer" parent="MainLayout/RightMatrix/MatrixCard/VBox/SubsystemsList/CannonsCard/VBox"]
 layout_mode = 2
 
-[node name="Title" type="Label" parent="MainLayout/RightMatrix/MatrixCard/VBox/UpgradeScroll/UpgradeList/CannonsCard/VBox/Header"]
+[node name="Title" type="Label" parent="MainLayout/RightMatrix/MatrixCard/VBox/SubsystemsList/CannonsCard/VBox/Header"]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0.9, 0.95, 1, 1)
-theme_override_font_sizes/font_size = 14
+theme_override_font_sizes/font_size = 12
 text = "OVERCLOCKED PLASMA CANNONS"
+autowrap_mode = 2
 
-[node name="TierLabel" type="Label" parent="MainLayout/RightMatrix/MatrixCard/VBox/UpgradeScroll/UpgradeList/CannonsCard/VBox/Header"]
+[node name="TierLabel" type="Label" parent="MainLayout/RightMatrix/MatrixCard/VBox/SubsystemsList/CannonsCard/VBox/Header"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.3, 0.85, 1, 1)
-theme_override_font_sizes/font_size = 13
+theme_override_font_sizes/font_size = 12
 text = "TIER 1 / 5"
 
-[node name="PipsContainer" type="HBoxContainer" parent="MainLayout/RightMatrix/MatrixCard/VBox/UpgradeScroll/UpgradeList/CannonsCard/VBox"]
+[node name="Body" type="HBoxContainer" parent="MainLayout/RightMatrix/MatrixCard/VBox/SubsystemsList/CannonsCard/VBox"]
 layout_mode = 2
-theme_override_constants/separation = 6
+theme_override_constants/separation = 10
+alignment = 0
 
-[node name="StatLabel" type="Label" parent="MainLayout/RightMatrix/MatrixCard/VBox/UpgradeScroll/UpgradeList/CannonsCard/VBox"]
+[node name="PipsContainer" type="HBoxContainer" parent="MainLayout/RightMatrix/MatrixCard/VBox/SubsystemsList/CannonsCard/VBox/Body"]
 layout_mode = 2
+theme_override_constants/separation = 4
+alignment = 1
+
+[node name="StatLabel" type="Label" parent="MainLayout/RightMatrix/MatrixCard/VBox/SubsystemsList/CannonsCard/VBox/Body"]
+layout_mode = 2
+size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0.75, 0.85, 1, 0.9)
 theme_override_font_sizes/font_size = 12
 text = "Cycle Delay: 0.25s ➔ Next: 0.23s"
+autowrap_mode = 2
 
-[node name="UpgradeBtn" type="Button" parent="MainLayout/RightMatrix/MatrixCard/VBox/UpgradeScroll/UpgradeList/CannonsCard/VBox"]
-custom_minimum_size = Vector2(0, 36)
+[node name="UpgradeBtn" type="Button" parent="MainLayout/RightMatrix/MatrixCard/VBox/SubsystemsList/CannonsCard/VBox/Body"]
+custom_minimum_size = Vector2(130, 32)
 layout_mode = 2
-theme_override_font_sizes/font_size = 13
-text = "UPGRADE [ 150 CREDITS ]"
+theme_override_font_sizes/font_size = 12
+text = "UPGRADE [ 150 CR ]"
 
-[node name="ThrustersCard" type="PanelContainer" parent="MainLayout/RightMatrix/MatrixCard/VBox/UpgradeScroll/UpgradeList"]
+[node name="ThrustersCard" type="PanelContainer" parent="MainLayout/RightMatrix/MatrixCard/VBox/SubsystemsList"]
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_upgrade_card")
 
-[node name="VBox" type="VBoxContainer" parent="MainLayout/RightMatrix/MatrixCard/VBox/UpgradeScroll/UpgradeList/ThrustersCard"]
+[node name="VBox" type="VBoxContainer" parent="MainLayout/RightMatrix/MatrixCard/VBox/SubsystemsList/ThrustersCard"]
 layout_mode = 2
 theme_override_constants/separation = 6
 
-[node name="Header" type="HBoxContainer" parent="MainLayout/RightMatrix/MatrixCard/VBox/UpgradeScroll/UpgradeList/ThrustersCard/VBox"]
+[node name="Header" type="HBoxContainer" parent="MainLayout/RightMatrix/MatrixCard/VBox/SubsystemsList/ThrustersCard/VBox"]
 layout_mode = 2
 
-[node name="Title" type="Label" parent="MainLayout/RightMatrix/MatrixCard/VBox/UpgradeScroll/UpgradeList/ThrustersCard/VBox/Header"]
+[node name="Title" type="Label" parent="MainLayout/RightMatrix/MatrixCard/VBox/SubsystemsList/ThrustersCard/VBox/Header"]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0.9, 0.95, 1, 1)
-theme_override_font_sizes/font_size = 14
+theme_override_font_sizes/font_size = 12
 text = "ION IMPULSE THRUSTERS"
+autowrap_mode = 2
 
-[node name="TierLabel" type="Label" parent="MainLayout/RightMatrix/MatrixCard/VBox/UpgradeScroll/UpgradeList/ThrustersCard/VBox/Header"]
+[node name="TierLabel" type="Label" parent="MainLayout/RightMatrix/MatrixCard/VBox/SubsystemsList/ThrustersCard/VBox/Header"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.3, 0.85, 1, 1)
-theme_override_font_sizes/font_size = 13
+theme_override_font_sizes/font_size = 12
 text = "TIER 1 / 5"
 
-[node name="PipsContainer" type="HBoxContainer" parent="MainLayout/RightMatrix/MatrixCard/VBox/UpgradeScroll/UpgradeList/ThrustersCard/VBox"]
+[node name="Body" type="HBoxContainer" parent="MainLayout/RightMatrix/MatrixCard/VBox/SubsystemsList/ThrustersCard/VBox"]
 layout_mode = 2
-theme_override_constants/separation = 6
+theme_override_constants/separation = 10
+alignment = 0
 
-[node name="StatLabel" type="Label" parent="MainLayout/RightMatrix/MatrixCard/VBox/UpgradeScroll/UpgradeList/ThrustersCard/VBox"]
+[node name="PipsContainer" type="HBoxContainer" parent="MainLayout/RightMatrix/MatrixCard/VBox/SubsystemsList/ThrustersCard/VBox/Body"]
 layout_mode = 2
+theme_override_constants/separation = 4
+alignment = 1
+
+[node name="StatLabel" type="Label" parent="MainLayout/RightMatrix/MatrixCard/VBox/SubsystemsList/ThrustersCard/VBox/Body"]
+layout_mode = 2
+size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0.75, 0.85, 1, 0.9)
 theme_override_font_sizes/font_size = 12
 text = "Velocity: 500 px/s ➔ Next: 535 px/s"
+autowrap_mode = 2
 
-[node name="UpgradeBtn" type="Button" parent="MainLayout/RightMatrix/MatrixCard/VBox/UpgradeScroll/UpgradeList/ThrustersCard/VBox"]
-custom_minimum_size = Vector2(0, 36)
+[node name="UpgradeBtn" type="Button" parent="MainLayout/RightMatrix/MatrixCard/VBox/SubsystemsList/ThrustersCard/VBox/Body"]
+custom_minimum_size = Vector2(130, 32)
 layout_mode = 2
-theme_override_font_sizes/font_size = 13
-text = "UPGRADE [ 150 CREDITS ]"
+theme_override_font_sizes/font_size = 12
+text = "UPGRADE [ 150 CR ]"
 
-[node name="MagnetCard" type="PanelContainer" parent="MainLayout/RightMatrix/MatrixCard/VBox/UpgradeScroll/UpgradeList"]
+[node name="MagnetCard" type="PanelContainer" parent="MainLayout/RightMatrix/MatrixCard/VBox/SubsystemsList"]
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_upgrade_card")
 
-[node name="VBox" type="VBoxContainer" parent="MainLayout/RightMatrix/MatrixCard/VBox/UpgradeScroll/UpgradeList/MagnetCard"]
+[node name="VBox" type="VBoxContainer" parent="MainLayout/RightMatrix/MatrixCard/VBox/SubsystemsList/MagnetCard"]
 layout_mode = 2
 theme_override_constants/separation = 6
 
-[node name="Header" type="HBoxContainer" parent="MainLayout/RightMatrix/MatrixCard/VBox/UpgradeScroll/UpgradeList/MagnetCard/VBox"]
+[node name="Header" type="HBoxContainer" parent="MainLayout/RightMatrix/MatrixCard/VBox/SubsystemsList/MagnetCard/VBox"]
 layout_mode = 2
 
-[node name="Title" type="Label" parent="MainLayout/RightMatrix/MatrixCard/VBox/UpgradeScroll/UpgradeList/MagnetCard/VBox/Header"]
+[node name="Title" type="Label" parent="MainLayout/RightMatrix/MatrixCard/VBox/SubsystemsList/MagnetCard/VBox/Header"]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0.9, 0.95, 1, 1)
-theme_override_font_sizes/font_size = 14
+theme_override_font_sizes/font_size = 12
 text = "MAGNETO-HARVEST ARRAY"
+autowrap_mode = 2
 
-[node name="TierLabel" type="Label" parent="MainLayout/RightMatrix/MatrixCard/VBox/UpgradeScroll/UpgradeList/MagnetCard/VBox/Header"]
+[node name="TierLabel" type="Label" parent="MainLayout/RightMatrix/MatrixCard/VBox/SubsystemsList/MagnetCard/VBox/Header"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.3, 0.85, 1, 1)
-theme_override_font_sizes/font_size = 13
+theme_override_font_sizes/font_size = 12
 text = "TIER 1 / 5"
 
-[node name="PipsContainer" type="HBoxContainer" parent="MainLayout/RightMatrix/MatrixCard/VBox/UpgradeScroll/UpgradeList/MagnetCard/VBox"]
+[node name="Body" type="HBoxContainer" parent="MainLayout/RightMatrix/MatrixCard/VBox/SubsystemsList/MagnetCard/VBox"]
 layout_mode = 2
-theme_override_constants/separation = 6
+theme_override_constants/separation = 10
+alignment = 0
 
-[node name="StatLabel" type="Label" parent="MainLayout/RightMatrix/MatrixCard/VBox/UpgradeScroll/UpgradeList/MagnetCard/VBox"]
+[node name="PipsContainer" type="HBoxContainer" parent="MainLayout/RightMatrix/MatrixCard/VBox/SubsystemsList/MagnetCard/VBox/Body"]
 layout_mode = 2
+theme_override_constants/separation = 4
+alignment = 1
+
+[node name="StatLabel" type="Label" parent="MainLayout/RightMatrix/MatrixCard/VBox/SubsystemsList/MagnetCard/VBox/Body"]
+layout_mode = 2
+size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0.75, 0.85, 1, 0.9)
 theme_override_font_sizes/font_size = 12
 text = "Attraction Field: 175 px ➔ Next: 220 px"
+autowrap_mode = 2
 
-[node name="UpgradeBtn" type="Button" parent="MainLayout/RightMatrix/MatrixCard/VBox/UpgradeScroll/UpgradeList/MagnetCard/VBox"]
-custom_minimum_size = Vector2(0, 36)
+[node name="UpgradeBtn" type="Button" parent="MainLayout/RightMatrix/MatrixCard/VBox/SubsystemsList/MagnetCard/VBox/Body"]
+custom_minimum_size = Vector2(130, 32)
 layout_mode = 2
+theme_override_font_sizes/font_size = 12
+text = "UPGRADE [ 150 CR ]"
+
+[node name="ResetScoreModal" type="ColorRect" parent="." unique_id=988776655]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.02, 0.03, 0.06, 0.88)
+
+[node name="Panel" type="PanelContainer" parent="ResetScoreModal"]
+custom_minimum_size = Vector2(460, 260)
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -230.0
+offset_top = -130.0
+offset_right = 230.0
+offset_bottom = 130.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_card")
+
+[node name="VBox" type="VBoxContainer" parent="ResetScoreModal/Panel"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Title" type="Label" parent="ResetScoreModal/Panel/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.4, 0.4, 1)
+theme_override_font_sizes/font_size = 18
+text = "RESET HIGH SCORE RECORD?"
+horizontal_alignment = 1
+
+[node name="Desc" type="Label" parent="ResetScoreModal/Panel/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.85, 0.9, 1, 0.9)
 theme_override_font_sizes/font_size = 13
-text = "UPGRADE [ 150 CREDITS ]"
+text = "This action will permanently erase your personal best flight record and reset it back to 0. Are you sure?"
+autowrap_mode = 2
+horizontal_alignment = 1
+
+[node name="ScoreHighlight" type="Label" parent="ResetScoreModal/Panel/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.85, 0.3, 1)
+theme_override_font_sizes/font_size = 20
+text = "CURRENT RECORD: 0 PTS"
+horizontal_alignment = 1
+
+[node name="BtnRow" type="HBoxContainer" parent="ResetScoreModal/Panel/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 14
+alignment = 1
+
+[node name="ConfirmResetBtn" type="Button" parent="ResetScoreModal/Panel/VBox/BtnRow"]
+custom_minimum_size = Vector2(160, 40)
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.35, 0.35, 1)
+theme_override_font_sizes/font_size = 13
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_nav")
+text = "YES, RESET"
+
+[node name="CancelResetBtn" type="Button" parent="ResetScoreModal/Panel/VBox/BtnRow"]
+custom_minimum_size = Vector2(160, 40)
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 13
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_nav")
+text = "CANCEL / GO BACK"
 
 [node name="Audio" type="Node" parent="."]
 
@@ -724,8 +862,11 @@ stream = ExtResource("11_denied_sfx")
 [connection signal="pressed" from="TopBar/BackBtn" to="." method="_on_back_btn_pressed"]
 [connection signal="pressed" from="MainLayout/LeftShowcase/VesselCard/VBox/ShowcaseHeader/NavRow/PrevBtn" to="." method="_on_prev_btn_pressed"]
 [connection signal="pressed" from="MainLayout/LeftShowcase/VesselCard/VBox/ShowcaseHeader/NavRow/NextBtn" to="." method="_on_next_btn_pressed"]
-[connection signal="pressed" from="MainLayout/LeftShowcase/VesselCard/ActionBtn" to="." method="_on_action_btn_pressed"]
-[connection signal="pressed" from="MainLayout/RightMatrix/MatrixCard/VBox/UpgradeScroll/UpgradeList/HullCard/VBox/UpgradeBtn" to="." method="_on_upgrade_pressed" binds= ["hull"]]
-[connection signal="pressed" from="MainLayout/RightMatrix/MatrixCard/VBox/UpgradeScroll/UpgradeList/CannonsCard/VBox/UpgradeBtn" to="." method="_on_upgrade_pressed" binds= ["cannons"]]
-[connection signal="pressed" from="MainLayout/RightMatrix/MatrixCard/VBox/UpgradeScroll/UpgradeList/ThrustersCard/VBox/UpgradeBtn" to="." method="_on_upgrade_pressed" binds= ["thrusters"]]
-[connection signal="pressed" from="MainLayout/RightMatrix/MatrixCard/VBox/UpgradeScroll/UpgradeList/MagnetCard/VBox/UpgradeBtn" to="." method="_on_upgrade_pressed" binds= ["magnet"]]
+[connection signal="pressed" from="MainLayout/LeftShowcase/VesselCard/VBox/ActionBtn" to="." method="_on_action_btn_pressed"]
+[connection signal="pressed" from="MainLayout/RightMatrix/MatrixCard/VBox/SubsystemsList/HullCard/VBox/Body/UpgradeBtn" to="." method="_on_upgrade_pressed" binds= ["hull"]]
+[connection signal="pressed" from="MainLayout/RightMatrix/MatrixCard/VBox/SubsystemsList/CannonsCard/VBox/Body/UpgradeBtn" to="." method="_on_upgrade_pressed" binds= ["cannons"]]
+[connection signal="pressed" from="MainLayout/RightMatrix/MatrixCard/VBox/SubsystemsList/ThrustersCard/VBox/Body/UpgradeBtn" to="." method="_on_upgrade_pressed" binds= ["thrusters"]]
+[connection signal="pressed" from="MainLayout/RightMatrix/MatrixCard/VBox/SubsystemsList/MagnetCard/VBox/Body/UpgradeBtn" to="." method="_on_upgrade_pressed" binds= ["magnet"]]
+[connection signal="pressed" from="TopBar/ResourcesContainer/ScorePod/HBox/ResetBtn" to="." method="_on_reset_score_btn_pressed"]
+[connection signal="pressed" from="ResetScoreModal/Panel/VBox/BtnRow/ConfirmResetBtn" to="." method="_on_confirm_reset_score"]
+[connection signal="pressed" from="ResetScoreModal/Panel/VBox/BtnRow/CancelResetBtn" to="." method="_on_cancel_reset_score"]

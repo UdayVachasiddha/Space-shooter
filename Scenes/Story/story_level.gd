@@ -10,8 +10,8 @@ var explosion_scene: PackedScene = preload("res://Scenes/explosion.tscn")
 var boss_scene: PackedScene = preload("res://Scenes/Story/boss_mothership.tscn")
 var ch1_cutscene_scene: PackedScene = preload("res://Scenes/Story/ch1_cutscene.tscn")
 var player_death_scene: PackedScene = preload("res://Scenes/player_death_effect.tscn")
-var revive_modal_scene: PackedScene = preload("res://Scenes/revive_modal.tscn")
-var active_revive_modal: Node = null
+var delayed_projection_scene: PackedScene = preload("res://Scenes/Story/delayed_craft_projection.tscn")
+var delayed_projection: Node2D = null
 
 var powerup_scenes: Array[PackedScene] = [
 	preload("res://Scenes/powerup.tscn"),
@@ -23,9 +23,8 @@ var powerup_scenes: Array[PackedScene] = [
 
 var chapter_index: int = 1
 var chapter_data: Dictionary = {}
-var health: int = 3
-var max_health: int = 3
-var is_revive_pending: bool = false
+var health: float = 100.0
+var max_health: float = 100.0
 var convergence_pct: float = 0.0
 var target_score: int = 300
 var current_chapter_score: int = 0
@@ -33,6 +32,9 @@ var is_gameplay_active: bool = false
 var mid_event_triggered: bool = false
 var boss_spawned: bool = false
 var active_boss: Node2D = null
+
+var ch2_pre_event_triggered: bool = false
+var ch3_pre_event_triggered: bool = false
 
 var triggered_milestones: Dictionary = {25: false, 50: false, 75: false}
 var radio_queue: Array[Dictionary] = []
@@ -69,19 +71,16 @@ func _ready():
 	
 	hud.setup_chapter(chapter_index, chapter_data.title, chapter_data.epoch)
 	
-	var sector_for_chapter = "debris"
-	match chapter_index:
-		1: sector_for_chapter = "debris"
-		2: sector_for_chapter = "cygnus"
-		3: sector_for_chapter = "corona"
-		4, 5: sector_for_chapter = "void"
-	Global.set_current_sector(sector_for_chapter)
+	# Keep background uniform dark blue across all 5 story chapters
+	Global.set_current_sector("debris")
 	if has_node("SpaceBackground"):
-		$SpaceBackground.set_sector_instant(sector_for_chapter)
+		$SpaceBackground.set_story_uniform_dark_blue()
 		
 	max_health = Global.get_effective_max_health()
 	health = max_health
 	hud._set_health(health)
+	
+	delayed_projection = null
 	
 	if music:
 		if not music.finished.is_connected(music.play):
@@ -108,7 +107,8 @@ func _ready():
 	# Start Intro Briefing Dialogue
 	var intro_lines = chapter_data.get("intro", [])
 	if intro_lines.size() > 0:
-		dialogue_box.start_dialogue(intro_lines)
+		var allow_skip = (chapter_index > 1 and Global.get_story_deaths(chapter_index) > 0)
+		dialogue_box.start_dialogue(intro_lines, false, allow_skip)
 		dialogue_box.dialogue_finished.connect(_on_intro_finished, CONNECT_ONE_SHOT)
 	else:
 		_start_gameplay()
@@ -136,9 +136,23 @@ func _on_progress_timer_timeout():
 	# Paced passive convergence growth over time (~0.65% per second for ~1.5 - 2.5 min rounds)
 	add_convergence(0.65)
 	
-	# Chapter 3 Mid-Event check at 50% (screen-cleared safe cutscene)
+	# Chapter 2 Pre-Event Stop (at 78.7%) for glitchy meteor at 80%
+	if chapter_index == 2 and convergence_pct >= 78.7 and not ch2_pre_event_triggered:
+		ch2_pre_event_triggered = true
+		_pause_spawners()
+		
+	# Chapter 2 Glitchy Meteor Cutscene (at 80%)
+	if chapter_index == 2 and convergence_pct >= 80.0 and not mid_event_triggered:
+		_trigger_chapter_2_meteor_cutscene()
+		
+	# Chapter 3 Pre-Event Stop (at 48.7%) for ghost ship at 50%
+	if chapter_index == 3 and convergence_pct >= 48.7 and not ch3_pre_event_triggered:
+		ch3_pre_event_triggered = true
+		_pause_spawners()
+		
+	# Chapter 3 Ghost Ship (at 50%)
 	if chapter_index == 3 and convergence_pct >= 50.0 and not mid_event_triggered:
-		_trigger_chapter_3_revelation()
+		_trigger_chapter_3_ghost_ship_event()
 		
 	# Chapter 5 Boss Spawn check at 30%
 	if chapter_index == 5 and convergence_pct >= 30.0 and not boss_spawned:
@@ -198,33 +212,173 @@ func _advance_next_chapter():
 	await glitch_overlay.flash_whiteout(0.4, 0.2, 0.5)
 	get_tree().reload_current_scene()
 
-func _trigger_chapter_3_revelation():
+func _trigger_chapter_3_ghost_ship_event():
 	mid_event_triggered = true
-	is_gameplay_active = false
-	if player and player.has_method("set_control_enabled"):
-		player.set_control_enabled(false)
-	_pause_spawners()
-	progress_timer.stop()
-	_clear_all_hazards()
 	
-	# Safeguard player during the emotional revelation
-	player.activate_shield()
-	glitch_overlay.flash_glitch(0.8, 0.4)
-	trigger_camera_shake(0.4)
+	# Spawn the Ghost Ship temporarily
+	if delayed_projection_scene and player:
+		delayed_projection = delayed_projection_scene.instantiate()
+		delayed_projection.target_player = player
+		add_child(delayed_projection)
+		move_child(delayed_projection, player.get_index())
+		
+	glitch_overlay.flash_glitch(0.6, 0.4)
+	trigger_camera_shake(0.3)
+	
+	# Give the player a couple of seconds to experience the ghost ship before talking
+	await get_tree().create_timer(2.0).timeout
 	
 	var mid_lines = chapter_data.get("mid_event", [])
 	if mid_lines.size() > 0:
 		dialogue_box.start_dialogue(mid_lines)
 		dialogue_box.dialogue_finished.connect(func():
-			hud.set_flatline_state(true)
+			# Remove it after dialogue ends (with a glitch flash)
+			glitch_overlay.flash_glitch(0.8, 0.4)
+			var sfx = AudioStreamPlayer.new()
+			sfx.stream = preload("res://Audio/sfx_zap.ogg")
+			sfx.pitch_scale = 1.8
+			add_child(sfx)
+			sfx.play()
+			sfx.finished.connect(sfx.queue_free)
 			
-			# Brief grace period before combat resumes
-			await get_tree().create_timer(1.2).timeout
-			is_gameplay_active = true
+			if delayed_projection:
+				delayed_projection.queue_free()
+				delayed_projection = null
+				
+			# Resume spawners now that the event is over
+			_resume_spawners()
+		, CONNECT_ONE_SHOT)
+	else:
+		_resume_spawners()
+
+func _trigger_chapter_2_meteor_cutscene():
+	mid_event_triggered = true
+	
+	# Stop spawners 2 seconds before the cutscene begins
+	_pause_spawners()
+	if not ch2_pre_event_triggered:
+		ch2_pre_event_triggered = true
+		await get_tree().create_timer(2.0).timeout
+	else:
+		await get_tree().create_timer(0.5).timeout
+	
+	# Clear hazards so the screen is clear for the cinematic event
+	_clear_all_hazards()
+	
+	if player:
+		if player.has_method("set_control_enabled"):
+			player.set_control_enabled(false)
+		if "velocity" in player:
+			player.velocity = Vector2.ZERO
+			
+	# Dramatic slow-motion
+	Engine.time_scale = 0.55
+	await get_tree().create_timer(0.35, true, false, true).timeout
+	
+	var meteor = meteor_scene.instantiate()
+	$Meteors.add_child(meteor)
+	
+	meteor.is_story_glitched = true
+	meteor.can_collide = false
+	meteor.set_deferred("collision_layer", 0)
+	meteor.set_deferred("collision_mask", 0)
+	meteor.z_index = 25 # Render clearly in front of the player ship
+	
+	var target_x = player.global_position.x if player else (get_viewport_rect().size.x / 2.0)
+	var player_y = player.global_position.y if player else 650.0
+	
+	meteor.global_position = Vector2(target_x, -100.0)
+	meteor.direction_x = 0.0
+	meteor.set_process(false) # Let the deterministic tween guide it cleanly
+	
+	var shader_res = load("res://Scenes/Story/glitched_meteor.gdshader")
+	if shader_res and meteor.has_node("MeteorBrownBig1"):
+		var mat = ShaderMaterial.new()
+		mat.shader = shader_res
+		mat.set_shader_parameter("glitch_intensity", 0.65)
+		mat.set_shader_parameter("matrix_tint", Color(0.2, 1.0, 0.65, 1.0))
+		meteor.get_node("MeteorBrownBig1").material = mat
+		
+	var screen_h = get_viewport_rect().size.y
+	var end_y = maxf(screen_h + 150.0, player_y + 350.0)
+	var total_dist = end_y - (-100.0)
+	var travel_duration = 1.7 # Total travel duration across the screen
+	
+	var tw = create_tween()
+	
+	# Phase 1: Descend towards the player's cockpit
+	var dist_to_cockpit = player_y - (-100.0)
+	var time_to_cockpit = travel_duration * (dist_to_cockpit / total_dist)
+	tw.tween_property(meteor, "global_position:y", player_y, time_to_cockpit)
+	tw.parallel().tween_property(meteor, "rotation_degrees", 55.0, time_to_cockpit)
+	
+	# Touch & pass-through start: trigger digital glitch burst & audio zap
+	tw.tween_callback(func():
+		if is_instance_valid(meteor):
+			glitch_overlay.flash_glitch(0.7, 0.35)
+			trigger_camera_shake(0.4)
+			var sfx = AudioStreamPlayer.new()
+			sfx.stream = preload("res://Audio/sfx_zap.ogg")
+			sfx.pitch_scale = 1.45
+			add_child(sfx)
+			sfx.play()
+			sfx.finished.connect(sfx.queue_free)
+	)
+	
+	# Phase 2: Pass completely through the player ship
+	var pass_dist = 90.0 # Height of player ship + clearance
+	var pass_time = travel_duration * (pass_dist / total_dist)
+	tw.tween_property(meteor, "global_position:y", player_y + pass_dist, pass_time)
+	tw.parallel().tween_property(meteor, "rotation_degrees", 95.0, pass_time)
+	
+	# Passed through callback: restore time scale & trigger shocked reaction dialogue!
+	tw.tween_callback(func():
+		Engine.time_scale = 1.0
+		trigger_glitched_meteor_dialogue()
+	)
+	
+	# Phase 3: Exit off bottom of screen
+	var exit_dist = end_y - (player_y + pass_dist)
+	var exit_time = travel_duration * (exit_dist / total_dist)
+	tw.tween_property(meteor, "global_position:y", end_y, exit_time)
+	tw.parallel().tween_property(meteor, "rotation_degrees", 180.0, exit_time)
+	tw.tween_callback(func():
+		if is_instance_valid(meteor):
+			meteor.queue_free()
+	)
+
+var glitched_meteor_hint_played = false
+func trigger_glitched_meteor_dialogue():
+	if not glitched_meteor_hint_played:
+		glitched_meteor_hint_played = true
+		Engine.time_scale = 1.0
+		
+		glitch_overlay.flash_glitch(0.5, 0.3)
+		
+		var reaction_lines = [
+			{
+				"speaker": "COLE",
+				"emotion": "PANICKED",
+				"shake": true,
+				"text": "WHAT THE HELL?! That asteroid... it just passed straight through my ship! I didn't even feel an impact!"
+			},
+			{
+				"speaker": "COLE",
+				"emotion": "SHOCKED",
+				"text": "My shields didn't trip, the hull didn't dent... It was like flying through a ghost! What the hell is going on?!"
+			},
+			{
+				"speaker": "REYES",
+				"emotion": "NERVOUS",
+				"text": "Cole, breathe! Our telemetry registered an anomaly, but your hull integrity is at 100%. Just keep flying—we'll analyze the sensor data once you clear the perimeter!"
+			}
+		]
+		
+		dialogue_box.start_dialogue(reaction_lines)
+		dialogue_box.dialogue_finished.connect(func():
 			if player and player.has_method("set_control_enabled"):
 				player.set_control_enabled(true)
 			_resume_spawners()
-			progress_timer.start(1.0)
 		, CONNECT_ONE_SHOT)
 
 func _spawn_chapter_5_boss():
@@ -305,7 +459,7 @@ func hit_stop(duration: float = 0.05):
 	Engine.time_scale = 1.0
 
 func _on_meteor_collision():
-	if is_revive_pending or player.is_invulnerable:
+	if player.is_invulnerable:
 		return
 		
 	if player.has_shield:
@@ -314,74 +468,59 @@ func _on_meteor_collision():
 		hit_stop(0.04)
 		if has_node("PostProcessingOverlay"):
 			$PostProcessingOverlay.trigger_hit_flash(0.45, 0.14)
-		if chapter_index >= 2:
-			glitch_overlay.flash_glitch(0.5, 0.2)
+		glitch_overlay.flash_glitch(0.65, 0.25)
+		if delayed_projection and delayed_projection.has_method("glitch_desync"):
+			delayed_projection.glitch_desync(0.7, 0.3)
 	else:
-		health -= 1
+		var dmg = Global.get_effective_meteor_damage()
+		health = maxf(0.0, health - dmg)
 		hud._set_health(health)
 		trigger_camera_shake(0.55)
+		
+		# Popup floating damage number over player
+		var popup = popup_scene.instantiate()
+		popup.global_position = player.global_position + Vector2(randf_range(-16.0, 16.0), -32.0)
+		add_child(popup)
+		popup.setup("-%d%%" % int(round(dmg)), Color(1.0, 0.25, 0.25))
+		
 		if has_node("PostProcessingOverlay"):
 			$PostProcessingOverlay.trigger_hit_flash(0.85, 0.22)
-			if health == 1:
+			if health <= 30.0 and health > 0.0:
 				$PostProcessingOverlay.set_critical_hull(true)
 		
-		# Glitch progression on impact
-		if chapter_index >= 2:
-			glitch_overlay.flash_glitch(0.8, 0.3)
+		# Matrix damage glitch burst on screen across all story chapters
+		glitch_overlay.flash_glitch(0.88, 0.38)
+		
+		# Matrix desync on delayed player craft projection
+		if delayed_projection and delayed_projection.has_method("glitch_desync"):
+			delayed_projection.glitch_desync(1.0, 0.5)
 			
-		if health <= 0:
-			if Global.can_revive():
-				_trigger_revive_prompt()
-				return
+		# Digital audio glitch static burst
+		var glitch_sfx = AudioStreamPlayer.new()
+		glitch_sfx.stream = preload("res://Audio/sfx_zap.ogg")
+		glitch_sfx.pitch_scale = randf_range(1.65, 2.1)
+		glitch_sfx.volume_db = 2.5
+		add_child(glitch_sfx)
+		glitch_sfx.play()
+		glitch_sfx.finished.connect(glitch_sfx.queue_free)
+		
+		# Player craft chromatic / matrix phosphor surge
+		if player.has_node("PlayerImage"):
+			var p_img = player.get_node("PlayerImage")
+			var orig_mod = p_img.modulate
+			p_img.modulate = Color(0.25, 2.5, 0.85, 1.0)
+			var p_tween = create_tween()
+			p_tween.tween_property(p_img, "modulate", orig_mod, 0.22)
+			
+		if health <= 0.0:
 			_handle_model_failure()
 			return
 			
 		hit_stop(0.06)
 		player.play_collision_sound()
 
-func _trigger_revive_prompt():
-	is_revive_pending = true
-	player.is_invulnerable = true
-	if player and player.has_method("set_control_enabled"):
-		player.set_control_enabled(false)
-	if not active_revive_modal:
-		active_revive_modal = revive_modal_scene.instantiate()
-		add_child(active_revive_modal)
-		active_revive_modal.revive_confirmed.connect(_on_player_revived)
-		active_revive_modal.revive_declined.connect(_handle_model_failure)
-	active_revive_modal.show_revive_prompt()
-
-func _on_player_revived():
-	is_revive_pending = false
-	health = max_health
-	hud._set_health(health)
-	if has_node("PostProcessingOverlay"):
-		$PostProcessingOverlay.set_critical_hull(false)
-		$PostProcessingOverlay.trigger_hit_flash(0.8, 0.3)
-	_trigger_emp_screen_clear()
-	player.grant_revive_shield(3.5)
-
-func _trigger_emp_screen_clear():
-	trigger_camera_shake(0.85)
-	var boom = AudioStreamPlayer.new()
-	boom.stream = preload("res://Audio/sfx_shieldDown.ogg")
-	boom.pitch_scale = 0.65
-	boom.volume_db = 4.0
-	add_child(boom)
-	boom.play()
-	boom.finished.connect(boom.queue_free)
-	
-	for m in $Meteors.get_children():
-		if m.has_method("explode"):
-			m.explode()
-		else:
-			m.queue_free()
-	for enemy in get_tree().get_nodes_in_group("enemies"):
-		if enemy.has_method("explode"):
-			enemy.explode()
-
 func _handle_model_failure():
-	is_revive_pending = false
+	Global.record_story_death(chapter_index)
 	if has_node("PostProcessingOverlay"):
 		$PostProcessingOverlay.set_critical_hull(false)
 	is_gameplay_active = false
@@ -467,9 +606,13 @@ func _on_powerup_timer_timeout():
 
 func _on_player_health_collected():
 	if health < max_health:
-		health += 1
+		health = minf(max_health, health + 30.0)
 		hud._set_health(health)
-		if health > 1 and has_node("PostProcessingOverlay"):
+		var popup = popup_scene.instantiate()
+		popup.global_position = player.global_position + Vector2(0.0, -32.0)
+		add_child(popup)
+		popup.setup("+30% HULL", Color(0.2, 1.0, 0.5))
+		if health > 30.0 and has_node("PostProcessingOverlay"):
 			$PostProcessingOverlay.set_critical_hull(false)
 
 func _on_player_bomb_collected():

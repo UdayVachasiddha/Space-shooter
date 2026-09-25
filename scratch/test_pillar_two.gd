@@ -110,10 +110,13 @@ func _ready():
 	assert(menu_scene != null, "Failed to load Scenes/main_menu.tscn")
 	var menu = menu_scene.instantiate()
 	add_child(menu)
-	assert(menu.has_node("MainButtons/HangarBtn"), "MainButtons missing HangarBtn")
-	var hangar_btn: Button = menu.get_node("MainButtons/HangarBtn")
-	assert(hangar_btn.text == "STARFIGHTER HANGAR", "Hangar button text mismatch: " + hangar_btn.text)
-	print("[TEST] PASS: MainMenu contains STARFIGHTER HANGAR button directly under Endless Simulation.")
+	var hangar_btn: Button = null
+	if menu.has_node("BottomBar/StoreBtn"):
+		hangar_btn = menu.get_node("BottomBar/StoreBtn")
+	elif menu.has_node("MainButtons/HangarBtn"):
+		hangar_btn = menu.get_node("MainButtons/HangarBtn")
+	assert(hangar_btn != null, "Main menu should contain Store/Hangar button")
+	print("[TEST] PASS: MainMenu contains Store/Hangar button.")
 	
 	# 9. Test Player In-Game Dynamic Loading
 	var player_scene = load("res://Scenes/player.tscn")

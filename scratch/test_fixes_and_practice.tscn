@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3 uid="uid://test_fixes_and_practice"]
+
+[ext_resource type="Script" path="res://scratch/test_fixes_and_practice.gd" id="1_test"]
+
+[node name="TestFixesAndPractice" type="Node"]
+script = ExtResource("1_test")

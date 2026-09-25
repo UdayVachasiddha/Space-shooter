@@ -5,6 +5,7 @@ var direction: Vector2 = Vector2.UP
 var laser_modulate: Color = Color(1, 1, 1)
 
 func _ready():
+	add_to_group("lasers")
 	$LaserBlue01.modulate = laser_modulate
 	rotation = direction.angle() + PI / 2.0
 	var tween = create_tween()

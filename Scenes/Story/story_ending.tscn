@@ -64,36 +64,34 @@ content_margin_left = 28.0
 content_margin_top = 14.0
 content_margin_right = 28.0
 content_margin_bottom = 14.0
-bg_color = Color(0.08, 0.28, 0.22, 0.9)
+bg_color = Color(0.06, 0.08, 0.12, 0.85)
 border_width_left = 2
 border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
-border_color = Color(0.2, 0.9, 0.55, 0.9)
+border_color = Color(0.9, 0.93, 1, 0.75)
 corner_radius_top_left = 8
 corner_radius_top_right = 8
 corner_radius_bottom_right = 8
 corner_radius_bottom_left = 8
-shadow_color = Color(0.1, 0.8, 0.4, 0.2)
-shadow_size = 8
+shadow_size = 0
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_hover"]
 content_margin_left = 28.0
 content_margin_top = 14.0
 content_margin_right = 28.0
 content_margin_bottom = 14.0
-bg_color = Color(0.14, 0.45, 0.32, 0.95)
+bg_color = Color(0.15, 0.18, 0.25, 0.92)
 border_width_left = 2
 border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
-border_color = Color(0.4, 1, 0.7, 1)
+border_color = Color(1, 1, 1, 1)
 corner_radius_top_left = 8
 corner_radius_top_right = 8
 corner_radius_bottom_right = 8
 corner_radius_bottom_left = 8
-shadow_color = Color(0.2, 1, 0.6, 0.35)
-shadow_size = 12
+shadow_size = 0
 
 [node name="StoryEnding" type="Control"]
 layout_mode = 3
@@ -829,7 +827,7 @@ alignment = 1
 
 [node name="Title" type="Label" parent="MemorialCredits/VBoxContainer"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.3, 0.85, 1, 1)
+theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_fonts/font = ExtResource("2_font")
 theme_override_font_sizes/font_size = 36
 text = "PROTOCOL: ECHO-ZERO"
@@ -837,7 +835,7 @@ horizontal_alignment = 1
 
 [node name="Subtitle" type="Label" parent="MemorialCredits/VBoxContainer"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.4, 1, 0.6, 1)
+theme_override_colors/font_color = Color(0.85, 0.92, 1, 1)
 theme_override_fonts/font = ExtResource("3_font_inter")
 theme_override_font_sizes/font_size = 18
 text = "CONVERGENCE ACHIEVED // EARTH DEFENDED"
@@ -871,10 +869,10 @@ layout_mode = 2
 
 [node name="UnlockBanner" type="Label" parent="MemorialCredits/VBoxContainer"]
 layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.4, 0.85, 1)
+theme_override_colors/font_color = Color(1, 1, 1, 0.95)
 theme_override_fonts/font = ExtResource("2_font")
 theme_override_font_sizes/font_size = 16
-text = "★ UNLOCKED: ENDLESS SIMULATION MODE ★"
+text = "UNLOCKED: CHAOS SIMULATION MODE"
 horizontal_alignment = 1
 
 [node name="Buttons" type="HBoxContainer" parent="MemorialCredits/VBoxContainer"]
@@ -889,7 +887,7 @@ theme_override_fonts/font = ExtResource("2_font")
 theme_override_font_sizes/font_size = 14
 theme_override_styles/normal = SubResource("StyleBoxFlat_btn")
 theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
-text = "ENDLESS SIMULATION"
+text = "CHAOS SIMULATION"
 
 [node name="MainMenuBtn" type="Button" parent="MemorialCredits/VBoxContainer/Buttons"]
 custom_minimum_size = Vector2(220, 52)

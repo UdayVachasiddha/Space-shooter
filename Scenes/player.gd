@@ -9,6 +9,9 @@ var has_rapid_fire = false
 var has_spread_fire = false
 var can_control: bool = true
 var is_invulnerable: bool = false
+var ghost_state_active: bool = false
+var ghost_ship_scene = preload("res://Scenes/ghost_ship.tscn")
+var active_ghost_instance: Node = null
 
 var sfx_shield_up: AudioStream = preload("res://Audio/sfx_shieldUp.ogg")
 var sfx_powerup: AudioStream = preload("res://Audio/sfx_twoTone.ogg")
@@ -17,18 +20,207 @@ signal laser(pos, color, dir)
 signal health_collected
 signal bomb_collected
 signal bomb_used
+signal powerup_collected(powerup_type: int)
+signal drift_updated(is_drifting: bool, multiplier: float, streak_progress: float, speed_val: float)
+
+@export var is_slippery: bool = false
+@export var drift_friction: float = 0.18 # Very low zero-G coasting friction (massive inertia glide)
+@export var thrust_accel_mult: float = 3.2 # Active thruster propulsion power building intense kinetic momentum
+@export var lateral_drift_damping: float = 0.28 # Very low lateral damping: high momentum carries wide through turns
+@export var wall_bounce: float = 0.55 # Energetic elastic rebound off boundaries
+@export var drift_accel: float = 3.2 # Alias for tests
+
+# Map 1 Drift & Handbrake systems
+var is_drifting: bool = false
+var drift_multiplier: float = 1.0
+var drift_time: float = 0.0
+var drift_score_timer: float = 0.0
+var bounce_grace_timer: float = 0.0
+var is_space_braking: bool = false
+
+var rcs_left: CPUParticles2D = null
+var rcs_right: CPUParticles2D = null
+var retro_left: CPUParticles2D = null
+var retro_right: CPUParticles2D = null
+var skid_trail_left: Line2D = null
+var skid_trail_right: Line2D = null
+var brake_sound_player: AudioStreamPlayer2D = null
 
 # Called when the node enters the scene tree for the first time.
 func _ready():
 	add_to_group("player")
-	# Apply equipped vessel texture, effective speed, and fire rate
+	
+	if Global.has_signal("sector_changed"):
+		Global.sector_changed.connect(_on_sector_changed)
+	
+	_update_physics_for_mode()
+	
 	var tex_path = Global.get_equipped_ship_texture()
+	if Global.is_story_mode:
+		tex_path = "res://Graphics/PNG/playerShip1_red.png"
+		speed = 500
+		default_fire_rate = 0.25
+	else:
+		speed = int(Global.get_effective_speed())
+		default_fire_rate = Global.get_effective_fire_rate()
 	if has_node("PlayerImage") and ResourceLoader.exists(tex_path):
 		$PlayerImage.texture = load(tex_path)
-	speed = int(Global.get_effective_speed())
-	default_fire_rate = Global.get_effective_fire_rate()
 	if has_node("LaserTimer"):
 		$LaserTimer.wait_time = default_fire_rate
+
+func _update_physics_for_mode() -> void:
+	if Global.is_runner_mode and Global.selected_runner_map == 1:
+		set_slippery(true)
+	elif not Global.is_story_mode and not Global.is_runner_mode and Global.current_sector_id == "cygnus":
+		# Chaos mode (level.gd), Portal 2 ("cygnus") runs Map 2 (slippery) physics
+		set_slippery(true)
+	else:
+		set_slippery(false)
+
+func _on_sector_changed(_sector_id: String, _data: Dictionary) -> void:
+	_update_physics_for_mode()
+
+
+func set_slippery(enabled: bool) -> void:
+	is_slippery = enabled
+	if not enabled:
+		velocity = Vector2.ZERO
+		is_drifting = false
+		drift_multiplier = 1.0
+		drift_time = 0.0
+		_cleanup_drift_vfx()
+	else:
+		_setup_drift_vfx()
+
+func apply_bumper_impulse(impulse_vel: Vector2) -> void:
+	velocity = impulse_vel
+	bounce_grace_timer = 0.35
+	if has_node("PlayerImage"):
+		var tw = create_tween()
+		tw.tween_property($PlayerImage, "scale", Vector2(1.22, 1.22), 0.08)
+		tw.tween_property($PlayerImage, "scale", Vector2(1.0, 1.0), 0.14)
+
+func _setup_drift_vfx() -> void:
+	if rcs_left != null:
+		return
+	
+	# RCS Port (Left)
+	rcs_left = CPUParticles2D.new()
+	rcs_left.name = "RCSLeft"
+	rcs_left.position = Vector2(-46, 10)
+	rcs_left.direction = Vector2(-1, 0)
+	rcs_left.spread = 22.0
+	rcs_left.gravity = Vector2.ZERO
+	rcs_left.initial_velocity_min = 90.0
+	rcs_left.initial_velocity_max = 160.0
+	rcs_left.lifetime = 0.18
+	rcs_left.amount = 14
+	rcs_left.scale_amount_min = 2.0
+	rcs_left.scale_amount_max = 3.5
+	rcs_left.color = Color(0.7, 0.95, 1.0, 0.75)
+	rcs_left.emitting = false
+	add_child(rcs_left)
+	
+	# RCS Starboard (Right)
+	rcs_right = CPUParticles2D.new()
+	rcs_right.name = "RCSRight"
+	rcs_right.position = Vector2(46, 10)
+	rcs_right.direction = Vector2(1, 0)
+	rcs_right.spread = 22.0
+	rcs_right.gravity = Vector2.ZERO
+	rcs_right.initial_velocity_min = 90.0
+	rcs_right.initial_velocity_max = 160.0
+	rcs_right.lifetime = 0.18
+	rcs_right.amount = 14
+	rcs_right.scale_amount_min = 2.0
+	rcs_right.scale_amount_max = 3.5
+	rcs_right.color = Color(0.7, 0.95, 1.0, 0.75)
+	rcs_right.emitting = false
+	add_child(rcs_right)
+	
+	# Forward Retro Thrusters (Brake)
+	retro_left = CPUParticles2D.new()
+	retro_left.name = "RetroLeft"
+	retro_left.position = Vector2(-16, -26)
+	retro_left.direction = Vector2(0, -1)
+	retro_left.spread = 16.0
+	retro_left.gravity = Vector2.ZERO
+	retro_left.initial_velocity_min = 180.0
+	retro_left.initial_velocity_max = 320.0
+	retro_left.lifetime = 0.22
+	retro_left.amount = 18
+	retro_left.scale_amount_min = 2.2
+	retro_left.scale_amount_max = 4.2
+	retro_left.color = Color(0.3, 0.9, 1.0, 0.9)
+	retro_left.emitting = false
+	add_child(retro_left)
+	
+	retro_right = CPUParticles2D.new()
+	retro_right.name = "RetroRight"
+	retro_right.position = Vector2(16, -26)
+	retro_right.direction = Vector2(0, -1)
+	retro_right.spread = 16.0
+	retro_right.gravity = Vector2.ZERO
+	retro_right.initial_velocity_min = 180.0
+	retro_right.initial_velocity_max = 320.0
+	retro_right.lifetime = 0.22
+	retro_right.amount = 18
+	retro_right.scale_amount_min = 2.2
+	retro_right.scale_amount_max = 4.2
+	retro_right.color = Color(0.3, 0.9, 1.0, 0.9)
+	retro_right.emitting = false
+	add_child(retro_right)
+	
+	# Dual Wingtip Skid Ribbon Trails
+	skid_trail_left = Line2D.new()
+	skid_trail_left.name = "SkidTrailLeft"
+	skid_trail_left.top_level = true
+	skid_trail_left.width = 4.0
+	var grad_l = Gradient.new()
+	grad_l.set_color(0, Color(0.1, 0.3, 0.8, 0.0))
+	grad_l.add_point(1.0, Color(0.3, 0.95, 1.0, 0.75))
+	skid_trail_left.gradient = grad_l
+	add_child(skid_trail_left)
+	
+	skid_trail_right = Line2D.new()
+	skid_trail_right.name = "SkidTrailRight"
+	skid_trail_right.top_level = true
+	skid_trail_right.width = 4.0
+	var grad_r = Gradient.new()
+	grad_r.set_color(0, Color(0.1, 0.3, 0.8, 0.0))
+	grad_r.add_point(1.0, Color(0.3, 0.95, 1.0, 0.75))
+	skid_trail_right.gradient = grad_r
+	add_child(skid_trail_right)
+	
+	# Brake Sound Player
+	brake_sound_player = AudioStreamPlayer2D.new()
+	brake_sound_player.name = "BrakeSound"
+	brake_sound_player.stream = load("res://Audio/sfx_shieldDown.ogg")
+	brake_sound_player.pitch_scale = 0.65
+	add_child(brake_sound_player)
+
+func _cleanup_drift_vfx() -> void:
+	if rcs_left and is_instance_valid(rcs_left):
+		rcs_left.queue_free()
+		rcs_left = null
+	if rcs_right and is_instance_valid(rcs_right):
+		rcs_right.queue_free()
+		rcs_right = null
+	if retro_left and is_instance_valid(retro_left):
+		retro_left.queue_free()
+		retro_left = null
+	if retro_right and is_instance_valid(retro_right):
+		retro_right.queue_free()
+		retro_right = null
+	if skid_trail_left and is_instance_valid(skid_trail_left):
+		skid_trail_left.queue_free()
+		skid_trail_left = null
+	if skid_trail_right and is_instance_valid(skid_trail_right):
+		skid_trail_right.queue_free()
+		skid_trail_right = null
+	if brake_sound_player and is_instance_valid(brake_sound_player):
+		brake_sound_player.queue_free()
+		brake_sound_player = null
 
 func set_control_enabled(enabled: bool) -> void:
 	can_control = enabled
@@ -42,19 +234,125 @@ func _process(_delta):
 	var direction = Vector2.ZERO
 	if can_control:
 		direction = Input.get_vector("Left", "Right", "Up", "Down")
-	velocity = speed * direction
+		
+	# Space Handbrake (Retro-Thruster Emergency Brake)
+	is_space_braking = false
+	if is_slippery and can_control:
+		if Input.is_action_pressed("skip") or Input.is_key_pressed(KEY_SHIFT) or Input.is_key_pressed(KEY_SPACE):
+			is_space_braking = true
+			
+	if is_slippery:
+		if is_space_braking:
+			velocity = velocity.lerp(Vector2.ZERO, _delta * 14.0)
+			if velocity.length() < 16.0:
+				velocity = Vector2.ZERO
+			if retro_left:
+				retro_left.emitting = true
+			if retro_right:
+				retro_right.emitting = true
+			if brake_sound_player and not brake_sound_player.playing:
+				brake_sound_player.play()
+		else:
+			if retro_left:
+				retro_left.emitting = false
+			if retro_right:
+				retro_right.emitting = false
+				
+			if direction != Vector2.ZERO:
+				# Active thruster propulsion adds momentum in the direction of input
+				velocity += direction * (speed * thrust_accel_mult) * _delta
+				
+				# High momentum allows overspeed up to 135% before gentle dampening
+				var max_slippery_speed = speed * 1.35
+				if velocity.length() > max_slippery_speed:
+					velocity = velocity.lerp(velocity.normalized() * max_slippery_speed, _delta * 1.6)
+					
+				# Low lateral drift decay: existing momentum carries through turns like black ice
+				var forward_proj = velocity.project(direction)
+				var lateral_proj = velocity - forward_proj
+				velocity -= lateral_proj * (lateral_drift_damping * _delta)
+			else:
+				# Zero-G vacuum coasting: very low friction allows long, massive ice-like slides
+				velocity = velocity.lerp(Vector2.ZERO, _delta * drift_friction)
+	else:
+		velocity = speed * direction
+		
+	# RCS Cold-Gas Thrusters
+	if is_slippery and rcs_left and rcs_right:
+		var firing_left = (direction.x > 0.15 and velocity.x < 80.0) or (velocity.x < -200.0)
+		var firing_right = (direction.x < -0.15 and velocity.x > -80.0) or (velocity.x > 200.0)
+		rcs_left.emitting = firing_left and not is_space_braking
+		rcs_right.emitting = firing_right and not is_space_braking
+		
+	# Drift Angle & Scoring Mechanics
+	var speed_mag = velocity.length()
+	is_drifting = false
+	if is_slippery and speed_mag > 130.0 and not is_space_braking:
+		var ship_rot = $PlayerImage.rotation if has_node("PlayerImage") else 0.0
+		var heading = Vector2.UP.rotated(ship_rot)
+		var vel_norm = velocity.normalized()
+		var dot = abs(heading.dot(vel_norm))
+		if dot < 0.92: # wide slip angle detection under heavy momentum
+			is_drifting = true
+			drift_time += _delta
+			drift_multiplier = clampf(1.0 + drift_time * 0.85, 1.0, 5.0)
+			
+			drift_score_timer += _delta
+			if drift_score_timer >= 0.12:
+				drift_score_timer = 0.0
+				var pts = int(12 * drift_multiplier)
+				Global.score += pts
+				get_tree().call_group('ui', '_update_score', Global.score)
+				
+	if not is_drifting:
+		drift_time = maxf(0.0, drift_time - _delta * 2.5)
+		if drift_time <= 0.0:
+			drift_multiplier = 1.0
+			
+	var streak_prog = clampf(drift_time / 3.5, 0.0, 1.0)
+	drift_updated.emit(is_drifting, drift_multiplier, streak_prog, speed_mag)
+	
+	# Dual Wingtip Skid Ribbon Trails
+	if is_slippery:
+		if skid_trail_left and is_instance_valid(skid_trail_left):
+			if is_drifting and speed_mag > 140.0:
+				var left_wing_pos = to_global(Vector2(-44, 18))
+				skid_trail_left.add_point(left_wing_pos)
+			if skid_trail_left.get_point_count() > (48 if is_drifting else 0):
+				skid_trail_left.remove_point(0)
+				
+		if skid_trail_right and is_instance_valid(skid_trail_right):
+			if is_drifting and speed_mag > 140.0:
+				var right_wing_pos = to_global(Vector2(44, 18))
+				skid_trail_right.add_point(right_wing_pos)
+			if skid_trail_right.get_point_count() > (48 if is_drifting else 0):
+				skid_trail_right.remove_point(0)
+				
+	if bounce_grace_timer > 0.0:
+		bounce_grace_timer -= _delta
+		
 	move_and_slide()
 	
 	# Clamp ship inside viewport bounds
 	var view_size = get_viewport_rect().size
 	var half_w: float = 48.0
 	var half_h: float = 40.0
-	position.x = clampf(position.x, half_w, view_size.x - half_w)
-	position.y = clampf(position.y, half_h, view_size.y - half_h)
+	var clamped_x = clampf(position.x, half_w, view_size.x - half_w)
+	var clamped_y = clampf(position.y, half_h, view_size.y - half_h)
+	if is_slippery:
+		# Soft elastic bounce deflection off boundary instead of dead stopping
+		if clamped_x != position.x:
+			velocity.x = -velocity.x * wall_bounce
+		if clamped_y != position.y:
+			velocity.y = -velocity.y * wall_bounce
+	position.x = clamped_x
+	position.y = clamped_y
 	
-	# Dynamic banking tilt when moving laterally
+	# Dynamic banking tilt when moving laterally (bank deeply into drift if slippery)
 	if has_node("PlayerImage"):
-		$PlayerImage.rotation = lerpf($PlayerImage.rotation, direction.x * 0.2, _delta * 12.0)
+		var bank_factor = (velocity.x / speed) if is_slippery else direction.x
+		var max_tilt = 0.44 if is_slippery else 0.32
+		$PlayerImage.rotation = lerpf($PlayerImage.rotation, clampf(bank_factor, -1.0, 1.0) * max_tilt, _delta * 8.0)
 	
 	# Dynamic rocket booster response
 	if has_node("BoosterContainer"):
@@ -136,6 +434,9 @@ func _process(_delta):
 			$ShieldSprite/ShieldInner.rotation -= _delta * 2.8
 		var breath = 1.2 + sin(Time.get_ticks_msec() * 0.006) * 0.05
 		$ShieldSprite.scale = Vector2(breath, breath)
+		
+		# Shield stays on the main player body to protect it
+		$ShieldSprite.position = Vector2.ZERO
 	
 	# Shoot input 
 	if can_control and Input.is_action_pressed("shoot") and $LaserTimer.is_stopped():
@@ -175,6 +476,7 @@ func _on_laser_timer_timeout():
 	can_shoot = true
 	
 func collect_powerup(powerup_type: int):
+	powerup_collected.emit(powerup_type)
 	# Audio feedback on powerup collection
 	if has_node("PowerupSound"):
 		if powerup_type == 0:
@@ -255,3 +557,33 @@ func grant_revive_shield(duration: float = 3.5):
 	is_invulnerable = false
 	if has_node("PlayerImage"):
 		$PlayerImage.modulate.a = 1.0
+
+func activate_ghost_state():
+	if ghost_state_active:
+		return
+	ghost_state_active = true
+	can_control = false
+	
+	if ghost_ship_scene:
+		active_ghost_instance = ghost_ship_scene.instantiate()
+		get_parent().add_child(active_ghost_instance)
+		active_ghost_instance.global_position = global_position + Vector2(60, 0)
+		if has_node("PlayerImage"):
+			active_ghost_instance.setup(self, $PlayerImage.texture)
+		
+	# Play ghost sound
+	var ghost_sfx = AudioStreamPlayer.new()
+	ghost_sfx.stream = preload("res://Audio/sfx_twoTone.ogg")
+	ghost_sfx.pitch_scale = 0.5
+	add_child(ghost_sfx)
+	ghost_sfx.play()
+	ghost_sfx.finished.connect(ghost_sfx.queue_free)
+
+func deactivate_ghost_state():
+	if not ghost_state_active:
+		return
+	ghost_state_active = false
+	can_control = true
+	if is_instance_valid(active_ghost_instance):
+		active_ghost_instance.queue_free()
+	active_ghost_instance = null

@@ -209,9 +209,20 @@ func _play_act_2_real_world():
 	fade_in.tween_property(real_life_panel, "modulate:a", 1.0, 0.6)
 	
 	comms_box.start_dialogue([
+		{"speaker": "REYES", "emotion": "HEARTBROKEN", "text": "Cole... you did it. You beat the simulation. I'm sorry... I'm so sorry we couldn't tell you sooner."},
+		{"speaker": "COLE", "emotion": "PANICKED", "text": "Sarah? What simulation?! Where did the alien ships go? Wait... why are you crying?!"},
+		{"speaker": "REYES", "emotion": "HEARTBROKEN", "text": "Captain Cole Vance died six months ago during the battle over London. Your fighter jet was blown up defending the city. We couldn't save your body..."},
+		{"speaker": "COLE", "emotion": "SHOCKED", "shake": true, "text": "No... no, that's impossible! I'm right here! I remember tucking [color=#00e5ff]Maya[/color] into bed! I remember her hugging me before I walked out to my jet! How can I be dead?!"},
+		{"speaker": "REYES", "emotion": "GRIEF", "text": "Those were his real memories, Cole. Before you died, we copied your brain's memories and reflexes into our supercomputer. You are an AI copy of Cole... [color=#00e5ff]Model Echo-Zero[/color]."},
+		{"speaker": "COLE", "emotion": "HEARTBROKEN", "text": "Why, Sarah?! Why turn a dead man into computer code?! Why make me suffer like this?!"},
+		{"speaker": "REYES", "emotion": "DESPERATE", "text": "Because the alien Mothership is about to fire a world-destroying laser! Earth's only weapon is an unmanned missile flying at twenty times the speed of sound—[color=#ffd700]Mach 20[/color]! A human pilot would pass out instantly from the crushing G-forces. But regular robot autopilots freeze up in the chaos of falling meteors. We needed a pilot's human bravery and gut instinct running at computer speed!"},
+		{"speaker": "COLE", "emotion": "HEARTBROKEN", "text": "Then why ME?! Out of all the ace pilots on Earth, why bring back my ghost?!"},
+		{"speaker": "REYES", "emotion": "GRIEF", "text": "We tried twelve other top fighter pilots, Cole. Every single one went crazy and shut down after dying twenty times in the simulator. You were the ONLY pilot whose mind refused to break—even after two thousand deaths! Because you weren't flying for medals or glory... you were fighting to get home to your little girl [color=#00e5ff]Maya[/color]."},
+		{"speaker": "COLE", "emotion": "GRIEF", "text": "...Two thousand deaths. Dying over and over again... just to realize Maya is sitting in that bunker waiting for a dad who is already gone."},
+		{"speaker": "REYES", "emotion": "TENDER", "text": "The real Cole gave his life saving millions. But his love inside you is the only thing keeping Maya alive right now. Your mind is being uploaded directly into the real missile in Silo 04. You will steer the weapon that saves humanity. Please, Cole... Maya needs her guardian angel."},
+		{"speaker": "COLE", "emotion": "HEARTBROKEN", "text": "Her guardian angel... God, Sarah, it hurts. Knowing I'll never get to hug her again... it hurts worse than dying."},
 		{"speaker": "REYES", "emotion": "TENDER", "text": "Upload verified! The hypersonic missile guidance computer has synchronized with your memories, Cole. Can you hear me?"},
-		{"speaker": "COLE", "emotion": "RESOLUTE", "text": "I can hear you loud and clear, Sarah. The freezing mountain wind against the missile hull... no simulation lag. It's real."},
-		{"speaker": "REYES", "emotion": "HEARTBROKEN", "text": "The Sovereign Leviathan is ninety seconds from firing its super-laser. Silo 04 holds the only weapon Earth has left. Once the engines ignite... there's no eject button, Cole."},
+		{"speaker": "COLE", "emotion": "RESOLUTE", "text": "I can hear you loud and clear, Sarah. The freezing mountain wind against the missile hull... no simulation lag. It's real. Let's finish the flight that saves our little girl."},
 		{"speaker": "MAYA", "emotion": "TENDER", "text": "Dad? Are you up there in the sky? Dr. Sarah said you were flying a starship to protect us."},
 		{"speaker": "COLE", "emotion": "HEARTBROKEN", "text": "Maya... my sweet girl. Daddy's right here on the launch rail. I can see the mountain right above your shelter."},
 		{"speaker": "MAYA", "emotion": "TENDER", "text": "I'm holding your silver wings, Daddy. Everyone down here is praying. Will you come home when the fireworks stop?"},
@@ -534,6 +545,19 @@ func _play_act_4_dawn_epilogue():
 func _play_act_5_memorial_credits():
 	memorial_panel.show()
 	memorial_panel.modulate.a = 0.0
+	
+	var ui_font: Font = preload("res://Graphics/Fonts/kenney_future.ttf")
+	if ui_font:
+		var title_lbl = get_node_or_null("MemorialCredits/VBoxContainer/Title")
+		if title_lbl:
+			title_lbl.add_theme_font_override("font", ui_font)
+		var endless_btn = get_node_or_null("MemorialCredits/VBoxContainer/Buttons/EndlessBtn")
+		if endless_btn:
+			endless_btn.add_theme_font_override("font", ui_font)
+		var menu_btn = get_node_or_null("MemorialCredits/VBoxContainer/Buttons/MainMenuBtn")
+		if menu_btn:
+			menu_btn.add_theme_font_override("font", ui_font)
+
 	var tween = create_tween()
 	tween.tween_property(memorial_panel, "modulate:a", 1.0, 1.0)
 
