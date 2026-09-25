@@ -229,8 +229,6 @@ func _on_body_entered(_body):
 		return
 	if ghost_type == GhostType.BACKGROUND:
 		return
-  if is_illusion:
-		return # pass through without damage
 	if ghost_type == GhostType.POWERUP:
 		if _body.name == "Player":
 			if _body.has_method("collect_powerup"):
