@@ -105,7 +105,7 @@ script = ExtResource("1_hud")
 offset_left = 20.0
 offset_top = 10.0
 offset_right = 236.0
-offset_bottom = 56.0
+offset_bottom = 74.0
 theme_override_styles/panel = SubResource("StyleBoxFlat_pod")
 
 [node name="VBoxContainer" type="VBoxContainer" parent="PilotStatusPod"]
@@ -131,6 +131,17 @@ theme_override_styles/fill = SubResource("StyleBoxFlat_health_fill")
 max_value = 3.0
 value = 3.0
 show_percentage = false
+
+[node name="DecoyRow" type="HBoxContainer" parent="PilotStatusPod/VBoxContainer"]
+layout_mode = 2
+
+[node name="DecoyBadge" type="Label" parent="PilotStatusPod/VBoxContainer/DecoyRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.2, 0.95, 1, 0.95)
+theme_override_fonts/font = ExtResource("2_font")
+theme_override_font_sizes/font_size = 8
+text = "[Q / RMB] DECOY: READY"
 
 [node name="TopContainer" type="PanelContainer" parent="."]
 anchors_preset = 5
@@ -256,7 +267,7 @@ show_percentage = false
 
 [node name="PowerupContainer" type="VBoxContainer" parent="."]
 offset_left = 20.0
-offset_top = 64.0
+offset_top = 82.0
 offset_right = 226.0
-offset_bottom = 264.0
+offset_bottom = 282.0
 theme_override_constants/separation = 8

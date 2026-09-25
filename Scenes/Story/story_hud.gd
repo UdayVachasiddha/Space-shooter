@@ -9,6 +9,8 @@ extends CanvasLayer
 
 @onready var pilot_status_pod = $PilotStatusPod
 @onready var health_bar: ProgressBar = $PilotStatusPod/VBoxContainer/HealthBar
+@onready var decoy_row = get_node_or_null("PilotStatusPod/VBoxContainer/DecoyRow")
+@onready var decoy_badge = get_node_or_null("PilotStatusPod/VBoxContainer/DecoyRow/DecoyBadge")
 @onready var powerup_container = $PowerupContainer
 
 @onready var top_container = $TopContainer
@@ -38,6 +40,8 @@ func _ready():
 	_ensure_nodes()
 	if boss_container:
 		boss_container.hide()
+	if decoy_row:
+		decoy_row.hide()
 
 func _init_styles():
 	if health_bar:
@@ -59,6 +63,8 @@ func _ensure_nodes():
 		
 		pilot_status_pod = get_node_or_null("PilotStatusPod")
 		health_bar = get_node_or_null("PilotStatusPod/VBoxContainer/HealthBar")
+		decoy_row = get_node_or_null("PilotStatusPod/VBoxContainer/DecoyRow")
+		decoy_badge = get_node_or_null("PilotStatusPod/VBoxContainer/DecoyRow/DecoyBadge")
 				
 		powerup_container = get_node_or_null("PowerupContainer")
 		top_container = get_node_or_null("TopContainer")
@@ -264,3 +270,28 @@ func add_shield_active_bar():
 
 func remove_shield_active_bar():
 	_on_shield_updated(false)
+
+# --- Holographic Decoy Ability HUD ---
+func _on_decoy_cooldown_updated(time_left: float, _total: float):
+	_ensure_nodes()
+	if decoy_row:
+		decoy_row.show()
+	if decoy_badge:
+		decoy_badge.text = "[Q] DECOY: %.1fs" % time_left
+		decoy_badge.add_theme_color_override("font_color", Color(0.9, 0.7, 0.3, 0.85))
+
+func _on_decoy_ready():
+	_ensure_nodes()
+	if decoy_row:
+		decoy_row.show()
+	if decoy_badge:
+		decoy_badge.text = "[Q / RMB] DECOY: READY"
+		decoy_badge.add_theme_color_override("font_color", Color(0.2, 0.95, 1, 0.95))
+
+func _on_decoy_deployed(_duration: float):
+	_ensure_nodes()
+	if decoy_row:
+		decoy_row.show()
+	if decoy_badge:
+		decoy_badge.text = "[Q] DECOY: ACTIVE"
+		decoy_badge.add_theme_color_override("font_color", Color(0.3, 1.8, 2.5, 1.0))

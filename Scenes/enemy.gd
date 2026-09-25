@@ -77,6 +77,12 @@ func _on_shoot_timer_timeout():
 	else:
 		var laser = laser_scene.instantiate()
 		laser.global_position = $LaserPos.global_position
+		
+		# If a player holographic decoy is active, redirect aim towards the decoy!
+		var decoy = get_tree().get_first_node_in_group("decoy")
+		if decoy and is_instance_valid(decoy):
+			var aim_dir = (decoy.global_position - $LaserPos.global_position).normalized()
+			laser.rotation = Vector2.DOWN.angle_to(aim_dir)
 		get_parent().add_child(laser)
 	
 	$LaserSound.pitch_scale = randf_range(0.88, 1.08)

@@ -1,0 +1,21 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://Scenes/powerup.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://Graphics/PNG/Powerups/decoy_icon.png" id="2_icon"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_decoy"]
+radius = 28.0
+
+[node name="decoy_powerup" type="Area2D"]
+collision_layer = 16
+script = ExtResource("1_script")
+current_type = 5
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+scale = Vector2(0.24, 0.24)
+texture = ExtResource("2_icon")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("CircleShape2D_decoy")
+
+[connection signal="body_entered" from="." to="." method="_on_body_entered"]

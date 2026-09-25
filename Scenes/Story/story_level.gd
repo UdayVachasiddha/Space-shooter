@@ -18,7 +18,8 @@ var powerup_scenes: Array[PackedScene] = [
 	preload("res://Scenes/health_powerup.tscn"),
 	preload("res://Scenes/bomb_powerup.tscn"),
 	preload("res://Scenes/rapid_powerup.tscn"),
-	preload("res://Scenes/spread_powerup.tscn")
+	preload("res://Scenes/spread_powerup.tscn"),
+	preload("res://Scenes/decoy_powerup.tscn")
 ]
 
 var chapter_index: int = 1
@@ -389,6 +390,7 @@ func _spawn_chapter_5_boss():
 	
 	# Instantiate Sovereign Leviathan
 	active_boss = boss_scene.instantiate()
+	active_boss.auto_start_combat = false # Hold attacks until Cole & Reyes briefing concludes
 	add_child(active_boss)
 	active_boss.health_changed.connect(hud.update_boss_health)
 	active_boss.boss_defeated.connect(_on_final_boss_defeated)
@@ -396,6 +398,61 @@ func _spawn_chapter_5_boss():
 	hud.show_boss_bar("SOVEREIGN LEVIATHAN // FLAGSHIP DREADNOUGHT", active_boss.max_health)
 	
 	trigger_camera_shake(0.6)
+	
+	# Auto-equip the Holographic Decoy to the player
+	if player and player.has_method("equip_holographic_decoy"):
+		player.equip_holographic_decoy()
+		
+	# Lock player controls during the pre-fight tactical briefing
+	if player and player.has_method("set_control_enabled"):
+		player.set_control_enabled(false)
+		
+	var boss_briefing_dialogue = [
+		{
+			"speaker": "COLE",
+			"emotion": "CONFUSED",
+			"shake": true,
+			"text": "Dr. Reyes, look at my radar! That massive flagship dreadnought dropped in, but the scanner is haywire—I'm detecting multiple identical energy signatures! How can there be more than one?!"
+		},
+		{
+			"speaker": "REYES",
+			"emotion": "ALERT",
+			"text": "Cole, steady! That's the Sovereign Leviathan. It uses quantum mirror cloaking to project identical illusion clones—matching hull, wings, and thruster plumes to deceive your targeting system!"
+		},
+		{
+			"speaker": "COLE",
+			"emotion": "CONFUSED",
+			"text": "They look 100% identical in size and colour! If I blow all my ammo on fake mirages, they'll flank me! How do I tell which ship is real?!"
+		},
+		{
+			"speaker": "REYES",
+			"emotion": "ANALYTICAL",
+			"text": "The clones are hollow projections! Striking them deals ZERO damage to the flagship and causes their projection to glitch. Only direct hits on the real dreadnought will deplete its main health bar!"
+		},
+		{
+			"speaker": "REYES",
+			"emotion": "DETERMINED",
+			"text": "I'm transmitting emergency cybernetics authorization to your craft now: [color=#00e5ff]Holographic Decoy Matrix AUTO-EQUIPPED[/color]! Press [color=#ffe600][Q][/color] or [color=#ffe600][Right Click][/color] to deploy your decoy!"
+		},
+		{
+			"speaker": "REYES",
+			"emotion": "DETERMINED",
+			"text": "When you deploy your decoy, its EMP resonance scan disrupts their optical cloaking—causing the false clones to flicker with scanlines while drawing their heavy fire! Find the solid dreadnought that doesn't glitch and destroy it!"
+		},
+		{
+			"speaker": "COLE",
+			"emotion": "DETERMINED",
+			"text": "Decoy armed and ready. Time to shatter their illusions! Engaging Sovereign Leviathan now!"
+		}
+	]
+	
+	dialogue_box.start_dialogue(boss_briefing_dialogue)
+	dialogue_box.dialogue_finished.connect(func():
+		if player and player.has_method("set_control_enabled"):
+			player.set_control_enabled(true)
+		if active_boss and is_instance_valid(active_boss) and active_boss.has_method("start_combat"):
+			active_boss.start_combat()
+	, CONNECT_ONE_SHOT)
 
 func _on_final_boss_defeated():
 	is_gameplay_active = false

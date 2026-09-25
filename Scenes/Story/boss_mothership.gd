@@ -15,6 +15,8 @@ var bullet_scene: PackedScene = preload("res://Scenes/Story/boss_bullet.tscn")
 var enemy_scene: PackedScene = preload("res://Scenes/enemy.tscn")
 var explosion_scene: PackedScene = preload("res://Scenes/explosion.tscn")
 var laser_hit_scene: PackedScene = preload("res://Scenes/laser_hit_effect.tscn")
+var boss_clone_scene: PackedScene = preload("res://Scenes/Story/boss_clone.tscn")
+var active_clones: Array = []
 
 var time_passed: float = 0.0
 var base_x: float = 640.0
@@ -36,26 +38,77 @@ var spiral_angle: float = 0.0
 @onready var boom_sound = get_node_or_null("BoomSound")
 @onready var debris_particles = $DebrisParticles
 
+const FORMATION_X = [340.0, 640.0, 940.0]
+var current_slot: int = 1
+var is_shuffling: bool = false
+var shuffle_timer: float = 8.0
+var auto_start_combat: bool = true
+
 func _ready():
 	current_health = max_health
 	collision_layer = 2
 	collision_mask = 8 # Collides with player laser
 	
-	# Initial entry from above screen (stops at Y=175 for full clearance below boss health bar)
-	position = Vector2(640, -220)
+	# Randomize initial slot assignment so boss is NOT always in the middle!
+	var slots = [0, 1, 2]
+	slots.shuffle()
+	current_slot = slots[0]
+	var clone0_slot = slots[1]
+	var clone1_slot = slots[2]
+	
+	base_x = FORMATION_X[current_slot]
+	position = Vector2(base_x, -220)
+	
+	# Initial entry from above screen
 	var enter_tween = create_tween()
 	enter_tween.tween_property(self, "position:y", 175.0, 3.0).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	enter_tween.tween_callback(func():
-		is_active = true
-		attack_timer.start(1.5)
+		if auto_start_combat:
+			start_combat()
 	)
+	
+	# Clones arrive right with him at the start!
+	call_deferred("_spawn_initial_clones", clone0_slot, clone1_slot)
+
+func _spawn_initial_clones(slot0: int, slot1: int):
+	if not Global.is_story_mode or is_dying:
+		return
+	_clear_clones()
+	
+	var parent_node = get_parent()
+	if boss_clone_scene and parent_node:
+		var c0 = boss_clone_scene.instantiate()
+		parent_node.add_child(c0)
+		c0.setup_initial(self, slot0)
+		active_clones.append(c0)
+		
+		var c1 = boss_clone_scene.instantiate()
+		parent_node.add_child(c1)
+		c1.setup_initial(self, slot1)
+		active_clones.append(c1)
+
+func start_combat():
+	is_active = true
+	shuffle_timer = randf_range(7.0, 10.0)
+	if attack_timer.is_stopped():
+		attack_timer.start(1.2)
 
 func _process(delta):
 	if not is_active or is_dying:
 		return
 		
 	time_passed += delta
-	position.x = base_x + sin(time_passed * move_frequency) * move_amplitude
+	
+	# Sway gently when not executing a formation shuffle
+	if not is_shuffling:
+		var sway = sin(time_passed * move_frequency) * 35.0
+		position.x = FORMATION_X[current_slot] + sway
+	
+	# Periodic formation shuffle so player cannot predict which ship is the real one
+	shuffle_timer -= delta
+	if shuffle_timer <= 0.0:
+		shuffle_timer = randf_range(8.0, 12.0)
+		shuffle_formation()
 	
 	# Phase 3 core rotation and pulse with radiant HDR thermal bloom
 	if phase == 3 and core_sprite:
@@ -89,7 +142,8 @@ func _play_shoot_sfx(p: float = 1.0):
 func _attack_phase_1():
 	_play_shoot_sfx(0.9)
 	var player = get_tree().get_first_node_in_group("player")
-	var target_pos = player.global_position if player else Vector2(global_position.x, 700)
+	var decoy = get_tree().get_first_node_in_group("decoy")
+	var target_pos = decoy.global_position if (decoy and is_instance_valid(decoy)) else (player.global_position if player else Vector2(global_position.x, 700))
 	
 	# Twin laser fire
 	_spawn_bullet(left_turret.global_position, (target_pos - left_turret.global_position).normalized(), 340.0)
@@ -186,11 +240,88 @@ func _transition_to_phase(next_phase: int):
 		explosion_sound.play()
 	get_tree().call_group("camera", "add_trauma", 0.4)
 	
-	if phase == 3 and core_sprite:
-		core_sprite.show()
+	if phase == 2:
+		shuffle_formation()
+	elif phase == 3:
+		shuffle_formation()
+		if core_sprite:
+			core_sprite.show()
 		
 	await get_tree().create_timer(0.4).timeout
 	is_invulnerable = false
+
+func shuffle_formation():
+	if not is_active or is_dying or is_shuffling:
+		return
+		
+	# Clean up any dead references
+	var valid_clones: Array = []
+	for c in active_clones:
+		if is_instance_valid(c) and not c.is_dying:
+			valid_clones.append(c)
+	active_clones = valid_clones
+	
+	# If any clone was destroyed, project a replacement so the illusion screen is maintained
+	var parent_node = get_parent()
+	while active_clones.size() < 2 and boss_clone_scene and parent_node:
+		var new_c = boss_clone_scene.instantiate()
+		parent_node.add_child(new_c)
+		new_c.setup_initial(self, current_slot)
+		active_clones.append(new_c)
+	
+	# Pick a new slot for the boss that is DIFFERENT from its current slot
+	var candidate_slots = [0, 1, 2]
+	candidate_slots.erase(current_slot)
+	var new_boss_slot = candidate_slots.pick_random()
+	
+	var remaining_slots = [0, 1, 2]
+	remaining_slots.erase(new_boss_slot)
+	remaining_slots.shuffle()
+	
+	var new_clone0_slot = remaining_slots[0]
+	var new_clone1_slot = remaining_slots[1]
+	
+	is_shuffling = true
+	
+	# Play warp / phase-shift sound & camera shake
+	if explosion_sound:
+		explosion_sound.pitch_scale = randf_range(1.5, 1.9)
+		explosion_sound.play()
+	get_tree().call_group("camera", "add_trauma", 0.3)
+	
+	var shuffle_duration: float = 1.35
+	
+	# Swoop the real boss
+	_swoop_to_slot(new_boss_slot, 35.0, shuffle_duration)
+	
+	# Swoop the clones with different vertical arc offsets so they criss-cross gracefully
+	if active_clones.size() > 0 and is_instance_valid(active_clones[0]):
+		active_clones[0].swoop_to_slot(new_clone0_slot, -35.0, shuffle_duration)
+	if active_clones.size() > 1 and is_instance_valid(active_clones[1]):
+		active_clones[1].swoop_to_slot(new_clone1_slot, 0.0, shuffle_duration)
+
+func _swoop_to_slot(target_slot: int, y_arc_offset: float, duration: float):
+	current_slot = target_slot
+	var target_x = FORMATION_X[target_slot]
+	var mid_y = 175.0 + y_arc_offset
+	
+	var tw = create_tween()
+	tw.tween_property(self, "position:y", mid_y, duration * 0.5).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	tw.parallel().tween_property(self, "position:x", target_x, duration).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN_OUT)
+	tw.tween_property(self, "position:y", 175.0, duration * 0.5).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN)
+	tw.tween_callback(func():
+		is_shuffling = false
+		base_x = FORMATION_X[current_slot]
+	)
+
+func _spawn_hall_of_mirrors_clones():
+	shuffle_formation()
+
+func _clear_clones():
+	for clone in active_clones:
+		if is_instance_valid(clone) and clone.has_method("dissipate"):
+			clone.dissipate()
+	active_clones.clear()
 
 func explode():
 	# Responds to EMP bomb: massive damage
@@ -202,6 +333,7 @@ func _die():
 	is_dying = true
 	is_active = false
 	attack_timer.stop()
+	_clear_clones()
 	
 	# Disable collision immediately so player is safe
 	$CollisionShape2D.set_deferred("disabled", true)
