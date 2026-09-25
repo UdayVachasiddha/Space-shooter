@@ -85,6 +85,7 @@ const SECTORS: Dictionary = {
 		"name": "PHANTOM NEBULA",
 		"code": "SECTOR 05",
 		"bg_tex": "res://Graphics/Backgrounds/phantom_bg.png",
+		"bg_scene": "",  # Disabled - use static texture instead
 		"nebula_color": Color(1.0, 1.0, 1.0, 0.0),
 		"theme_color": Color(0.2, 1.0, 0.5),
 		"star_color": Color(1.0, 1.0, 1.0, 0.0),

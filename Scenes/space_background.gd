@@ -7,6 +7,7 @@ extends Node2D
 @onready var wind_streaks: CPUParticles2D = $SpaceWindStreaks
 @onready var nebula_glow: Polygon2D = $NebulaGlow
 @onready var warp_flash: Polygon2D = get_node_or_null("WarpFlash")
+@onready var custom_bg_container: Node2D = get_node_or_null("CustomBackgroundContainer")
 
 var base_scroll_speed: float = 90.0
 var current_speed_mult: float = 1.0
@@ -27,6 +28,22 @@ func _ready():
 
 func _process(delta):
 	time_passed += delta
+	
+	# Check if this is the ghost sector - if so, disable all scrolling
+	if is_ghost_sector:
+		current_speed_mult = 0.0
+		target_speed_mult = 0.0
+		parallax_offset_x = 0.0
+		scroll_y = 0.0
+		if distant_stars:
+			distant_stars.speed_scale = 0.0
+		if mid_stars:
+			mid_stars.speed_scale = 0.0
+		if wind_streaks:
+			wind_streaks.speed_scale = 0.0
+		# Ensure static positioning
+		_update_bg_positions()
+		return
 	
 	# Smoothly interpolate speed multiplier based on player movement
 	var move_up = Input.is_action_pressed("Up")
@@ -74,8 +91,14 @@ func _process(delta):
 
 func _update_bg_positions():
 	if bg1 and bg2:
-		bg1.position = Vector2(640 + parallax_offset_x * 0.3, scroll_y - texture_height * 0.5)
-		bg2.position = Vector2(640 + parallax_offset_x * 0.3, scroll_y + texture_height * 0.5)
+		if is_ghost_sector:
+			# Static positioning for ghost sector - no scrolling
+			bg1.position = Vector2(640, 360)
+			bg2.position = Vector2(640, 360)
+		else:
+			# Normal scrolling for other sectors
+			bg1.position = Vector2(640 + parallax_offset_x * 0.3, scroll_y - texture_height * 0.5)
+			bg2.position = Vector2(640 + parallax_offset_x * 0.3, scroll_y + texture_height * 0.5)
 
 func transition_to_sector(sector_id: String, _duration: float = 2.2):
 	if is_in_warp:
@@ -84,6 +107,7 @@ func transition_to_sector(sector_id: String, _duration: float = 2.2):
 	
 	var data = SectorData.get_sector(sector_id)
 	var new_bg_tex = load(data.get("bg_tex", "res://Graphics/Backgrounds/darkPurple.png"))
+	var custom_bg_scene_path = data.get("bg_scene", "")
 	var target_nebula_color: Color = data.get("nebula_color", Color(0.25, 0.1, 0.4, 0.2))
 	var target_star_color: Color = data.get("star_color", Color.WHITE)
 	var target_wind_color: Color = data.get("wind_color", Color.CYAN)
@@ -106,22 +130,33 @@ func transition_to_sector(sector_id: String, _duration: float = 2.2):
 		t.parallel().tween_property(warp_flash, "color", Color(1.0, 1.0, 1.0, 0.8), 0.35)
 		
 	t.tween_callback(func():
-		_apply_bg_texture(new_bg_tex)
+		# Check if this sector uses a custom background scene
+		if custom_bg_scene_path != "" and ResourceLoader.exists(custom_bg_scene_path):
+			_load_custom_background(custom_bg_scene_path)
+		else:
+			_apply_bg_texture(new_bg_tex)
+		
 		var is_ghost = (sector_id == "ghost")
 		is_ghost_sector = is_ghost
 		if distant_stars:
 			distant_stars.modulate = target_star_color
-			distant_stars.visible = not is_ghost
+			distant_stars.visible = not is_ghost and custom_bg_scene_path == ""
 		if mid_stars:
 			mid_stars.modulate = target_star_color
-			mid_stars.visible = not is_ghost
+			mid_stars.visible = not is_ghost and custom_bg_scene_path == ""
 		if wind_streaks:
 			wind_streaks.modulate = target_wind_color
-			wind_streaks.visible = not is_ghost
+			wind_streaks.visible = not is_ghost and custom_bg_scene_path == ""
+		
+		# Handle scanlines for ghost sector
+		if is_ghost:
+			_disable_scanlines_for_ghost()
+		else:
+			_enable_scanlines_for_normal()
 	)
 	
 	if nebula_glow:
-		nebula_glow.visible = (sector_id != "ghost")
+		nebula_glow.visible = (sector_id != "ghost") and custom_bg_scene_path == ""
 		t.parallel().tween_property(nebula_glow, "color", target_nebula_color, 0.6)
 	if warp_flash:
 		t.parallel().tween_property(warp_flash, "color", Color(1.0, 1.0, 1.0, 0.0), 0.65)
@@ -142,10 +177,58 @@ func _apply_bg_texture(new_bg_tex: Texture2D):
 	if bg1:
 		bg1.texture = new_bg_tex
 		bg1.scale = Vector2(s_x, s_y)
+		bg1.visible = true
+		# Reset modulate to white for ghost sector
+		if is_ghost_sector:
+			bg1.modulate = Color.WHITE
 	if bg2:
 		bg2.texture = new_bg_tex
 		bg2.scale = Vector2(s_x, s_y)
+		# Hide second background for ghost sector to prevent scrolling
+		bg2.visible = not is_ghost_sector
+		# Reset modulate to white for ghost sector
+		if is_ghost_sector:
+			bg2.modulate = Color.WHITE
 	texture_height = 720.0
+	
+	# Hide custom background if using texture
+	if custom_bg_container:
+		custom_bg_container.visible = false
+
+func _load_custom_background(scene_path: String):
+	if not ResourceLoader.exists(scene_path):
+		return
+	
+	# Hide standard background elements
+	if bg1:
+		bg1.visible = false
+	if bg2:
+		bg2.visible = false
+	if nebula_glow:
+		nebula_glow.visible = false
+	if distant_stars:
+		distant_stars.visible = false
+	if mid_stars:
+		mid_stars.visible = false
+	if wind_streaks:
+		wind_streaks.visible = false
+	
+	# Create or update custom background container
+	if not custom_bg_container:
+		custom_bg_container = Node2D.new()
+		custom_bg_container.name = "CustomBackgroundContainer"
+		add_child(custom_bg_container)
+	
+	# Clear existing custom background
+	for child in custom_bg_container.get_children():
+		child.queue_free()
+	
+	# Load and instantiate the custom background scene
+	var custom_scene = load(scene_path)
+	if custom_scene:
+		var custom_bg = custom_scene.instantiate()
+		custom_bg_container.add_child(custom_bg)
+		custom_bg_container.visible = true
 
 func apply_sector_visuals(sector_input: Variant):
 	var sector_id = "debris"
@@ -165,21 +248,48 @@ func apply_sector_visuals(sector_input: Variant):
 func set_sector_instant(sector_id: String):
 	var data = SectorData.get_sector(sector_id)
 	var new_bg_tex = load(data.get("bg_tex", "res://Graphics/Backgrounds/darkPurple.png"))
-	_apply_bg_texture(new_bg_tex)
+	var custom_bg_scene_path = data.get("bg_scene", "")
+	
+	# Check if this sector uses a custom background scene
+	if custom_bg_scene_path != "" and ResourceLoader.exists(custom_bg_scene_path):
+		_load_custom_background(custom_bg_scene_path)
+	else:
+		_apply_bg_texture(new_bg_tex)
+	
 	var is_ghost = (sector_id == "ghost")
 	is_ghost_sector = is_ghost
-	if nebula_glow:
-		nebula_glow.color = data.get("nebula_color", Color(0.25, 0.1, 0.4, 0.2))
-		nebula_glow.visible = not is_ghost
-	if distant_stars:
-		distant_stars.modulate = data.get("star_color", Color.WHITE)
-		distant_stars.visible = not is_ghost
-	if mid_stars:
-		mid_stars.modulate = data.get("star_color", Color.WHITE)
-		mid_stars.visible = not is_ghost
-	if wind_streaks:
-		wind_streaks.modulate = data.get("wind_color", Color.CYAN)
-		wind_streaks.visible = not is_ghost
+	
+	# For ghost sector, disable ALL visual effects for static background
+	if is_ghost:
+		if nebula_glow:
+			nebula_glow.visible = false
+		if distant_stars:
+			distant_stars.visible = false
+		if mid_stars:
+			mid_stars.visible = false
+		if wind_streaks:
+			wind_streaks.visible = false
+		# Also disable custom background container if any
+		if custom_bg_container:
+			custom_bg_container.visible = false
+		# Disable scanlines for ghost sector
+		_disable_scanlines_for_ghost()
+	else:
+		# Normal sector behavior
+		if nebula_glow:
+			nebula_glow.color = data.get("nebula_color", Color(0.25, 0.1, 0.4, 0.2))
+			nebula_glow.visible = true
+		if distant_stars:
+			distant_stars.modulate = data.get("star_color", Color.WHITE)
+			distant_stars.visible = true
+		if mid_stars:
+			mid_stars.modulate = data.get("star_color", Color.WHITE)
+			mid_stars.visible = true
+		if wind_streaks:
+			wind_streaks.modulate = data.get("wind_color", Color.CYAN)
+			wind_streaks.visible = true
+		# Enable scanlines for normal sectors
+		_enable_scanlines_for_normal()
 
 func set_story_uniform_dark_blue():
 	is_ghost_sector = false
@@ -197,3 +307,45 @@ func set_story_uniform_dark_blue():
 	if wind_streaks:
 		wind_streaks.modulate = Color(0.4, 0.7, 1.0, 0.3)
 		wind_streaks.visible = true
+	# Enable scanlines for story mode
+	_enable_scanlines_for_normal()
+
+func _disable_scanlines_for_ghost():
+	# Access the post-processing overlay to disable scanlines and vignette
+	var parent_node = get_parent()
+	if parent_node and parent_node.has_node("PostProcessingOverlay"):
+		var post_proc = parent_node.get_node("PostProcessingOverlay")
+		if post_proc:
+			if post_proc.has_method("disable_scanlines"):
+				post_proc.disable_scanlines()
+			if post_proc.has_method("disable_vignette"):
+				post_proc.disable_vignette()
+	
+	# Access WorldEnvironment to disable bloom/glow
+	if parent_node and parent_node.has_node("WorldEnvironment"):
+		var world_env = parent_node.get_node("WorldEnvironment")
+		if world_env and world_env.environment:
+			var env = world_env.environment.duplicate()
+			env.glow_enabled = false
+			world_env.environment = env
+
+func _enable_scanlines_for_normal():
+	# Access the post-processing overlay to enable scanlines and vignette
+	var parent_node = get_parent()
+	if parent_node and parent_node.has_node("PostProcessingOverlay"):
+		var post_proc = parent_node.get_node("PostProcessingOverlay")
+		if post_proc:
+			if post_proc.has_method("enable_scanlines"):
+				post_proc.enable_scanlines()
+			if post_proc.has_method("enable_vignette"):
+				post_proc.enable_vignette()
+	
+	# Access WorldEnvironment to enable bloom/glow
+	if parent_node and parent_node.has_node("WorldEnvironment"):
+		var world_env = parent_node.get_node("WorldEnvironment")
+		if world_env and world_env.environment:
+			var env = world_env.environment.duplicate()
+			env.glow_enabled = true
+			env.glow_intensity = 0.85
+			env.glow_bloom = 0.2
+			world_env.environment = env
