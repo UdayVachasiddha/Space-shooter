@@ -1,0 +1,71 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://Scenes/Endless/space_depth_25d.gd" id="1_depth_script"]
+[ext_resource type="Shader" path="res://Scenes/Endless/volumetric_light_rays.gdshader" id="2_ray_shader"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_rays"]
+shader = ExtResource("2_ray_shader")
+shader_parameter/ray_color = Color(0.25, 0.8, 1.0, 0.16)
+shader_parameter/ray_speed = 0.45
+shader_parameter/ray_density = 7.5
+shader_parameter/ray_angle_rad = -0.55
+
+[node name="SpaceDepth25D" type="Node2D"]
+z_index = -5
+script = ExtResource("1_depth_script")
+
+[node name="VolumetricLightShafts" type="ColorRect" parent="."]
+material = SubResource("ShaderMaterial_rays")
+offset_left = -100.0
+offset_top = -100.0
+offset_right = 1380.0
+offset_bottom = 820.0
+mouse_filter = 2
+
+[node name="DeepStardust" type="CPUParticles2D" parent="."]
+position = Vector2(640, 360)
+amount = 45
+lifetime = 4.5
+preprocess = 2.0
+emission_shape = 3
+emission_rect_extents = Vector2(700, 400)
+direction = Vector2(0, 1)
+spread = 10.0
+gravity = Vector2(0, 0)
+initial_velocity_min = 25.0
+initial_velocity_max = 60.0
+scale_amount_min = 1.0
+scale_amount_max = 2.0
+color = Color(0.35, 0.7, 1.0, 0.35)
+
+[node name="MidStardust" type="CPUParticles2D" parent="."]
+position = Vector2(640, 360)
+amount = 30
+lifetime = 3.0
+preprocess = 1.5
+emission_shape = 3
+emission_rect_extents = Vector2(700, 400)
+direction = Vector2(0, 1)
+spread = 15.0
+gravity = Vector2(0, 0)
+initial_velocity_min = 70.0
+initial_velocity_max = 130.0
+scale_amount_min = 1.5
+scale_amount_max = 3.0
+color = Color(0.4, 0.95, 1.0, 0.5)
+
+[node name="NearWarpStreaks" type="CPUParticles2D" parent="."]
+position = Vector2(640, -40)
+amount = 18
+lifetime = 1.6
+preprocess = 1.0
+emission_shape = 3
+emission_rect_extents = Vector2(680, 20)
+direction = Vector2(0, 1)
+spread = 5.0
+gravity = Vector2(0, 0)
+initial_velocity_min = 220.0
+initial_velocity_max = 380.0
+scale_amount_min = 2.0
+scale_amount_max = 4.0
+color = Color(0.6, 0.9, 1.0, 0.6)

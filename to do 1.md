@@ -10,11 +10,11 @@ This master implementation specification details the complete architectural plan
 | :--- | :--- | :---: | :---: | :--- |
 | **Fix 1** | **Lobby UI Corner Overflow & 16:9 Display Aspect Fix** | P0 | ✅ **DONE** | `project.godot`, `lobby_room.tscn`, `lobby_room.gd` |
 | **Fix 2** | **Random Protocol Selection Decoupling (Select on Tap, Launch on Play)** | P0 | ✅ **DONE** | `lobby_room.tscn`, `lobby_room.gd`, `multiplayer_manager.gd` |
-| **Feature 2.5** | **Match Category Segmentation (`| Free for all Match | Team Match |`)** | P0 | ⏳ PENDING | `lobby_room.tscn`, `lobby_room.gd`, `multiplayer_manager.gd` |
-| **Feature 3** | **Mode-Specific Arena Loops & BombSquad In-Game Scoring HUD (`18/25`)** | P1 | ⏳ PENDING | `arena_level.tscn`, `arena_level.gd`, `space_background.gd` |
+| **Feature 2.5** | **Match Category Segmentation (`| Free for all Match | Team Match |`)** | P0 | ✅ **DONE** | `lobby_room.tscn`, `lobby_room.gd`, `multiplayer_manager.gd` |
+| **Feature 3** | **Mode-Specific Arena Loops & BombSquad In-Game Scoring HUD (`18/25`)** | P1 | ✅ **DONE** | `arena_level.tscn`, `arena_level.gd`, `space_background.gd` |
 | **Feature 4** | **Valorant-Style Live In-Game TAB Scoreboard Overlay** | P1 | ✅ **DONE** | `arena_level.tscn`, `arena_level.gd`, `multiplayer_manager.gd` |
-| **Feature 5** | **BombSquad-Inspired Custom Playlist Builder (Dedicated FFA & Team Creators)** | P1 | ⏳ PENDING | `lobby_room.tscn`, `lobby_room.gd`, `multiplayer_manager.gd` |
-| **Feature 6** | **Dedicated Post-Game Scoring Boards (FFA Podium vs Team Wing) & 5s Debrief** | P1 | ⏳ PENDING | `arena_level.tscn`, `arena_level.gd`, `multiplayer_manager.gd` |
+| **Feature 5** | **BombSquad-Inspired Custom Playlist Builder (Dedicated FFA & Team Creators)** | P1 | ✅ **DONE** | `lobby_room.tscn`, `lobby_room.gd`, `multiplayer_manager.gd` |
+| **Feature 6** | **Dedicated Post-Game Scoring Boards (FFA Podium vs Team Wing) & 5s Debrief** | P1 | ✅ **DONE** | `arena_level.tscn`, `arena_level.gd`, `multiplayer_manager.gd` |
 
 ---
 
@@ -231,19 +231,19 @@ This master implementation specification details the complete architectural plan
 3. Protected 5-second review duration followed by a blinking "PRESS ANY KEY TO CONTINUE" prompt to advance to the next round.
 
 *Implementation Plan*:
-- [ ] **FFA Post-Match Scoring Board (`arena_level.tscn`, `arena_level.gd`)**:
+- [x] **FFA Post-Match Scoring Board (`arena_level.tscn`, `arena_level.gd`)**:
   - **Podium Celebration**: Top 3 pilots showcased on visual podium pedestals with avatars, callsigns, and trophy icons (`👑 1ST PLACE`, `🥈 2ND PLACE`, `🥉 3RD PLACE`).
   - **Points vs Goal Banner**: `[ ACE ACHIEVED 25/25 GOAL • COMBAT COMPLETE ]`.
   - **Solo Telemetry Table**:
     - Columns: `RANK` | `PILOT` | `POINTS (18/25)` | `KILLS` | `DEATHS` | `K/D` | `CARRIER TIME` | `STATUS`.
   - **Match Accolades**: "Deadliest Ace" (Most Kills), "Flag Dominator" (Longest Hold).
-- [ ] **Team Match Post-Match Scoring Board (`arena_level.tscn`, `arena_level.gd`)**:
+- [x] **Team Match Post-Match Scoring Board (`arena_level.tscn`, `arena_level.gd`)**:
   - **Wing Victory Banner**: `🔴 RED WING VICTORIOUS!` or `🔵 BLUE WING VICTORIOUS!` with team crests.
   - **Dual Team Comparison**:
     - Top Table: `RED WING SQUADRON` (Total Team Score: `18/25`, Pilot breakdown).
     - Bottom Table: `BLUE WING SQUADRON` (Total Team Score: `14/25`, Pilot breakdown).
   - **Wing MVP Awards**: "Top Gun" (Kill Leader), "Flag Carrier MVP".
-- [ ] **5-Second Protected Debrief Review & Blinking Prompt Flow**:
+- [x] **5-Second Protected Debrief Review & Blinking Prompt Flow**:
   1. **Phase 1: Victory Fanfare (0.0s – 1.0s)**:
      - Combat freezes, lasers despawn, winner celebration banner animates in.
   2. **Phase 2: Protected Debrief (1.0s – 6.0s / 5s Duration)**:

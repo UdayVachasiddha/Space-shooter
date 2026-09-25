@@ -1,6 +1,7 @@
 extends CanvasLayer
 
 signal revive_confirmed
+signal revive_accepted
 signal revive_declined
 
 @onready var panel = $RootControl/CenterContainer/ModalPanel
@@ -133,5 +134,6 @@ func _close_and_emit(revived: bool):
 	
 	if revived:
 		revive_confirmed.emit()
+		revive_accepted.emit()
 	else:
 		revive_declined.emit()

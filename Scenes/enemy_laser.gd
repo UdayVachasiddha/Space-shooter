@@ -3,8 +3,8 @@ extends Area2D
 @export var speed: float = 550.0
 
 func _process(delta):
-	position.y += speed * delta
-	if position.y > 760.0:
+	position += Vector2.DOWN.rotated(rotation) * speed * delta
+	if position.y > 860.0 or position.y < -100.0 or position.x < -100.0 or position.x > 1380.0:
 		queue_free()
 
 func _on_body_entered(body):

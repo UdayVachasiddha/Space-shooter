@@ -108,12 +108,30 @@ func transition_to_sector(sector_id: String, _duration: float = 2.2):
 			bg1.texture = new_bg_tex
 		if bg2 and new_bg_tex:
 			bg2.texture = new_bg_tex
+			
+		var is_horizon = (sector_id == "illusion_horizon")
+		var is_illusion = (sector_id in ["illusion_depth", "illusion_horizon"])
+		_update_illusion_layer(sector_id, is_illusion)
+		
+		if not is_illusion:
+			if is_horizon:
+				var mat = ShaderMaterial.new()
+				mat.shader = load("res://Scenes/horizon_perspective.gdshader")
+				if bg1: bg1.material = mat
+				if bg2: bg2.material = mat
+			else:
+				if bg1: bg1.material = null
+				if bg2: bg2.material = null
+			
 		if distant_stars:
 			distant_stars.modulate = target_star_color
+			distant_stars.visible = not is_illusion
 		if mid_stars:
 			mid_stars.modulate = target_star_color
+			mid_stars.visible = not is_illusion
 		if wind_streaks:
 			wind_streaks.modulate = target_wind_color
+			wind_streaks.visible = not is_illusion
 	)
 	
 	if nebula_glow:
@@ -142,6 +160,27 @@ func apply_sector_visuals(sector_input: Variant):
 			sector_id = SectorData.SECTOR_IDS[idx]
 	set_sector_instant(sector_id)
 
+var illusion_bg_node: Node2D = null
+
+func _update_illusion_layer(sector_id: String, is_illusion: bool):
+	if is_illusion:
+		if not illusion_bg_node or not is_instance_valid(illusion_bg_node):
+			var scn = load("res://Scenes/Endless/illusion_background.tscn")
+			if scn:
+				illusion_bg_node = scn.instantiate()
+				add_child(illusion_bg_node)
+				move_child(illusion_bg_node, 0)
+		if illusion_bg_node and illusion_bg_node.has_method("setup_sector"):
+			illusion_bg_node.setup_sector(sector_id)
+			illusion_bg_node.visible = true
+		if bg1: bg1.visible = false
+		if bg2: bg2.visible = false
+	else:
+		if illusion_bg_node and is_instance_valid(illusion_bg_node):
+			illusion_bg_node.visible = false
+		if bg1: bg1.visible = true
+		if bg2: bg2.visible = true
+
 func set_sector_instant(sector_id: String):
 	var data = SectorData.get_sector(sector_id)
 	var new_bg_tex = load(data.get("bg_tex", "res://Graphics/Backgrounds/darkPurple.png"))
@@ -149,11 +188,29 @@ func set_sector_instant(sector_id: String):
 		bg1.texture = new_bg_tex
 	if bg2 and new_bg_tex:
 		bg2.texture = new_bg_tex
+		
+	var is_horizon = (sector_id == "illusion_horizon")
+	var is_illusion = (sector_id in ["illusion_depth", "illusion_horizon"])
+	_update_illusion_layer(sector_id, is_illusion)
+	
+	if not is_illusion:
+		if is_horizon:
+			var mat = ShaderMaterial.new()
+			mat.shader = load("res://Scenes/horizon_perspective.gdshader")
+			if bg1: bg1.material = mat
+			if bg2: bg2.material = mat
+		else:
+			if bg1: bg1.material = null
+			if bg2: bg2.material = null
+		
 	if nebula_glow:
 		nebula_glow.color = data.get("nebula_color", Color(0.25, 0.1, 0.4, 0.2))
 	if distant_stars:
 		distant_stars.modulate = data.get("star_color", Color.WHITE)
+		distant_stars.visible = not is_illusion
 	if mid_stars:
 		mid_stars.modulate = data.get("star_color", Color.WHITE)
+		mid_stars.visible = not is_illusion
 	if wind_streaks:
 		wind_streaks.modulate = data.get("wind_color", Color.CYAN)
+		wind_streaks.visible = not is_illusion

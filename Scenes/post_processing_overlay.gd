@@ -40,6 +40,9 @@ func trigger_hit_flash(intensity: float = 0.6, duration: float = 0.15):
 		duration
 	).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 
+func trigger_damage_flash(intensity: float = 0.6, duration: float = 0.15):
+	trigger_hit_flash(intensity, duration)
+
 func trigger_emp_shockwave(screen_pos: Vector2, duration: float = 0.65):
 	if not mat:
 		return

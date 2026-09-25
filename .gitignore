@@ -27,4 +27,5 @@ obj/
 # Ignoring *.import or *.uid will BREAK the project on other branches/clones!
 # ==========================================================# Development scratch directory
 scratch/
-graphify-out
+graphify-out/
+.agents/
