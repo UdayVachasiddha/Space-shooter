@@ -198,60 +198,69 @@ func hide_boss_bar():
 		tw.tween_property(boss_container, "modulate:a", 0.0, 0.4)
 		tw.tween_callback(boss_container.hide)
 
-# Powerup HUD
-func add_powerup_timer(id: String, duration: float):
+# --- Powerup Timer Bars (Top-Left HUD) ---
+func show_powerup_bar(id: String, title: String, tex: Texture2D, color: Color, duration: float, is_timed: bool = true):
 	_ensure_nodes()
 	if not powerup_container:
 		return
 		
-	# Check if already active
+	# If already active, refresh duration
 	for child in powerup_container.get_children():
-		if child.has_method("refresh") and child.powerup_id == id:
-			child.refresh(duration)
+		if child.get("powerup_id") == id:
+			if child.has_method("refresh"):
+				child.refresh(duration)
 			return
 			
-	var p_bar = powerup_bar_scene.instantiate()
-	powerup_container.add_child(p_bar)
-	
-	var title = "POWERUP"
-	var tex = tex_rapid
-	var col = Color(1.0, 0.85, 0.2)
-	
+	var bar = powerup_bar_scene.instantiate()
+	powerup_container.add_child(bar)
+	bar.setup(id, title, tex, color, duration, is_timed)
+
+func remove_powerup_bar(id: String):
+	_ensure_nodes()
+	if not powerup_container:
+		return
+	for child in powerup_container.get_children():
+		if child.get("powerup_id") == id:
+			if child.has_method("finish"):
+				child.finish()
+			else:
+				child.queue_free()
+
+func _on_powerup_activated(type: int, duration: float):
+	match type:
+		3: # RAPID FIRE
+			show_powerup_bar("rapid", "HYPER CANNON", tex_rapid, Color(1.0, 0.75, 0.2), duration, true)
+		4: # SPREAD FIRE
+			show_powerup_bar("spread", "SPREAD BLASTER", tex_spread, Color(0.2, 0.95, 0.5), duration, true)
+
+func _on_shield_updated(active: bool):
+	if active:
+		show_powerup_bar("shield", "DEFENSE MATRIX", tex_shield, Color(0.25, 0.85, 1.0), 0.0, false)
+	else:
+		remove_powerup_bar("shield")
+
+func _on_bomb_updated(active: bool):
+	if active:
+		show_powerup_bar("bomb", "EMP CHARGE", tex_bomb, Color(1.0, 0.35, 0.45), 0.0, false)
+	else:
+		remove_powerup_bar("bomb")
+
+# Compatibility aliases
+func add_powerup_timer(id: String, duration: float):
 	match id:
 		"rapid":
-			title = "HYPER CANNON"
-			tex = tex_rapid
-			col = Color(1.0, 0.4, 0.2)
+			show_powerup_bar("rapid", "HYPER CANNON", tex_rapid, Color(1.0, 0.75, 0.2), duration, true)
 		"spread":
-			title = "SPREAD BLASTER"
-			tex = tex_spread
-			col = Color(0.2, 0.9, 0.4)
+			show_powerup_bar("spread", "SPREAD BLASTER", tex_spread, Color(0.2, 0.95, 0.5), duration, true)
 		"shield":
-			title = "DEFENSE MATRIX"
-			tex = tex_shield
-			col = Color(0.2, 0.7, 1.0)
+			show_powerup_bar("shield", "DEFENSE MATRIX", tex_shield, Color(0.25, 0.85, 1.0), 0.0, false)
 		"bomb":
-			title = "EMP CHARGE"
-			tex = tex_bomb
-			col = Color(0.9, 0.3, 0.9)
-			
-	p_bar.setup(id, title, tex, col, duration)
+			show_powerup_bar("bomb", "EMP CHARGE", tex_bomb, Color(1.0, 0.35, 0.45), 0.0, false)
+		_:
+			show_powerup_bar(id, "POWERUP", tex_rapid, Color(1.0, 0.85, 0.2), duration, true)
 
 func add_shield_active_bar():
-	_ensure_nodes()
-	if not powerup_container:
-		return
-	for child in powerup_container.get_children():
-		if child.powerup_id == "shield":
-			return
-	var p_bar = powerup_bar_scene.instantiate()
-	powerup_container.add_child(p_bar)
-	p_bar.setup("shield", "DEFENSE MATRIX", tex_shield, Color(0.2, 0.7, 1.0), 1.0, false)
+	_on_shield_updated(true)
 
 func remove_shield_active_bar():
-	_ensure_nodes()
-	if not powerup_container:
-		return
-	for child in powerup_container.get_children():
-		if child.powerup_id == "shield":
-			child.finish()
+	_on_shield_updated(false)
