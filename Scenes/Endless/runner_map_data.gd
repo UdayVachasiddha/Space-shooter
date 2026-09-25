@@ -129,8 +129,25 @@ const MAPS: Dictionary = {
 		"slippery": false,
 		"is_illusion_horizon": true,
 		"modifier_tag": "HORIZON WARP // 2.5D PERSPECTIVE MATRIX",
-		"desc": "Cosmic violet galaxy band tilted to virtual horizon with multi-depth parallax, rim-lit faceted asteroids, and altitude shadows.",
+		"desc": "Cosmic violet galaxy band tilted to virtual horizon with multi-depth parallax, rim-lit faceted asteroids, and atmospheric depth.",
 		"badge": "2.5D HORIZON"
+	},
+	9: {
+		"id": 9,
+		"key": "mode7_hyperway",
+		"code": "MAP 09 // SECTOR 09",
+		"name": "STARFOX TRENCH: MODE-7 HYPERWAY",
+		"subtitle": "2.5D Radial Matrix & Perspective Floor",
+		"bg_tex": "res://Graphics/Backgrounds/black.png",
+		"theme_color": Color(0.15, 0.95, 1.0),
+		"speed_mult": 0.65,
+		"spawn_wait": 0.50,
+		"is_25d": true,
+		"is_mode7_radial": true,
+		"slippery": false,
+		"modifier_tag": "TRUE 2.5D RADIAL PROJECTION // MODE-7 FLOOR",
+		"desc": "Groundbreaking 2.5D pseudo-3D flight arena. Asteroids emerge from the vanishing horizon via radial Z-projection, lasers converge into deep space, while a high-velocity Mode-7 perspective grid casts the terrain below.",
+		"badge": "TRUE 2.5D"
 	}
 }
 

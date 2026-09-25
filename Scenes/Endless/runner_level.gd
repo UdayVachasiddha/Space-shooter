@@ -23,7 +23,6 @@ var asteroid_25d_shader: Shader = preload("res://Scenes/Endless/asteroid_25d.gds
 
 var is_25d: bool = false
 var space_depth_node: Node2D = null
-var player_shadow: Sprite2D = null
 var anomaly_timer: Timer = null
 
 # Illusion Nexus Map variables (Maps 7 & 8)
@@ -42,6 +41,12 @@ var foreground_debris_list: Array[Sprite2D] = []
 var drift_hud_scene: PackedScene = preload("res://Scenes/Endless/drift_hud.tscn")
 var drift_hud_node: Control = null
 var is_map_1_drift: bool = false
+
+# Map 9 Star Fox Mode-7 True 2.5D Elements
+var is_mode7_radial: bool = false
+var mode7_floor_rect: ColorRect = null
+var mode7_material: ShaderMaterial = null
+var volumetric_ship_layers: Array[Sprite2D] = []
 
 var health: float = 100.0
 var max_health: float = 100.0
@@ -70,6 +75,7 @@ func _ready():
 	
 	is_illusion_depth = current_map_data.get("is_illusion_depth", false)
 	is_illusion_horizon = current_map_data.get("is_illusion_horizon", false)
+	is_mode7_radial = current_map_data.get("is_mode7_radial", false)
 	
 	var sec_key = current_map_data.get("key", "debris")
 	Global.set_current_sector(sec_key)
@@ -85,7 +91,7 @@ func _ready():
 		$SpaceBackground.set_sector_instant(sec_key)
 	
 	# Setup 2.5D Deep Space Environment if Map 2 (Cygnus)
-	if is_25d:
+	if is_25d and not is_mode7_radial:
 		_setup_25d_space()
 		
 	# Setup Illusion Nexus Environment if Map 7 or 8
@@ -95,6 +101,10 @@ func _ready():
 	# Setup Map 1 Drift Environment (Frost Vignette & Drift HUD)
 	if is_map_1_drift:
 		_setup_map_1_drift_environment()
+		
+	# Setup Star Fox Mode-7 Hyperway Environment if Map 9
+	if is_mode7_radial:
+		_setup_mode7_hyperway()
 	
 	# Illusion Nexus: Map 8 Horizon Warp — apply shader to background
 	if is_illusion_horizon and has_node("SpaceBackground"):
@@ -131,17 +141,7 @@ func _setup_25d_space():
 		add_child(space_depth_node)
 		move_child(space_depth_node, 1) # Directly above SpaceBackground
 		
-	# 2. Configure Player altitude drop shadow
-	if $Player.has_node("PlayerImage") and (is_illusion_depth or is_illusion_horizon):
-		player_shadow = Sprite2D.new()
-		player_shadow.name = "PlayerAltitudeShadow"
-		player_shadow.texture = $Player.get_node("PlayerImage").texture
-		player_shadow.modulate = Color(0.02, 0.01, 0.06, 0.55)
-		player_shadow.position = Vector2(-12.0, 24.0)
-		player_shadow.z_index = -1
-		$Player.add_child(player_shadow)
-		
-	# 3. Energy Anomaly Periodic Spawner
+	# 2. Energy Anomaly Periodic Spawner
 	anomaly_timer = Timer.new()
 	anomaly_timer.wait_time = 7.5
 	anomaly_timer.autostart = true
@@ -200,6 +200,57 @@ func _setup_map_1_drift_environment():
 		if has_node("Player") and $Player.has_signal("drift_updated"):
 			$Player.drift_updated.connect(drift_hud_node.update_drift_status)
 
+func _setup_mode7_hyperway():
+	# 1. Mount Mode 7 perspective floor plane
+	mode7_floor_rect = ColorRect.new()
+	mode7_floor_rect.name = "Mode7FloorPlane"
+	mode7_floor_rect.size = Vector2(1280.0, 480.0)
+	mode7_floor_rect.position = Vector2(0.0, 240.0) # From horizon Y=240 to screen bottom Y=720
+	mode7_floor_rect.z_index = -6
+	
+	var shader_res = load("res://Scenes/Endless/mode7_floor.gdshader")
+	if shader_res:
+		mode7_material = ShaderMaterial.new()
+		mode7_material.shader = shader_res
+		mode7_material.set_shader_parameter("horizon_y", 0.0)
+		mode7_material.set_shader_parameter("fov", 0.85)
+		mode7_material.set_shader_parameter("camera_height", 0.38)
+		mode7_material.set_shader_parameter("scroll_speed", 4.5)
+		mode7_material.set_shader_parameter("bank_skew", 0.0)
+		mode7_material.set_shader_parameter("grid_color", Color(0.12, 0.95, 1.0, 0.9))
+		mode7_material.set_shader_parameter("grid_sub_color", Color(0.04, 0.45, 0.75, 0.45))
+		mode7_material.set_shader_parameter("floor_color", Color(0.012, 0.022, 0.055, 0.98))
+		mode7_material.set_shader_parameter("horizon_glow", Color(0.2, 0.95, 1.0, 0.85))
+		mode7_floor_rect.material = mode7_material
+	
+	add_child(mode7_floor_rect)
+	move_child(mode7_floor_rect, 1) # Directly above SpaceBackground
+	
+	# 2. Setup volumetric stacked spacecraft
+	_setup_volumetric_chase_ship()
+
+func _setup_volumetric_chase_ship():
+	if not has_node("Player") or not $Player.has_node("PlayerImage"):
+		return
+	var p_img = $Player.get_node("PlayerImage")
+	
+	for c in volumetric_ship_layers:
+		if is_instance_valid(c): c.queue_free()
+	volumetric_ship_layers.clear()
+	
+	# Construct 8 stacked cross-section slices with micro-depth tints
+	for i in range(1, 9):
+		var slice = Sprite2D.new()
+		slice.name = "VolumetricSlice_%d" % i
+		slice.texture = p_img.texture
+		slice.position = Vector2(0.0, -float(i) * 1.6)
+		slice.z_index = p_img.z_index + i
+		var t = float(i) / 8.0
+		slice.modulate = Color.WHITE.lerp(Color(0.85, 1.15, 1.3), t * 0.35)
+		slice.scale = Vector2(1.0 - t * 0.07, 1.0 - t * 0.04)
+		$Player.add_child(slice)
+		volumetric_ship_layers.append(slice)
+
 func _process(delta):
 
 	if Global.current_sector_id == "void" and Global.score >= next_detachment_score:
@@ -232,10 +283,24 @@ func _process(delta):
 			var target_scale_x = 1.0 - abs(bank) * 0.16
 			var pitch_offset = ($Player.velocity.y / 450.0) * -0.06
 			p_img.scale = p_img.scale.lerp(Vector2(target_scale_x, 1.0 + pitch_offset), delta * 8.0)
-			if player_shadow:
-				player_shadow.rotation = p_img.rotation
-				player_shadow.scale = p_img.scale * 0.95
-				player_shadow.position = Vector2(-12.0 - bank * 6.0, 24.0)
+			
+	# Star Fox Mode-7 Hyperway updates (Map 9)
+	if is_mode7_radial:
+		if mode7_material and has_node("Player"):
+			var bank = clampf($Player.velocity.x / 450.0, -1.0, 1.0)
+			mode7_material.set_shader_parameter("bank_skew", bank * 0.35)
+			
+		if not volumetric_ship_layers.is_empty() and has_node("Player"):
+			var bank = clampf($Player.velocity.x / 450.0, -1.0, 1.0)
+			var pitch = clampf($Player.velocity.y / 450.0, -1.0, 1.0)
+			for i in range(volumetric_ship_layers.size()):
+				var slice = volumetric_ship_layers[i]
+				if is_instance_valid(slice):
+					var layer_shift = bank * float(i + 1) * 2.2
+					var pitch_shift = -pitch * float(i + 1) * 1.2
+					slice.position = Vector2(layer_shift, -float(i + 1) * 1.6 + pitch_shift)
+					slice.rotation = lerpf(slice.rotation, bank * 0.35, delta * 12.0)
+					slice.scale.x = 1.0 - abs(bank) * (0.05 + float(i) * 0.02)
 
 	# Illusion Nexus: Fake Ship Timer (Maps 7 & 8)
 	if is_illusion_depth or is_illusion_horizon:
@@ -405,6 +470,10 @@ func _on_meteor_timer_timeout():
 		
 	if not meteor.is_connected("collision", _on_meteor_collision):
 		meteor.connect("collision", _on_meteor_collision)
+	
+	if is_mode7_radial:
+		# Mode-7 radial pseudo-3D handles depth, radial trajectory, scale, and shaders autonomously
+		return
 	
 	var raw_speed = randi_range(220, 460)
 	meteor.speed = int(raw_speed * map_speed_multiplier) + mini(int(Global.score * 0.04), 100)
@@ -589,7 +658,10 @@ func _execute_player_death():
 
 func _on_player_laser(pos, custom_color = Color(1, 1, 1), dir = Vector2.UP):
 	var laser = laser_scene.instantiate()
-	if is_25d:
+	if is_mode7_radial:
+		laser.laser_modulate = Color(0.2, 1.0, 1.2)
+		laser.setup_radial_3d(pos, dir)
+	elif is_25d:
 		# Radiant cyan high-energy plasma bolts
 		laser.laser_modulate = Color(0.25, 0.95, 1.0)
 		laser.direction = Vector2.UP

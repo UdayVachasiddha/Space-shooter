@@ -55,7 +55,8 @@ var current_mode: String = "chaos"
 	get_node_or_null("RunnerMapSelectModal/Panel/VBoxContainer/ScrollContainer/MapCardsHBox/Map5Btn"),
 	get_node_or_null("RunnerMapSelectModal/Panel/VBoxContainer/ScrollContainer/MapCardsHBox/Map6Btn"),
 	get_node_or_null("RunnerMapSelectModal/Panel/VBoxContainer/ScrollContainer/MapCardsHBox/Map7Btn"),
-	get_node_or_null("RunnerMapSelectModal/Panel/VBoxContainer/ScrollContainer/MapCardsHBox/Map8Btn")
+	get_node_or_null("RunnerMapSelectModal/Panel/VBoxContainer/ScrollContainer/MapCardsHBox/Map8Btn"),
+	get_node_or_null("RunnerMapSelectModal/Panel/VBoxContainer/ScrollContainer/MapCardsHBox/Map9Btn")
 ]
 var selected_runner_map: int = 1
 
@@ -567,13 +568,13 @@ func _open_runner_modal():
 	if not runner_modal:
 		return
 	play_click()
-	selected_runner_map = clampi(Global.selected_runner_map, 1, 8)
+	selected_runner_map = clampi(Global.selected_runner_map, 1, 9)
 	_update_runner_map_ui()
 	_open_modal(runner_modal)
 
 func _select_runner_map(map_id: int):
 	play_click()
-	selected_runner_map = clampi(map_id, 1, 8)
+	selected_runner_map = clampi(map_id, 1, 9)
 	Global.selected_runner_map = selected_runner_map
 	_update_runner_map_ui()
 

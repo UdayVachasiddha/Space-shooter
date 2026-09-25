@@ -628,6 +628,7 @@ func disconnect_game():
 	active_playlist_data = {}
 	current_round_index = 0
 	is_ceasefire_active = true
+	_hold_time_sync_timer = 0.0
 	players.clear()
 
 func _get_local_callsign() -> String:
@@ -1046,11 +1047,15 @@ func _process(delta: float):
 				team_remaining_hold[carrier_team] = maxf(0.0, team_remaining_hold[carrier_team] - delta)
 				players[current_flag_carrier_peer]["flag_hold_time"] = players[current_flag_carrier_peer].get("flag_hold_time", 0.0) + delta
 				
-				# Sync hold times periodically
-				rpc("rpc_sync_hold_times", team_remaining_hold["red"], team_remaining_hold["blue"])
+				# Sync hold times periodically (4 times/sec instead of 60 times/sec to avoid packet flood)
+				_hold_time_sync_timer += delta
+				if _hold_time_sync_timer >= 0.25:
+					_hold_time_sync_timer = 0.0
+					rpc("rpc_sync_hold_times", team_remaining_hold["red"], team_remaining_hold["blue"])
 				
 				# Check victory condition
 				if team_remaining_hold[carrier_team] <= 0.0:
+					rpc("rpc_sync_hold_times", team_remaining_hold["red"], team_remaining_hold["blue"])
 					end_match(carrier_team)
 			elif carrier_team == "solo":
 				players[current_flag_carrier_peer]["flag_hold_time"] = players[current_flag_carrier_peer].get("flag_hold_time", 0.0) + delta
@@ -1066,6 +1071,7 @@ func _process(delta: float):
 	# Periodic match score sync (every 0.8s) so clients are never out-of-sync
 	_sync_match_scores_tick(delta)
 
+var _hold_time_sync_timer: float = 0.0
 var _score_sync_timer: float = 0.0
 func _sync_match_scores_tick(delta: float):
 	if not is_host or not is_match_running:

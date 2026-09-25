@@ -31,7 +31,6 @@ var clone_sprite: Sprite2D = null
 var clone_target_pos: Vector2 = Vector2.ZERO
 var clone_random_dir: Vector2 = Vector2.ZERO
 var last_rotation: float = 0.0
-var player_shadow: Sprite2D = null
 
 @onready var ship_sprite: Sprite2D = $ShipSprite
 @onready var collision_shape: CollisionShape2D = $CollisionShape2D
@@ -145,17 +144,6 @@ func _apply_pilot_setup():
 	health_bar.value = 100.0
 	if carrier_booster:
 		carrier_booster.visible = false
-		
-	if not player_shadow and ship_sprite and Global.current_sector_id in ["illusion_depth", "illusion_horizon"]:
-		player_shadow = Sprite2D.new()
-		player_shadow.name = "PlayerAltitudeShadow"
-		player_shadow.texture = ship_sprite.texture
-		player_shadow.modulate = Color(0.01, 0.01, 0.04, 0.45)
-		player_shadow.scale = Vector2(0.88, 0.55)
-		player_shadow.position = Vector2(-16.0, 28.0)
-		player_shadow.z_index = -2
-		add_child(player_shadow)
-		move_child(player_shadow, 0)
 
 func _physics_process(delta: float):
 	if not is_alive:
@@ -173,13 +161,20 @@ func _physics_process(delta: float):
 			velocity = Vector2.ZERO
 			move_and_slide()
 		
-		# Broadcast state to other peers
+		# Broadcast state to other peers every physics tick for ultra-responsive 60FPS sync
 		if multiplayer != null and multiplayer.multiplayer_peer != null:
 			rpc("rpc_sync_state", position, rotation, velocity, hull, is_carrying_flag)
 	else:
-		# Remote peer interpolation
-		position = position.lerp(target_pos, delta * 20.0)
-		rotation = lerp_angle(rotation, target_rot, delta * 20.0)
+		# Remote peer dead-reckoning extrapolation and smooth interpolation
+		var dist = position.distance_to(target_pos)
+		if dist > 250.0:
+			position = target_pos
+		elif velocity.length_squared() > 16.0:
+			target_pos += velocity * delta
+			position = position.lerp(target_pos, clampf(delta * 18.0, 0.0, 1.0))
+		else:
+			position = position.lerp(target_pos, clampf(delta * 25.0, 0.0, 1.0))
+		rotation = lerp_angle(rotation, target_rot, clampf(delta * 22.0, 0.0, 1.0))
 
 func _process(delta: float):
 	# Visual Banking Effect (Game Jam Twist)
@@ -189,15 +184,6 @@ func _process(delta: float):
 		# Scale X squashes to simulate banking on Y axis
 		ship_sprite.scale.x = lerpf(ship_sprite.scale.x, 1.0 - abs(bank_amount), delta * 8.0)
 		ship_sprite.rotation = lerp_angle(ship_sprite.rotation, bank_amount * 0.4, delta * 8.0)
-		
-	# Altitude Drop Shadow Tracking
-	if player_shadow and is_instance_valid(player_shadow) and ship_sprite:
-		player_shadow.rotation = ship_sprite.rotation * 0.45
-		var local_vel_shadow = velocity.rotated(-rotation)
-		var vel_shift = clampf(local_vel_shadow.x * 0.015, -14.0, 14.0)
-		player_shadow.position = Vector2(-16.0 - vel_shift, 28.0)
-		player_shadow.scale = Vector2(ship_sprite.scale.x * 0.88, 0.55)
-		player_shadow.visible = is_alive and ship_sprite.visible and (ship_sprite.modulate.a > 0.1)
 		
 	# Illusion Fake Spaceship (Game Jam Twist)
 	if illusion_active:
@@ -356,7 +342,7 @@ func _spawn_laser_instance(spawn_pos: Vector2, shoot_dir: Vector2):
 func rpc_spawn_laser(spawn_pos: Vector2, shoot_dir: Vector2):
 	_spawn_laser_instance(spawn_pos, shoot_dir)
 
-@rpc("any_peer", "call_remote", "unreliable")
+@rpc("any_peer", "call_remote", "unreliable_ordered")
 func rpc_sync_state(pos: Vector2, rot: float, vel: Vector2, p_hull: float, p_carrying: bool):
 	target_pos = pos
 	target_rot = rot

@@ -1,7 +1,7 @@
 class_name SectorData
 extends RefCounted
 
-const SECTOR_IDS: Array[String] = ["debris", "cygnus", "corona", "void", "ghost", "chaos", "illusion_depth", "illusion_horizon"]
+const SECTOR_IDS: Array[String] = ["debris", "cygnus", "corona", "void", "ghost", "chaos", "illusion_depth", "illusion_horizon", "mode7_hyperway"]
 
 
 const SECTORS: Dictionary = {
@@ -156,6 +156,25 @@ const SECTORS: Dictionary = {
 		"combo_cap": 7,
 		"modifier_desc": "HORIZON WARP ACTIVE // PERSPECTIVE CANNOT BE TRUSTED",
 		"beacon_tag": "[ 08 // HORIZON GATE ➔ ILLUSION NEXUS ]"
+	},
+	"mode7_hyperway": {
+		"id": "mode7_hyperway",
+		"name": "STARFOX TRENCH: MODE-7 HYPERWAY",
+		"code": "SECTOR 09",
+		"bg_tex": "res://Graphics/Backgrounds/black.png",
+		"nebula_color": Color(0.1, 0.5, 0.9, 0.4),
+		"theme_color": Color(0.15, 0.95, 1.0),
+		"star_color": Color(0.4, 0.9, 1.0, 0.95),
+		"wind_color": Color(0.15, 0.95, 1.0, 0.5),
+		"risk_level": "EXTREME 3D RISK",
+		"reward_level": "STARFOX PROTOCOL",
+		"credit_mult": 1.50,
+		"key_chance_mult": 1.35,
+		"meteor_speed_mult": 1.15,
+		"meteor_spawn_mult": 1.15,
+		"combo_cap": 8,
+		"modifier_desc": "MODE-7 RADIAL PROJECTION // 2.5D FLIGHT TRENCH",
+		"beacon_tag": "[ 09 // HYPERWAY GATE ➔ STARFOX TRENCH ]"
 	}
 }
 

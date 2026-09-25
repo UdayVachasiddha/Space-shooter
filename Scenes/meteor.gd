@@ -26,6 +26,11 @@ var is_illusion_depth_meteor: bool = false
 var depth_shadow_sprite: Sprite2D = null
 var shadow_offset_vec: Vector2 = Vector2(-12.0, 18.0)
 
+# True 2.5D Radial Star Fox Mode-7 properties (Sector 9)
+var is_radial_3d: bool = false
+var virtual_pos: Vector3 = Vector3.ZERO
+var radial_velocity: Vector3 = Vector3.ZERO
+
 func set_as_bumper() -> void:
 	is_bumper = true
 	modulate = Color(0.35, 1.4, 2.2, 1.0)
@@ -142,11 +147,53 @@ func _ready():
 					bmat.shader = blur_shader
 					bmat.set_shader_parameter("blur_amount", lerpf(0.6, 2.6, 1.0 - depth_z))
 					depth_shadow_sprite.material = bmat
-				add_child(depth_shadow_sprite)
+		elif sec == "mode7_hyperway":
+			is_radial_3d = true
+			can_collide = false
+			var spawn_x = rng.randf_range(-520.0, 520.0)
+			var spawn_y = rng.randf_range(-120.0, 320.0)
+			virtual_pos = Vector3(spawn_x, spawn_y, RadialProjection25D.Z_HORIZON)
+			var forward_spd = float(speed) * 1.85
+			radial_velocity = Vector3(spawn_x * 0.14, spawn_y * 0.14, -forward_spd)
+			var proj = RadialProjection25D.project(virtual_pos)
+			position = proj.screen_pos
+			var s = clampf(proj.scale, 0.05, 1.4)
+			scale = Vector2(s, s)
+			modulate = Color(0.85, 1.2, 1.4)
+			
+			var shader_res = load("res://Scenes/Endless/asteroid_25d.gdshader")
+			if shader_res and has_node("MeteorBrownBig1"):
+				var mat = ShaderMaterial.new()
+				mat.shader = shader_res
+				mat.set_shader_parameter("light_direction", Vector3(0.5, -0.6, 0.8))
+				mat.set_shader_parameter("rim_glow_color", Color(0.2, 0.95, 1.0, 1.0))
+				mat.set_shader_parameter("haze_color", Color(0.02, 0.2, 0.45, 1.0))
+				mat.set_shader_parameter("depth_haze", 0.5)
+				$MeteorBrownBig1.material = mat
 		else:
 			modulate = Color(1.0, 1.0, 1.0)
 	
 func _process(delta):
+	if is_radial_3d:
+		virtual_pos += radial_velocity * delta
+		rotation_degrees += rotation_speed * delta
+		var proj = RadialProjection25D.project(virtual_pos)
+		position = proj.screen_pos
+		var s = clampf(proj.scale, 0.04, 1.4)
+		scale = Vector2(s, s)
+		modulate.a = clampf(proj.depth_factor * 1.6, 0.25, 1.0)
+		
+		# Atmospheric depth haze clears as asteroid nears camera plane
+		if has_node("MeteorBrownBig1") and $MeteorBrownBig1.material is ShaderMaterial:
+			$MeteorBrownBig1.material.set_shader_parameter("depth_haze", clampf(virtual_pos.z / RadialProjection25D.Z_HORIZON, 0.0, 0.6))
+		
+		# Collision window: only collidable with player ship when crossing camera plane
+		can_collide = (virtual_pos.z >= -35.0 and virtual_pos.z <= 90.0)
+		
+		if virtual_pos.z < RadialProjection25D.Z_CLIP_NEAR:
+			queue_free()
+		return
+		
 	if is_illusion_depth_meteor and depth_shadow_sprite and is_instance_valid(depth_shadow_sprite):
 		depth_shadow_sprite.global_position = global_position + shadow_offset_vec
 		depth_shadow_sprite.global_rotation = global_rotation
@@ -262,6 +309,13 @@ func _on_area_entered(area):
 		return
 	if not (area.is_in_group("lasers") or "laser_modulate" in area or area.name.to_lower().begins_with("laser")):
 		return
+		
+	# In True 2.5D Mode-7 (Sector 9): Check if laser and asteroid share the same depth slice
+	if is_radial_3d and "virtual_pos" in area and "is_radial_3d" in area and area.is_radial_3d:
+		var depth_delta = absf(area.virtual_pos.z - virtual_pos.z)
+		if depth_delta > 160.0:
+			return # Laser is passing in front of or behind the asteroid in 3D depth!
+
 	var hit_color = Color(0.4, 1.8, 3.2)
 	if "laser_modulate" in area:
 		hit_color = area.laser_modulate
@@ -275,9 +329,10 @@ func _on_area_entered(area):
 	explode()
 
 func explode():
-	if not can_collide:
+	if not can_collide and not is_radial_3d:
 		return
 	can_collide = false
+	is_radial_3d = false
 	$CollisionShape2D.set_deferred("disabled", true)
 	$ExplosionSound.pitch_scale = randf_range(0.85, 1.2)
 	$ExplosionSound.play()

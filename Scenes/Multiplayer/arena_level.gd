@@ -312,7 +312,31 @@ func _spawn_arena_entities():
 
 func _on_hold_time_updated(team: String, remaining_time: float):
 	_update_timer_display(team, remaining_time)
-	_render_bombsquad_score_hud()
+	_update_bombsquad_hold_bars()
+
+func _update_bombsquad_hold_bars():
+	var mode_key = MultiplayerManager.match_settings.get("game_mode", "")
+	if mode_key != "keep_the_flag" or not score_bars_vbox:
+		return
+	var cat = MultiplayerManager.match_settings.get("match_category", "ffa")
+	if cat != "ffa":
+		var bars = score_bars_vbox.get_children()
+		if bars.size() >= 2:
+			var target_goal = int(max_hold_target)
+			var red_score = int(maxf(0.0, max_hold_target - MultiplayerManager.team_remaining_hold.get("red", max_hold_target)))
+			var blue_score = int(maxf(0.0, max_hold_target - MultiplayerManager.team_remaining_hold.get("blue", max_hold_target)))
+			_update_bar_score(bars[0], red_score, target_goal)
+			_update_bar_score(bars[1], blue_score, target_goal)
+
+func _update_bar_score(panel: Node, current: int, goal: int):
+	if not panel or not is_instance_valid(panel):
+		return
+	var pbar: ProgressBar = panel.get_node_or_null("ProgressBar")
+	if pbar:
+		pbar.value = float(current)
+	var lbl: Label = panel.get_node_or_null("Margin/HBox/ScoreLabel")
+	if lbl:
+		lbl.text = "%d/%d" % [current, goal]
 
 func _update_timer_display(team: String, remaining_time: float):
 	var text_val = "%04.1fs" % remaining_time
@@ -593,6 +617,7 @@ func _create_bombsquad_bar(label_text: String, col: Color, current: int, goal: i
 	
 	# Horizontal progress bar inside
 	var pbar = ProgressBar.new()
+	pbar.name = "ProgressBar"
 	pbar.show_percentage = false
 	pbar.anchor_right = 1.0
 	pbar.anchor_bottom = 1.0
@@ -613,6 +638,7 @@ func _create_bombsquad_bar(label_text: String, col: Color, current: int, goal: i
 	panel.add_child(pbar)
 	
 	var margin = MarginContainer.new()
+	margin.name = "Margin"
 	margin.add_theme_constant_override("margin_left", 8)
 	margin.add_theme_constant_override("margin_right", 8)
 	margin.add_theme_constant_override("margin_top", 2)
@@ -620,9 +646,11 @@ func _create_bombsquad_bar(label_text: String, col: Color, current: int, goal: i
 	panel.add_child(margin)
 	
 	var hbox = HBoxContainer.new()
+	hbox.name = "HBox"
 	margin.add_child(hbox)
 	
 	var name_lbl = Label.new()
+	name_lbl.name = "NameLabel"
 	name_lbl.text = label_text
 	name_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	name_lbl.add_theme_color_override("font_color", col)
@@ -635,6 +663,7 @@ func _create_bombsquad_bar(label_text: String, col: Color, current: int, goal: i
 	hbox.add_child(name_lbl)
 	
 	var score_lbl = Label.new()
+	score_lbl.name = "ScoreLabel"
 	score_lbl.text = "%d/%d" % [current, goal]
 	score_lbl.add_theme_color_override("font_color", Color(1.0, 0.95, 0.5) if current >= goal else Color.WHITE)
 	score_lbl.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.9))

@@ -1773,6 +1773,20 @@ HORIZON
 
 [HORIZON]"
 
+[node name="Map9Btn" type="Button" parent="RunnerMapSelectModal/Panel/VBoxContainer/ScrollContainer/MapCardsHBox"]
+custom_minimum_size = Vector2(190, 160)
+layout_mode = 2
+focus_mode = 0
+theme_override_fonts/font = ExtResource("3_font")
+theme_override_font_sizes/font_size = 11
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+text = "MAP 09
+STARFOX TRENCH
+HYPERWAY
+
+[TRUE 2.5D]"
+
 [node name="MapDetailsPanel" type="PanelContainer" parent="RunnerMapSelectModal/Panel/VBoxContainer" unique_id=987112243]
 custom_minimum_size = Vector2(0, 150)
 layout_mode = 2

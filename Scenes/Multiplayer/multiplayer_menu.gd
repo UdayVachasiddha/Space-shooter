@@ -92,6 +92,8 @@ func _setup_fonts():
 		$VBox/SplitCards/OnlineCard/Margin/CardVBox/TitleBox/CardTitle.add_theme_font_size_override("font_size", 18)
 		lan_empty_label.add_theme_font_override("font", UI_FONT)
 		lan_empty_label.add_theme_font_size_override("font_size", 13)
+		status_banner.add_theme_font_override("font", UI_FONT)
+		status_banner.add_theme_font_size_override("font_size", 12)
 
 func _update_callsign_display():
 	var callsign = MultiplayerManager._get_local_callsign()
@@ -104,10 +106,11 @@ func _process(delta: float):
 	if is_connecting:
 		connecting_timer += delta
 		var dots = ".".repeat((int(connecting_timer * 3.0) % 3) + 1)
+		status_banner.visible = true
+		status_banner.text = "CONNECTING TO %s%s" % [last_attempted_target, dots]
 		if lan_empty_label.visible:
 			lan_empty_label.text = "CONNECTING TO %s%s" % [last_attempted_target, dots]
-		status_banner.text = "CONNECTING TO %s%s" % [last_attempted_target, dots]
-		if connecting_timer > 8.0:
+		if connecting_timer > 6.0:
 			_on_connection_failed()
 	elif discovered_rooms.is_empty():
 		scan_dot_timer += delta
@@ -133,13 +136,20 @@ func _on_refresh_pressed():
 
 func _on_lan_room_discovered(room_data: Dictionary):
 	var key = "%s:%d" % [room_data.get("host_ip", ""), room_data.get("port", 8911)]
+	var existing = discovered_rooms.get(key)
+	var changed = (existing == null 
+		or existing.get("players_count") != room_data.get("players_count") 
+		or existing.get("room_name") != room_data.get("room_name")
+		or existing.get("mode") != room_data.get("mode"))
 	discovered_rooms[key] = room_data
-	_render_lan_rooms()
+	if changed and not is_connecting:
+		_render_lan_rooms()
 
 func _on_lan_room_expired(room_key: String):
 	if discovered_rooms.has(room_key):
 		discovered_rooms.erase(room_key)
-		_render_lan_rooms()
+		if not is_connecting:
+			_render_lan_rooms()
 
 func _render_lan_rooms():
 	for c in lan_room_list.get_children():
@@ -218,7 +228,20 @@ func _create_lan_room_item(room: Dictionary) -> PanelContainer:
 	
 	var target_ip = room.get("host_ip", "")
 	var target_port = room.get("port", 8911)
-	j_btn.pressed.connect(func(): _join_lan_target(target_ip, target_port))
+	var room_target = "%s:%d" % [target_ip, target_port]
+	
+	if is_connecting:
+		j_btn.disabled = true
+		if last_attempted_target == room_target:
+			j_btn.text = "CONNECTING..."
+			btn_sb.bg_color = Color(0.2, 0.6, 0.85, 1.0)
+	
+	j_btn.pressed.connect(func():
+		j_btn.text = "CONNECTING..."
+		j_btn.disabled = true
+		btn_sb.bg_color = Color(0.2, 0.6, 0.85, 1.0)
+		_join_lan_target(target_ip, target_port)
+	)
 	hbox.add_child(j_btn)
 	
 	panel.add_child(hbox)
@@ -265,26 +288,42 @@ func _on_direct_join_pressed():
 func _set_connecting(msg: String):
 	is_connecting = true
 	connecting_timer = 0.0
+	status_banner.visible = true
 	status_banner.text = msg
 	status_banner.add_theme_color_override("font_color", Color(0.38, 0.76, 0.98))
+	if host_lan_btn: host_lan_btn.disabled = true
+	if direct_join_btn: direct_join_btn.disabled = true
+	if refresh_btn: refresh_btn.disabled = true
 
 func _show_status(msg: String, col: Color):
+	status_banner.visible = true
 	status_banner.text = msg
 	status_banner.add_theme_color_override("font_color", col)
 
 func _show_error(msg: String):
 	is_connecting = false
+	status_banner.visible = true
 	status_banner.text = "⚠️ " + msg
 	status_banner.add_theme_color_override("font_color", Color(0.95, 0.35, 0.35))
+	if host_lan_btn: host_lan_btn.disabled = false
+	if direct_join_btn: direct_join_btn.disabled = false
+	if refresh_btn: refresh_btn.disabled = false
+	_render_lan_rooms()
 
 func _on_connection_succeeded():
 	is_connecting = false
+	if LANDiscovery:
+		LANDiscovery.stop_all()
 	_show_status("SQUADRON CONNECTION ESTABLISHED! ENTERING LOBBY...", Color(0.3, 0.95, 0.5))
 	_safe_change_scene("res://Scenes/Multiplayer/lobby_room.tscn")
 
 func _on_connection_failed():
 	is_connecting = false
+	if host_lan_btn: host_lan_btn.disabled = false
+	if direct_join_btn: direct_join_btn.disabled = false
+	if refresh_btn: refresh_btn.disabled = false
 	_show_error("Connection timed out to %s. Ensure both devices are connected to the same Wi-Fi/Hotspot." % last_attempted_target)
+	_render_lan_rooms()
 
 func _on_back_btn_pressed():
 	if LANDiscovery:
