@@ -245,7 +245,10 @@ func _on_enemy_timer_timeout():
 	var enemy = enemy_scene.instantiate()
 	add_child(enemy)
 	if has_node("EnemyTimer"):
-		$EnemyTimer.wait_time = clampf(9.0 - (Global.score * 0.001), 5.5, 9.0)
+		if Global.current_sector_id == "ghost":
+			$EnemyTimer.wait_time = clampf(2.5 - (Global.score * 0.001), 1.0, 2.5)
+		else:
+			$EnemyTimer.wait_time = clampf(9.0 - (Global.score * 0.001), 5.5, 9.0)
 		$EnemyTimer.start()
 
 func register_kill(pos: Vector2, base_points: int, _kill_type: String):
@@ -351,6 +354,13 @@ func _trigger_emp_screen_clear():
 			m.explode()
 		else:
 			m.queue_free()
+			
+	var enemies = get_tree().get_nodes_in_group("enemies")
+	for enemy in enemies:
+		if enemy.has_method("explode"):
+			enemy.explode()
+		else:
+			enemy.queue_free()
 
 func _execute_player_death():
 	is_revive_pending = false
@@ -384,6 +394,8 @@ func _on_player_laser(pos, custom_color = Color(1, 1, 1), dir = Vector2.UP):
 	$Lasers.add_child(laser)
 
 func _on_powerup_timer_timeout():
+	if Global.current_sector_id == "ghost":
+		return
 	var random_powerup_scene = powerup_scenes.pick_random()
 	var powerup = random_powerup_scene.instantiate()
 	add_child(powerup)

@@ -15,6 +15,7 @@ var is_illusion := false
 var is_chaos_enemy := false
 
 func _ready():
+	add_to_group("enemies")
 	var rng = RandomNumberGenerator.new()
 	rng.randomize()
 	
@@ -29,14 +30,16 @@ func _ready():
 		if rng.randf() < 0.3:
 			is_illusion = true
 			modulate = Color(1.0, 1.0, 1.0, 0.4)
+		speed *= 2.0
+		$ShootTimer.wait_time = rng.randf_range(0.4, 0.8)
 	elif Global.current_sector_id == "chaos":
 		is_chaos_enemy = true
 		if has_node("EnemyRed1"):
 			$EnemyRed1.texture = load("res://Graphics/PNG/Meteors/" + str(rng.randi_range(1,4)) + ".png")
-		
-	$ShootTimer.wait_time = rng.randf_range(1.5, 2.4)
-	if is_chaos_enemy:
 		$ShootTimer.wait_time = rng.randf_range(0.8, 1.5)
+	else:
+		$ShootTimer.wait_time = rng.randf_range(1.5, 2.4)
+		
 	$ShootTimer.start()
 
 func _process(delta):

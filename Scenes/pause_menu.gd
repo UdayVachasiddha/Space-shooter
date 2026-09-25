@@ -88,6 +88,9 @@ func quit_to_menu():
 	get_tree().paused = false
 	visible = false
 	Engine.time_scale = 1.0
+	var ptm = get_tree().root.get_node_or_null("PhantomThemeManager")
+	if ptm and ptm.has_method("deactivate_phantom_mode"):
+		ptm.deactivate_phantom_mode(true)
 	var g = _get_global()
 	if g:
 		if "score" in g:

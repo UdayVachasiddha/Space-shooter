@@ -40,14 +40,14 @@ void fragment() {
 	float edge = sqrt(gx*gx + gy*gy);
 	
 	// Thresholds for sketchy look
-	vec3 sketch_col = vec3(1.0); // White bg
+	vec3 sketch_col = vec3(0.8); // Grey bg
 	float lum = dot(col.rgb, vec3(0.299, 0.587, 0.114));
 	
 	if (edge > 0.15 || lum < 0.25) {
 		sketch_col = vec3(0.0); // Black lines
 	} else if (lum < 0.5) {
 		// Mid-tones become crosshatch/gray
-		sketch_col = vec3(0.5); 
+		sketch_col = vec3(1); // White 
 	}
 	
 	if (invert_colors) {

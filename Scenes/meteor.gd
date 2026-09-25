@@ -10,6 +10,7 @@ enum GhostType { NONE, BREAKABLE, BACKGROUND, POWERUP, SHRAPNEL, SPECIAL }
 var ghost_type: GhostType = GhostType.NONE
 var is_chaos_meteor := false
 var chaos_time_passed: float = 0.0
+var destroyed_by_player := false
 
 # Story Mode Matrix Glitch properties
 var is_story_glitched: bool = false
@@ -45,19 +46,17 @@ func _ready():
 			ghost_type = GhostType.NONE
 		else:
 			var r = rng.randf()
-			if r < 0.15: # 15% chance to be the special ghost meteor
+			if r < 0.40: # 40% chance to be the special ghost meteor
 				ghost_type = GhostType.SPECIAL
 				var mat = ShaderMaterial.new()
 				mat.shader = load("res://Scenes/meteor_scribble.gdshader")
 				$MeteorBrownBig1.material = mat
-			elif r < 0.35:
+			elif r < 0.55:
 				ghost_type = GhostType.BACKGROUND
 				z_index = -10
 				scale *= 0.6
 				collision_layer = 0
 				collision_mask = 0
-			elif r < 0.55:
-				ghost_type = GhostType.POWERUP
 			elif r < 0.75:
 				ghost_type = GhostType.SHRAPNEL
 			elif r < 0.95:
@@ -86,7 +85,7 @@ func _ready():
 	
 	#speed / rotation / direction with sector speed scaling
 	var speed_mult = Global.get_sector_speed_multiplier()
-	if ghost_type == GhostType.SPECIAL: speed_mult *= 1.5
+	if ghost_type == GhostType.SPECIAL: speed_mult *= 3.0
 	if not has_meta("is_shrapnel"):
 		speed = int(rng.randi_range(200, 500) * speed_mult)
 		direction_x = rng.randf_range(-1, 1)
@@ -182,12 +181,18 @@ func _on_body_entered(_body):
 		_handle_bumper_ricochet(_body)
 		return
 	if _body.name == "GhostShip":
-		return # ghost ship is invincible to meteors
+		if can_collide:
+			collision.emit()
+			explode()
+		return
 	
 	if ghost_type == GhostType.SPECIAL:
 		if _body.name == "Player" and _body.has_method("activate_ghost_state"):
 			_body.call_deferred("activate_ghost_state")
 		queue_free()
+		return
+
+	if _body.name == "Player" and _body.has_method("is_in_shadow_state") and _body.is_in_shadow_state():
 		return
 
 	if can_collide:
@@ -252,6 +257,7 @@ func _on_area_entered(area):
 	spark.setup(hit_color, Vector2.DOWN)
 	
 	area.queue_free()
+	destroyed_by_player = true
 	explode()
 
 func explode():
@@ -263,8 +269,10 @@ func explode():
 	$ExplosionSound.play()
 	$MeteorBrownBig1.hide()
 	
-	if Global.current_sector_id == "ghost" and ghost_type == GhostType.BREAKABLE:
+	if Global.current_sector_id == "ghost":
 		_spawn_black_residue()
+		if destroyed_by_player and randf() < 0.45:
+			_spawn_powerup()
 	else:
 		if has_node("DebrisParticles"):
 			$DebrisParticles.emitting = true
@@ -345,3 +353,12 @@ func _spawn_black_residue():
 	residue.z_index = -5
 	add_child(residue)
 	residue.emitting = true
+
+func _spawn_powerup():
+	var level = get_tree().current_scene
+	if not level or not "powerup_scenes" in level:
+		return
+	var random_powerup_scene = level.powerup_scenes.pick_random()
+	var powerup = random_powerup_scene.instantiate()
+	powerup.global_position = global_position
+	level.call_deferred("add_child", powerup)

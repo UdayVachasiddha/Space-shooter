@@ -557,7 +557,6 @@ func activate_ghost_state():
 	if ghost_state_active:
 		return
 	ghost_state_active = true
-	can_control = false
 	
 	if ghost_ship_scene:
 		active_ghost_instance = ghost_ship_scene.instantiate()
@@ -578,7 +577,9 @@ func deactivate_ghost_state():
 	if not ghost_state_active:
 		return
 	ghost_state_active = false
-	can_control = true
+
+func is_in_shadow_state() -> bool:
+	return ghost_state_active
 	if is_instance_valid(active_ghost_instance):
 		active_ghost_instance.queue_free()
 	active_ghost_instance = null

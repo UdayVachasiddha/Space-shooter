@@ -37,6 +37,8 @@ func _ready():
 	Global.set_current_sector("ghost")
 	if has_node("SpaceBackground"):
 		$SpaceBackground.set_sector_instant("ghost")
+	if Global.current_sector_id == "ghost":
+		$Music.stream = preload("res://Audio/space_ambient_theme.wav")
 	if not $Music.finished.is_connected($Music.play):
 		$Music.finished.connect($Music.play)
 	$Music.play()
@@ -83,7 +85,10 @@ func _on_enemy_timer_timeout():
 				
 	var enemy = enemy_scene.instantiate()
 	add_child(enemy)
-	$EnemyTimer.wait_time = clampf(8.0 - (Global.score * 0.002), 4.5, 8.0)
+	if Global.current_sector_id == "ghost":
+		$EnemyTimer.wait_time = clampf(2.5 - (Global.score * 0.002), 1.0, 2.5)
+	else:
+		$EnemyTimer.wait_time = clampf(8.0 - (Global.score * 0.002), 4.5, 8.0)
 
 func register_kill(pos: Vector2, base_points: int, _kill_type: String):
 	combo_timer = COMBO_TIMEOUT
@@ -220,6 +225,9 @@ func _on_player_laser(pos, custom_color = Color(1, 1, 1), dir = Vector2.UP):
 	$Lasers.add_child(laser)
 
 func _on_powerup_timer_timeout():
+	if Global.current_sector_id == "ghost":
+		return
+
 	# Randomly pick either the Shield or Health scene from our array
 	var random_powerup_scene = powerup_scenes.pick_random()
 	var powerup = random_powerup_scene.instantiate()
@@ -252,6 +260,8 @@ func _on_player_bomb_used():
 	var screen_pos = $Player.get_global_transform_with_canvas().origin
 	var explosion = explosion_scene.instantiate()
 	explosion.explosion_position = screen_pos
+	if Global.current_sector_id == "ghost":
+		explosion.modulate = Color(0.1, 0.1, 0.1, 1.0)
 	add_child(explosion)
 	
 	if has_node("PostProcessingOverlay"):
@@ -267,9 +277,10 @@ func _on_player_bomb_used():
 			meteor.explode()
 			
 	# 2. Destroy all active enemy ships
-	for child in get_children():
-		if child != $Player and child != explosion and child.has_method("explode"):
-			child.explode()
+	var enemies = get_tree().get_nodes_in_group("enemies")
+	for enemy in enemies:
+		if enemy.has_method("explode"):
+			enemy.explode()
 
 func _check_wormhole_spawn():
 	if get_tree().get_nodes_in_group("wormholes").size() > 0:
@@ -313,6 +324,14 @@ func _on_wormhole_entered(dest_sector_id: String):
 		$SpaceBackground.transition_to_sector(dest_sector_id)
 		
 	Global.set_current_sector(dest_sector_id)
+	
+	if Global.current_sector_id == "ghost":
+		$Music.stream = preload("res://Audio/space_ambient_theme.wav")
+		$Music.play()
+	else:
+		if $Music.stream != preload("res://Audio/chiphead64 - endgame.mp3"):
+			$Music.stream = preload("res://Audio/chiphead64 - endgame.mp3")
+			$Music.play()
 	
 	# Clear active meteors during hyperspace transition
 	_trigger_emp_screen_clear()
