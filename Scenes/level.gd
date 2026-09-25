@@ -339,4 +339,3 @@ func _on_wormhole_entered(dest_sector_id: String):
 	
 	# Display warp announcement on UI
 	get_tree().call_group("ui", "show_warp_announcement", dest_sector_id)
-

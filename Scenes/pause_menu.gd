@@ -178,5 +178,3 @@ func _update_theme_styles():
 			new_panel.border_color = Color(0.9, 0.93, 1.0, 0.75)
 			new_panel.shadow_size = 0
 			panel.add_theme_stylebox_override("panel", new_panel)
-
-

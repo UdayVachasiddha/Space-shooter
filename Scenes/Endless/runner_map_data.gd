@@ -72,7 +72,7 @@ const MAPS: Dictionary = {
 		"code": "MAP 05 // SECTOR 05",
 		"name": "PHANTOM NEBULA",
 		"subtitle": "Spectral Illusion Space",
-		"bg_tex": "res://Graphics/Backgrounds/darkPurple.png",
+		"bg_tex": "res://Graphics/Backgrounds/phantom_bg.png",
 		"theme_color": Color(0.2, 1.0, 0.5),
 		"speed_mult": 0.5,
 		"spawn_wait": 0.60,

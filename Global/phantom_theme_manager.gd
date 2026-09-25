@@ -39,15 +39,16 @@ void fragment() {
 	float gy = -v00 - 2.0*v01 - v02 + v20 + 2.0*v21 + v22;
 	float edge = sqrt(gx*gx + gy*gy);
 	
-	// Thresholds for sketchy look
-	vec3 sketch_col = vec3(0.8); // Grey bg
+	// Thresholds for sketchy manga look
+	vec3 sketch_col = vec3(1.0); // Clean paper white
 	float lum = dot(col.rgb, vec3(0.299, 0.587, 0.114));
 	
-	if (edge > 0.15 || lum < 0.25) {
-		sketch_col = vec3(0.0); // Black lines
-	} else if (lum < 0.5) {
-		// Mid-tones become crosshatch/gray
-		sketch_col = vec3(1); // White 
+	if (edge > 0.14 || lum < 0.20) {
+		sketch_col = vec3(0.35); // Lighter ink lines
+	} else if (lum < 0.65) {
+		sketch_col = vec3(0.92); // Lighter manga screentone mid-tones
+	} else {
+		sketch_col = vec3(1.0); // Clean paper white
 	}
 	
 	if (invert_colors) {
@@ -114,7 +115,7 @@ func deactivate_phantom_mode(instant: bool = false):
 		tween.tween_property(overlay_rect.material, "shader_parameter/intensity", 0.0, 1.5)
 		tween.tween_callback(func(): overlay_rect.visible = false)
 
-func transition_blackhole(is_entering: bool, duration: float = 2.0):
+func transition_blackhole(is_entering: bool, duration: float = 0.8):
 	overlay_rect.visible = true
 	var tween = create_tween()
 	if is_entering:

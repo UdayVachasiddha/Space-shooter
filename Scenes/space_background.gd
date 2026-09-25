@@ -14,6 +14,7 @@ var target_speed_mult: float = 1.0
 var warp_boost_mult: float = 1.0
 var is_in_warp: bool = false
 var parallax_offset_x: float = 0.0
+var is_ghost_sector: bool = false
 
 var texture_height: float = 720.0
 var scroll_y: float = 0.0
@@ -54,7 +55,8 @@ func _process(delta):
 	# Scroll background sprites
 	var effective_scroll_mult = current_speed_mult * warp_boost_mult
 	var scroll_step = base_scroll_speed * effective_scroll_mult * delta
-	scroll_y = fmod(scroll_y + scroll_step, texture_height)
+	if not is_ghost_sector:
+		scroll_y = fmod(scroll_y + scroll_step, texture_height)
 	_update_bg_positions()
 	
 	# Dynamic particle speed adaptation with warp acceleration
@@ -104,19 +106,22 @@ func transition_to_sector(sector_id: String, _duration: float = 2.2):
 		t.parallel().tween_property(warp_flash, "color", Color(1.0, 1.0, 1.0, 0.8), 0.35)
 		
 	t.tween_callback(func():
-		if bg1 and new_bg_tex:
-			bg1.texture = new_bg_tex
-		if bg2 and new_bg_tex:
-			bg2.texture = new_bg_tex
+		_apply_bg_texture(new_bg_tex)
+		var is_ghost = (sector_id == "ghost")
+		is_ghost_sector = is_ghost
 		if distant_stars:
 			distant_stars.modulate = target_star_color
+			distant_stars.visible = not is_ghost
 		if mid_stars:
 			mid_stars.modulate = target_star_color
+			mid_stars.visible = not is_ghost
 		if wind_streaks:
 			wind_streaks.modulate = target_wind_color
+			wind_streaks.visible = not is_ghost
 	)
 	
 	if nebula_glow:
+		nebula_glow.visible = (sector_id != "ghost")
 		t.parallel().tween_property(nebula_glow, "color", target_nebula_color, 0.6)
 	if warp_flash:
 		t.parallel().tween_property(warp_flash, "color", Color(1.0, 1.0, 1.0, 0.0), 0.65)
@@ -126,6 +131,21 @@ func transition_to_sector(sector_id: String, _duration: float = 2.2):
 	t.tween_callback(func():
 		is_in_warp = false
 	)
+
+func _apply_bg_texture(new_bg_tex: Texture2D):
+	if not new_bg_tex:
+		return
+	var tex_w = float(new_bg_tex.get_width())
+	var tex_h = float(new_bg_tex.get_height())
+	var s_x = 1280.0 / tex_w if tex_w > 0.0 else 1.0
+	var s_y = 720.0 / tex_h if tex_h > 0.0 else 1.0
+	if bg1:
+		bg1.texture = new_bg_tex
+		bg1.scale = Vector2(s_x, s_y)
+	if bg2:
+		bg2.texture = new_bg_tex
+		bg2.scale = Vector2(s_x, s_y)
+	texture_height = 720.0
 
 func apply_sector_visuals(sector_input: Variant):
 	var sector_id = "debris"
@@ -145,15 +165,35 @@ func apply_sector_visuals(sector_input: Variant):
 func set_sector_instant(sector_id: String):
 	var data = SectorData.get_sector(sector_id)
 	var new_bg_tex = load(data.get("bg_tex", "res://Graphics/Backgrounds/darkPurple.png"))
-	if bg1 and new_bg_tex:
-		bg1.texture = new_bg_tex
-	if bg2 and new_bg_tex:
-		bg2.texture = new_bg_tex
+	_apply_bg_texture(new_bg_tex)
+	var is_ghost = (sector_id == "ghost")
+	is_ghost_sector = is_ghost
 	if nebula_glow:
 		nebula_glow.color = data.get("nebula_color", Color(0.25, 0.1, 0.4, 0.2))
+		nebula_glow.visible = not is_ghost
 	if distant_stars:
 		distant_stars.modulate = data.get("star_color", Color.WHITE)
+		distant_stars.visible = not is_ghost
 	if mid_stars:
 		mid_stars.modulate = data.get("star_color", Color.WHITE)
+		mid_stars.visible = not is_ghost
 	if wind_streaks:
 		wind_streaks.modulate = data.get("wind_color", Color.CYAN)
+		wind_streaks.visible = not is_ghost
+
+func set_story_uniform_dark_blue():
+	is_ghost_sector = false
+	var blue_tex = load("res://Graphics/Backgrounds/blue.png")
+	_apply_bg_texture(blue_tex)
+	if nebula_glow:
+		nebula_glow.color = Color(0.05, 0.1, 0.25, 0.3)
+		nebula_glow.visible = true
+	if distant_stars:
+		distant_stars.modulate = Color(0.6, 0.8, 1.0, 0.9)
+		distant_stars.visible = true
+	if mid_stars:
+		mid_stars.modulate = Color(0.8, 0.9, 1.0, 0.9)
+		mid_stars.visible = true
+	if wind_streaks:
+		wind_streaks.modulate = Color(0.4, 0.7, 1.0, 0.3)
+		wind_streaks.visible = true
