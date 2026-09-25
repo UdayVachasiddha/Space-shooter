@@ -71,6 +71,9 @@ func _process(delta):
 	if is_dying:
 		return
 		
+	if boss_parent and is_instance_valid(boss_parent) and not boss_parent.is_active:
+		return
+		
 	time_passed += delta
 	
 	# Follow assigned formation slot when not executing a criss-cross shuffle
@@ -94,6 +97,11 @@ func _process(delta):
 
 func _on_attack_timer_timeout():
 	if is_dying or not is_visible_in_tree():
+		return
+		
+	if boss_parent and is_instance_valid(boss_parent) and not boss_parent.is_active:
+		attack_timer.wait_time = 0.5
+		attack_timer.start()
 		return
 		
 	# Fire twin red laser bolts matching the flagship's cannons

@@ -406,6 +406,8 @@ func _spawn_chapter_5_boss():
 	# Lock player controls during the pre-fight tactical briefing
 	if player and player.has_method("set_control_enabled"):
 		player.set_control_enabled(false)
+		if "velocity" in player:
+			player.velocity = Vector2.ZERO
 		
 	var boss_briefing_dialogue = [
 		{
