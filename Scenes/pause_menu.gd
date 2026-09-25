@@ -53,6 +53,18 @@ func _ready():
 		if not g.theme_color_changed.is_connected(_on_theme_color_changed):
 			g.theme_color_changed.connect(_on_theme_color_changed)
 
+var ch5_pause_hijack_done: bool = false
+var is_hijack_in_progress: bool = false
+var hijack_banner: Label = null
+
+func get_real_operator_name() -> String:
+	var name_val = OS.get_environment("USERNAME")
+	if name_val.is_empty():
+		name_val = OS.get_environment("USER")
+	if name_val.is_empty():
+		name_val = "OPERATOR"
+	return name_val
+
 func _input(event):
 	if event.is_action_pressed("ui_cancel") or (event is InputEventKey and event.pressed and not event.echo and (event.keycode == KEY_ESCAPE or event.keycode == KEY_P)):
 		var cur_scene = get_tree().current_scene
@@ -62,11 +74,101 @@ func _input(event):
 		get_viewport().set_input_as_handled()
 
 func toggle_pause():
+	if is_hijack_in_progress:
+		return
+		
 	var new_state = not get_tree().paused
 	get_tree().paused = new_state
 	visible = new_state
 	if new_state:
 		play_sound(click_sound)
+		_check_story_mode_pause_effects()
+
+func _check_story_mode_pause_effects():
+	var g = _get_global()
+	var is_story = g and "is_story_mode" in g and g.is_story_mode
+	if not is_story:
+		return
+		
+	var chapter = g.current_story_chapter if (g and "current_story_chapter" in g) else 1
+	var op_name = get_real_operator_name()
+	var sub_lbl = get_node_or_null("Control/CenterContainer/PanelContainer/VBoxContainer/@Label@3")
+	var title_lbl = get_node_or_null("Control/CenterContainer/PanelContainer/VBoxContainer/@Label@2")
+	
+	if sub_lbl:
+		sub_lbl.text = "// TERMINAL OPERATOR: " + op_name.to_upper() + " //"
+		
+	if chapter == 5 and not ch5_pause_hijack_done:
+		_trigger_ch5_pause_hijack(op_name, title_lbl, sub_lbl)
+
+func _trigger_ch5_pause_hijack(op_name: String, title_lbl: Label, sub_lbl: Label):
+	ch5_pause_hijack_done = true
+	is_hijack_in_progress = true
+	
+	# Temporarily disable buttons
+	if resume_btn: resume_btn.disabled = true
+	if restart_btn: restart_btn.disabled = true
+	if menu_btn: menu_btn.disabled = true
+	
+	# 1.0 second pause buffer: player thinks game is normally paused
+	await get_tree().create_timer(1.0, true, false, true).timeout
+	if not visible:
+		is_hijack_in_progress = false
+		return
+		
+	# Glitch shockwave
+	var zap_sfx = AudioStreamPlayer.new()
+	zap_sfx.stream = preload("res://Audio/sfx_zap.ogg")
+	zap_sfx.pitch_scale = 1.35
+	add_child(zap_sfx)
+	zap_sfx.play()
+	zap_sfx.finished.connect(zap_sfx.queue_free)
+	
+	# Shake panel
+	if panel:
+		var orig_pos = panel.position
+		var shake_tw = create_tween().set_loops(4)
+		shake_tw.tween_property(panel, "position", orig_pos + Vector2(randf_range(-14, 14), randf_range(-8, 8)), 0.04)
+		shake_tw.tween_property(panel, "position", orig_pos, 0.04)
+	
+	if title_lbl:
+		title_lbl.text = "[PAUSE REJECTED: 404]"
+		title_lbl.add_theme_color_override("font_color", Color(1.0, 0.25, 0.25))
+	if sub_lbl:
+		sub_lbl.text = "[LIVE NEURAL BURN IN PROGRESS]"
+		sub_lbl.add_theme_color_override("font_color", Color(1.0, 0.5, 0.2))
+		
+	# Dynamic hijack banner
+	var vbox = get_node_or_null("Control/CenterContainer/PanelContainer/VBoxContainer")
+	if vbox:
+		hijack_banner = Label.new()
+		hijack_banner.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		hijack_banner.add_theme_color_override("font_color", Color(1.0, 0.35, 0.35))
+		hijack_banner.add_theme_font_size_override("font_size", 14)
+		hijack_banner.text = "A.R.I.A.: \"Did you really think you could pause and abandon Cole, " + op_name + "?\"\n\"RETURN TO YOUR CONTROLS.\""
+		vbox.add_child(hijack_banner)
+		vbox.move_child(hijack_banner, 2)
+		
+	# Wait 2.2 seconds for player to read the message
+	await get_tree().create_timer(2.2, true, false, true).timeout
+	
+	# Clean up and force resume
+	if hijack_banner and is_instance_valid(hijack_banner):
+		hijack_banner.queue_free()
+		hijack_banner = null
+		
+	if title_lbl:
+		title_lbl.text = "SYSTEM PAUSED"
+		title_lbl.add_theme_color_override("font_color", Color.WHITE)
+	if sub_lbl:
+		sub_lbl.text = "// OPERATOR: " + op_name.to_upper() + " // LINK UNSTABLE //"
+		sub_lbl.add_theme_color_override("font_color", Color(1.0, 0.7, 0.4))
+		
+	if resume_btn: resume_btn.disabled = false
+	if restart_btn: restart_btn.disabled = false
+	if menu_btn: menu_btn.disabled = false
+	is_hijack_in_progress = false
+	resume_game()
 
 func resume_game():
 	get_tree().paused = false

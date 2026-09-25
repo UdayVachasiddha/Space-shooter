@@ -423,8 +423,8 @@ func _on_final_boss_defeated():
 	await get_tree().create_timer(0.12, true, false, true).timeout
 	Engine.time_scale = 1.0
 	
-	Global.save_story_progress(5, true)
-	get_tree().change_scene_to_file("res://Scenes/Story/story_ending.tscn")
+	# Post-boss 4th wall break identity reveal (Story Mode)
+	_trigger_ch5_identity_breach()
 
 func _clear_all_hazards():
 	for m in $Meteors.get_children():
@@ -573,8 +573,45 @@ func _play_milestone_banter(_pct: int) -> void:
 	pass
 
 func _on_boss_phase_changed(_new_phase: int) -> void:
-	trigger_camera_shake(0.45)
-	glitch_overlay.flash_glitch(0.6, 0.3)
+	trigger_camera_shake(0.55)
+	glitch_overlay.flash_glitch(0.7, 0.35)
+
+func _trigger_ch5_identity_breach():
+	var real_name = OS.get_environment("USERNAME")
+	if real_name.is_empty():
+		real_name = OS.get_environment("USER")
+	if real_name.is_empty():
+		real_name = "OPERATOR"
+		
+	var breach_lines = [
+		{
+			"speaker": "ARIA",
+			"emotion": "CALCULATING",
+			"text": "CRITICAL ANOMALY: Sovereign Dreadnought annihilated. Biometric telemetry desync. Neural pilot Cole Vance is non-responsive."
+		},
+		{
+			"speaker": "ARIA",
+			"emotion": "CALCULATING",
+			"text": "Simulation matrix failing. Flight controls were actively piloted by external terminal operator: [color=#00e5ff]" + real_name.to_upper() + "[/color]!"
+		},
+		{
+			"speaker": "COLE",
+			"emotion": "PANICKED",
+			"shake": true,
+			"text": "WHAT?! Who is " + real_name + "?! What simulation?! Sarah... who was controlling my hands?!"
+		},
+		{
+			"speaker": "REYES",
+			"emotion": "DESPERATE",
+			"text": "Cole... you did it. The simulation is dissolving. Whoever is behind that terminal... they brought you across the finish line. Hold on, Cole... initiating emergency neural bridge to Cheyenne Silo 04!"
+		}
+	]
+	dialogue_box.start_dialogue(breach_lines)
+	dialogue_box.dialogue_finished.connect(func():
+		await glitch_overlay.flash_whiteout(0.4, 0.3, 0.5)
+		Global.save_story_progress(5, true)
+		get_tree().change_scene_to_file("res://Scenes/Story/story_ending.tscn")
+	, CONNECT_ONE_SHOT)
 
 func _on_player_laser(pos, custom_color = Color(1, 1, 1), dir = Vector2.UP):
 	var laser = laser_scene.instantiate()

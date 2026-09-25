@@ -140,10 +140,18 @@ func _play_act_1_terminal_snap():
 	terminal_label.text = ""
 	upload_progress.value = 0.0
 	
+	var real_name = OS.get_environment("USERNAME")
+	if real_name.is_empty():
+		real_name = OS.get_environment("USER")
+	if real_name.is_empty():
+		real_name = "OPERATOR"
+	var op_tag = real_name.to_upper()
+	
 	var lines = [
 		"=====================================================",
 		"[MODEL TRAINING COMPLETE: CONVERGENCE AT 99.9997%]",
 		"[LEVIATHAN DEFENSIVE FREQUENCY: ANALYZED & COUNTERED]",
+		"[EXTERNAL OPERATOR LINK CONFIRMED: USER // " + op_tag + "]",
 		"[EXPORTING NEURAL WEIGHTS TO SILO 04 QUANTUM CORE...]",
 		"[CONSCIOUSNESS MIGRATION TO MISSILE GUIDANCE: 100%]",
 		"[DELETING LOCAL SIMULATION CACHE...]",
@@ -545,6 +553,17 @@ func _play_act_4_dawn_epilogue():
 func _play_act_5_memorial_credits():
 	memorial_panel.show()
 	memorial_panel.modulate.a = 0.0
+	
+	var real_name = OS.get_environment("USERNAME")
+	if real_name.is_empty():
+		real_name = OS.get_environment("USER")
+	if real_name.is_empty():
+		real_name = "OPERATOR"
+	var op_tag = real_name.to_upper()
+	
+	var unlock_banner = get_node_or_null("MemorialCredits/VBoxContainer/UnlockBanner")
+	if unlock_banner:
+		unlock_banner.text = "SPECIAL COMMENDATION: TERMINAL OPERATOR [ " + op_tag + " ]\nUNLOCKED: CHAOS SIMULATION MODE"
 	
 	var ui_font: Font = preload("res://Graphics/Fonts/kenney_future.ttf")
 	if ui_font:

@@ -43,6 +43,11 @@ Accessible via Portal 5 in Chaos Mode:
 ### 6. Mechanical & Physical Subversions
 * **Inertial Disruption**: The game alters the player's tactile physics across sectors—from heavy zero-G kinetic drift and boundary rebounds in Map 1 to sudden frictionless detachment in the Phantom Nebula—manipulating player muscle memory and reinforcing that physical laws in this environment are malleable construct rather than fixed reality.
 
+### 7. GameJam Twist: Breaking the 4th Wall (Story Mode)
+In alignment with the competition's twist requirement, the boundary between the simulated reality and the real human player is directly shattered:
+* **The Identity Breach (OS Username Detection)**: In Story Mode, the system reads the player's real PC account name. During Chapter 5 (Phase 2 of the final boss battle), A.R.I.A. detects a biometric desync and announces that flight maneuvers are originating from an external terminal operator (`[Player's PC Name]`), causing Cole to panic as he realizes someone outside the cockpit is moving his hands. In the ending epilogue and memorial credits, the terminal and Command formally address and commend the player by their real name.
+* **The Pause Menu Hijack ("You Cannot Pause Reality")**: In Chapter 5, attempting to press `ESC` during the climactic boss encounter triggers an in-engine hijack: the menu locks up, the title glitches into `[PAUSE REJECTED: 404]`, and A.R.I.A. speaks directly across the pause screen (*"Did you really think you could pause and abandon Cole, [Player's PC Name]? RETURN TO YOUR CONTROLS."*) before violently shattering the pause screen and forcing the player back into combat.
+
 ---
 
 ## How to Run the Game
