@@ -23,6 +23,7 @@ var asteroid_25d_shader: Shader = preload("res://Scenes/Endless/asteroid_25d.gds
 
 var is_25d: bool = false
 var space_depth_node: Node2D = null
+var player_shadow: Sprite2D = null
 var anomaly_timer: Timer = null
 
 # Illusion Nexus Map variables (Maps 7 & 8)
@@ -41,17 +42,6 @@ var foreground_debris_list: Array[Sprite2D] = []
 var drift_hud_scene: PackedScene = preload("res://Scenes/Endless/drift_hud.tscn")
 var drift_hud_node: Control = null
 var is_map_1_drift: bool = false
-
-# Map 9 Star Fox Mode-7 True 2.5D Elements
-var is_mode7_radial: bool = false
-var mode7_floor_rect: ColorRect = null
-var mode7_material: ShaderMaterial = null
-var volumetric_ship_layers: Array[Sprite2D] = []
-var mode7_missile_scene: PackedScene = preload("res://Scenes/Endless/mode7_missile.tscn")
-var mode7_crosshair: Node2D = null
-var mode7_crosshair_sprite: Sprite2D = null
-var mode7_locked_meteor: Node2D = null
-var mode7_missile_cooldown: float = 0.0
 
 var health: float = 100.0
 var max_health: float = 100.0
@@ -80,7 +70,6 @@ func _ready():
 	
 	is_illusion_depth = current_map_data.get("is_illusion_depth", false)
 	is_illusion_horizon = current_map_data.get("is_illusion_horizon", false)
-	is_mode7_radial = current_map_data.get("is_mode7_radial", false)
 	
 	var sec_key = current_map_data.get("key", "debris")
 	Global.set_current_sector(sec_key)
@@ -96,7 +85,7 @@ func _ready():
 		$SpaceBackground.set_sector_instant(sec_key)
 	
 	# Setup 2.5D Deep Space Environment if Map 2 (Cygnus)
-	if is_25d and not is_mode7_radial:
+	if is_25d:
 		_setup_25d_space()
 		
 	# Setup Illusion Nexus Environment if Map 7 or 8
@@ -106,10 +95,6 @@ func _ready():
 	# Setup Map 1 Drift Environment (Frost Vignette & Drift HUD)
 	if is_map_1_drift:
 		_setup_map_1_drift_environment()
-		
-	# Setup Star Fox Mode-7 Hyperway Environment if Map 9
-	if is_mode7_radial:
-		_setup_mode7_hyperway()
 	
 	# Illusion Nexus: Map 8 Horizon Warp — apply shader to background
 	if is_illusion_horizon and has_node("SpaceBackground"):
@@ -127,10 +112,7 @@ func _ready():
 		$MeteorTimer.start()
 		
 	if has_node("EnemyTimer"):
-		if is_mode7_radial:
-			$EnemyTimer.stop()
-		else:
-			$EnemyTimer.start()
+		$EnemyTimer.start()
 
 		
 	if has_node("Music"):
@@ -149,7 +131,17 @@ func _setup_25d_space():
 		add_child(space_depth_node)
 		move_child(space_depth_node, 1) # Directly above SpaceBackground
 		
-	# 2. Energy Anomaly Periodic Spawner
+	# 2. Configure Player altitude drop shadow
+	if $Player.has_node("PlayerImage") and (is_illusion_depth or is_illusion_horizon):
+		player_shadow = Sprite2D.new()
+		player_shadow.name = "PlayerAltitudeShadow"
+		player_shadow.texture = $Player.get_node("PlayerImage").texture
+		player_shadow.modulate = Color(0.02, 0.01, 0.06, 0.55)
+		player_shadow.position = Vector2(-12.0, 24.0)
+		player_shadow.z_index = -1
+		$Player.add_child(player_shadow)
+		
+	# 3. Energy Anomaly Periodic Spawner
 	anomaly_timer = Timer.new()
 	anomaly_timer.wait_time = 7.5
 	anomaly_timer.autostart = true
@@ -208,117 +200,6 @@ func _setup_map_1_drift_environment():
 		if has_node("Player") and $Player.has_signal("drift_updated"):
 			$Player.drift_updated.connect(drift_hud_node.update_drift_status)
 
-func _setup_mode7_hyperway():
-	# 1. Mount Mode 7 perspective floor plane
-	mode7_floor_rect = ColorRect.new()
-	mode7_floor_rect.name = "Mode7FloorPlane"
-	mode7_floor_rect.size = Vector2(1280.0, 360.0)
-	mode7_floor_rect.position = Vector2(0.0, 360.0) # From horizon Y=360 (center) to screen bottom Y=720
-	mode7_floor_rect.z_index = -6
-	
-	var shader_res = load("res://Scenes/Endless/mode7_floor.gdshader")
-	if shader_res:
-		mode7_material = ShaderMaterial.new()
-		mode7_material.shader = shader_res
-		mode7_material.set_shader_parameter("horizon_y", 0.0)
-		mode7_material.set_shader_parameter("fov", 0.85)
-		mode7_material.set_shader_parameter("camera_height", 0.38)
-		mode7_material.set_shader_parameter("scroll_speed", 4.5)
-		mode7_material.set_shader_parameter("bank_skew", 0.0)
-		mode7_material.set_shader_parameter("grid_color", Color(0.12, 0.95, 1.0, 0.60))
-		mode7_material.set_shader_parameter("grid_sub_color", Color(0.04, 0.45, 0.75, 0.35))
-		mode7_material.set_shader_parameter("floor_color", Color(0.0, 0.0, 0.0, 0.0))
-		mode7_material.set_shader_parameter("horizon_glow", Color(0.2, 0.95, 1.0, 0.40))
-		mode7_floor_rect.material = mode7_material
-	
-	add_child(mode7_floor_rect)
-	move_child(mode7_floor_rect, 1) # Directly above SpaceBackground
-	
-	# 2. Setup volumetric stacked spacecraft
-	_setup_volumetric_chase_ship()
-	
-	# 3. Setup Crosshair Reticle for Map 9
-	_setup_mode7_crosshair()
-
-func _setup_mode7_crosshair():
-	if mode7_crosshair != null and is_instance_valid(mode7_crosshair):
-		return
-	mode7_crosshair = Node2D.new()
-	mode7_crosshair.name = "Mode7Crosshair"
-	mode7_crosshair.z_index = 60
-	
-	mode7_crosshair_sprite = Sprite2D.new()
-	mode7_crosshair_sprite.name = "CrosshairSprite"
-	if ResourceLoader.exists("res://Graphics/UI/crosshair.png"):
-		mode7_crosshair_sprite.texture = load("res://Graphics/UI/crosshair.png")
-		mode7_crosshair_sprite.scale = Vector2(0.08, 0.08)
-	elif ResourceLoader.exists("res://Graphics/UI/reticle.svg"):
-		mode7_crosshair_sprite.texture = load("res://Graphics/UI/reticle.svg")
-		mode7_crosshair_sprite.scale = Vector2(0.45, 0.45)
-	mode7_crosshair_sprite.modulate = Color(0.15, 0.95, 1.0, 0.85)
-	
-	mode7_crosshair.add_child(mode7_crosshair_sprite)
-	add_child(mode7_crosshair)
-
-func _get_meteor_under_crosshair(mouse_pos: Vector2) -> Node2D:
-	if not has_node("Meteors"):
-		return null
-	var best_meteor: Node2D = null
-	var best_dist: float = 85.0
-	for m in $Meteors.get_children():
-		if not is_instance_valid(m) or not m.visible:
-			continue
-		var dist = m.global_position.distance_to(mouse_pos)
-		var m_scale = m.scale.x if "scale" in m else 1.0
-		var threshold = maxf(40.0, 60.0 * m_scale)
-		if dist <= threshold and dist < best_dist:
-			best_dist = dist
-			best_meteor = m
-	return best_meteor
-
-func _launch_3d_missile():
-	if not is_mode7_radial or not has_node("Player") or not $Player.visible:
-		return
-	if mode7_missile_cooldown > 0.0:
-		return
-	mode7_missile_cooldown = 0.45
-	
-	var missile = mode7_missile_scene.instantiate()
-	var start_pos = $Player.global_position + Vector2(0, -22)
-	var aim_pos = get_global_mouse_position()
-	var target = mode7_locked_meteor if (is_instance_valid(mode7_locked_meteor) and mode7_locked_meteor.visible) else null
-	
-	missile.setup(start_pos, aim_pos, target, $Meteors if has_node("Meteors") else null)
-	add_child(missile)
-	trigger_camera_shake(0.14)
-
-func _unhandled_input(event: InputEvent):
-	if is_mode7_radial and event is InputEventKey:
-		if (event.keycode == KEY_SHIFT or event.physical_keycode == KEY_SHIFT) and event.pressed and not event.echo:
-			_launch_3d_missile()
-
-func _setup_volumetric_chase_ship():
-	if not has_node("Player") or not $Player.has_node("PlayerImage"):
-		return
-	var p_img = $Player.get_node("PlayerImage")
-	
-	for c in volumetric_ship_layers:
-		if is_instance_valid(c): c.queue_free()
-	volumetric_ship_layers.clear()
-	
-	# Construct 8 stacked cross-section slices with micro-depth tints
-	for i in range(1, 9):
-		var slice = Sprite2D.new()
-		slice.name = "VolumetricSlice_%d" % i
-		slice.texture = p_img.texture
-		slice.position = Vector2(0.0, -float(i) * 1.6)
-		slice.z_index = p_img.z_index + i
-		var t = float(i) / 8.0
-		slice.modulate = Color.WHITE.lerp(Color(0.85, 1.15, 1.3), t * 0.35)
-		slice.scale = Vector2(1.0 - t * 0.07, 1.0 - t * 0.04)
-		$Player.add_child(slice)
-		volumetric_ship_layers.append(slice)
-
 func _process(delta):
 
 	if Global.current_sector_id == "void" and Global.score >= next_detachment_score:
@@ -351,40 +232,10 @@ func _process(delta):
 			var target_scale_x = 1.0 - abs(bank) * 0.16
 			var pitch_offset = ($Player.velocity.y / 450.0) * -0.06
 			p_img.scale = p_img.scale.lerp(Vector2(target_scale_x, 1.0 + pitch_offset), delta * 8.0)
-			
-	# Star Fox Mode-7 Hyperway updates (Map 9)
-	if is_mode7_radial:
-		if mode7_missile_cooldown > 0.0:
-			mode7_missile_cooldown -= delta
-			
-		if mode7_crosshair and is_instance_valid(mode7_crosshair):
-			var mouse_pos = get_global_mouse_position()
-			mode7_crosshair.global_position = mouse_pos
-			mode7_locked_meteor = _get_meteor_under_crosshair(mouse_pos)
-			if mode7_locked_meteor and is_instance_valid(mode7_locked_meteor):
-				mode7_crosshair_sprite.modulate = Color(1.0, 0.75, 0.15, 1.0)
-				mode7_crosshair_sprite.scale = Vector2(0.10, 0.10)
-				mode7_crosshair.rotation += delta * 4.0
-			else:
-				mode7_crosshair_sprite.modulate = Color(0.15, 0.95, 1.0, 0.85)
-				mode7_crosshair_sprite.scale = Vector2(0.08, 0.08)
-				mode7_crosshair.rotation = lerp_angle(mode7_crosshair.rotation, 0.0, delta * 10.0)
-
-		if mode7_material and has_node("Player"):
-			var bank = clampf($Player.velocity.x / 450.0, -1.0, 1.0)
-			mode7_material.set_shader_parameter("bank_skew", bank * 0.35)
-			
-		if not volumetric_ship_layers.is_empty() and has_node("Player"):
-			var bank = clampf($Player.velocity.x / 450.0, -1.0, 1.0)
-			var pitch = clampf($Player.velocity.y / 450.0, -1.0, 1.0)
-			for i in range(volumetric_ship_layers.size()):
-				var slice = volumetric_ship_layers[i]
-				if is_instance_valid(slice):
-					var layer_shift = bank * float(i + 1) * 2.2
-					var pitch_shift = -pitch * float(i + 1) * 1.2
-					slice.position = Vector2(layer_shift, -float(i + 1) * 1.6 + pitch_shift)
-					slice.rotation = lerpf(slice.rotation, bank * 0.35, delta * 12.0)
-					slice.scale.x = 1.0 - abs(bank) * (0.05 + float(i) * 0.02)
+			if player_shadow:
+				player_shadow.rotation = p_img.rotation
+				player_shadow.scale = p_img.scale * 0.95
+				player_shadow.position = Vector2(-12.0 - bank * 6.0, 24.0)
 
 	# Illusion Nexus: Fake Ship Timer (Maps 7 & 8)
 	if is_illusion_depth or is_illusion_horizon:
@@ -555,10 +406,6 @@ func _on_meteor_timer_timeout():
 	if not meteor.is_connected("collision", _on_meteor_collision):
 		meteor.connect("collision", _on_meteor_collision)
 	
-	if is_mode7_radial:
-		# Mode-7 radial pseudo-3D handles depth, radial trajectory, scale, and shaders autonomously
-		return
-	
 	var raw_speed = randi_range(220, 460)
 	meteor.speed = int(raw_speed * map_speed_multiplier) + mini(int(Global.score * 0.04), 100)
 	
@@ -612,12 +459,13 @@ func _on_anomaly_timer_timeout():
 	add_child(anomaly)
 
 func _on_enemy_timer_timeout():
-	if is_mode7_radial:
-		return
 	var enemy = enemy_scene.instantiate()
 	add_child(enemy)
 	if has_node("EnemyTimer"):
-		$EnemyTimer.wait_time = clampf(9.0 - (Global.score * 0.001), 5.5, 9.0)
+		if Global.current_sector_id == "ghost":
+			$EnemyTimer.wait_time = clampf(2.5 - (Global.score * 0.001), 1.0, 2.5)
+		else:
+			$EnemyTimer.wait_time = clampf(9.0 - (Global.score * 0.001), 5.5, 9.0)
 		$EnemyTimer.start()
 
 func register_kill(pos: Vector2, base_points: int, _kill_type: String):
@@ -702,8 +550,6 @@ func _on_revive_accepted():
 		$PostProcessingOverlay.set_critical_hull(false)
 	_trigger_emp_screen_clear()
 	$Player.grant_revive_shield(3.5)
-	if mode7_crosshair and is_instance_valid(mode7_crosshair):
-		mode7_crosshair.show()
 
 func _on_revive_declined():
 	is_revive_pending = false
@@ -725,12 +571,17 @@ func _trigger_emp_screen_clear():
 			m.explode()
 		else:
 			m.queue_free()
+			
+	var enemies = get_tree().get_nodes_in_group("enemies")
+	for enemy in enemies:
+		if enemy.has_method("explode"):
+			enemy.explode()
+		else:
+			enemy.queue_free()
 
 func _execute_player_death():
 	is_revive_pending = false
 	Engine.time_scale = 1.0
-	if mode7_crosshair and is_instance_valid(mode7_crosshair):
-		mode7_crosshair.hide()
 	if has_node("PostProcessingOverlay"):
 		$PostProcessingOverlay.set_critical_hull(false)
 	if $Player.has_method("set_control_enabled"):
@@ -748,10 +599,7 @@ func _execute_player_death():
 
 func _on_player_laser(pos, custom_color = Color(1, 1, 1), dir = Vector2.UP):
 	var laser = laser_scene.instantiate()
-	if is_mode7_radial:
-		laser.laser_modulate = Color(0.2, 1.0, 1.2)
-		laser.setup_radial_3d(pos, dir)
-	elif is_25d:
+	if is_25d:
 		# Radiant cyan high-energy plasma bolts
 		laser.laser_modulate = Color(0.25, 0.95, 1.0)
 		laser.direction = Vector2.UP
@@ -763,8 +611,7 @@ func _on_player_laser(pos, custom_color = Color(1, 1, 1), dir = Vector2.UP):
 	$Lasers.add_child(laser)
 
 func _on_powerup_timer_timeout():
-	if is_mode7_radial:
-		_spawn_special_powerup_meteor()
+	if Global.current_sector_id == "ghost":
 		return
 	var random_powerup_scene = powerup_scenes.pick_random()
 	var powerup = random_powerup_scene.instantiate()
@@ -774,22 +621,6 @@ func _on_powerup_timer_timeout():
 	var rng = RandomNumberGenerator.new()
 	var random_x = rng.randi_range(50, width - 50)
 	powerup.position = Vector2(random_x, -25)
-
-func _spawn_special_powerup_meteor():
-	var meteor = meteor_scene.instantiate()
-	var base_speed = randi_range(200, 360)
-	var final_speed = int(base_speed * map_speed_multiplier) + int(min(Global.score * 0.04, 100))
-	meteor.set("speed", final_speed)
-	
-	if has_node("Meteors"):
-		$Meteors.add_child(meteor)
-	else:
-		add_child(meteor)
-		
-	if not meteor.is_connected("collision", _on_meteor_collision):
-		meteor.connect("collision", _on_meteor_collision)
-		
-	meteor.set_as_powerup_meteor()
 
 func _on_player_health_collected():
 	if health < max_health:

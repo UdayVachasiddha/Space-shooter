@@ -6,10 +6,11 @@ var direction_x: float
 
 signal collision 
 var can_collide := true
-var is_special_ghost := false
-var is_illusion := false
+enum GhostType { NONE, BREAKABLE, BACKGROUND, POWERUP, SHRAPNEL, SPECIAL }
+var ghost_type: GhostType = GhostType.NONE
 var is_chaos_meteor := false
 var chaos_time_passed: float = 0.0
+var destroyed_by_player := false
 
 # Story Mode Matrix Glitch properties
 var is_story_glitched: bool = false
@@ -26,34 +27,6 @@ var is_illusion_depth_meteor: bool = false
 var depth_shadow_sprite: Sprite2D = null
 var shadow_offset_vec: Vector2 = Vector2(-12.0, 18.0)
 
-# True 2.5D Radial Star Fox Mode-7 properties (Sector 9)
-var is_radial_3d: bool = false
-var virtual_pos: Vector3 = Vector3.ZERO
-var radial_velocity: Vector3 = Vector3.ZERO
-var is_special_powerup_meteor: bool = false
-var powerup_pulse_time: float = 0.0
-
-func set_as_powerup_meteor() -> void:
-	is_special_powerup_meteor = true
-	modulate = Color(2.2, 1.8, 0.4, 1.0)
-	if has_node("MeteorBrownBig1") and $MeteorBrownBig1.material is ShaderMaterial:
-		$MeteorBrownBig1.material.set_shader_parameter("rim_glow_color", Color(1.0, 0.85, 0.1, 1.0))
-		$MeteorBrownBig1.material.set_shader_parameter("haze_color", Color(0.4, 0.25, 0.05, 1.0))
-	if not has_node("PowerupAura"):
-		var aura = CPUParticles2D.new()
-		aura.name = "PowerupAura"
-		aura.amount = 20
-		aura.lifetime = 0.65
-		aura.emission_shape = CPUParticles2D.EMISSION_SHAPE_SPHERE
-		aura.emission_sphere_radius = 32.0
-		aura.gravity = Vector2.ZERO
-		aura.initial_velocity_min = 15.0
-		aura.initial_velocity_max = 40.0
-		aura.scale_amount_min = 3.0
-		aura.scale_amount_max = 6.0
-		aura.color = Color(1.0, 0.9, 0.25, 0.95)
-		add_child(aura)
-
 func set_as_bumper() -> void:
 	is_bumper = true
 	modulate = Color(0.35, 1.4, 2.2, 1.0)
@@ -69,20 +42,39 @@ func set_as_bumper() -> void:
 func _ready():
 	var rng := RandomNumberGenerator.new()
 	
-	# texture & behavior flags
-	is_special_ghost = false
-	is_illusion = false
+	ghost_type = GhostType.NONE
 	is_chaos_meteor = false
 	
 	var path: String = "res://Graphics/PNG/Meteors/" + str(rng.randi_range(1,4)) + ".png"
 	
 	if Global.current_sector_id == "ghost":
-		if rng.randf() < 0.1: # 10% chance to be the special ghost meteor
-			is_special_ghost = true
-			modulate = Color(0.2, 1.0, 0.5, 0.9)
-		elif rng.randf() < 0.4: # 40% chance to be illusion
-			is_illusion = true
-			modulate = Color(1.0, 1.0, 1.0, 0.3)
+		if has_meta("is_shrapnel"):
+			ghost_type = GhostType.NONE
+		else:
+			var r = rng.randf()
+			if r < 0.40: # 40% chance to be the special ghost meteor
+				ghost_type = GhostType.SPECIAL
+				var mat = ShaderMaterial.new()
+				mat.shader = load("res://Scenes/meteor_scribble.gdshader")
+				$MeteorBrownBig1.material = mat
+			elif r < 0.55:
+				ghost_type = GhostType.BACKGROUND
+				z_index = -10
+				scale *= 0.6
+				collision_layer = 0
+				collision_mask = 0
+			elif r < 0.75:
+				ghost_type = GhostType.SHRAPNEL
+			elif r < 0.95:
+				ghost_type = GhostType.BREAKABLE
+			else:
+				ghost_type = GhostType.NONE
+				
+		if ghost_type != GhostType.NONE and ghost_type != GhostType.SPECIAL:
+			var mat = ShaderMaterial.new()
+			mat.shader = load("res://Scenes/meteor_torn.gdshader")
+			$MeteorBrownBig1.material = mat
+			
 	elif Global.current_sector_id == "chaos":
 		is_chaos_meteor = true
 		var enemy_colors = ["Black", "Blue", "Green", "Red"]
@@ -94,12 +86,15 @@ func _ready():
 	var width = get_viewport().get_visible_rect().size[0]
 	var random_x = rng.randi_range(0, width)
 	var random_y = rng.randi_range(-150, -50)
-	position = Vector2(random_x, random_y)
+	if not has_meta("is_shrapnel"):
+		position = Vector2(random_x, random_y)
 	
 	#speed / rotation / direction with sector speed scaling
 	var speed_mult = Global.get_sector_speed_multiplier()
-	speed = int(rng.randi_range(200, 500) * speed_mult)
-	direction_x = rng.randf_range(-1, 1)
+	if ghost_type == GhostType.SPECIAL: speed_mult *= 3.0
+	if not has_meta("is_shrapnel"):
+		speed = int(rng.randi_range(200, 500) * speed_mult)
+		direction_x = rng.randf_range(-1, 1)
 	rotation_speed = rng.randi_range(40,100)
 	
 	# Story Mode Glitched Meteoroids
@@ -125,6 +120,8 @@ func _ready():
 			modulate = Color(0.85, 0.65, 1.25) # Cyber void crystallized obsidian
 		elif sec == "cygnus":
 			modulate = Color(0.85, 1.1, 1.25) # Radiant ionized dust
+		elif ghost_type == GhostType.NONE and not is_chaos_meteor:
+			modulate = Color(1.0, 1.0, 1.0)
 		elif sec in ["illusion_depth", "illusion_horizon"]:
 			is_illusion_depth_meteor = true
 			depth_z = rng.randf() # 0.0 (far away) to 1.0 (near camera)
@@ -170,59 +167,17 @@ func _ready():
 					bmat.shader = blur_shader
 					bmat.set_shader_parameter("blur_amount", lerpf(0.6, 2.6, 1.0 - depth_z))
 					depth_shadow_sprite.material = bmat
-		elif sec == "mode7_hyperway":
-			is_radial_3d = true
-			can_collide = false
-			var spawn_x = rng.randf_range(-520.0, 520.0)
-			var spawn_y = rng.randf_range(-120.0, 320.0)
-			virtual_pos = Vector3(spawn_x, spawn_y, RadialProjection25D.Z_HORIZON)
-			var forward_spd = float(speed) * 1.85
-			radial_velocity = Vector3(spawn_x * 0.14, spawn_y * 0.14, -forward_spd)
-			var proj = RadialProjection25D.project(virtual_pos)
-			position = proj.screen_pos
-			var s = clampf(proj.scale, 0.05, 1.4)
-			scale = Vector2(s, s)
-			modulate = Color(0.85, 1.2, 1.4)
-			
-			var shader_res = load("res://Scenes/Endless/asteroid_25d.gdshader")
-			if shader_res and has_node("MeteorBrownBig1"):
-				var mat = ShaderMaterial.new()
-				mat.shader = shader_res
-				mat.set_shader_parameter("light_direction", Vector3(0.5, -0.6, 0.8))
-				mat.set_shader_parameter("rim_glow_color", Color(0.2, 0.95, 1.0, 1.0))
-				mat.set_shader_parameter("haze_color", Color(0.02, 0.2, 0.45, 1.0))
-				mat.set_shader_parameter("depth_haze", 0.5)
-				$MeteorBrownBig1.material = mat
+				add_child(depth_shadow_sprite)
 		else:
 			modulate = Color(1.0, 1.0, 1.0)
 	
 func _process(delta):
-	if is_radial_3d:
-		virtual_pos += radial_velocity * delta
-		rotation_degrees += rotation_speed * delta
-		var proj = RadialProjection25D.project(virtual_pos)
-		position = proj.screen_pos
-		var s = clampf(proj.scale, 0.04, 1.4)
-		scale = Vector2(s, s)
-		
-		if is_special_powerup_meteor:
-			powerup_pulse_time += delta * 6.0
-			var pulse = 1.0 + sin(powerup_pulse_time) * 0.18
-			modulate = Color(2.2 * pulse, 1.8 * pulse, 0.35 * pulse, clampf(proj.depth_factor * 1.8, 0.4, 1.0))
-		else:
-			modulate.a = clampf(proj.depth_factor * 1.6, 0.25, 1.0)
-		
-		# Atmospheric depth haze clears as asteroid nears camera plane
-		if has_node("MeteorBrownBig1") and $MeteorBrownBig1.material is ShaderMaterial:
-			$MeteorBrownBig1.material.set_shader_parameter("depth_haze", clampf(virtual_pos.z / RadialProjection25D.Z_HORIZON, 0.0, 0.6))
-		
-		# Collision window: only collidable with player ship when crossing camera plane
-		can_collide = (virtual_pos.z >= -35.0 and virtual_pos.z <= 90.0)
-		
-		if virtual_pos.z < RadialProjection25D.Z_CLIP_NEAR:
+	if ghost_type == GhostType.SHRAPNEL:
+		if randf() < (0.01 * delta * 60.0): # ~1% chance per frame at 60fps to shatter
+			_spawn_shrapnel()
 			queue_free()
-		return
-		
+			return
+			
 	if is_illusion_depth_meteor and depth_shadow_sprite and is_instance_valid(depth_shadow_sprite):
 		depth_shadow_sprite.global_position = global_position + shadow_offset_vec
 		depth_shadow_sprite.global_rotation = global_rotation
@@ -272,18 +227,33 @@ func _process(delta):
 func _on_body_entered(_body):
 	if not can_collide:
 		return
-	if is_illusion:
+	if ghost_type == GhostType.BACKGROUND:
+		return
+  if is_illusion:
 		return # pass through without damage
+	if ghost_type == GhostType.POWERUP:
+		if _body.name == "Player":
+			if _body.has_method("collect_powerup"):
+				var rng = RandomNumberGenerator.new()
+				_body.collect_powerup(rng.randi_range(0, 4))
+			queue_free()
+		return
 	if is_bumper and _body.is_in_group("player"):
 		_handle_bumper_ricochet(_body)
 		return
 	if _body.name == "GhostShip":
-		return # ghost ship is invincible to meteors
+		if can_collide:
+			collision.emit()
+			explode()
+		return
 	
-	if is_special_ghost:
+	if ghost_type == GhostType.SPECIAL:
 		if _body.name == "Player" and _body.has_method("activate_ghost_state"):
-			_body.activate_ghost_state()
+			_body.call_deferred("activate_ghost_state")
 		queue_free()
+		return
+
+	if _body.name == "Player" and _body.has_method("is_in_shadow_state") and _body.is_in_shadow_state():
 		return
 
 	if can_collide:
@@ -338,13 +308,6 @@ func _on_area_entered(area):
 		return
 	if not (area.is_in_group("lasers") or "laser_modulate" in area or area.name.to_lower().begins_with("laser")):
 		return
-		
-	# In True 2.5D Mode-7 (Sector 9): Check if laser and asteroid share the same depth slice
-	if is_radial_3d and "virtual_pos" in area and "is_radial_3d" in area and area.is_radial_3d:
-		var depth_delta = absf(area.virtual_pos.z - virtual_pos.z)
-		if depth_delta > 160.0:
-			return # Laser is passing in front of or behind the asteroid in 3D depth!
-
 	var hit_color = Color(0.4, 1.8, 3.2)
 	if "laser_modulate" in area:
 		hit_color = area.laser_modulate
@@ -355,13 +318,13 @@ func _on_area_entered(area):
 	spark.setup(hit_color, Vector2.DOWN)
 	
 	area.queue_free()
+	destroyed_by_player = true
 	explode()
 
 func explode():
-	if not can_collide and not is_radial_3d:
+	if not can_collide:
 		return
 	can_collide = false
-	is_radial_3d = false
 	$CollisionShape2D.set_deferred("disabled", true)
 	$ExplosionSound.pitch_scale = randf_range(0.85, 1.2)
 	$ExplosionSound.play()
@@ -371,8 +334,13 @@ func explode():
 		depth_shadow_sprite.queue_free()
 		depth_shadow_sprite = null
 	
-	if has_node("DebrisParticles"):
-		$DebrisParticles.emitting = true
+	if Global.current_sector_id == "ghost":
+		_spawn_black_residue()
+		if destroyed_by_player and randf() < 0.45:
+			_spawn_powerup()
+	else:
+		if has_node("DebrisParticles"):
+			$DebrisParticles.emitting = true
 		
 	# Report kill to Level for score and popup
 	var level = get_tree().current_scene
@@ -382,50 +350,14 @@ func explode():
 	# Camera shake punch on each meteor explosion
 	get_tree().call_group("camera", "add_trauma", 0.18)
 	
-	if is_special_powerup_meteor:
-		_grant_powerup_reward()
-	else:
-		# Drop Star Credits and rare Quantum Keys
-		_spawn_drops()
+	# Drop Star Credits and rare Quantum Keys
+	_spawn_drops()
 	
 	await get_tree().create_timer(0.5).timeout
 	queue_free()
 
-func _grant_powerup_reward() -> void:
-	var level = get_tree().current_scene
-	if not level:
-		return
-	var player = level.get_node_or_null("Player")
-	if not player or not player.has_method("collect_powerup"):
-		return
-		
-	var p_type = randi_range(0, 4)
-	if "health" in level and "max_health" in level and level.health < level.max_health * 0.45:
-		p_type = [0, 1].pick_random()
-		
-	player.collect_powerup(p_type)
-	
-	var p_names = ["SHIELD RECHARGE!", "+30 HULL REPAIR!", "QUANTUM BOMB!", "RAPID PLASMA!", "SPREAD CANNON!"]
-	var p_colors = [Color(0.2, 0.9, 1.0), Color(0.2, 1.0, 0.4), Color(1.0, 0.35, 0.2), Color(1.0, 0.9, 0.15), Color(1.0, 0.4, 0.9)]
-	if "popup_scene" in level and level.popup_scene:
-		var popup = level.popup_scene.instantiate()
-		popup.global_position = global_position
-		level.add_child(popup)
-		popup.setup("★ " + p_names[p_type] + " ★", p_colors[p_type])
-		
-	var sfx = AudioStreamPlayer.new()
-	sfx.stream = preload("res://Audio/sfx_shieldUp.ogg")
-	sfx.pitch_scale = 1.3
-	sfx.volume_db = 3.0
-	level.add_child(sfx)
-	sfx.play()
-	sfx.finished.connect(sfx.queue_free)
-	
-	if level.has_method("register_kill"):
-		level.register_kill(global_position, 120, "POWERUP_METEOR")
-
 func _spawn_drops():
-	if Global.is_story_mode:
+	if Global.is_story_mode or Global.current_sector_id == "ghost":
 		return
 	var level = get_tree().current_scene
 	if not level:
@@ -452,3 +384,46 @@ func _spawn_drops():
 			coin.type = coin.CollectibleType.COIN
 			coin.global_position = global_position + Vector2(randf_range(-16.0, 16.0), randf_range(-16.0, 16.0))
 			level.call_deferred("add_child", coin)
+
+func _spawn_shrapnel():
+	var rng = RandomNumberGenerator.new()
+	var num_pieces = rng.randi_range(3, 5)
+	for i in range(num_pieces):
+		var piece = load("res://Scenes/meteor.tscn").instantiate()
+		piece.set_meta("is_shrapnel", true)
+		piece.global_position = global_position
+		piece.scale = scale * 0.4
+		piece.direction_x = rng.randf_range(-2.0, 2.0)
+		piece.speed = speed * rng.randf_range(1.2, 2.0)
+		get_tree().current_scene.call_deferred("add_child", piece)
+
+func _spawn_black_residue():
+	var residue = CPUParticles2D.new()
+	residue.emitting = false
+	residue.one_shot = true
+	residue.amount = 20
+	residue.lifetime = 1.5
+	residue.explosiveness = 0.8
+	residue.spread = 180
+	residue.initial_velocity_min = 50
+	residue.initial_velocity_max = 150
+	residue.gravity = Vector2(0, 0)
+	residue.scale_amount_min = 6.0
+	residue.scale_amount_max = 10.0
+	var curve = Curve.new()
+	curve.add_point(Vector2(0, 1))
+	curve.add_point(Vector2(1, 0))
+	residue.scale_amount_curve = curve
+	residue.color = Color.BLACK
+	residue.z_index = -5
+	add_child(residue)
+	residue.emitting = true
+
+func _spawn_powerup():
+	var level = get_tree().current_scene
+	if not level or not "powerup_scenes" in level:
+		return
+	var random_powerup_scene = level.powerup_scenes.pick_random()
+	var powerup = random_powerup_scene.instantiate()
+	powerup.global_position = global_position
+	level.call_deferred("add_child", powerup)

@@ -5,6 +5,9 @@ var mat: ShaderMaterial = null
 var is_critical_hull: bool = false
 var shockwave_tween: Tween = null
 var hit_tween: Tween = null
+var default_scanline_intensity: float = 0.06
+var default_vignette_intensity: float = 0.28
+var default_vignette_opacity: float = 0.75
 
 func _ready():
 	if effect_rect and effect_rect.material is ShaderMaterial:
@@ -12,6 +15,15 @@ func _ready():
 		mat.set_shader_parameter("hit_flash_intensity", 0.0)
 		mat.set_shader_parameter("critical_pulse", 0.0)
 		mat.set_shader_parameter("shockwave_progress", 0.0)
+		# Store default intensities with fallback
+		var scanline_param = mat.get_shader_parameter("scanline_intensity")
+		default_scanline_intensity = 0.06 if scanline_param == null else float(scanline_param)
+		
+		var vignette_intensity_param = mat.get_shader_parameter("vignette_intensity")
+		default_vignette_intensity = 0.28 if vignette_intensity_param == null else float(vignette_intensity_param)
+		
+		var vignette_opacity_param = mat.get_shader_parameter("vignette_opacity")
+		default_vignette_opacity = 0.75 if vignette_opacity_param == null else float(vignette_opacity_param)
 
 func _process(_delta):
 	if mat and is_critical_hull:
@@ -64,3 +76,35 @@ func trigger_emp_shockwave(screen_pos: Vector2, duration: float = 0.65):
 	shockwave_tween.chain().tween_callback(func():
 		mat.set_shader_parameter("shockwave_progress", 0.0)
 	)
+
+# Function to control scanline intensity (for ghost sector)
+func set_scanline_intensity(intensity: float):
+	if mat:
+		mat.set_shader_parameter("scanline_intensity", intensity)
+
+func disable_scanlines():
+	if mat:
+		mat.set_shader_parameter("scanline_intensity", 0.0)
+
+func enable_scanlines():
+	if mat:
+		mat.set_shader_parameter("scanline_intensity", default_scanline_intensity)
+
+# Function to control vignette (for ghost sector)
+func set_vignette_intensity(intensity: float):
+	if mat:
+		mat.set_shader_parameter("vignette_intensity", intensity)
+
+func set_vignette_opacity(opacity: float):
+	if mat:
+		mat.set_shader_parameter("vignette_opacity", opacity)
+
+func disable_vignette():
+	if mat:
+		mat.set_shader_parameter("vignette_intensity", 0.0)
+		mat.set_shader_parameter("vignette_opacity", 0.0)
+
+func enable_vignette():
+	if mat:
+		mat.set_shader_parameter("vignette_intensity", default_vignette_intensity)
+		mat.set_shader_parameter("vignette_opacity", default_vignette_opacity)

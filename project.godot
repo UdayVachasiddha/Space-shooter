@@ -23,6 +23,7 @@ config/icon="res://icon.svg"
 
 Global="*res://Global/Global.gd"
 LANDiscovery="*res://Global/lan_discovery.gd"
+PhantomThemeManager="*res://Global/phantom_theme_manager.gd"
 MultiplayerManager="*res://Global/multiplayer_manager.gd"
 
 [display]

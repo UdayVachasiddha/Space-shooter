@@ -447,7 +447,7 @@ func _on_enemy_timer_timeout():
 	add_child(enemy)
 
 func _on_powerup_timer_timeout():
-	if chapter_index < 2:
+	if chapter_index < 2 or Global.current_sector_id == "ghost":
 		return
 	var random_powerup_scene = powerup_scenes.pick_random()
 	var powerup = random_powerup_scene.instantiate()
@@ -488,9 +488,10 @@ func _on_player_bomb_used():
 		if m.has_method("explode"):
 			m.explode()
 			
-	for child in get_children():
-		if child != player and child != explosion and child.has_method("explode"):
-			child.explode()
+	var enemies = get_tree().get_nodes_in_group("enemies")
+	for enemy in enemies:
+		if enemy.has_method("explode"):
+			enemy.explode()
 
 func _pause_spawners():
 	meteor_timer.stop()
