@@ -1,0 +1,35 @@
+ASSET REFERENCES FOR SPACE SHOOTER GAME
+========================================
+
+All game assets used in this project were sourced from:
+
+Space Shooter Remastered Asset Pack
+Author: Kenney
+Website: https://kenney.nl/assets/space-shooter-remastered
+License: Creative Commons CC0 (Public Domain)
+Release Year: 2014
+Total Files: 295
+
+Asset Categories Included:
+- Vehicle sprites (space ships)
+- Space environment assets
+- Weapon sprites
+- Laser effects
+- 2D game assets
+
+License Information:
+This asset pack is released under the Creative Commons CC0 license, which places the work in the public domain. This means the assets can be freely used, modified, and distributed for any purpose without attribution requirements. However, proper attribution is provided here for academic integrity and to acknowledge the original source.
+
+Citation Format (APA):
+Kenney. (2014). Space shooter remastered [Asset pack]. https://kenney.nl/assets/space-shooter-remastered
+
+Citation Format (MLA):
+Kenney. "Space Shooter Remastered." Kenney.nl, 2014, https://kenney.nl/assets/space-shooter-remastered.
+
+Additional Information:
+- Download URL: https://kenney.nl/media/pages/assets/space-shooter-remastered/2cbf3c45c8-1774771931/kenney_space-shooter-remastered.zip
+- Asset Type: 2D Game Assets
+- Tags: vehicle, space, weapon, laser
+- Category: 2D
+
+Note: These assets have been used in their original form or with modifications as needed for game functionality. All asset credit goes to Kenney for providing high-quality game assets to the development community.
