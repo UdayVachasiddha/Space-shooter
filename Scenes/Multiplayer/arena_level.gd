@@ -71,7 +71,7 @@ var max_hold_target: float = 40.0
 var flag_instance: Node2D = null
 var foreground_debris_list: Array[Sprite2D] = []
 
-var powerup_spawn_timer: float = 30.0
+var powerup_spawn_timer: float = 10.0
 
 func _ready():
 	_setup_fonts()
@@ -427,19 +427,26 @@ func _process(delta: float):
 			# Multiplayer Powerup Spawner
 			powerup_spawn_timer -= delta
 			if powerup_spawn_timer <= 0.0:
-				powerup_spawn_timer = 30.0
-				var corners = [
-					Vector2(100, 100),
-					Vector2(1180, 100),
-					Vector2(100, 620),
-					Vector2(1180, 620)
-				]
-				var pos = corners[randi() % corners.size()]
-				pos.x += randf_range(-30, 30)
-				pos.y += randf_range(-30, 30)
-				var pt = [1, 3][randi() % 2] # HEALTH or RAPID
-				rpc("rpc_spawn_powerup", pt, pos)
-				_spawn_powerup(pt, pos)
+				powerup_spawn_timer = 10.0
+				
+				var left_corners = [Vector2(100, 100), Vector2(100, 620)]
+				var right_corners = [Vector2(1180, 100), Vector2(1180, 620)]
+				
+				# Spawn Left Powerup
+				var pos_left = left_corners[randi() % 2]
+				pos_left.x += randf_range(-30, 30)
+				pos_left.y += randf_range(-30, 30)
+				var pt_left = [1, 3][randi() % 2] # HEALTH or RAPID
+				rpc("rpc_spawn_powerup", pt_left, pos_left)
+				_spawn_powerup(pt_left, pos_left)
+				
+				# Spawn Right Powerup
+				var pos_right = right_corners[randi() % 2]
+				pos_right.x += randf_range(-30, 30)
+				pos_right.y += randf_range(-30, 30)
+				var pt_right = [1, 3][randi() % 2] # HEALTH or RAPID
+				rpc("rpc_spawn_powerup", pt_right, pos_right)
+				_spawn_powerup(pt_right, pos_right)
 
 	
 	# Protected debrief countdown & blinking prompt
