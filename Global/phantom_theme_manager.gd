@@ -19,6 +19,7 @@ uniform sampler2D screen_texture : hint_screen_texture, repeat_disable, filter_n
 uniform float intensity : hint_range(0.0, 1.0) = 0.0;
 uniform float fade_to_black : hint_range(0.0, 1.0) = 0.0;
 uniform bool invert_colors = false;
+uniform bool apply_saturation_mask = true;
 
 void fragment() {
 	vec4 col = texture(screen_texture, SCREEN_UV);
@@ -55,7 +56,20 @@ void fragment() {
 		sketch_col = 1.0 - sketch_col;
 	}
 	
-	vec3 final_col = mix(col.rgb, sketch_col, intensity);
+	// Calculate saturation to isolate gameplay elements (which have color) from the background (which is grayscale)
+	float max_c = max(max(col.r, col.g), col.b);
+	float min_c = min(min(col.r, col.g), col.b);
+	float sat = max_c - min_c;
+	
+	vec3 final_col;
+	if (!apply_saturation_mask || sat > 0.035) {
+		final_col = mix(col.rgb, sketch_col, intensity);
+	} else {
+		final_col = col.rgb;
+		if (invert_colors) {
+			final_col = 1.0 - final_col;
+		}
+	}
 	
 	// Blackhole fade out transition
 	final_col = mix(final_col, vec3(0.0), fade_to_black);
@@ -136,4 +150,5 @@ func get_inverted_material() -> ShaderMaterial:
 	mat.shader = phantom_shader
 	mat.set_shader_parameter("intensity", 1.0)
 	mat.set_shader_parameter("invert_colors", true)
+	mat.set_shader_parameter("apply_saturation_mask", false)
 	return mat
