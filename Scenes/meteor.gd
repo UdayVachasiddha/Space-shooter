@@ -48,9 +48,6 @@ func _ready():
 			var r = rng.randf()
 			if r < 0.40: # 40% chance to be the special ghost meteor
 				ghost_type = GhostType.SPECIAL
-				var mat = ShaderMaterial.new()
-				mat.shader = load("res://Scenes/meteor_scribble.gdshader")
-				$MeteorBrownBig1.material = mat
 			elif r < 0.55:
 				ghost_type = GhostType.BACKGROUND
 				z_index = -10
@@ -64,7 +61,7 @@ func _ready():
 			else:
 				ghost_type = GhostType.NONE
 				
-		if ghost_type != GhostType.NONE and ghost_type != GhostType.SPECIAL:
+		if ghost_type != GhostType.NONE:
 			var mat = ShaderMaterial.new()
 			mat.shader = load("res://Scenes/meteor_torn.gdshader")
 			$MeteorBrownBig1.material = mat

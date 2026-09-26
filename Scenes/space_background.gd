@@ -21,19 +21,54 @@ var texture_height: float = 720.0
 var scroll_y: float = 0.0
 var time_passed: float = 0.0
 
+var solid_white_bg: ColorRect
+
+var ghost_parallax_y: float = 0.0
+
 func _ready():
-	z_index = -20
+	z_index = -100
 	scroll_y = 0.0
+	
+	# Create a solid white background layer behind everything else
+	solid_white_bg = ColorRect.new()
+	solid_white_bg.color = Color.WHITE
+	solid_white_bg.set_size(Vector2(4000, 4000))
+	solid_white_bg.position = Vector2(-2000, -2000)
+	solid_white_bg.visible = false
+	add_child(solid_white_bg)
+	move_child(solid_white_bg, 0)
+	
 	_update_bg_positions()
 
 func _process(delta):
 	time_passed += delta
 	
-	# Check if this is the ghost sector - if so, disable all scrolling
+	# Smoothly interpolate speed multiplier based on player movement
+	var move_up = Input.is_action_pressed("Up")
+	var move_down = Input.is_action_pressed("Down")
+	var move_left = Input.is_action_pressed("Left")
+	var move_right = Input.is_action_pressed("Right")
+	
+	var target_offset_x: float = 0.0
+	var target_offset_y: float = 0.0
+	
+	if move_left:
+		target_offset_x = 18.0
+	elif move_right:
+		target_offset_x = -18.0
+		
+	if move_up:
+		target_offset_y = 18.0
+	elif move_down:
+		target_offset_y = -18.0
+	
+	parallax_offset_x = lerpf(parallax_offset_x, target_offset_x, delta * 3.0)
+	ghost_parallax_y = lerpf(ghost_parallax_y, target_offset_y, delta * 3.0)
+	
+	# Check if this is the ghost sector - if so, apply soothing live wallpaper effects instead of scrolling
 	if is_ghost_sector:
 		current_speed_mult = 0.0
 		target_speed_mult = 0.0
-		parallax_offset_x = 0.0
 		scroll_y = 0.0
 		if distant_stars:
 			distant_stars.speed_scale = 0.0
@@ -41,13 +76,9 @@ func _process(delta):
 			mid_stars.speed_scale = 0.0
 		if wind_streaks:
 			wind_streaks.speed_scale = 0.0
-		# Ensure static positioning
+		
 		_update_bg_positions()
 		return
-	
-	# Smoothly interpolate speed multiplier based on player movement
-	var move_up = Input.is_action_pressed("Up")
-	var move_down = Input.is_action_pressed("Down")
 	
 	if move_up:
 		target_speed_mult = 1.85
@@ -57,17 +88,6 @@ func _process(delta):
 		target_speed_mult = 1.0
 		
 	current_speed_mult = lerpf(current_speed_mult, target_speed_mult, delta * 4.0)
-	
-	# Lateral parallax shift based on left/right movement
-	var move_left = Input.is_action_pressed("Left")
-	var move_right = Input.is_action_pressed("Right")
-	var target_offset_x: float = 0.0
-	if move_left:
-		target_offset_x = 18.0
-	elif move_right:
-		target_offset_x = -18.0
-		
-	parallax_offset_x = lerpf(parallax_offset_x, target_offset_x, delta * 3.0)
 	
 	# Scroll background sprites
 	var effective_scroll_mult = current_speed_mult * warp_boost_mult
@@ -92,9 +112,21 @@ func _process(delta):
 func _update_bg_positions():
 	if bg1 and bg2:
 		if is_ghost_sector:
-			# Static positioning for ghost sector - no scrolling
-			bg1.position = Vector2(640, 360)
-			bg2.position = Vector2(640, 360)
+			# Live wallpaper positioning with soothing motion and parallax
+			var float_x = sin(time_passed * 0.3) * 12.0
+			var float_y = cos(time_passed * 0.25) * 12.0
+			var breath = sin(time_passed * 0.5) * 0.02
+			
+			if bg1.texture:
+				var tex_w = float(bg1.texture.get_width())
+				var tex_h = float(bg1.texture.get_height())
+				var s_x = 1280.0 / tex_w if tex_w > 0.0 else 1.0
+				var s_y = 720.0 / tex_h if tex_h > 0.0 else 1.0
+				# Zoom in slightly (1.05) to hide edges during parallax/floating
+				bg1.scale = Vector2(s_x, s_y) * (1.05 + breath)
+			
+			bg1.position = Vector2(640 + parallax_offset_x * 0.6 + float_x, 360 + ghost_parallax_y * 0.6 + float_y)
+			bg2.position = Vector2(640, 360) # bg2 is hidden in ghost sector
 		else:
 			# Normal scrolling for other sectors
 			bg1.position = Vector2(640 + parallax_offset_x * 0.3, scroll_y - texture_height * 0.5)
@@ -130,14 +162,15 @@ func transition_to_sector(sector_id: String, _duration: float = 2.2):
 		t.parallel().tween_property(warp_flash, "color", Color(1.0, 1.0, 1.0, 0.8), 0.35)
 		
 	t.tween_callback(func():
+		var is_ghost = (sector_id == "ghost")
+		is_ghost_sector = is_ghost
+		
 		# Check if this sector uses a custom background scene
 		if custom_bg_scene_path != "" and ResourceLoader.exists(custom_bg_scene_path):
 			_load_custom_background(custom_bg_scene_path)
 		else:
 			_apply_bg_texture(new_bg_tex)
 		
-		var is_ghost = (sector_id == "ghost")
-		is_ghost_sector = is_ghost
 		if distant_stars:
 			distant_stars.modulate = target_star_color
 			distant_stars.visible = not is_ghost and custom_bg_scene_path == ""
@@ -178,9 +211,14 @@ func _apply_bg_texture(new_bg_tex: Texture2D):
 		bg1.texture = new_bg_tex
 		bg1.scale = Vector2(s_x, s_y)
 		bg1.visible = true
-		# Reset modulate to white for ghost sector
+		# Keep image fully opaque but show white backdrop
 		if is_ghost_sector:
-			bg1.modulate = Color.WHITE
+			bg1.modulate = Color(1.0, 1.0, 1.0, 1.0)
+			if solid_white_bg:
+				solid_white_bg.visible = true
+		else:
+			if solid_white_bg:
+				solid_white_bg.visible = false
 	if bg2:
 		bg2.texture = new_bg_tex
 		bg2.scale = Vector2(s_x, s_y)
@@ -250,14 +288,14 @@ func set_sector_instant(sector_id: String):
 	var new_bg_tex = load(data.get("bg_tex", "res://Graphics/Backgrounds/darkPurple.png"))
 	var custom_bg_scene_path = data.get("bg_scene", "")
 	
+	var is_ghost = (sector_id == "ghost")
+	is_ghost_sector = is_ghost
+	
 	# Check if this sector uses a custom background scene
 	if custom_bg_scene_path != "" and ResourceLoader.exists(custom_bg_scene_path):
 		_load_custom_background(custom_bg_scene_path)
 	else:
 		_apply_bg_texture(new_bg_tex)
-	
-	var is_ghost = (sector_id == "ghost")
-	is_ghost_sector = is_ghost
 	
 	# For ghost sector, disable ALL visual effects for static background
 	if is_ghost:
