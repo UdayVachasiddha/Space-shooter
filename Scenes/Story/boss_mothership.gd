@@ -241,9 +241,9 @@ func _transition_to_phase(next_phase: int):
 	get_tree().call_group("camera", "add_trauma", 0.4)
 	
 	if phase == 2:
-		shuffle_formation()
+		call_deferred("shuffle_formation")
 	elif phase == 3:
-		shuffle_formation()
+		call_deferred("shuffle_formation")
 		if core_sprite:
 			core_sprite.show()
 		
