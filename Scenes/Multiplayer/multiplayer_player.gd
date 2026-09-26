@@ -507,7 +507,6 @@ func rpc_collect_powerup(type: int):
 func _apply_powerup(type: int):
 	if type == 1: # HEALTH
 		hull = min(max_hull, hull + 25.0)
-		_update_health_ui()
 	elif type == 3: # RAPID
 		fire_cooldown = 0.1
 		var t = get_tree().create_timer(7.0)

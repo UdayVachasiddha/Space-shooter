@@ -441,26 +441,6 @@ func _process(delta: float):
 				rpc("rpc_spawn_powerup", pt, pos)
 				_spawn_powerup(pt, pos)
 
-@rpc("authority", "call_remote", "reliable")
-func rpc_spawn_powerup(type_idx: int, pos: Vector2):
-	_spawn_powerup(type_idx, pos)
-
-func _spawn_powerup(type_idx: int, pos: Vector2):
-	var powerup_scenes = [
-		preload("res://Scenes/powerup.tscn"),
-		preload("res://Scenes/health_powerup.tscn"), 
-		preload("res://Scenes/bomb_powerup.tscn"),
-		preload("res://Scenes/rapid_powerup.tscn"),
-		preload("res://Scenes/spread_powerup.tscn")
-	]
-	if type_idx >= 0 and type_idx < powerup_scenes.size():
-		var p_inst = powerup_scenes[type_idx].instantiate()
-		p_inst.global_position = pos
-		if p_inst.get("speed") != null:
-			p_inst.speed = 0.0
-		add_child(p_inst)
-
-
 	
 	# Protected debrief countdown & blinking prompt
 	if debrief_timer > 0.0:
@@ -508,6 +488,25 @@ func _spawn_powerup(type_idx: int, pos: Vector2):
 				fg.rotation += delta * 0.12
 				fg.position -= p_vel * delta * 0.04
 				fg.position.y = clampf(fg.position.y, 480.0, 750.0)
+
+@rpc("authority", "call_remote", "reliable")
+func rpc_spawn_powerup(type_idx: int, pos: Vector2):
+	_spawn_powerup(type_idx, pos)
+
+func _spawn_powerup(type_idx: int, pos: Vector2):
+	var powerup_scenes = [
+		preload("res://Scenes/powerup.tscn"),
+		preload("res://Scenes/health_powerup.tscn"), 
+		preload("res://Scenes/bomb_powerup.tscn"),
+		preload("res://Scenes/rapid_powerup.tscn"),
+		preload("res://Scenes/spread_powerup.tscn")
+	]
+	if type_idx >= 0 and type_idx < powerup_scenes.size():
+		var p_inst = powerup_scenes[type_idx].instantiate()
+		p_inst.global_position = pos
+		if p_inst.get("speed") != null:
+			p_inst.speed = 0.0
+		add_child(p_inst)
 
 @rpc("any_peer", "call_remote", "reliable")
 func rpc_spawn_z_depth_meteor(target_pos: Vector2):
