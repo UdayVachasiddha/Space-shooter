@@ -607,7 +607,7 @@ func _cycle_sector(direction: int):
 	if not MultiplayerManager.is_host:
 		return
 	var cur_sec = MultiplayerManager.match_settings.get("sector", 4)
-	var next_sec = ((cur_sec - 1 + direction + 4) % 4) + 1
+	var next_sec = ((cur_sec - 1 + direction + 2) % 2) + 1
 	MultiplayerManager.update_match_setting("sector", next_sec)
 
 # --- Mode Cards Interaction (Left / Right Click) ---
@@ -931,7 +931,7 @@ func _refresh_playlist_dropdown():
 			"rounds": [
 				{"mode": def_mode, "sector": 1, "target": 25, "respawn": 2},
 				{"mode": "keep_the_flag", "sector": 2, "target": 25, "respawn": 3},
-				{"mode": def_mode, "sector": 4, "target": 20, "respawn": 2}
+				{"mode": def_mode, "sector": 1, "target": 20, "respawn": 2}
 			]
 		}
 		MultiplayerManager.save_playlist(cat, def_p)
@@ -1037,9 +1037,9 @@ func _render_rounds_editor():
 		
 		var sec_opt = OptionButton.new()
 		sec_opt.custom_minimum_size = Vector2(95, 26)
-		for s in range(1, 5):
+		for s in range(1, 3):
 			sec_opt.add_item("Sector %d" % s)
-		sec_opt.selected = clampi(r.get("sector", 1) - 1, 0, 3)
+		sec_opt.selected = clampi(r.get("sector", 1) - 1, 0, 1)
 		sec_opt.item_selected.connect(func(selected_idx):
 			r_ref["sector"] = selected_idx + 1
 		)
@@ -1106,7 +1106,7 @@ func _on_add_round_pressed():
 	var def_mode = "deathmatch" if cat == "ffa" else "team_battle"
 	var prev_sector = 1
 	if not _editing_playlist["rounds"].is_empty():
-		prev_sector = (int(_editing_playlist["rounds"].back().get("sector", 1)) % 4) + 1
+		prev_sector = (int(_editing_playlist["rounds"].back().get("sector", 1)) % 2) + 1
 	_editing_playlist["rounds"].append({
 		"mode": def_mode,
 		"sector": prev_sector,

@@ -104,6 +104,11 @@ var reset_confirm_timer: float = 0.0
 
 
 func _ready():
+	
+	for i in range(5, 9):
+		var btn = runner_map_buttons[i]
+		if btn != null:
+			btn.visible = false
 	Engine.time_scale = 1.0
 	Global.load_story_progress()
 	
@@ -572,13 +577,13 @@ func _open_runner_modal():
 	if not runner_modal:
 		return
 	play_click()
-	selected_runner_map = clampi(Global.selected_runner_map, 1, 9)
+	selected_runner_map = clampi(Global.selected_runner_map, 1, 5)
 	_update_runner_map_ui()
 	_open_modal(runner_modal)
 
 func _select_runner_map(map_id: int):
 	play_click()
-	selected_runner_map = clampi(map_id, 1, 9)
+	selected_runner_map = clampi(map_id, 1, 5)
 	Global.selected_runner_map = selected_runner_map
 	_update_runner_map_ui()
 
