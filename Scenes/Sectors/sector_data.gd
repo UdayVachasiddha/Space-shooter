@@ -161,7 +161,7 @@ const SECTORS: Dictionary = {
 	"mode7_hyperway": {
 		"id": "mode7_hyperway",
 		"name": "STARFOX TRENCH: MODE-7 HYPERWAY",
-		"code": "SECTOR 09",
+		"code": "SECTOR 03",
 		"bg_tex": "res://Graphics/Backgrounds/black.png",
 		"nebula_color": Color(0.1, 0.5, 0.9, 0.4),
 		"theme_color": Color(0.15, 0.95, 1.0),

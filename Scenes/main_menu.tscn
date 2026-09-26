@@ -1691,7 +1691,7 @@ theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
 text = "MAP 02
 CYGNUS TRENCH
 
-[2.5D MATRIX]"
+[SOLAR FLARE]"
 
 [node name="Map3Btn" type="Button" parent="RunnerMapSelectModal/Panel/VBoxContainer/ScrollContainer/MapCardsHBox" unique_id=987112241]
 custom_minimum_size = Vector2(190, 160)
@@ -1704,7 +1704,7 @@ theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
 text = "MAP 03
 SOLAR CORONA
 
-[SOLAR FLARE]"
+[2.5D MATRIX]"
 
 [node name="Map4Btn" type="Button" parent="RunnerMapSelectModal/Panel/VBoxContainer/ScrollContainer/MapCardsHBox" unique_id=987112242]
 custom_minimum_size = Vector2(190, 160)
