@@ -71,6 +71,8 @@ var max_hold_target: float = 40.0
 var flag_instance: Node2D = null
 var foreground_debris_list: Array[Sprite2D] = []
 
+var powerup_spawn_timer: float = 30.0
+
 func _ready():
 	_setup_fonts()
 	_apply_sector_atmosphere()
@@ -421,6 +423,42 @@ func _process(delta: float):
 					)
 					rpc("rpc_spawn_z_depth_meteor", spawn_pos)
 					_spawn_z_depth_meteor(spawn_pos)
+
+			# Multiplayer Powerup Spawner
+			powerup_spawn_timer -= delta
+			if powerup_spawn_timer <= 0.0:
+				powerup_spawn_timer = 30.0
+				var corners = [
+					Vector2(100, 100),
+					Vector2(1180, 100),
+					Vector2(100, 620),
+					Vector2(1180, 620)
+				]
+				var pos = corners[randi() % corners.size()]
+				pos.x += randf_range(-30, 30)
+				pos.y += randf_range(-30, 30)
+				var pt = [1, 3][randi() % 2] # HEALTH or RAPID
+				rpc("rpc_spawn_powerup", pt, pos)
+				_spawn_powerup(pt, pos)
+
+@rpc("authority", "call_remote", "reliable")
+func rpc_spawn_powerup(type_idx: int, pos: Vector2):
+	_spawn_powerup(type_idx, pos)
+
+func _spawn_powerup(type_idx: int, pos: Vector2):
+	var powerup_scenes = [
+		preload("res://Scenes/powerup.tscn"),
+		preload("res://Scenes/health_powerup.tscn"), 
+		preload("res://Scenes/bomb_powerup.tscn"),
+		preload("res://Scenes/rapid_powerup.tscn"),
+		preload("res://Scenes/spread_powerup.tscn")
+	]
+	if type_idx >= 0 and type_idx < powerup_scenes.size():
+		var p_inst = powerup_scenes[type_idx].instantiate()
+		p_inst.global_position = pos
+		if p_inst.get("speed") != null:
+			p_inst.speed = 0.0
+		add_child(p_inst)
 
 
 	

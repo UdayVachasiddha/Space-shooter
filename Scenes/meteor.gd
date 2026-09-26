@@ -445,6 +445,13 @@ func explode():
 	
 	if Global.current_sector_id == "ghost":
 		_spawn_black_residue()
+		if destroyed_by_player:
+			var pow_script = load("res://Scenes/pow_effect.gd")
+			if pow_script:
+				var pow_node = pow_script.new()
+				pow_node.position = position
+				get_parent().call_deferred("add_child", pow_node)
+		
 		if destroyed_by_player and randf() < 0.45:
 			_spawn_powerup()
 	elif is_chaos_meteor:

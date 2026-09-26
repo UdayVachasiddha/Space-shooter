@@ -63,7 +63,7 @@ func _process(delta):
 
 
 func _on_body_entered(body):
-	if body.name == "Player" or body.name == "GhostShip":
+	if body.name == "Player" or body.name == "GhostShip" or body.has_method("collect_powerup"):
 		if body.has_method("collect_powerup"):
 			body.collect_powerup(current_type)
 		queue_free()

@@ -379,7 +379,12 @@ func _process(_delta):
 		if clamped_y != position.y:
 			velocity.y = -velocity.y * wall_bounce
 	position.x = clamped_x
-	position.y = clamped_y
+	
+	if Global.current_sector_id == "mode7":
+		position.y = 600.0
+		velocity.y = 0.0
+	else:
+		position.y = clamped_y
 	
 	# Dynamic banking tilt & 3D rolling foreshortening
 	if has_node("PlayerImage"):
@@ -388,8 +393,12 @@ func _process(_delta):
 		p_img.rotation = lerpf(p_img.rotation, bank_factor * 0.32, _delta * 10.0)
 		var bank_mag = clampf(abs(bank_factor), 0.0, 1.0)
 		var target_scale_x = 1.0 - bank_mag * 0.16
-		var pitch_offset = (velocity.y / speed) * -0.06
-		p_img.scale = p_img.scale.lerp(Vector2(target_scale_x, 1.0 + pitch_offset), _delta * 8.0)
+		
+		if Global.current_sector_id == "mode7":
+			p_img.scale = p_img.scale.lerp(Vector2(target_scale_x, 0.45), _delta * 12.0)
+		else:
+			var pitch_offset = (velocity.y / speed) * -0.06
+			p_img.scale = p_img.scale.lerp(Vector2(target_scale_x, 1.0 + pitch_offset), _delta * 8.0)
 	
 	# Dynamic rocket booster response
 	if has_node("BoosterContainer"):

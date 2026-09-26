@@ -493,3 +493,22 @@ func trigger_illusion(duration: float = 5.0):
 	if ship_sprite:
 		var tween = create_tween()
 		tween.tween_property(ship_sprite, "modulate:a", 0.0, 0.3)
+
+
+func collect_powerup(type: int):
+	if multiplayer.is_server() or _is_local_authority():
+		rpc("rpc_collect_powerup", type)
+		_apply_powerup(type)
+
+@rpc("any_peer", "call_remote", "reliable")
+func rpc_collect_powerup(type: int):
+	_apply_powerup(type)
+
+func _apply_powerup(type: int):
+	if type == 1: # HEALTH
+		hull = min(max_hull, hull + 25.0)
+		_update_health_ui()
+	elif type == 3: # RAPID
+		fire_cooldown = 0.1
+		var t = get_tree().create_timer(7.0)
+		t.timeout.connect(func(): fire_cooldown = 0.25)
