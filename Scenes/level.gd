@@ -38,6 +38,7 @@ var mode7_locked_meteor: Node2D = null
 var mode7_missile_cooldown: float = 0.0
 var previous_sector_id: String = "debris"
 var mode7_timer: float = 0.0
+var mode7_timer_label: Label = null
 
 func _ready():
 	Engine.time_scale = 1.0
@@ -68,6 +69,8 @@ func _process(delta):
 	
 	if is_mode7_radial:
 		mode7_timer -= delta
+		if mode7_timer_label and is_instance_valid(mode7_timer_label):
+			mode7_timer_label.text = "STARFOX TRENCH - %.1fs" % maxf(0.0, mode7_timer)
 		if mode7_timer <= 0.0:
 			_on_wormhole_entered(previous_sector_id)
 			return
@@ -129,6 +132,8 @@ func request_chaos_fire() -> bool:
 
 func _on_meteor_timer_timeout():
 	var spawn_mult = Global.get_sector_spawn_multiplier()
+	if Global.current_sector_id == "debris":
+		spawn_mult *= 2.0
 	if is_mode7_radial:
 		spawn_mult *= 0.6
 	# Gradually increase spawn rate as score climbs, scaled by sector density
@@ -512,6 +517,17 @@ func _setup_mode7_hyperway():
 	if has_node("Player") and $Player.has_node("LaserSound"):
 		$Player.get_node("LaserSound").volume_db = -80.0
 
+	var cl = CanvasLayer.new()
+	cl.name = "Mode7UI"
+	cl.layer = 100
+	mode7_timer_label = Label.new()
+	mode7_timer_label.text = "STARFOX TRENCH - 30.0s"
+	mode7_timer_label.add_theme_font_size_override("font_size", 28)
+	mode7_timer_label.add_theme_color_override("font_color", Color(0.15, 0.95, 1.0))
+	mode7_timer_label.position = Vector2(480, 60)
+	cl.add_child(mode7_timer_label)
+	add_child(cl)
+
 	_setup_volumetric_chase_ship()
 	_setup_mode7_crosshair()
 	if has_node("EnemyTimer"):
@@ -525,6 +541,8 @@ func _clear_mode7_hyperway():
 	if mode7_crosshair and is_instance_valid(mode7_crosshair):
 		mode7_crosshair.queue_free()
 		mode7_crosshair = null
+	if has_node("Mode7UI"):
+		$Mode7UI.queue_free()
 	for c in volumetric_ship_layers:
 		if is_instance_valid(c): c.queue_free()
 	volumetric_ship_layers.clear()

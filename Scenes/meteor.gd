@@ -507,7 +507,7 @@ func _grant_powerup_reward() -> void:
 		level.register_kill(global_position, 120, "POWERUP_METEOR")
 
 func _spawn_drops():
-	if Global.is_story_mode or Global.current_sector_id == "ghost":
+	if Global.is_story_mode or Global.current_sector_id == "ghost" or is_radial_3d:
 		return
 	var level = get_tree().current_scene
 	if not level:

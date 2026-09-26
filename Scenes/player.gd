@@ -26,6 +26,15 @@ signal bomb_collected
 signal bomb_used
 signal powerup_collected(powerup_type: int)
 signal drift_updated(is_drifting: bool, multiplier: float, streak_progress: float, speed_val: float)
+signal decoy_deployed(cooldown_time: float)
+signal decoy_cooldown_updated(time_left: float, total_cooldown: float)
+
+# Holographic Decoy Illusion Ability (Theme: Illusion - Story Mode Only)
+var decoy_scene: PackedScene = preload("res://Scenes/Story/holographic_decoy.tscn")
+var decoy_cooldown: float = 7.0
+var decoy_timer: float = 0.0
+var is_decoy_ready: bool = false
+var has_decoy: bool = false
 
 @export var is_slippery: bool = false
 @export var drift_friction: float = 0.55 # Low zero-G coasting friction (ultra-slippery glide)
@@ -58,7 +67,9 @@ func _ready():
 		Global.sector_changed.connect(_on_sector_changed)
 
 func _evaluate_slippery():
-	if Global.current_sector_id == "ghost" or (Global.is_runner_mode and Global.selected_runner_map == 5):
+	if Global.current_sector_id == "ghost":
+		set_slippery(true)
+	elif Global.is_runner_mode and Global.selected_runner_map == 5:
 		set_slippery(false)
 	elif Global.is_runner_mode and Global.selected_runner_map == 1:
 		set_slippery(true)
@@ -81,7 +92,7 @@ func _on_sector_changed(_id, _data):
 		$LaserTimer.wait_time = default_fire_rate
 
 func set_slippery(enabled: bool) -> void:
-	if (Global.current_sector_id == "ghost" or (Global.is_runner_mode and Global.selected_runner_map == 5)) and enabled:
+	if (Global.is_runner_mode and Global.selected_runner_map == 5) and enabled:
 		enabled = false
 	is_slippery = enabled
 	if not enabled:
@@ -239,6 +250,21 @@ func _process(_delta):
 		movement_history.push_back({"pos": global_position, "rot": current_rot})
 		if movement_history.size() > 300: # 5 seconds at 60 FPS
 			movement_history.pop_front()
+	# Decoy Mechanics
+	if has_decoy:
+		if decoy_timer > 0.0:
+			decoy_timer -= delta
+			decoy_cooldown_updated.emit(decoy_timer, decoy_cooldown)
+			if decoy_timer <= 0.0:
+				is_decoy_ready = true
+				if is_inside_tree():
+					get_tree().call_group('ui', '_on_decoy_ready')
+		
+		# Trigger with [Q] or Right Mouse Button
+		if can_control and is_decoy_ready:
+			if Input.is_key_pressed(KEY_Q) or Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT):
+				deploy_holographic_decoy()
+
 	var direction = Vector2.ZERO
 	if can_control:
 		direction = Input.get_vector("Left", "Right", "Up", "Down")
@@ -525,6 +551,33 @@ func collect_powerup(powerup_type: int):
 			has_spread_fire = true
 			$SpreadTimer.start()
 			get_tree().call_group('ui', '_on_powerup_activated', 4, $SpreadTimer.wait_time)
+		5: # HOLOGRAPHIC DECOY
+			equip_holographic_decoy()
+			
+func equip_holographic_decoy():
+	has_decoy = true
+	decoy_timer = 0.0
+	is_decoy_ready = true
+	decoy_cooldown_updated.emit(0.0, decoy_cooldown)
+	if is_inside_tree():
+		get_tree().call_group('ui', '_on_decoy_ready')
+
+func deploy_holographic_decoy():
+	if not Global.is_story_mode or not has_decoy or not is_decoy_ready:
+		return
+	is_decoy_ready = false
+	decoy_timer = decoy_cooldown
+	
+	# Spawn Decoy
+	if decoy_scene:
+		var decoy = decoy_scene.instantiate()
+		decoy.global_position = global_position + Vector2(0, -75)
+		if has_node("PlayerImage") and $PlayerImage.texture:
+			decoy.setup($PlayerImage.texture)
+		get_parent().add_child(decoy)
+		decoy_deployed.emit(decoy_cooldown)
+		if is_inside_tree():
+			get_tree().call_group('ui', '_on_decoy_deployed', decoy_cooldown)
 			
 func activate_shield():
 	has_shield = true
