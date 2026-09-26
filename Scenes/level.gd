@@ -27,6 +27,17 @@ var combo_count: int = 0
 var combo_timer: float = 0.0
 const COMBO_TIMEOUT: float = 1.6
 var foreground_debris_list: Array[Sprite2D] = []
+var is_mode7_radial: bool = false
+var mode7_floor_rect: ColorRect = null
+var mode7_material: ShaderMaterial = null
+var volumetric_ship_layers: Array[Sprite2D] = []
+var mode7_missile_scene: PackedScene = preload("res://Scenes/Endless/mode7_missile.tscn")
+var mode7_crosshair: Node2D = null
+var mode7_crosshair_sprite: Sprite2D = null
+var mode7_locked_meteor: Node2D = null
+var mode7_missile_cooldown: float = 0.0
+var previous_sector_id: String = "debris"
+var mode7_timer: float = 0.0
 
 func _ready():
 	Engine.time_scale = 1.0
@@ -35,11 +46,13 @@ func _ready():
 	max_health = Global.get_effective_max_health()
 	health = max_health
 	get_tree().call_group('ui', '_set_health', health)
-	Global.set_current_sector("ghost")
+	Global.set_current_sector("debris")
 	if has_node("SpaceBackground"):
-		$SpaceBackground.set_sector_instant("ghost")
+		$SpaceBackground.set_sector_instant("debris")
 	if Global.current_sector_id == "ghost":
 		$Music.stream = preload("res://Audio/space_ambient_theme.wav")
+	else:
+		$Music.stream = preload("res://Audio/chiphead64 - endgame.mp3")
 	if not $Music.finished.is_connected($Music.play):
 		$Music.finished.connect($Music.play)
 	$Music.play()
@@ -52,6 +65,48 @@ func _process(delta):
 	if chaos_fire_cooldown > 0.0:
 		chaos_fire_cooldown -= delta
 	_check_wormhole_spawn()
+	
+	if is_mode7_radial:
+		mode7_timer -= delta
+		if mode7_timer <= 0.0:
+			_on_wormhole_entered(previous_sector_id)
+			return
+			
+		if mode7_missile_cooldown > 0.0:
+			mode7_missile_cooldown -= delta
+			
+		if Input.is_action_pressed("shoot") or Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
+			if mode7_missile_cooldown <= 0.0:
+				_launch_3d_missile()
+			
+		if mode7_crosshair and is_instance_valid(mode7_crosshair):
+			var mouse_pos = get_global_mouse_position()
+			mode7_crosshair.global_position = mouse_pos
+			mode7_locked_meteor = _get_meteor_under_crosshair(mouse_pos)
+			if mode7_locked_meteor and is_instance_valid(mode7_locked_meteor):
+				mode7_crosshair_sprite.modulate = Color(1.0, 0.75, 0.15, 1.0)
+				mode7_crosshair_sprite.scale = Vector2(0.10, 0.10)
+				mode7_crosshair.rotation += delta * 4.0
+			else:
+				mode7_crosshair_sprite.modulate = Color(0.15, 0.95, 1.0, 0.85)
+				mode7_crosshair_sprite.scale = Vector2(0.08, 0.08)
+				mode7_crosshair.rotation = lerp_angle(mode7_crosshair.rotation, 0.0, delta * 10.0)
+
+		if mode7_material and has_node("Player"):
+			var bank = clampf($Player.velocity.x / 450.0, -1.0, 1.0)
+			mode7_material.set_shader_parameter("bank_skew", bank * 0.35)
+			
+		if not volumetric_ship_layers.is_empty() and has_node("Player"):
+			var bank = clampf($Player.velocity.x / 450.0, -1.0, 1.0)
+			var pitch = clampf($Player.velocity.y / 450.0, -1.0, 1.0)
+			for i in range(volumetric_ship_layers.size()):
+				var slice = volumetric_ship_layers[i]
+				if is_instance_valid(slice):
+					var layer_shift = bank * float(i + 1) * 2.2
+					var pitch_shift = -pitch * float(i + 1) * 1.2
+					slice.position = Vector2(layer_shift, -float(i + 1) * 1.6 + pitch_shift)
+					slice.rotation = lerpf(slice.rotation, bank * 0.35, delta * 12.0)
+					slice.scale.x = 1.0 - abs(bank) * (0.05 + float(i) * 0.02)
 	
 	# Foreground Debris Parallax
 	if not foreground_debris_list.is_empty():
@@ -74,6 +129,8 @@ func request_chaos_fire() -> bool:
 
 func _on_meteor_timer_timeout():
 	var spawn_mult = Global.get_sector_spawn_multiplier()
+	if is_mode7_radial:
+		spawn_mult *= 0.6
 	# Gradually increase spawn rate as score climbs, scaled by sector density
 	var base_wait = clampf(0.45 - (Global.score * 0.00025), 0.16, 0.45)
 	$MeteorTimer.wait_time = base_wait / spawn_mult
@@ -102,6 +159,8 @@ func _on_enemy_timer_timeout():
 		$EnemyTimer.wait_time = clampf(8.0 - (Global.score * 0.002), 4.5, 8.0)
 
 func register_kill(pos: Vector2, base_points: int, _kill_type: String):
+	if is_mode7_radial:
+		base_points = int(base_points * 1.4)
 	combo_timer = COMBO_TIMEOUT
 	var max_combo = Global.get_sector_combo_cap()
 	combo_count = mini(combo_count + 1, max_combo)
@@ -209,6 +268,21 @@ func _trigger_emp_screen_clear():
 			m.explode()
 		else:
 			m.queue_free()
+			
+	var enemies = get_tree().get_nodes_in_group("enemies")
+	for enemy in enemies:
+		if enemy.has_method("explode"):
+			enemy.explode()
+		else:
+			enemy.queue_free()
+			
+	var lasers = get_tree().get_nodes_in_group("lasers")
+	for laser in lasers:
+		laser.queue_free()
+		
+	var enemy_projectiles = get_tree().get_nodes_in_group("enemy_projectiles")
+	for p in enemy_projectiles:
+		p.queue_free()
 
 func _execute_player_death():
 	is_revive_pending = false
@@ -229,6 +303,8 @@ func _execute_player_death():
 	, CONNECT_ONE_SHOT)
 
 func _on_player_laser(pos, custom_color = Color(1, 1, 1), dir = Vector2.UP):
+	if is_mode7_radial:
+		return
 	var laser = laser_scene.instantiate()
 	laser.laser_modulate = custom_color
 	laser.direction = dir
@@ -237,6 +313,9 @@ func _on_player_laser(pos, custom_color = Color(1, 1, 1), dir = Vector2.UP):
 
 func _on_powerup_timer_timeout():
 	if Global.current_sector_id == "ghost":
+		return
+	if is_mode7_radial:
+		_spawn_special_powerup_meteor()
 		return
 
 	# Randomly pick either the Shield or Health scene from our array
@@ -296,6 +375,8 @@ func _on_player_bomb_used():
 func _check_wormhole_spawn():
 	if get_tree().get_nodes_in_group("wormholes").size() > 0:
 		return
+	if is_mode7_radial:
+		return
 	if Global.score >= 6000 and (Global.score - last_wormhole_score) >= 6000:
 		last_wormhole_score = Global.score
 		_spawn_wormhole()
@@ -324,6 +405,15 @@ func _spawn_wormhole():
 
 
 func _on_wormhole_entered(dest_sector_id: String):
+	if is_mode7_radial and dest_sector_id != "mode7_hyperway":
+		_clear_mode7_hyperway()
+	
+	if dest_sector_id == "mode7_hyperway":
+		previous_sector_id = Global.current_sector_id
+		mode7_timer = 30.0
+		is_mode7_radial = true
+		_setup_mode7_hyperway()
+
 	if $Player.has_method("deactivate_ghost_state"):
 		$Player.deactivate_ghost_state()
 		
@@ -393,3 +483,130 @@ func _spawn_foreground_debris(sector_id: String) -> void:
 			fg.material = mat
 		add_child(fg)
 		foreground_debris_list.append(fg)
+
+func _setup_mode7_hyperway():
+	mode7_floor_rect = ColorRect.new()
+	mode7_floor_rect.name = "Mode7FloorPlane"
+	mode7_floor_rect.size = Vector2(1280.0, 360.0)
+	mode7_floor_rect.position = Vector2(0.0, 360.0)
+	mode7_floor_rect.z_index = -6
+	
+	var shader_res = load("res://Scenes/Endless/mode7_floor.gdshader")
+	if shader_res:
+		mode7_material = ShaderMaterial.new()
+		mode7_material.shader = shader_res
+		mode7_material.set_shader_parameter("horizon_y", 0.0)
+		mode7_material.set_shader_parameter("fov", 0.85)
+		mode7_material.set_shader_parameter("camera_height", 0.38)
+		mode7_material.set_shader_parameter("scroll_speed", 4.5)
+		mode7_material.set_shader_parameter("bank_skew", 0.0)
+		mode7_material.set_shader_parameter("grid_color", Color(0.12, 0.95, 1.0, 0.90))
+		mode7_material.set_shader_parameter("grid_sub_color", Color(0.04, 0.45, 0.75, 0.45))
+		mode7_material.set_shader_parameter("floor_color", Color(0.0, 0.0, 0.0, 0.0))
+		mode7_material.set_shader_parameter("horizon_glow", Color(0.2, 0.95, 1.0, 0.60))
+		mode7_floor_rect.material = mode7_material
+	
+	add_child(mode7_floor_rect)
+	move_child(mode7_floor_rect, 1)
+	
+	if has_node("Player") and $Player.has_node("LaserSound"):
+		$Player.get_node("LaserSound").volume_db = -80.0
+
+	_setup_volumetric_chase_ship()
+	_setup_mode7_crosshair()
+	if has_node("EnemyTimer"):
+		$EnemyTimer.stop()
+
+func _clear_mode7_hyperway():
+	is_mode7_radial = false
+	if mode7_floor_rect and is_instance_valid(mode7_floor_rect):
+		mode7_floor_rect.queue_free()
+		mode7_floor_rect = null
+	if mode7_crosshair and is_instance_valid(mode7_crosshair):
+		mode7_crosshair.queue_free()
+		mode7_crosshair = null
+	for c in volumetric_ship_layers:
+		if is_instance_valid(c): c.queue_free()
+	volumetric_ship_layers.clear()
+	if has_node("Player") and $Player.has_node("LaserSound"):
+		$Player.get_node("LaserSound").volume_db = 0.0
+	if has_node("EnemyTimer"):
+		$EnemyTimer.start()
+
+func _setup_mode7_crosshair():
+	if mode7_crosshair != null and is_instance_valid(mode7_crosshair):
+		return
+	mode7_crosshair = Node2D.new()
+	mode7_crosshair.name = "Mode7Crosshair"
+	mode7_crosshair.z_index = 60
+	mode7_crosshair_sprite = Sprite2D.new()
+	mode7_crosshair_sprite.name = "CrosshairSprite"
+	if ResourceLoader.exists("res://Graphics/UI/crosshair.png"):
+		mode7_crosshair_sprite.texture = load("res://Graphics/UI/crosshair.png")
+		mode7_crosshair_sprite.scale = Vector2(0.08, 0.08)
+	elif ResourceLoader.exists("res://Graphics/UI/reticle.svg"):
+		mode7_crosshair_sprite.texture = load("res://Graphics/UI/reticle.svg")
+		mode7_crosshair_sprite.scale = Vector2(0.45, 0.45)
+	mode7_crosshair_sprite.modulate = Color(0.15, 0.95, 1.0, 0.85)
+	mode7_crosshair.add_child(mode7_crosshair_sprite)
+	add_child(mode7_crosshair)
+
+func _get_meteor_under_crosshair(mouse_pos: Vector2) -> Node2D:
+	if not has_node("Meteors"): return null
+	var best_meteor: Node2D = null
+	var best_dist: float = 85.0
+	for m in $Meteors.get_children():
+		if not is_instance_valid(m) or not m.visible: continue
+		var dist = m.global_position.distance_to(mouse_pos)
+		var m_scale = m.scale.x if "scale" in m else 1.0
+		var threshold = maxf(40.0, 60.0 * m_scale)
+		if dist <= threshold and dist < best_dist:
+			best_dist = dist
+			best_meteor = m
+	return best_meteor
+
+func _launch_3d_missile():
+	if not is_mode7_radial or not has_node("Player") or not $Player.visible: return
+	if mode7_missile_cooldown > 0.0: return
+	mode7_missile_cooldown = 0.38
+	var missile = mode7_missile_scene.instantiate()
+	var start_pos = $Player.global_position + Vector2(0, -22)
+	var aim_pos = get_global_mouse_position()
+	var target = mode7_locked_meteor if (is_instance_valid(mode7_locked_meteor) and mode7_locked_meteor.visible) else null
+	missile.setup(start_pos, aim_pos, target, $Meteors if has_node("Meteors") else null)
+	add_child(missile)
+	trigger_camera_shake(0.14)
+
+func _unhandled_input(event: InputEvent):
+	if is_mode7_radial:
+		if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
+			_launch_3d_missile()
+
+func _setup_volumetric_chase_ship():
+	if not has_node("Player") or not $Player.has_node("PlayerImage"): return
+	var p_img = $Player.get_node("PlayerImage")
+	for c in volumetric_ship_layers:
+		if is_instance_valid(c): c.queue_free()
+	volumetric_ship_layers.clear()
+	for i in range(1, 9):
+		var slice = Sprite2D.new()
+		slice.name = "VolumetricSlice_%d" % i
+		slice.texture = p_img.texture
+		slice.position = Vector2(0.0, -float(i) * 1.6)
+		slice.z_index = p_img.z_index + i
+		var t = float(i) / 8.0
+		slice.modulate = Color.WHITE.lerp(Color(0.85, 1.15, 1.3), t * 0.35)
+		slice.scale = Vector2(1.0 - t * 0.07, 1.0 - t * 0.04)
+		$Player.add_child(slice)
+		volumetric_ship_layers.append(slice)
+
+func _spawn_special_powerup_meteor():
+	var p_meteor = meteor_scene.instantiate()
+	p_meteor.set_as_powerup_meteor()
+	p_meteor.speed = 850
+	if has_node("Meteors"):
+		$Meteors.add_child(p_meteor)
+	else:
+		add_child(p_meteor)
+	if not p_meteor.is_connected("collision", _on_meteor_collision):
+		p_meteor.connect("collision", _on_meteor_collision)

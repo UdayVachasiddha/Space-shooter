@@ -99,6 +99,32 @@ func setup_destination(sector_id: String):
 		"void":
 			pass
 			
+	if Global.current_sector_id == "ghost":
+		if beacon_label:
+			beacon_label.add_theme_color_override("font_color", Color.BLACK)
+			beacon_label.modulate = Color.WHITE
+		if hazard_label:
+			hazard_label.add_theme_color_override("font_color", Color.BLACK)
+			hazard_label.modulate = Color.WHITE
+		var panel = $BeaconContainer/Panel
+		if panel:
+			var style = StyleBoxFlat.new()
+			style.bg_color = Color.WHITE
+			style.content_margin_left = 12.0
+			style.content_margin_right = 12.0
+			style.content_margin_top = 4.0
+			style.content_margin_bottom = 4.0
+			style.border_width_bottom = 1
+			style.border_width_left = 1
+			style.border_width_right = 1
+			style.border_width_top = 1
+			style.border_color = Color.BLACK
+			style.corner_radius_top_left = 6
+			style.corner_radius_top_right = 6
+			style.corner_radius_bottom_right = 6
+			style.corner_radius_bottom_left = 6
+			panel.add_theme_stylebox_override("panel", style)
+
 	queue_redraw()
 
 func _setup_debris_singularity():

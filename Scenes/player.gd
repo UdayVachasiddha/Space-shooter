@@ -49,7 +49,6 @@ var retro_right: CPUParticles2D = null
 var skid_trail_left: Line2D = null
 var skid_trail_right: Line2D = null
 var brake_sound_player: AudioStreamPlayer2D = null
-var player_altitude_shadow: Sprite2D = null
 
 # Called when the node enters the scene tree for the first time.
 func _ready():
@@ -80,22 +79,6 @@ func _on_sector_changed(_id, _data):
 		$PlayerImage.texture = load(tex_path)
 	if has_node("LaserTimer"):
 		$LaserTimer.wait_time = default_fire_rate
-	_setup_altitude_shadow()
-
-func _setup_altitude_shadow() -> void:
-	if player_altitude_shadow != null and is_instance_valid(player_altitude_shadow):
-		return
-	if not has_node("PlayerImage"):
-		return
-	player_altitude_shadow = Sprite2D.new()
-	player_altitude_shadow.name = "PlayerAltitudeShadow"
-	player_altitude_shadow.texture = $PlayerImage.texture
-	player_altitude_shadow.modulate = Color(0.01, 0.01, 0.04, 0.48)
-	player_altitude_shadow.scale = Vector2(0.88, 0.55)
-	player_altitude_shadow.position = Vector2(-16.0, 30.0)
-	player_altitude_shadow.z_index = -2
-	add_child(player_altitude_shadow)
-	move_child(player_altitude_shadow, 0)
 
 func set_slippery(enabled: bool) -> void:
 	if (Global.current_sector_id == "ghost" or (Global.is_runner_mode and Global.selected_runner_map == 5)) and enabled:
@@ -259,6 +242,9 @@ func _process(_delta):
 	var direction = Vector2.ZERO
 	if can_control:
 		direction = Input.get_vector("Left", "Right", "Up", "Down")
+		var parent_node = get_parent()
+		if parent_node and "is_mode7_radial" in parent_node and parent_node.is_mode7_radial:
+			direction.y = 0.0
 		
 	# Space Handbrake (Retro-Thruster Emergency Brake)
 	is_space_braking = false
@@ -363,11 +349,17 @@ func _process(_delta):
 	var half_h: float = 40.0
 	var clamped_x = clampf(position.x, half_w, view_size.x - half_w)
 	var clamped_y = clampf(position.y, half_h, view_size.y - half_h)
+	
+	var parent_node = get_parent()
+	if parent_node and "is_mode7_radial" in parent_node and parent_node.is_mode7_radial:
+		clamped_y = lerpf(position.y, 600.0, _delta * 8.0)
+		velocity.y = 0.0
+
 	if is_slippery:
 		# Soft elastic bounce deflection off boundary instead of dead stopping
 		if clamped_x != position.x:
 			velocity.x = -velocity.x * wall_bounce
-		if clamped_y != position.y:
+		if clamped_y != position.y and not (parent_node and "is_mode7_radial" in parent_node and parent_node.is_mode7_radial):
 			velocity.y = -velocity.y * wall_bounce
 	position.x = clamped_x
 	position.y = clamped_y
@@ -381,14 +373,6 @@ func _process(_delta):
 		var target_scale_x = 1.0 - bank_mag * 0.16
 		var pitch_offset = (velocity.y / speed) * -0.06
 		p_img.scale = p_img.scale.lerp(Vector2(target_scale_x, 1.0 + pitch_offset), _delta * 8.0)
-		
-		# Update altitude shadow
-		if player_altitude_shadow and is_instance_valid(player_altitude_shadow):
-			player_altitude_shadow.rotation = p_img.rotation * 0.45
-			var vel_shift_x = clampf(velocity.x * 0.02, -15.0, 15.0)
-			player_altitude_shadow.position = Vector2(-16.0 - vel_shift_x, 30.0)
-			player_altitude_shadow.scale = Vector2(p_img.scale.x * 0.88, 0.55)
-			player_altitude_shadow.visible = p_img.visible and (p_img.modulate.a > 0.1)
 	
 	# Dynamic rocket booster response
 	if has_node("BoosterContainer"):
@@ -618,12 +602,12 @@ func deactivate_ghost_state():
 	if not ghost_state_active:
 		return
 	ghost_state_active = false
-
-func is_in_shadow_state() -> bool:
-	return ghost_state_active
 	if is_instance_valid(active_ghost_instance):
 		active_ghost_instance.queue_free()
 	active_ghost_instance = null
+
+func is_in_shadow_state() -> bool:
+	return ghost_state_active
 
 func trigger_detachment_illusion():
 	if not has_node("PlayerImage"): return

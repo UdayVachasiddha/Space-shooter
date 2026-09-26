@@ -23,7 +23,6 @@ var asteroid_25d_shader: Shader = preload("res://Scenes/Endless/asteroid_25d.gds
 
 var is_25d: bool = false
 var space_depth_node: Node2D = null
-var player_shadow: Sprite2D = null
 var anomaly_timer: Timer = null
 
 # Illusion Nexus Map variables (Maps 7 & 8)
@@ -149,16 +148,6 @@ func _setup_25d_space():
 		space_depth_node = space_depth_scene.instantiate()
 		add_child(space_depth_node)
 		move_child(space_depth_node, 1) # Directly above SpaceBackground
-		
-	# 2. Configure Player altitude drop shadow
-	if $Player.has_node("PlayerImage") and (is_illusion_depth or is_illusion_horizon):
-		player_shadow = Sprite2D.new()
-		player_shadow.name = "PlayerAltitudeShadow"
-		player_shadow.texture = $Player.get_node("PlayerImage").texture
-		player_shadow.modulate = Color(0.02, 0.01, 0.06, 0.55)
-		player_shadow.position = Vector2(-12.0, 24.0)
-		player_shadow.z_index = -1
-		$Player.add_child(player_shadow)
 		
 	# 3. Energy Anomaly Periodic Spawner
 	anomaly_timer = Timer.new()
@@ -366,10 +355,6 @@ func _process(delta):
 			var target_scale_x = 1.0 - abs(bank) * 0.16
 			var pitch_offset = ($Player.velocity.y / 450.0) * -0.06
 			p_img.scale = p_img.scale.lerp(Vector2(target_scale_x, 1.0 + pitch_offset), delta * 8.0)
-			if player_shadow:
-				player_shadow.rotation = p_img.rotation
-				player_shadow.scale = p_img.scale * 0.95
-				player_shadow.position = Vector2(-12.0 - bank * 6.0, 24.0)
 
 	# Star Fox Mode-7 Hyperway updates (Map 9)
 	if is_mode7_radial:

@@ -93,7 +93,7 @@ const MAPS: Dictionary = {
 		"speed_mult": 0.6,
 		"spawn_wait": 0.55,
 		"is_25d": false,
-		"slippery": true,
+		"slippery": false,
 		"modifier_tag": "INVERTED LAWS // ENEMIES ARE METEORS",
 		"desc": "The laws of physics are reversed. Meteors behave like enemy fighters and enemies act like meteors.",
 		"badge": "CHAOS"

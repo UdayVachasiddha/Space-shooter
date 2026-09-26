@@ -120,28 +120,29 @@ func _detonate(hit_meteor: Node2D) -> void:
 		return
 	is_detonated = true
 	
-	# Explosion visual effect
-	var expl_scene = preload("res://Scenes/explosion.tscn")
-	if expl_scene:
-		var expl = expl_scene.instantiate()
-		expl.global_position = global_position
-		expl.scale = scale * 1.6
-		get_parent().add_child(expl)
+	if hit_meteor != null:
+		# Explosion visual effect
+		var expl_scene = preload("res://Scenes/explosion.tscn")
+		if expl_scene:
+			var expl = expl_scene.instantiate()
+			expl.global_position = global_position
+			expl.scale = scale * 1.6
+			get_parent().add_child(expl)
+			
+		# Audio impact cue
+		var boom = AudioStreamPlayer.new()
+		boom.stream = preload("res://Audio/sfx_shieldDown.ogg")
+		boom.pitch_scale = randf_range(1.1, 1.4)
+		boom.volume_db = 3.0
+		get_parent().add_child(boom)
+		boom.play()
+		boom.finished.connect(boom.queue_free)
 		
-	# Audio impact cue
-	var boom = AudioStreamPlayer.new()
-	boom.stream = preload("res://Audio/sfx_shieldDown.ogg")
-	boom.pitch_scale = randf_range(1.1, 1.4)
-	boom.volume_db = 3.0
-	get_parent().add_child(boom)
-	boom.play()
-	boom.finished.connect(boom.queue_free)
-	
-	# Camera shake punch
-	get_tree().call_group("camera", "add_trauma", 0.32)
-	
-	# Blast the meteor
-	if is_instance_valid(hit_meteor) and hit_meteor.has_method("explode"):
-		hit_meteor.explode()
+		# Camera shake punch
+		get_tree().call_group("camera", "add_trauma", 0.32)
 		
+		# Blast the meteor
+		if is_instance_valid(hit_meteor) and hit_meteor.has_method("explode"):
+			hit_meteor.explode()
+			
 	queue_free()
