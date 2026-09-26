@@ -36,13 +36,14 @@
   - Pseudo-3D ship rolling foreshortening and dynamic altitude drop shadows.
   - Glowing energy anomaly vortex cores (`energy_anomaly.*`) awarding +150 score on collection.
 - [x] **Point 3: Enhanced Ultra-Slippery Spacecraft Movement (Map 1 Exclusive) & Drift Suite**:
-  - Implemented force-additive zero-G thruster mechanics and ultra-low coasting friction (`drift_friction = 0.55`) in `Scenes/player.gd`.
+  - Implemented force-additive zero-G thruster mechanics and ultra-low coasting friction (`drift_friction = 0.18`) in `Scenes/player.gd`.
   - **Exclusively restricted to Map 1 of Endless Runner**; Maps 2, 3, and 4 as well as Chaos Mode and Story Mode use crisp, instantaneous arcade controls.
-  - Ships in Map 1 slide smoothly ~400+ pixels across the screen after letting go of controls, with soft elastic wall deflection (`wall_bounce = 0.35`) and deep banking tilt (`0.32` rad ~ 18 deg).
+  - **Heavy Kinetic Momentum**: Reduced `lateral_drift_damping` down to `0.28` and `drift_friction` to `0.18`, making the ship slide heavily on accumulated momentum across the screen like black ice. Turning requires deliberate counter-steering.
+  - Ships in Map 1 slide smoothly across the screen after releasing controls, with energetic elastic wall deflection (`wall_bounce = 0.55`) and deep banking roll tilt (`0.44` rad ~ 25 deg).
   - **Drift Scoring & Multiplier**: Angle-based drift detection driving $\times 1.0 - \times 5.0$ multiplier gauge in `drift_hud.tscn` and continuous drift style score.
   - **Near-Miss Asteroid Grazing**: Powersliding within $55\text{px} - 125\text{px}$ of rocks without colliding awards `CLOSE SHAVE! +250` with audio chime.
-  - **Wingtip RCS Thrusters & Dual Skid Ribbon Trails**: Counter-steering cyan cold-gas puffs and glowing space tire-skid marks (`Line2D`).
-  - **Retro-Thruster Space Handbrake**: Spacebar/Shift emergency brake stopping the ship dead in $< 0.2\text{s}$ with forward plasma blasts.
+  - **Wingtip RCS Thrusters & Dual Skid Ribbon Trails**: Counter-steering cyan cold-gas puffs and 48-point glowing space tire-skid marks (`Line2D`).
+  - **Retro-Thruster Space Handbrake**: Spacebar/Shift emergency brake stopping the runaway momentum in $< 0.2\text{s}$ with forward plasma blasts.
   - **Frozen Magnetic Bumper Asteroids**: $\sim 28\%$ of rocks spawn as crystalline cyan bumpers that elastically ricochet the player for `BUMPER +100!` with zero damage.
   - Calibrated asteroid velocities in `runner_map_data.gd` & `runner_level.gd`: Maps 1, 2, and 3 are slowed (0.50x, 0.50x, 0.55x), and Map 4 is full overdrive (1.25x).
 - [x] **Point 4: Story Mode Matrix Glitch Systems**:

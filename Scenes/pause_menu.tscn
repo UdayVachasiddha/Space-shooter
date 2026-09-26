@@ -5,12 +5,16 @@
 [ext_resource type="FontFile" path="res://Graphics/Bonus/kenvector_future_thin.ttf" id="3_sjs17"]
 [ext_resource type="AudioStream" path="res://Audio/sfx_twoTone.ogg" id="4_u8tnp"]
 [ext_resource type="AudioStream" path="res://Audio/sfx_shieldUp.ogg" id="5_stj27"]
+[ext_resource type="AudioStream" path="res://Audio/sfx_dialogue_blip.wav" id="6_blip"]
+[ext_resource type="AudioStream" path="res://Audio/sfx_radio_chime.wav" id="7_chime"]
+[ext_resource type="Texture2D" path="res://Graphics/PNG/Portraits/aria_portrait.jpg" id="8_aria_img"]
+[ext_resource type="FontFile" path="res://Graphics/Fonts/bahnschrift.ttf" id="9_bahn"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ix48p"]
 content_margin_left = 32.0
-content_margin_top = 24.0
+content_margin_top = 22.0
 content_margin_right = 32.0
-content_margin_bottom = 24.0
+content_margin_bottom = 22.0
 bg_color = Color(0.06, 0.09, 0.16, 0.95)
 border_width_left = 2
 border_width_top = 2
@@ -23,47 +27,94 @@ corner_radius_bottom_right = 8
 corner_radius_bottom_left = 8
 shadow_size = 0
 
-[node name="PauseMenu" type="CanvasLayer" unique_id=1798528204]
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_confirm"]
+content_margin_left = 32.0
+content_margin_top = 24.0
+content_margin_right = 32.0
+content_margin_bottom = 24.0
+bg_color = Color(0.05, 0.07, 0.12, 0.98)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 0.35, 0.35, 0.85)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_diag"]
+content_margin_left = 18.0
+content_margin_top = 12.0
+content_margin_right = 20.0
+content_margin_bottom = 12.0
+bg_color = Color(0.02, 0.04, 0.08, 0.96)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.85, 0.38, 1, 0.75)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_portrait"]
+bg_color = Color(0.04, 0.07, 0.12, 0.95)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.85, 0.38, 1, 0.8)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[node name="PauseMenu" type="CanvasLayer"]
 process_mode = 3
 layer = 25
 script = ExtResource("1_vmyb1")
 
-[node name="Control" type="Control" parent="." unique_id=804815164]
+[node name="Control" type="Control" parent="."]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
 
-[node name="Backdrop" type="ColorRect" parent="Control" unique_id=1501662166]
-layout_mode = 0
+[node name="Backdrop" type="ColorRect" parent="Control"]
+layout_mode = 1
+anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
 color = Color(0.02, 0.03, 0.07, 0.82)
 
-[node name="CenterContainer" type="CenterContainer" parent="Control" unique_id=757555710]
-layout_mode = 0
+[node name="CenterContainer" type="CenterContainer" parent="Control"]
+layout_mode = 1
+anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 
-[node name="PanelContainer" type="PanelContainer" parent="Control/CenterContainer" unique_id=1975601158]
+[node name="PanelContainer" type="PanelContainer" parent="Control/CenterContainer"]
+custom_minimum_size = Vector2(460, 0)
 layout_mode = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_ix48p")
 
-[node name="VBoxContainer" type="VBoxContainer" parent="Control/CenterContainer/PanelContainer" unique_id=981275935]
+[node name="VBoxContainer" type="VBoxContainer" parent="Control/CenterContainer/PanelContainer"]
 layout_mode = 2
-theme_override_constants/separation = 14
+theme_override_constants/separation = 12
 
-[node name="@Label@2" type="Label" parent="Control/CenterContainer/PanelContainer/VBoxContainer" unique_id=1809386710]
+[node name="TitleLabel" type="Label" parent="Control/CenterContainer/PanelContainer/VBoxContainer"]
 layout_mode = 2
 theme_override_fonts/font = ExtResource("2_myy0f")
-theme_override_font_sizes/font_size = 28
+theme_override_font_sizes/font_size = 26
 theme_override_colors/font_color = Color(1, 1, 1, 1)
 text = "SYSTEM PAUSED"
 horizontal_alignment = 1
 
-[node name="@Label@3" type="Label" parent="Control/CenterContainer/PanelContainer/VBoxContainer" unique_id=454120794]
+[node name="SubtitleLabel" type="Label" parent="Control/CenterContainer/PanelContainer/VBoxContainer"]
 layout_mode = 2
 theme_override_fonts/font = ExtResource("3_sjs17")
 theme_override_font_sizes/font_size = 13
@@ -71,66 +122,220 @@ theme_override_colors/font_color = Color(0.85, 0.9, 0.95, 0.85)
 text = "// ORBITAL INTERCEPTOR STANDBY //"
 horizontal_alignment = 1
 
-[node name="@HSeparator@4" type="HSeparator" parent="Control/CenterContainer/PanelContainer/VBoxContainer" unique_id=572990519]
+[node name="TopSeparator" type="HSeparator" parent="Control/CenterContainer/PanelContainer/VBoxContainer"]
 layout_mode = 2
 
-[node name="ResumeBtn" type="Button" parent="Control/CenterContainer/PanelContainer/VBoxContainer" unique_id=1493778720]
+[node name="ResumeBtn" type="Button" parent="Control/CenterContainer/PanelContainer/VBoxContainer"]
 layout_mode = 2
 theme_override_fonts/font = ExtResource("2_myy0f")
 theme_override_font_sizes/font_size = 16
 text = "RESUME FLIGHT [ESC]"
 
-[node name="RestartBtn" type="Button" parent="Control/CenterContainer/PanelContainer/VBoxContainer" unique_id=641050452]
+[node name="RestartBtn" type="Button" parent="Control/CenterContainer/PanelContainer/VBoxContainer"]
 layout_mode = 2
 theme_override_fonts/font = ExtResource("2_myy0f")
 theme_override_font_sizes/font_size = 16
 text = "RESTART MISSION"
 
-[node name="VolumeRow" type="HBoxContainer" parent="Control/CenterContainer/PanelContainer/VBoxContainer" unique_id=1033952174]
+[node name="VolumeRow" type="HBoxContainer" parent="Control/CenterContainer/PanelContainer/VBoxContainer"]
 layout_mode = 2
 theme_override_constants/separation = 10
 
-[node name="@Label@5" type="Label" parent="Control/CenterContainer/PanelContainer/VBoxContainer/VolumeRow" unique_id=321666968]
+[node name="VolumeLabel" type="Label" parent="Control/CenterContainer/PanelContainer/VBoxContainer/VolumeRow"]
 layout_mode = 2
 theme_override_fonts/font = ExtResource("3_sjs17")
 theme_override_font_sizes/font_size = 14
 text = "AUDIO VOLUME:"
 
-[node name="VolumeSlider" type="HSlider" parent="Control/CenterContainer/PanelContainer/VBoxContainer/VolumeRow" unique_id=1666628694]
+[node name="VolumeSlider" type="HSlider" parent="Control/CenterContainer/PanelContainer/VBoxContainer/VolumeRow"]
 custom_minimum_size = Vector2(120, 0)
 layout_mode = 2
 size_flags_horizontal = 3
 value = 80.0
 
-[node name="VolumeValue" type="Label" parent="Control/CenterContainer/PanelContainer/VBoxContainer/VolumeRow" unique_id=1563098564]
+[node name="VolumeValue" type="Label" parent="Control/CenterContainer/PanelContainer/VBoxContainer/VolumeRow"]
 custom_minimum_size = Vector2(45, 0)
 layout_mode = 2
 theme_override_fonts/font = ExtResource("2_myy0f")
 theme_override_font_sizes/font_size = 13
 text = "80%"
 
-[node name="@HSeparator@6" type="HSeparator" parent="Control/CenterContainer/PanelContainer/VBoxContainer" unique_id=566468379]
+[node name="BottomSeparator" type="HSeparator" parent="Control/CenterContainer/PanelContainer/VBoxContainer"]
 layout_mode = 2
 
-[node name="MenuBtn" type="Button" parent="Control/CenterContainer/PanelContainer/VBoxContainer" unique_id=1589618059]
+[node name="MenuBtn" type="Button" parent="Control/CenterContainer/PanelContainer/VBoxContainer"]
 layout_mode = 2
 theme_override_fonts/font = ExtResource("2_myy0f")
 theme_override_font_sizes/font_size = 16
 text = "ABORT TO MAIN MENU"
 
-[node name="HoverSound" type="AudioStreamPlayer" parent="." unique_id=1656696932]
+[node name="ConfirmModal" type="ColorRect" parent="Control"]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.02, 0.03, 0.07, 0.82)
+
+[node name="CenterContainer" type="CenterContainer" parent="Control/ConfirmModal"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="ConfirmPanel" type="PanelContainer" parent="Control/ConfirmModal/CenterContainer"]
+custom_minimum_size = Vector2(460, 0)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_confirm")
+
+[node name="ConfirmVBox" type="VBoxContainer" parent="Control/ConfirmModal/CenterContainer/ConfirmPanel"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="ConfirmTitle" type="Label" parent="Control/ConfirmModal/CenterContainer/ConfirmPanel/ConfirmVBox"]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("2_myy0f")
+theme_override_font_sizes/font_size = 20
+theme_override_colors/font_color = Color(1, 0.35, 0.35, 1)
+text = "ABORT MISSION?"
+horizontal_alignment = 1
+
+[node name="ConfirmText" type="Label" parent="Control/ConfirmModal/CenterContainer/ConfirmPanel/ConfirmVBox"]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("3_sjs17")
+theme_override_font_sizes/font_size = 14
+theme_override_colors/font_color = Color(0.9, 0.93, 1, 0.9)
+text = "Are you sure you want to return to the main menu?"
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="ConfirmButtons" type="HBoxContainer" parent="Control/ConfirmModal/CenterContainer/ConfirmPanel/ConfirmVBox"]
+layout_mode = 2
+theme_override_constants/separation = 16
+alignment = 1
+
+[node name="BackToGameBtn" type="Button" parent="Control/ConfirmModal/CenterContainer/ConfirmPanel/ConfirmVBox/ConfirmButtons"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_fonts/font = ExtResource("2_myy0f")
+theme_override_font_sizes/font_size = 14
+text = "RETURN TO GAME"
+
+[node name="ConfirmQuitBtn" type="Button" parent="Control/ConfirmModal/CenterContainer/ConfirmPanel/ConfirmVBox/ConfirmButtons"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_fonts/font = ExtResource("2_myy0f")
+theme_override_font_sizes/font_size = 14
+text = "EXIT TO MAIN MENU"
+
+[node name="BottomDialogue" type="PanelContainer" parent="Control"]
+visible = false
+custom_minimum_size = Vector2(920, 140)
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -460.0
+offset_top = -160.0
+offset_right = 460.0
+offset_bottom = -20.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_styles/panel = SubResource("StyleBoxFlat_diag")
+
+[node name="MarginContainer" type="MarginContainer" parent="Control/BottomDialogue"]
+layout_mode = 2
+
+[node name="MainHBox" type="HBoxContainer" parent="Control/BottomDialogue/MarginContainer"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="PortraitPanel" type="PanelContainer" parent="Control/BottomDialogue/MarginContainer/MainHBox"]
+custom_minimum_size = Vector2(110, 110)
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_styles/panel = SubResource("StyleBoxFlat_portrait")
+
+[node name="PortraitRect" type="TextureRect" parent="Control/BottomDialogue/MarginContainer/MainHBox/PortraitPanel"]
+custom_minimum_size = Vector2(104, 104)
+layout_mode = 2
+texture = ExtResource("8_aria_img")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="TextVBox" type="VBoxContainer" parent="Control/BottomDialogue/MarginContainer/MainHBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 6
+
+[node name="Header" type="HBoxContainer" parent="Control/BottomDialogue/MarginContainer/MainHBox/TextVBox"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="SpeakerName" type="Label" parent="Control/BottomDialogue/MarginContainer/MainHBox/TextVBox/Header"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.85, 0.38, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.9)
+theme_override_constants/outline_size = 2
+theme_override_fonts/font = ExtResource("9_bahn")
+theme_override_font_sizes/font_size = 16
+text = "A.R.I.A."
+
+[node name="EmotionBadge" type="Label" parent="Control/BottomDialogue/MarginContainer/MainHBox/TextVBox/Header"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.82, 0.25, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.9)
+theme_override_constants/outline_size = 1
+theme_override_fonts/font = ExtResource("9_bahn")
+theme_override_font_sizes/font_size = 13
+text = "[COMMS LINK]"
+
+[node name="Separator" type="Label" parent="Control/BottomDialogue/MarginContainer/MainHBox/TextVBox/Header"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.6, 0.7, 0.8, 0.6)
+theme_override_fonts/font = ExtResource("9_bahn")
+theme_override_font_sizes/font_size = 13
+text = "•"
+
+[node name="SpeakerTag" type="Label" parent="Control/BottomDialogue/MarginContainer/MainHBox/TextVBox/Header"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.85, 0.9, 0.95, 0.85)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.9)
+theme_override_constants/outline_size = 1
+theme_override_fonts/font = ExtResource("9_bahn")
+theme_override_font_sizes/font_size = 13
+text = "SUPERCOMPUTER CORE // CHEYENNE MTN"
+
+[node name="ContentLabel" type="RichTextLabel" parent="Control/BottomDialogue/MarginContainer/MainHBox/TextVBox"]
+custom_minimum_size = Vector2(740, 60)
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_colors/default_color = Color(0.97, 0.98, 1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.95)
+theme_override_constants/outline_size = 2
+theme_override_constants/line_separation = 6
+theme_override_fonts/normal_font = ExtResource("9_bahn")
+theme_override_fonts/bold_font = ExtResource("9_bahn")
+theme_override_fonts/italics_font = ExtResource("9_bahn")
+theme_override_font_sizes/normal_font_size = 17
+theme_override_font_sizes/bold_font_size = 17
+bbcode_enabled = true
+text = ""
+
+[node name="HoverSound" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("4_u8tnp")
 volume_db = -10.0
 
-[node name="ClickSound" type="AudioStreamPlayer" parent="." unique_id=576390597]
+[node name="ClickSound" type="AudioStreamPlayer" parent="."]
 stream = ExtResource("5_stj27")
 volume_db = -6.0
 
-[connection signal="mouse_entered" from="Control/CenterContainer/PanelContainer/VBoxContainer/ResumeBtn" to="." method="play_hover"]
-[connection signal="pressed" from="Control/CenterContainer/PanelContainer/VBoxContainer/ResumeBtn" to="." method="resume_game"]
-[connection signal="mouse_entered" from="Control/CenterContainer/PanelContainer/VBoxContainer/RestartBtn" to="." method="play_hover"]
-[connection signal="pressed" from="Control/CenterContainer/PanelContainer/VBoxContainer/RestartBtn" to="." method="restart_mission"]
-[connection signal="mouse_entered" from="Control/CenterContainer/PanelContainer/VBoxContainer/VolumeRow/VolumeSlider" to="." method="play_hover"]
-[connection signal="value_changed" from="Control/CenterContainer/PanelContainer/VBoxContainer/VolumeRow/VolumeSlider" to="." method="_on_volume_slider_value_changed"]
-[connection signal="mouse_entered" from="Control/CenterContainer/PanelContainer/VBoxContainer/MenuBtn" to="." method="play_hover"]
-[connection signal="pressed" from="Control/CenterContainer/PanelContainer/VBoxContainer/MenuBtn" to="." method="quit_to_menu"]
+[node name="DialogueBlip" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("6_blip")
+volume_db = -6.0
+
+[node name="RadioChime" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("7_chime")
+volume_db = -8.0

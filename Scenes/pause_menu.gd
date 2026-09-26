@@ -1,22 +1,50 @@
 extends CanvasLayer
 
 @onready var panel = $Control/CenterContainer/PanelContainer
+@onready var title_lbl = $Control/CenterContainer/PanelContainer/VBoxContainer/TitleLabel
+@onready var subtitle_lbl = $Control/CenterContainer/PanelContainer/VBoxContainer/SubtitleLabel
 @onready var resume_btn = $Control/CenterContainer/PanelContainer/VBoxContainer/ResumeBtn
 @onready var restart_btn = $Control/CenterContainer/PanelContainer/VBoxContainer/RestartBtn
 @onready var menu_btn = $Control/CenterContainer/PanelContainer/VBoxContainer/MenuBtn
 @onready var volume_slider = $Control/CenterContainer/PanelContainer/VBoxContainer/VolumeRow/VolumeSlider
 @onready var volume_label = $Control/CenterContainer/PanelContainer/VBoxContainer/VolumeRow/VolumeValue
+
+@onready var confirm_modal = $Control/ConfirmModal
+@onready var confirm_title = $Control/ConfirmModal/CenterContainer/ConfirmPanel/ConfirmVBox/ConfirmTitle
+@onready var confirm_text = $Control/ConfirmModal/CenterContainer/ConfirmPanel/ConfirmVBox/ConfirmText
+@onready var back_to_game_btn = $Control/ConfirmModal/CenterContainer/ConfirmPanel/ConfirmVBox/ConfirmButtons/BackToGameBtn
+@onready var confirm_quit_btn = $Control/ConfirmModal/CenterContainer/ConfirmPanel/ConfirmVBox/ConfirmButtons/ConfirmQuitBtn
+
+# Bottom dialogue box with ARIA portrait and text (styled identically to in-game story dialogues)
+@onready var bottom_dialogue = $Control/BottomDialogue
+@onready var dialogue_badge = $Control/BottomDialogue/MarginContainer/MainHBox/TextVBox/Header/EmotionBadge
+@onready var dialogue_text: RichTextLabel = $Control/BottomDialogue/MarginContainer/MainHBox/TextVBox/ContentLabel
+
 @onready var hover_sound = $HoverSound
 @onready var click_sound = $ClickSound
+@onready var dialogue_blip = $DialogueBlip
+@onready var radio_chime = $RadioChime
 
 func _get_global() -> Node:
 	if is_inside_tree() and get_tree().root:
 		return get_tree().root.get_node_or_null("Global")
 	return null
 
+func get_real_operator_name() -> String:
+	var name_val = OS.get_environment("USERNAME")
+	if name_val.is_empty():
+		name_val = OS.get_environment("USER")
+	if name_val.is_empty():
+		name_val = "OPERATOR"
+	return name_val
+
 func _ready():
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	visible = false
+	if confirm_modal:
+		confirm_modal.visible = false
+	if bottom_dialogue:
+		bottom_dialogue.visible = false
 	
 	if resume_btn and not resume_btn.pressed.is_connected(resume_game):
 		resume_btn.pressed.connect(resume_game)
@@ -28,10 +56,20 @@ func _ready():
 	if restart_btn and not restart_btn.mouse_entered.is_connected(play_hover):
 		restart_btn.mouse_entered.connect(play_hover)
 		
-	if menu_btn and not menu_btn.pressed.is_connected(quit_to_menu):
-		menu_btn.pressed.connect(quit_to_menu)
+	if menu_btn and not menu_btn.pressed.is_connected(_on_menu_button_pressed):
+		menu_btn.pressed.connect(_on_menu_button_pressed)
 	if menu_btn and not menu_btn.mouse_entered.is_connected(play_hover):
 		menu_btn.mouse_entered.connect(play_hover)
+		
+	if back_to_game_btn and not back_to_game_btn.pressed.is_connected(resume_game):
+		back_to_game_btn.pressed.connect(resume_game)
+	if back_to_game_btn and not back_to_game_btn.mouse_entered.is_connected(play_hover):
+		back_to_game_btn.mouse_entered.connect(play_hover)
+		
+	if confirm_quit_btn and not confirm_quit_btn.pressed.is_connected(_do_quit_to_menu):
+		confirm_quit_btn.pressed.connect(_do_quit_to_menu)
+	if confirm_quit_btn and not confirm_quit_btn.mouse_entered.is_connected(play_hover):
+		confirm_quit_btn.mouse_entered.connect(play_hover)
 		
 	if volume_slider:
 		if not volume_slider.value_changed.is_connected(_on_volume_slider_value_changed):
@@ -58,6 +96,13 @@ func _input(event):
 		var cur_scene = get_tree().current_scene
 		if cur_scene and cur_scene.name == "GameOver":
 			return
+		
+		# If confirmation modal is open, ESC closes it and returns to game
+		if confirm_modal and confirm_modal.visible:
+			resume_game()
+			get_viewport().set_input_as_handled()
+			return
+			
 		toggle_pause()
 		get_viewport().set_input_as_handled()
 
@@ -65,18 +110,97 @@ func toggle_pause():
 	var new_state = not get_tree().paused
 	get_tree().paused = new_state
 	visible = new_state
+	
+	if confirm_modal:
+		confirm_modal.visible = false
+		
 	if new_state:
 		play_sound(click_sound)
+		_check_story_mode_pause_effects()
+
+func _check_story_mode_pause_effects():
+	var g = _get_global()
+	var is_story = g and "is_story_mode" in g and g.is_story_mode
+	var op_name = get_real_operator_name()
+	
+	if subtitle_lbl:
+		subtitle_lbl.text = "// ORBITAL INTERCEPTOR STANDBY //"
+		subtitle_lbl.add_theme_color_override("font_color", Color(0.85, 0.9, 0.95, 0.85))
+	
+	if is_story:
+		if bottom_dialogue:
+			bottom_dialogue.show()
+			bottom_dialogue.modulate.a = 0.0
+			var tw = create_tween()
+			tw.tween_property(bottom_dialogue, "modulate:a", 1.0, 0.15)
+			
+		if dialogue_badge:
+			dialogue_badge.text = "[COMMS LINK]"
+			dialogue_badge.add_theme_color_override("font_color", Color(1.0, 0.82, 0.25))
+			
+		if dialogue_text:
+			dialogue_text.text = "Dont leave us [color=#00e5ff]" + op_name + "[/color] we need your help"
+			
+		play_sound(radio_chime, 1.0)
+	else:
+		if bottom_dialogue:
+			bottom_dialogue.hide()
+
+func _on_menu_button_pressed():
+	play_sound(click_sound)
+	var g = _get_global()
+	var is_story = g and "is_story_mode" in g and g.is_story_mode
+	var op_name = get_real_operator_name()
+	
+	if is_story:
+		# Update bottom dialogue with urgent call
+		if bottom_dialogue:
+			bottom_dialogue.show()
+		if dialogue_badge:
+			dialogue_badge.text = "[URGENT]"
+			dialogue_badge.add_theme_color_override("font_color", Color(1.0, 0.35, 0.35))
+		if dialogue_text:
+			dialogue_text.text = "Dont leave us [color=#00e5ff]" + op_name + "[/color] we need your help!"
+			
+		play_sound(dialogue_blip, 1.1)
+		
+		# Shake bottom dialogue box slightly for urgency
+		if bottom_dialogue:
+			var orig_pos = bottom_dialogue.position
+			var shake_tw = create_tween().set_loops(3)
+			shake_tw.tween_property(bottom_dialogue, "position", orig_pos + Vector2(randf_range(-6, 6), randf_range(-3, 3)), 0.04)
+			shake_tw.tween_property(bottom_dialogue, "position", orig_pos, 0.04)
+	else:
+		if bottom_dialogue:
+			bottom_dialogue.hide()
+			
+	# Clean non-spoiler confirmation modal in center
+	if confirm_title:
+		confirm_title.text = "ABORT MISSION?"
+		confirm_title.add_theme_color_override("font_color", Color(1.0, 0.35, 0.35))
+	if confirm_text:
+		confirm_text.text = "Are you sure you want to return to the main menu?"
+		
+	if confirm_modal:
+		confirm_modal.show()
 
 
 func resume_game():
 	get_tree().paused = false
 	visible = false
+	if confirm_modal:
+		confirm_modal.visible = false
+	if bottom_dialogue:
+		bottom_dialogue.visible = false
 	play_sound(click_sound)
 
 func restart_mission():
 	get_tree().paused = false
 	visible = false
+	if confirm_modal:
+		confirm_modal.visible = false
+	if bottom_dialogue:
+		bottom_dialogue.visible = false
 	Engine.time_scale = 1.0
 	var g = _get_global()
 	if g and "score" in g:
@@ -84,9 +208,13 @@ func restart_mission():
 	play_sound(click_sound)
 	get_tree().reload_current_scene.call_deferred()
 
-func quit_to_menu():
+func _do_quit_to_menu():
 	get_tree().paused = false
 	visible = false
+	if confirm_modal:
+		confirm_modal.visible = false
+	if bottom_dialogue:
+		bottom_dialogue.visible = false
 	Engine.time_scale = 1.0
 	var ptm = get_tree().root.get_node_or_null("PhantomThemeManager")
 	if ptm and ptm.has_method("deactivate_phantom_mode"):
@@ -97,6 +225,9 @@ func quit_to_menu():
 			g.score = 0
 	play_sound(click_sound)
 	get_tree().change_scene_to_file.call_deferred("res://Scenes/main_menu.tscn")
+
+func quit_to_menu():
+	_on_menu_button_pressed()
 
 func _on_volume_slider_value_changed(val: float):
 	var vol_frac = val / 100.0
@@ -123,7 +254,6 @@ func _on_theme_color_changed(_new_col: Color, _id: String):
 func _update_theme_styles():
 	var ui_font: Font = preload("res://Graphics/Fonts/kenney_future.ttf")
 
-	var title_lbl = get_node_or_null("Control/CenterContainer/PanelContainer/VBoxContainer/@Label@2")
 	if title_lbl:
 		title_lbl.add_theme_color_override("font_color", Color(1.0, 1.0, 1.0, 1.0))
 		if ui_font:
@@ -168,6 +298,38 @@ func _update_theme_styles():
 			btn.add_theme_color_override("font_pressed_color", Color.WHITE)
 			if ui_font:
 				btn.add_theme_font_override("font", ui_font)
+
+	# Special styling for Return to Game button (Cyan accent)
+	if back_to_game_btn:
+		var green_style = normal_style.duplicate()
+		green_style.border_color = Color(0.2, 0.9, 0.7, 0.9)
+		green_style.bg_color = Color(0.04, 0.16, 0.12, 0.9)
+		var green_hover = green_style.duplicate()
+		green_hover.border_color = Color(0.3, 1.0, 0.8, 1.0)
+		green_hover.bg_color = Color(0.08, 0.24, 0.18, 0.95)
+		back_to_game_btn.add_theme_stylebox_override("normal", green_style)
+		back_to_game_btn.add_theme_stylebox_override("hover", green_hover)
+		back_to_game_btn.add_theme_stylebox_override("pressed", green_hover)
+		back_to_game_btn.add_theme_stylebox_override("focus", green_hover)
+		back_to_game_btn.add_theme_color_override("font_color", Color(0.3, 1.0, 0.8))
+		if ui_font:
+			back_to_game_btn.add_theme_font_override("font", ui_font)
+
+	# Special styling for Exit to Menu button (Crimson accent)
+	if confirm_quit_btn:
+		var red_style = normal_style.duplicate()
+		red_style.border_color = Color(1.0, 0.35, 0.35, 0.8)
+		red_style.bg_color = Color(0.18, 0.05, 0.05, 0.9)
+		var red_hover = red_style.duplicate()
+		red_hover.border_color = Color(1.0, 0.5, 0.5, 1.0)
+		red_hover.bg_color = Color(0.28, 0.08, 0.08, 0.95)
+		confirm_quit_btn.add_theme_stylebox_override("normal", red_style)
+		confirm_quit_btn.add_theme_stylebox_override("hover", red_hover)
+		confirm_quit_btn.add_theme_stylebox_override("pressed", red_hover)
+		confirm_quit_btn.add_theme_stylebox_override("focus", red_hover)
+		confirm_quit_btn.add_theme_color_override("font_color", Color(1.0, 0.45, 0.45))
+		if ui_font:
+			confirm_quit_btn.add_theme_font_override("font", ui_font)
 
 	if panel:
 		var panel_style = panel.get_theme_stylebox("panel")

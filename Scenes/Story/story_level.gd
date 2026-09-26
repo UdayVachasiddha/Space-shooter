@@ -18,7 +18,8 @@ var powerup_scenes: Array[PackedScene] = [
 	preload("res://Scenes/health_powerup.tscn"),
 	preload("res://Scenes/bomb_powerup.tscn"),
 	preload("res://Scenes/rapid_powerup.tscn"),
-	preload("res://Scenes/spread_powerup.tscn")
+	preload("res://Scenes/spread_powerup.tscn"),
+	preload("res://Scenes/decoy_powerup.tscn")
 ]
 
 var chapter_index: int = 1
@@ -32,6 +33,9 @@ var is_gameplay_active: bool = false
 var mid_event_triggered: bool = false
 var boss_spawned: bool = false
 var active_boss: Node2D = null
+
+var ch2_pre_event_triggered: bool = false
+var ch3_pre_event_triggered: bool = false
 
 var triggered_milestones: Dictionary = {25: false, 50: false, 75: false}
 var radio_queue: Array[Dictionary] = []
@@ -68,26 +72,16 @@ func _ready():
 	
 	hud.setup_chapter(chapter_index, chapter_data.title, chapter_data.epoch)
 	
-	var sector_for_chapter = "debris"
-	match chapter_index:
-		1: sector_for_chapter = "debris"
-		2: sector_for_chapter = "cygnus"
-		3: sector_for_chapter = "corona"
-		4, 5: sector_for_chapter = "void"
-	Global.set_current_sector(sector_for_chapter)
+	# Keep background uniform dark blue across all 5 story chapters
+	Global.set_current_sector("debris")
 	if has_node("SpaceBackground"):
-		$SpaceBackground.set_sector_instant(sector_for_chapter)
+		$SpaceBackground.set_story_uniform_dark_blue()
 		
 	max_health = Global.get_effective_max_health()
 	health = max_health
 	hud._set_health(health)
 	
-	# Mount Delayed Craft Projection ("glitch in the matrix")
-	if delayed_projection_scene and player:
-		delayed_projection = delayed_projection_scene.instantiate()
-		delayed_projection.target_player = player
-		add_child(delayed_projection)
-		move_child(delayed_projection, player.get_index())
+	delayed_projection = null
 	
 	if music:
 		if not music.finished.is_connected(music.play):
@@ -143,9 +137,23 @@ func _on_progress_timer_timeout():
 	# Paced passive convergence growth over time (~0.65% per second for ~1.5 - 2.5 min rounds)
 	add_convergence(0.65)
 	
-	# Chapter 3 Mid-Event check at 50% (screen-cleared safe cutscene)
+	# Chapter 2 Pre-Event Stop (at 78.7%) for glitchy meteor at 80%
+	if chapter_index == 2 and convergence_pct >= 78.7 and not ch2_pre_event_triggered:
+		ch2_pre_event_triggered = true
+		_pause_spawners()
+		
+	# Chapter 2 Glitchy Meteor Cutscene (at 80%)
+	if chapter_index == 2 and convergence_pct >= 80.0 and not mid_event_triggered:
+		_trigger_chapter_2_meteor_cutscene()
+		
+	# Chapter 3 Pre-Event Stop (at 48.7%) for ghost ship at 50%
+	if chapter_index == 3 and convergence_pct >= 48.7 and not ch3_pre_event_triggered:
+		ch3_pre_event_triggered = true
+		_pause_spawners()
+		
+	# Chapter 3 Ghost Ship (at 50%)
 	if chapter_index == 3 and convergence_pct >= 50.0 and not mid_event_triggered:
-		_trigger_chapter_3_revelation()
+		_trigger_chapter_3_ghost_ship_event()
 		
 	# Chapter 5 Boss Spawn check at 30%
 	if chapter_index == 5 and convergence_pct >= 30.0 and not boss_spawned:
@@ -205,33 +213,173 @@ func _advance_next_chapter():
 	await glitch_overlay.flash_whiteout(0.4, 0.2, 0.5)
 	get_tree().reload_current_scene()
 
-func _trigger_chapter_3_revelation():
+func _trigger_chapter_3_ghost_ship_event():
 	mid_event_triggered = true
-	is_gameplay_active = false
-	if player and player.has_method("set_control_enabled"):
-		player.set_control_enabled(false)
-	_pause_spawners()
-	progress_timer.stop()
-	_clear_all_hazards()
 	
-	# Safeguard player during the emotional revelation
-	player.activate_shield()
-	glitch_overlay.flash_glitch(0.8, 0.4)
-	trigger_camera_shake(0.4)
+	# Spawn the Ghost Ship temporarily
+	if delayed_projection_scene and player:
+		delayed_projection = delayed_projection_scene.instantiate()
+		delayed_projection.target_player = player
+		add_child(delayed_projection)
+		move_child(delayed_projection, player.get_index())
+		
+	glitch_overlay.flash_glitch(0.6, 0.4)
+	trigger_camera_shake(0.3)
+	
+	# Give the player a couple of seconds to experience the ghost ship before talking
+	await get_tree().create_timer(2.0).timeout
 	
 	var mid_lines = chapter_data.get("mid_event", [])
 	if mid_lines.size() > 0:
 		dialogue_box.start_dialogue(mid_lines)
 		dialogue_box.dialogue_finished.connect(func():
-			hud.set_flatline_state(true)
+			# Remove it after dialogue ends (with a glitch flash)
+			glitch_overlay.flash_glitch(0.8, 0.4)
+			var sfx = AudioStreamPlayer.new()
+			sfx.stream = preload("res://Audio/sfx_zap.ogg")
+			sfx.pitch_scale = 1.8
+			add_child(sfx)
+			sfx.play()
+			sfx.finished.connect(sfx.queue_free)
 			
-			# Brief grace period before combat resumes
-			await get_tree().create_timer(1.2).timeout
-			is_gameplay_active = true
+			if delayed_projection:
+				delayed_projection.queue_free()
+				delayed_projection = null
+				
+			# Resume spawners now that the event is over
+			_resume_spawners()
+		, CONNECT_ONE_SHOT)
+	else:
+		_resume_spawners()
+
+func _trigger_chapter_2_meteor_cutscene():
+	mid_event_triggered = true
+	
+	# Stop spawners 2 seconds before the cutscene begins
+	_pause_spawners()
+	if not ch2_pre_event_triggered:
+		ch2_pre_event_triggered = true
+		await get_tree().create_timer(2.0).timeout
+	else:
+		await get_tree().create_timer(0.5).timeout
+	
+	# Clear hazards so the screen is clear for the cinematic event
+	_clear_all_hazards()
+	
+	if player:
+		if player.has_method("set_control_enabled"):
+			player.set_control_enabled(false)
+		if "velocity" in player:
+			player.velocity = Vector2.ZERO
+			
+	# Dramatic slow-motion
+	Engine.time_scale = 0.55
+	await get_tree().create_timer(0.35, true, false, true).timeout
+	
+	var meteor = meteor_scene.instantiate()
+	$Meteors.add_child(meteor)
+	
+	meteor.is_story_glitched = true
+	meteor.can_collide = false
+	meteor.set_deferred("collision_layer", 0)
+	meteor.set_deferred("collision_mask", 0)
+	meteor.z_index = 25 # Render clearly in front of the player ship
+	
+	var target_x = player.global_position.x if player else (get_viewport_rect().size.x / 2.0)
+	var player_y = player.global_position.y if player else 650.0
+	
+	meteor.global_position = Vector2(target_x, -100.0)
+	meteor.direction_x = 0.0
+	meteor.set_process(false) # Let the deterministic tween guide it cleanly
+	
+	var shader_res = load("res://Scenes/Story/glitched_meteor.gdshader")
+	if shader_res and meteor.has_node("MeteorBrownBig1"):
+		var mat = ShaderMaterial.new()
+		mat.shader = shader_res
+		mat.set_shader_parameter("glitch_intensity", 0.65)
+		mat.set_shader_parameter("matrix_tint", Color(0.2, 1.0, 0.65, 1.0))
+		meteor.get_node("MeteorBrownBig1").material = mat
+		
+	var screen_h = get_viewport_rect().size.y
+	var end_y = maxf(screen_h + 150.0, player_y + 350.0)
+	var total_dist = end_y - (-100.0)
+	var travel_duration = 1.7 # Total travel duration across the screen
+	
+	var tw = create_tween()
+	
+	# Phase 1: Descend towards the player's cockpit
+	var dist_to_cockpit = player_y - (-100.0)
+	var time_to_cockpit = travel_duration * (dist_to_cockpit / total_dist)
+	tw.tween_property(meteor, "global_position:y", player_y, time_to_cockpit)
+	tw.parallel().tween_property(meteor, "rotation_degrees", 55.0, time_to_cockpit)
+	
+	# Touch & pass-through start: trigger digital glitch burst & audio zap
+	tw.tween_callback(func():
+		if is_instance_valid(meteor):
+			glitch_overlay.flash_glitch(0.7, 0.35)
+			trigger_camera_shake(0.4)
+			var sfx = AudioStreamPlayer.new()
+			sfx.stream = preload("res://Audio/sfx_zap.ogg")
+			sfx.pitch_scale = 1.45
+			add_child(sfx)
+			sfx.play()
+			sfx.finished.connect(sfx.queue_free)
+	)
+	
+	# Phase 2: Pass completely through the player ship
+	var pass_dist = 90.0 # Height of player ship + clearance
+	var pass_time = travel_duration * (pass_dist / total_dist)
+	tw.tween_property(meteor, "global_position:y", player_y + pass_dist, pass_time)
+	tw.parallel().tween_property(meteor, "rotation_degrees", 95.0, pass_time)
+	
+	# Passed through callback: restore time scale & trigger shocked reaction dialogue!
+	tw.tween_callback(func():
+		Engine.time_scale = 1.0
+		trigger_glitched_meteor_dialogue()
+	)
+	
+	# Phase 3: Exit off bottom of screen
+	var exit_dist = end_y - (player_y + pass_dist)
+	var exit_time = travel_duration * (exit_dist / total_dist)
+	tw.tween_property(meteor, "global_position:y", end_y, exit_time)
+	tw.parallel().tween_property(meteor, "rotation_degrees", 180.0, exit_time)
+	tw.tween_callback(func():
+		if is_instance_valid(meteor):
+			meteor.queue_free()
+	)
+
+var glitched_meteor_hint_played = false
+func trigger_glitched_meteor_dialogue():
+	if not glitched_meteor_hint_played:
+		glitched_meteor_hint_played = true
+		Engine.time_scale = 1.0
+		
+		glitch_overlay.flash_glitch(0.5, 0.3)
+		
+		var reaction_lines = [
+			{
+				"speaker": "COLE",
+				"emotion": "PANICKED",
+				"shake": true,
+				"text": "WHAT THE HELL?! That asteroid... it just passed straight through my ship! I didn't even feel an impact!"
+			},
+			{
+				"speaker": "COLE",
+				"emotion": "SHOCKED",
+				"text": "My shields didn't trip, the hull didn't dent... It was like flying through a ghost! What the hell is going on?!"
+			},
+			{
+				"speaker": "REYES",
+				"emotion": "NERVOUS",
+				"text": "Cole, breathe! Our telemetry registered an anomaly, but your hull integrity is at 100%. Just keep flying—we'll analyze the sensor data once you clear the perimeter!"
+			}
+		]
+		
+		dialogue_box.start_dialogue(reaction_lines)
+		dialogue_box.dialogue_finished.connect(func():
 			if player and player.has_method("set_control_enabled"):
 				player.set_control_enabled(true)
 			_resume_spawners()
-			progress_timer.start(1.0)
 		, CONNECT_ONE_SHOT)
 
 func _spawn_chapter_5_boss():
@@ -242,6 +390,7 @@ func _spawn_chapter_5_boss():
 	
 	# Instantiate Sovereign Leviathan
 	active_boss = boss_scene.instantiate()
+	active_boss.auto_start_combat = false # Hold attacks until Cole & Reyes briefing concludes
 	add_child(active_boss)
 	active_boss.health_changed.connect(hud.update_boss_health)
 	active_boss.boss_defeated.connect(_on_final_boss_defeated)
@@ -249,6 +398,63 @@ func _spawn_chapter_5_boss():
 	hud.show_boss_bar("SOVEREIGN LEVIATHAN // FLAGSHIP DREADNOUGHT", active_boss.max_health)
 	
 	trigger_camera_shake(0.6)
+	
+	# Auto-equip the Holographic Decoy to the player
+	if player and player.has_method("equip_holographic_decoy"):
+		player.equip_holographic_decoy()
+		
+	# Lock player controls during the pre-fight tactical briefing
+	if player and player.has_method("set_control_enabled"):
+		player.set_control_enabled(false)
+		if "velocity" in player:
+			player.velocity = Vector2.ZERO
+		
+	var boss_briefing_dialogue = [
+		{
+			"speaker": "COLE",
+			"emotion": "CONFUSED",
+			"shake": true,
+			"text": "Dr. Reyes, look at my radar! That massive flagship dreadnought dropped in, but the scanner is haywire—I'm detecting multiple identical energy signatures! How can there be more than one?!"
+		},
+		{
+			"speaker": "REYES",
+			"emotion": "ALERT",
+			"text": "Cole, steady! That's the Sovereign Leviathan. It uses quantum mirror cloaking to project identical illusion clones—matching hull, wings, and thruster plumes to deceive your targeting system!"
+		},
+		{
+			"speaker": "COLE",
+			"emotion": "CONFUSED",
+			"text": "They look 100% identical in size and colour! If I blow all my ammo on fake mirages, they'll flank me! How do I tell which ship is real?!"
+		},
+		{
+			"speaker": "REYES",
+			"emotion": "ANALYTICAL",
+			"text": "The clones are hollow projections! Striking them deals ZERO damage to the flagship and causes their projection to glitch. Only direct hits on the real dreadnought will deplete its main health bar!"
+		},
+		{
+			"speaker": "REYES",
+			"emotion": "DETERMINED",
+			"text": "I'm transmitting emergency cybernetics authorization to your craft now: [color=#00e5ff]Holographic Decoy Matrix AUTO-EQUIPPED[/color]! Press [color=#ffe600][Q][/color] or [color=#ffe600][Right Click][/color] to deploy your decoy!"
+		},
+		{
+			"speaker": "REYES",
+			"emotion": "DETERMINED",
+			"text": "When you deploy your decoy, its EMP resonance scan disrupts their optical cloaking—causing the false clones to flicker with scanlines while drawing their heavy fire! Find the solid dreadnought that doesn't glitch and destroy it!"
+		},
+		{
+			"speaker": "COLE",
+			"emotion": "DETERMINED",
+			"text": "Decoy armed and ready. Time to shatter their illusions! Engaging Sovereign Leviathan now!"
+		}
+	]
+	
+	dialogue_box.start_dialogue(boss_briefing_dialogue)
+	dialogue_box.dialogue_finished.connect(func():
+		if player and player.has_method("set_control_enabled"):
+			player.set_control_enabled(true)
+		if active_boss and is_instance_valid(active_boss) and active_boss.has_method("start_combat"):
+			active_boss.start_combat()
+	, CONNECT_ONE_SHOT)
 
 func _on_final_boss_defeated():
 	is_gameplay_active = false
@@ -276,8 +482,8 @@ func _on_final_boss_defeated():
 	await get_tree().create_timer(0.12, true, false, true).timeout
 	Engine.time_scale = 1.0
 	
-	Global.save_story_progress(5, true)
-	get_tree().change_scene_to_file("res://Scenes/Story/story_ending.tscn")
+	# Post-boss 4th wall break identity reveal (Story Mode)
+	_trigger_ch5_identity_breach()
 
 func _clear_all_hazards():
 	for m in $Meteors.get_children():
@@ -426,8 +632,45 @@ func _play_milestone_banter(_pct: int) -> void:
 	pass
 
 func _on_boss_phase_changed(_new_phase: int) -> void:
-	trigger_camera_shake(0.45)
-	glitch_overlay.flash_glitch(0.6, 0.3)
+	trigger_camera_shake(0.55)
+	glitch_overlay.flash_glitch(0.7, 0.35)
+
+func _trigger_ch5_identity_breach():
+	var real_name = OS.get_environment("USERNAME")
+	if real_name.is_empty():
+		real_name = OS.get_environment("USER")
+	if real_name.is_empty():
+		real_name = "OPERATOR"
+		
+	var breach_lines = [
+		{
+			"speaker": "ARIA",
+			"emotion": "CALCULATING",
+			"text": "CRITICAL ANOMALY: Sovereign Dreadnought annihilated. Biometric telemetry desync. Neural pilot Cole Vance is non-responsive."
+		},
+		{
+			"speaker": "ARIA",
+			"emotion": "CALCULATING",
+			"text": "Simulation matrix failing. Flight controls were actively piloted by external terminal operator: [color=#00e5ff]" + real_name.to_upper() + "[/color]!"
+		},
+		{
+			"speaker": "COLE",
+			"emotion": "PANICKED",
+			"shake": true,
+			"text": "WHAT?! Who is " + real_name + "?! What simulation?! Sarah... who was controlling my hands?!"
+		},
+		{
+			"speaker": "REYES",
+			"emotion": "DESPERATE",
+			"text": "Cole... you did it. The simulation is dissolving. Whoever is behind that terminal... they brought you across the finish line. Hold on, Cole... initiating emergency neural bridge to Cheyenne Silo 04!"
+		}
+	]
+	dialogue_box.start_dialogue(breach_lines)
+	dialogue_box.dialogue_finished.connect(func():
+		await glitch_overlay.flash_whiteout(0.4, 0.3, 0.5)
+		Global.save_story_progress(5, true)
+		get_tree().change_scene_to_file("res://Scenes/Story/story_ending.tscn")
+	, CONNECT_ONE_SHOT)
 
 func _on_player_laser(pos, custom_color = Color(1, 1, 1), dir = Vector2.UP):
 	var laser = laser_scene.instantiate()

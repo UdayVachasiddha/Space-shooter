@@ -1,6 +1,6 @@
 extends Area2D
 
-enum Type { SHIELD, HEALTH, BOMB, RAPID, SPREAD }
+enum Type { SHIELD, HEALTH, BOMB, RAPID, SPREAD, DECOY }
 @export var current_type: Type = Type.SHIELD 
 
 var speed: float = 80.0
