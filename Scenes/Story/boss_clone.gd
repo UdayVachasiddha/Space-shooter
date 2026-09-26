@@ -6,6 +6,7 @@ signal clone_destroyed
 var current_health: int = 40
 var is_dying: bool = false
 var is_shuffling: bool = false
+var is_entering: bool = false
 var time_passed: float = 0.0
 
 var current_slot: int = 0
@@ -35,14 +36,19 @@ func _ready():
 	
 	attack_timer.start(randf_range(1.6, 2.4))
 
-func setup_initial(parent_boss: Node2D, slot_index: int):
+func setup_initial(parent_boss: Node2D, slot_index: int, duration: float = 3.0):
 	boss_parent = parent_boss
 	current_slot = slot_index
 	global_position = Vector2(boss_parent.FORMATION_X[current_slot], -220)
 	
-	# Descend in unison with real boss from upper screen
-	var tw = create_tween()
-	tw.tween_property(self, "position:y", 175.0, 3.0).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	if duration > 0.0:
+		is_entering = true
+		# Descend in unison with real boss from upper screen
+		var tw = create_tween()
+		tw.tween_property(self, "position:y", 175.0, duration).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		tw.tween_callback(func(): is_entering = false)
+	else:
+		position.y = 175.0
 
 func setup(parent_boss: Node2D, offset: Vector2):
 	boss_parent = parent_boss
@@ -77,7 +83,7 @@ func _process(delta):
 	time_passed += delta
 	
 	# Follow assigned formation slot when not executing a criss-cross shuffle
-	if not is_shuffling and boss_parent and is_instance_valid(boss_parent):
+	if not is_shuffling and not is_entering and boss_parent and is_instance_valid(boss_parent):
 		var sway = sin(boss_parent.time_passed * boss_parent.move_frequency) * 35.0
 		position.x = boss_parent.FORMATION_X[current_slot] + sway
 		position.y = 175.0 + sin(time_passed * 2.0) * 8.0

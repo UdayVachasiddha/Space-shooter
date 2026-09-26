@@ -70,7 +70,7 @@ func _ready():
 	# Clones arrive right with him at the start!
 	call_deferred("_spawn_initial_clones", clone0_slot, clone1_slot)
 
-func _spawn_initial_clones(slot0: int, slot1: int):
+func _spawn_initial_clones(slot0: int, slot1: int, duration: float = 3.0):
 	if not Global.is_story_mode or is_dying:
 		return
 	_clear_clones()
@@ -79,13 +79,27 @@ func _spawn_initial_clones(slot0: int, slot1: int):
 	if boss_clone_scene and parent_node:
 		var c0 = boss_clone_scene.instantiate()
 		parent_node.add_child(c0)
-		c0.setup_initial(self, slot0)
+		c0.setup_initial(self, slot0, duration)
+		if not c0.clone_destroyed.is_connected(_on_clone_destroyed):
+			c0.clone_destroyed.connect(_on_clone_destroyed)
 		active_clones.append(c0)
 		
 		var c1 = boss_clone_scene.instantiate()
 		parent_node.add_child(c1)
-		c1.setup_initial(self, slot1)
+		c1.setup_initial(self, slot1, duration)
+		if not c1.clone_destroyed.is_connected(_on_clone_destroyed):
+			c1.clone_destroyed.connect(_on_clone_destroyed)
 		active_clones.append(c1)
+
+func _on_clone_destroyed():
+	if is_dying or not is_active or is_shuffling:
+		return
+	var alive_count = 0
+	for c in active_clones:
+		if is_instance_valid(c) and not c.is_dying:
+			alive_count += 1
+	if alive_count == 0:
+		call_deferred("shuffle_formation")
 
 func start_combat():
 	is_active = true
@@ -261,12 +275,18 @@ func shuffle_formation():
 			valid_clones.append(c)
 	active_clones = valid_clones
 	
+	if active_clones.size() == 0:
+		_trigger_full_respawn()
+		return
+	
 	# If any clone was destroyed, project a replacement so the illusion screen is maintained
 	var parent_node = get_parent()
 	while active_clones.size() < 2 and boss_clone_scene and parent_node:
 		var new_c = boss_clone_scene.instantiate()
 		parent_node.add_child(new_c)
-		new_c.setup_initial(self, current_slot)
+		new_c.setup_initial(self, current_slot, 0.0)
+		if not new_c.clone_destroyed.is_connected(_on_clone_destroyed):
+			new_c.clone_destroyed.connect(_on_clone_destroyed)
 		active_clones.append(new_c)
 	
 	# Pick a new slot for the boss that is DIFFERENT from its current slot
@@ -312,6 +332,43 @@ func _swoop_to_slot(target_slot: int, y_arc_offset: float, duration: float):
 	tw.tween_callback(func():
 		is_shuffling = false
 		base_x = FORMATION_X[current_slot]
+	)
+
+func _trigger_full_respawn():
+	is_shuffling = true
+	attack_timer.stop()
+	
+	if explosion_sound:
+		explosion_sound.pitch_scale = randf_range(1.5, 1.9)
+		explosion_sound.play()
+		
+	var tw = create_tween()
+	# Boss goes off-screen upwards
+	tw.tween_property(self, "position:y", -220.0, 1.2).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tw.tween_callback(func():
+		if is_dying or not is_active:
+			return
+			
+		var candidate_slots = [0, 1, 2]
+		candidate_slots.shuffle()
+		current_slot = candidate_slots[0]
+		var clone0_slot = candidate_slots[1]
+		var clone1_slot = candidate_slots[2]
+		
+		base_x = FORMATION_X[current_slot]
+		position = Vector2(base_x, -220)
+		
+		# Spawn new clones to accompany the descent
+		_spawn_initial_clones(clone0_slot, clone1_slot, 2.0)
+		
+		var tw2 = create_tween()
+		tw2.tween_property(self, "position:y", 175.0, 2.0).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		tw2.tween_callback(func():
+			is_shuffling = false
+			shuffle_timer = randf_range(8.0, 12.0)
+			if is_active and not is_dying:
+				attack_timer.start(1.2)
+		)
 	)
 
 func _spawn_hall_of_mirrors_clones():
