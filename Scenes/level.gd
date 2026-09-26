@@ -356,7 +356,7 @@ func _on_player_bomb_used():
 	var explosion = explosion_scene.instantiate()
 	explosion.explosion_position = screen_pos
 	if Global.current_sector_id == "ghost":
-		explosion.modulate = Color(0.1, 0.1, 0.1, 1.0)
+		explosion.get_node("ExplosionContainer").modulate = Color(0.1, 0.1, 0.1, 1.0)
 	add_child(explosion)
 	
 	if has_node("PostProcessingOverlay"):
