@@ -26,15 +26,6 @@ signal bomb_collected
 signal bomb_used
 signal powerup_collected(powerup_type: int)
 signal drift_updated(is_drifting: bool, multiplier: float, streak_progress: float, speed_val: float)
-signal decoy_deployed(cooldown_time: float)
-signal decoy_cooldown_updated(time_left: float, total_cooldown: float)
-
-# Holographic Decoy Illusion Ability (Theme: Illusion - Story Mode Only)
-var decoy_scene: PackedScene = preload("res://Scenes/Story/holographic_decoy.tscn")
-var decoy_cooldown: float = 7.0
-var decoy_timer: float = 0.0
-var is_decoy_ready: bool = false
-var has_decoy: bool = false
 
 @export var is_slippery: bool = false
 @export var drift_friction: float = 0.55 # Low zero-G coasting friction (ultra-slippery glide)
@@ -67,9 +58,7 @@ func _ready():
 		Global.sector_changed.connect(_on_sector_changed)
 
 func _evaluate_slippery():
-	if Global.current_sector_id == "ghost":
-		set_slippery(true)
-	elif Global.is_runner_mode and Global.selected_runner_map == 5:
+	if Global.current_sector_id == "ghost" or (Global.is_runner_mode and Global.selected_runner_map == 5):
 		set_slippery(false)
 	elif Global.is_runner_mode and Global.selected_runner_map == 1:
 		set_slippery(true)
@@ -92,7 +81,7 @@ func _on_sector_changed(_id, _data):
 		$LaserTimer.wait_time = default_fire_rate
 
 func set_slippery(enabled: bool) -> void:
-	if (Global.is_runner_mode and Global.selected_runner_map == 5) and enabled:
+	if (Global.current_sector_id == "ghost" or (Global.is_runner_mode and Global.selected_runner_map == 5)) and enabled:
 		enabled = false
 	is_slippery = enabled
 	if not enabled:
@@ -253,7 +242,7 @@ func _process(_delta):
 	# Decoy Mechanics
 	if has_decoy:
 		if decoy_timer > 0.0:
-			decoy_timer -= delta
+			decoy_timer -= _delta
 			decoy_cooldown_updated.emit(decoy_timer, decoy_cooldown)
 			if decoy_timer <= 0.0:
 				is_decoy_ready = true
@@ -268,9 +257,6 @@ func _process(_delta):
 	var direction = Vector2.ZERO
 	if can_control:
 		direction = Input.get_vector("Left", "Right", "Up", "Down")
-		var parent_node = get_parent()
-		if parent_node and "is_mode7_radial" in parent_node and parent_node.is_mode7_radial:
-			direction.y = 0.0
 		
 	# Space Handbrake (Retro-Thruster Emergency Brake)
 	is_space_braking = false
@@ -306,10 +292,12 @@ func _process(_delta):
 				# Gentle lateral drift decay allowing sweeping turns without abruptly killing inertia
 				var forward_proj = velocity.project(direction)
 				var lateral_proj = velocity - forward_proj
-				velocity -= lateral_proj * (lateral_drift_damping * _delta)
+				var ld_damping = 0.12 if Global.current_sector_id == "ghost" else lateral_drift_damping
+				velocity -= lateral_proj * (ld_damping * _delta)
 			else:
 				# Zero-G vacuum coasting: low friction allows long, graceful ice-like slides
-				velocity = velocity.lerp(Vector2.ZERO, _delta * drift_friction)
+				var dfric = 0.06 if Global.current_sector_id == "ghost" else drift_friction
+				velocity = velocity.lerp(Vector2.ZERO, _delta * dfric)
 	else:
 		velocity = speed * direction
 		
@@ -375,17 +363,11 @@ func _process(_delta):
 	var half_h: float = 40.0
 	var clamped_x = clampf(position.x, half_w, view_size.x - half_w)
 	var clamped_y = clampf(position.y, half_h, view_size.y - half_h)
-	
-	var parent_node = get_parent()
-	if parent_node and "is_mode7_radial" in parent_node and parent_node.is_mode7_radial:
-		clamped_y = lerpf(position.y, 600.0, _delta * 8.0)
-		velocity.y = 0.0
-
 	if is_slippery:
 		# Soft elastic bounce deflection off boundary instead of dead stopping
 		if clamped_x != position.x:
 			velocity.x = -velocity.x * wall_bounce
-		if clamped_y != position.y and not (parent_node and "is_mode7_radial" in parent_node and parent_node.is_mode7_radial):
+		if clamped_y != position.y:
 			velocity.y = -velocity.y * wall_bounce
 	position.x = clamped_x
 	position.y = clamped_y
@@ -551,33 +533,6 @@ func collect_powerup(powerup_type: int):
 			has_spread_fire = true
 			$SpreadTimer.start()
 			get_tree().call_group('ui', '_on_powerup_activated', 4, $SpreadTimer.wait_time)
-		5: # HOLOGRAPHIC DECOY
-			equip_holographic_decoy()
-			
-func equip_holographic_decoy():
-	has_decoy = true
-	decoy_timer = 0.0
-	is_decoy_ready = true
-	decoy_cooldown_updated.emit(0.0, decoy_cooldown)
-	if is_inside_tree():
-		get_tree().call_group('ui', '_on_decoy_ready')
-
-func deploy_holographic_decoy():
-	if not Global.is_story_mode or not has_decoy or not is_decoy_ready:
-		return
-	is_decoy_ready = false
-	decoy_timer = decoy_cooldown
-	
-	# Spawn Decoy
-	if decoy_scene:
-		var decoy = decoy_scene.instantiate()
-		decoy.global_position = global_position + Vector2(0, -75)
-		if has_node("PlayerImage") and $PlayerImage.texture:
-			decoy.setup($PlayerImage.texture)
-		get_parent().add_child(decoy)
-		decoy_deployed.emit(decoy_cooldown)
-		if is_inside_tree():
-			get_tree().call_group('ui', '_on_decoy_deployed', decoy_cooldown)
 			
 func activate_shield():
 	has_shield = true
