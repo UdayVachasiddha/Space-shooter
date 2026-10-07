@@ -344,8 +344,8 @@ func _on_player_health_collected():
 		popup.global_position = $Player.global_position + Vector2(0.0, -32.0)
 		add_child(popup)
 		popup.setup("+30% HULL", Color(0.2, 1.0, 0.5))
-		if health > 30.0 and has_node("PostProcessingOverlay"):
-			$PostProcessingOverlay.set_critical_hull(false)
+		if has_node("PostProcessingOverlay"):
+			$PostProcessingOverlay.set_critical_hull(health <= 35.0)
 
 func _on_player_bomb_collected():
 	# Player stores bomb in inventory until used
@@ -387,7 +387,14 @@ func _check_wormhole_spawn():
 		_spawn_wormhole()
 
 func _spawn_wormhole():
-	var dest_id = SectorData.get_random_other_sector(Global.current_sector_id)
+	# Chaos mode restricted to the 5 maps from Endless Mode
+	var chaos_pool: Array[String] = ["debris", "cygnus", "mode7_hyperway", "ghost", "chaos"]
+	var pool: Array[String] = []
+	for sid in chaos_pool:
+		if sid != Global.current_sector_id:
+			pool.append(sid)
+	var dest_id = pool.pick_random() if not pool.is_empty() else "debris"
+	
 	var wh = wormhole_scene.instantiate()
 	var spawn_x = randf_range(200.0, 1080.0)
 	wh.position = Vector2(spawn_x, -50.0)

@@ -708,8 +708,8 @@ func _on_player_health_collected():
 		popup.global_position = player.global_position + Vector2(0.0, -32.0)
 		add_child(popup)
 		popup.setup("+30% HULL", Color(0.2, 1.0, 0.5))
-		if health > 30.0 and has_node("PostProcessingOverlay"):
-			$PostProcessingOverlay.set_critical_hull(false)
+		if has_node("PostProcessingOverlay"):
+			$PostProcessingOverlay.set_critical_hull(health <= 35.0)
 
 func _on_player_bomb_collected():
 	pass

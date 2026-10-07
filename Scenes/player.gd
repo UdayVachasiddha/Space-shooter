@@ -28,6 +28,7 @@ signal powerup_collected(powerup_type: int)
 signal drift_updated(is_drifting: bool, multiplier: float, streak_progress: float, speed_val: float)
 signal decoy_deployed(cooldown_time: float)
 signal decoy_cooldown_updated(time_left: float, total_cooldown: float)
+signal rewind_triggered   # RRR: fired when Temporal Rewind executes
 
 # Holographic Decoy Illusion Ability (Theme: Illusion - Story Mode Only)
 var decoy_scene: PackedScene = preload("res://Scenes/Story/holographic_decoy.tscn")
@@ -42,6 +43,12 @@ var has_decoy: bool = false
 @export var lateral_drift_damping: float = 0.95 # Allows lateral drift to carry smoothly through turns
 @export var wall_bounce: float = 0.35 # Soft elastic ricochet off screen boundaries
 @export var drift_accel: float = 2.8 # Alias for tests
+
+# ── RRR: Temporal Rewind ────────────────────────────────────────────────────────────
+var rewind_buffer: Array = []          # ring buffer: [{pos, vel}]
+const REWIND_BUFFER_SIZE: int = 300    # 5 seconds @ ~60 fps
+var rewind_active: bool = false
+var rewind_used_this_run: bool = false # single-use per run
 
 # Map 1 Drift & Handbrake systems
 var is_drifting: bool = false
@@ -262,6 +269,17 @@ func _process(_delta):
 		if can_control and is_decoy_ready:
 			if Input.is_key_pressed(KEY_Q) or Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT):
 				deploy_holographic_decoy()
+	
+	# RRR: Record rewind snapshot every frame (ring buffer, 5 s window)
+	if not rewind_active and not Global.is_story_mode and not rewind_used_this_run:
+		rewind_buffer.push_back({"pos": position, "vel": velocity})
+		if rewind_buffer.size() > REWIND_BUFFER_SIZE:
+			rewind_buffer.pop_front()
+	
+	# RRR: Rewind trigger — [R] key while holding a bomb charge, once per run
+	if can_control and has_bomb and not rewind_active and not rewind_used_this_run:
+		if Input.is_key_pressed(KEY_R):
+			_execute_rewind()
 
 	var direction = Vector2.ZERO
 	if can_control:
@@ -520,6 +538,55 @@ func play_collision_sound():
 
 func _on_laser_timer_timeout():
 	can_shoot = true
+
+# ── RRR: Temporal Rewind ────────────────────────────────────────────────────────────
+func _execute_rewind() -> void:
+	if rewind_buffer.is_empty() or rewind_active or rewind_used_this_run:
+		return
+	rewind_active = true
+	rewind_used_this_run = true
+	
+	# Consume the EMP bomb charge as the cost
+	has_bomb = false
+	get_tree().call_group('ui', '_on_bomb_updated', false)
+	bomb_used.emit()  # trigger the level’s EMP clear as an added bonus
+	
+	# Grab the oldest snapshot (furthest back in time)
+	var snap = rewind_buffer[0]
+	rewind_buffer.clear()
+	
+	# Disable control during the warp
+	set_control_enabled(false)
+	
+	# ─ Visual: cyan flash ─────────────────────────────────────────────────────
+	if has_node("PlayerImage"):
+		var flash = create_tween()
+		flash.tween_property($PlayerImage, "modulate", Color(0.2, 1.4, 3.0, 1.0), 0.08)
+		flash.tween_property($PlayerImage, "modulate", Color(1.0, 1.0, 1.0, 0.0), 0.18)
+		flash.tween_property($PlayerImage, "modulate:a", 1.0, 0.22)
+	
+	# Leave a ghost trail at old position
+	var ghost = Sprite2D.new()
+	if has_node("PlayerImage") and $PlayerImage.texture:
+		ghost.texture = $PlayerImage.texture
+	ghost.global_position = global_position
+	ghost.modulate = Color(0.2, 1.0, 1.0, 0.6)
+	ghost.z_index = -1
+	get_parent().add_child(ghost)
+	var ghost_tw = create_tween()
+	ghost_tw.tween_property(ghost, "modulate:a", 0.0, 0.6)
+	ghost_tw.tween_callback(ghost.queue_free)
+	
+	# ─ Warp to snapshot position ──────────────────────────────────────────────
+	position = snap.pos
+	velocity = snap.vel
+	
+	# Notify the level (restores health + EMP screen clear)
+	rewind_triggered.emit()
+	
+	await get_tree().create_timer(0.45).timeout
+	set_control_enabled(true)
+	rewind_active = false
 	
 func collect_powerup(powerup_type: int):
 	powerup_collected.emit(powerup_type)

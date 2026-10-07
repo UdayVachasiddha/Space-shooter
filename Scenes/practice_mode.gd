@@ -242,6 +242,8 @@ func _process(delta: float):
 			player_health = minf(player_health + delta * 15.0, Global.get_effective_max_health())
 			if ui:
 				ui._set_health(player_health)
+			if has_node("PostProcessingOverlay"):
+				$PostProcessingOverlay.set_critical_hull(player_health <= 35.0)
 
 	# Combo decay
 	if combo_timer > 0.0:
@@ -664,6 +666,8 @@ func _on_player_health_collected():
 	popup.global_position = player.global_position + Vector2(0, -32)
 	add_child(popup)
 	popup.setup("+20% HP", Color(0.2, 1.0, 0.4))
+	if has_node("PostProcessingOverlay"):
+		$PostProcessingOverlay.set_critical_hull(player_health <= 35.0)
 
 func _on_player_bomb_used():
 	play_sfx(sfx_emp, 0.75)

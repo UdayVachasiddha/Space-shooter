@@ -61,6 +61,18 @@ var combo_count: int = 0
 var combo_timer: float = 0.0
 const COMBO_TIMEOUT: float = 1.6
 
+# ── RRR: Galaga Formation Wave Trigger ────────────────────────────────────
+var wave_count: int = 0              # incremented every enemy spawn cycle
+var formation_active: bool = false
+var formation_remaining: int = 0     # enemies still alive from current formation
+var formation_bonus_awarded: bool = false
+
+# ── RRR: Capture Pulse Boss (Dreadnought) ─────────────────────────────────
+var kills_until_boss: int = 15       # spawn a Dreadnought every 15 kills
+var capture_pulse_active: bool = false
+var capture_pulse_timer: float = 0.0
+const CAPTURE_PULSE_DISABLE_TIME: float = 3.0
+
 var current_map_data: Dictionary = {}
 var map_speed_multiplier: float = 0.5
 var map_wait_time: float = 0.65
@@ -141,6 +153,11 @@ func _ready():
 	# Display map announcement on UI
 	if has_node("UI"):
 		get_tree().call_group("ui", "show_warp_announcement", sec_key)
+	
+	# RRR: Connect Temporal Rewind signal
+	if has_node("Player") and $Player.has_signal("rewind_triggered"):
+		if not $Player.rewind_triggered.is_connected(_on_player_rewind):
+			$Player.rewind_triggered.connect(_on_player_rewind)
 
 func _setup_25d_space():
 	# 1. Mount unified 2.5D space depth atmosphere (volumetric light shafts & multi-depth stardust)
@@ -336,6 +353,18 @@ func _process(delta):
 		combo_timer -= delta
 		if combo_timer <= 0.0:
 			combo_count = 0
+			
+	# RRR: Capture Pulse disable countdown
+	if capture_pulse_active and has_node("Player"):
+		capture_pulse_timer -= delta
+		if capture_pulse_timer <= 0.0:
+			capture_pulse_active = false
+			$Player.set_control_enabled(true)
+			if popup_scene:
+				var popup = popup_scene.instantiate()
+				popup.global_position = $Player.global_position + Vector2(0, -60)
+				add_child(popup)
+				popup.setup("ESCAPED!", Color(0.2, 1.0, 0.4))
 			
 	# Foreground Debris Parallax & Rotation
 	if not foreground_debris_list.is_empty():
@@ -623,14 +652,112 @@ func _on_anomaly_timer_timeout():
 func _on_enemy_timer_timeout():
 	if is_mode7_radial:
 		return
-	var enemy = enemy_scene.instantiate()
-	add_child(enemy)
+	
+	wave_count += 1
+	# RRR: Every 5th wave spawn a Galaga V-formation
+	if wave_count % 5 == 0:
+		_spawn_galaga_formation()
+	else:
+		var enemy = enemy_scene.instantiate()
+		add_child(enemy)
+	
 	if has_node("EnemyTimer"):
 		if Global.current_sector_id == "ghost":
 			$EnemyTimer.wait_time = clampf(2.5 - (Global.score * 0.001), 1.0, 2.5)
 		else:
 			$EnemyTimer.wait_time = clampf(9.0 - (Global.score * 0.001), 5.5, 9.0)
 		$EnemyTimer.start()
+
+# ── RRR: Galaga Formation ───────────────────────────────────────────────────────
+func _spawn_galaga_formation() -> void:
+	var formation_xs: Array = [320.0, 470.0, 640.0, 810.0, 960.0]
+	formation_remaining = formation_xs.size()
+	formation_active = true
+	formation_bonus_awarded = false
+	
+	for cx in formation_xs:
+		var enemy = enemy_scene.instantiate()
+		add_child(enemy)
+		enemy.is_formation = true
+		enemy.setup_as_formation(cx, 220.0)
+	
+	# Announce
+	if popup_scene:
+		var popup = popup_scene.instantiate()
+		popup.global_position = Vector2(640.0, 90.0)
+		add_child(popup)
+		popup.setup("GALAGA FORMATION INCOMING!", Color(1.0, 0.75, 0.0))
+	trigger_camera_shake(0.3)
+
+func on_formation_kill() -> void:
+	if not formation_active:
+		return
+	formation_remaining -= 1
+	if formation_remaining <= 0:
+		formation_active = false
+		if not formation_bonus_awarded:
+			formation_bonus_awarded = true
+			var bonus: int = maxi(600, int(Global.score * 0.08))
+			Global.score += bonus
+			get_tree().call_group('ui', '_update_score', Global.score)
+			if popup_scene:
+				var popup = popup_scene.instantiate()
+				popup.global_position = Vector2(640.0, 180.0)
+				add_child(popup)
+				popup.setup("FORMATION BONUS! x3  +%d" % bonus, Color(1.0, 0.45, 0.0))
+			trigger_camera_shake(0.6)
+
+func on_formation_escape() -> void:
+	# A formation enemy reached the bottom without being destroyed
+	if formation_active:
+		formation_remaining -= 1
+		if formation_remaining <= 0:
+			formation_active = false
+
+# ── RRR: Capture Pulse Boss ──────────────────────────────────────────────────────
+func _spawn_capture_boss() -> void:
+	# Don’t spawn a boss while one is likely still alive
+	if get_tree().get_nodes_in_group("enemies").any(func(e): return "is_dreadnought" in e and e.is_dreadnought):
+		kills_until_boss = 5   # retry sooner
+		return
+	var boss = enemy_scene.instantiate()
+	boss.is_dreadnought = true
+	add_child(boss)
+	if popup_scene:
+		var popup = popup_scene.instantiate()
+		popup.global_position = Vector2(640.0, 90.0)
+		add_child(popup)
+		popup.setup("⚠ DREADNOUGHT INCOMING!", Color(1.0, 0.15, 0.15))
+	trigger_camera_shake(0.6)
+
+func _on_capture_pulse_hit() -> void:
+	if not has_node("Player") or is_revive_pending:
+		return
+	# Shield absorbs the pulse
+	if $Player.has_shield:
+		$Player.break_shield()
+		if popup_scene:
+			var popup = popup_scene.instantiate()
+			popup.global_position = $Player.global_position + Vector2(0, -55)
+			add_child(popup)
+			popup.setup("SHIELD BLOCKED PULSE!", Color(0.4, 0.8, 1.0))
+		return
+	# Invulnerable (just revived) also blocks it
+	if $Player.is_invulnerable or capture_pulse_active:
+		return
+	
+	capture_pulse_active = true
+	capture_pulse_timer = CAPTURE_PULSE_DISABLE_TIME
+	$Player.set_control_enabled(false)
+	
+	if popup_scene:
+		var popup = popup_scene.instantiate()
+		popup.global_position = $Player.global_position + Vector2(0, -60)
+		add_child(popup)
+		popup.setup("CAPTURE PULSE! CONTROLS LOCKED 3s", Color(0.0, 1.0, 1.0))
+	trigger_camera_shake(0.85)
+	if has_node("PostProcessingOverlay"):
+		$PostProcessingOverlay.trigger_damage_flash(0.6)
 
 func register_kill(pos: Vector2, base_points: int, _kill_type: String):
 	combo_timer = COMBO_TIMEOUT
@@ -640,6 +767,13 @@ func register_kill(pos: Vector2, base_points: int, _kill_type: String):
 	var awarded_points = base_points * combo_count
 	Global.score += awarded_points
 	get_tree().call_group('ui', '_update_score', Global.score)
+	
+	# RRR: Dreadnought kill counter — spawn boss every 15 kills
+	if _kill_type == "ENEMY" and not is_mode7_radial:
+		kills_until_boss -= 1
+		if kills_until_boss <= 0:
+			kills_until_boss = 15
+			_spawn_capture_boss()
 	
 	var popup = popup_scene.instantiate()
 	popup.global_position = pos
@@ -823,6 +957,28 @@ func _on_player_health_collected():
 		popup.global_position = $Player.global_position + Vector2(0, -30)
 		add_child(popup)
 		popup.setup("+30 HP", Color(0.2, 1.0, 0.4))
+		if has_node("PostProcessingOverlay"):
+			$PostProcessingOverlay.set_critical_hull(health <= 35.0)
+
+# RRR: Temporal Rewind — restores health + EMP screen clear + camera shake
+func _on_player_rewind() -> void:
+	# Restore 30 HP (capped at max)
+	health = minf(max_health, health + 30.0)
+	get_tree().call_group('ui', '_set_health', health)
+	if has_node("PostProcessingOverlay"):
+		$PostProcessingOverlay.set_critical_hull(health <= 35.0)
+	
+	# Clear all hazards on screen (EMP effect on rewind)
+	_trigger_emp_screen_clear()
+	
+	# Announce in the HUD
+	if popup_scene and has_node("Player"):
+		var popup = popup_scene.instantiate()
+		popup.global_position = $Player.global_position + Vector2(0, -75)
+		add_child(popup)
+		popup.setup("SIMULATION REWIND", Color(0.2, 1.0, 3.0))
+	
+	trigger_camera_shake(1.0)
 
 func _on_player_bomb_used():
 	var screen_pos = $Player.get_global_transform_with_canvas().origin if has_node("Player") else Vector2(640, 360)
