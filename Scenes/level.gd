@@ -531,7 +531,9 @@ func _setup_mode7_hyperway():
 	mode7_timer_label.text = "STARFOX TRENCH - 30.0s"
 	mode7_timer_label.add_theme_font_size_override("font_size", 28)
 	mode7_timer_label.add_theme_color_override("font_color", Color(0.15, 0.95, 1.0))
-	mode7_timer_label.position = Vector2(480, 60)
+	mode7_timer_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	mode7_timer_label.size = Vector2(400, 40)
+	mode7_timer_label.position = Vector2(440, 95)
 	cl.add_child(mode7_timer_label)
 	add_child(cl)
 

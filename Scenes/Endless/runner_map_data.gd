@@ -4,24 +4,8 @@ extends RefCounted
 const MAPS: Dictionary = {
 	1: {
 		"id": 1,
-		"key": "debris",
-		"code": "MAP 01 // SECTOR 01",
-		"name": "ORBITAL DEBRIS FIELD",
-		"subtitle": "Standard Space Combat",
-		"bg_tex": "res://Graphics/Backgrounds/darkPurple.png",
-		"theme_color": Color(0.65, 0.4, 1.0),
-		"speed_mult": 0.5,
-		"spawn_wait": 0.65,
-		"is_25d": false,
-		"slippery": false,
-		"modifier_tag": "STANDARD GRAVITY // 0.5x SPEED",
-		"desc": "Standard engagement zone. Predictable flight controls and meteor patterns.",
-		"badge": "CLASSIC"
-	},
-	2: {
-		"id": 2,
 		"key": "drift",
-		"code": "MAP 02 // SECTOR 02",
+		"code": "MAP 01 // SECTOR 02",
 		"name": "DRIFT NEBULA",
 		"subtitle": "Inertial Drift Zone",
 		"bg_tex": "res://Graphics/Backgrounds/black.png",
@@ -33,6 +17,22 @@ const MAPS: Dictionary = {
 		"modifier_tag": "INERTIAL DRIFT // 0.5x SPEED",
 		"desc": "Calibrated zero-G drift mechanics through a nebula. Reduced traction makes evasion slippery.",
 		"badge": "SLIPPERY DRIFT"
+	},
+	2: {
+		"id": 2,
+		"key": "debris",
+		"code": "MAP 02 // SECTOR 01",
+		"name": "ORBITAL DEBRIS FIELD",
+		"subtitle": "Standard Space Combat",
+		"bg_tex": "res://Graphics/Backgrounds/darkPurple.png",
+		"theme_color": Color(0.65, 0.4, 1.0),
+		"speed_mult": 0.5,
+		"spawn_wait": 0.65,
+		"is_25d": false,
+		"slippery": false,
+		"modifier_tag": "STANDARD GRAVITY // 0.5x SPEED",
+		"desc": "Standard engagement zone. Predictable flight controls and meteor patterns.",
+		"badge": "CLASSIC"
 	},
 	3: {
 		"id": 3,

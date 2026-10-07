@@ -157,13 +157,13 @@ func _physics_process(delta: float):
 		if not MultiplayerManager.is_countdown_active:
 			_handle_local_movement(delta)
 			_handle_local_shooting()
+			
+			# Broadcast state to other peers every physics tick for ultra-responsive 60FPS sync
+			if multiplayer != null and multiplayer.multiplayer_peer != null:
+				rpc("rpc_sync_state", position, rotation, velocity, hull, is_carrying_flag)
 		else:
 			velocity = Vector2.ZERO
 			move_and_slide()
-		
-		# Broadcast state to other peers every physics tick for ultra-responsive 60FPS sync
-		if multiplayer != null and multiplayer.multiplayer_peer != null:
-			rpc("rpc_sync_state", position, rotation, velocity, hull, is_carrying_flag)
 	else:
 		# Remote peer dead-reckoning extrapolation and smooth interpolation
 		var dist = position.distance_to(target_pos)

@@ -1,6 +1,7 @@
 extends Node2D
 
 var _sprite: Sprite2D
+static var shared_mat: ShaderMaterial = null
 
 func _ready():
     var cl = CanvasLayer.new()
@@ -12,10 +13,12 @@ func _ready():
     _sprite.scale = Vector2(0.02, 0.02)
     
     # Apply grayscale/inverted contrast shader for ghost map theme
-    var mat = ShaderMaterial.new()
-    mat.shader = Shader.new()
-    mat.shader.code = "shader_type canvas_item;\nvoid fragment() {\n\tvec4 c = texture(TEXTURE, UV);\n\tfloat g = dot(c.rgb, vec3(0.299, 0.587, 0.114));\n\tCOLOR = vec4(vec3(g) * 1.8, c.a);\n}"
-    _sprite.material = mat
+    if not shared_mat:
+        shared_mat = ShaderMaterial.new()
+        var sh = Shader.new()
+        sh.code = "shader_type canvas_item;\nvoid fragment() {\n\tvec4 c = texture(TEXTURE, UV);\n\tfloat g = dot(c.rgb, vec3(0.299, 0.587, 0.114));\n\tCOLOR = vec4(vec3(g) * 1.8, c.a);\n}"
+        shared_mat.shader = sh
+    _sprite.material = shared_mat
     
     cl.add_child(_sprite)
     
